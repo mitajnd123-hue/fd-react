@@ -1,0 +1,203 @@
+.bmi-calculator {
+  padding: 6rem 2rem;
+  background: #1a1a1a;
+}
+
+.bmi-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.bmi-content {
+  margin-top: 3rem;
+}
+
+.bmi-form {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 2.5rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  margin-bottom: 2rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.input-group label {
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.input-group input {
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.calc-btn, .reset-btn {
+  flex: 1;
+  padding: 1rem 2rem;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.calc-btn {
+  background: linear-gradient(135deg, #ff6b35, #f7931e);
+  color: white;
+}
+
+.calc-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 107, 53, 0.4);
+}
+
+.reset-btn {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.reset-btn:hover {
+  border-color: #ff6b35;
+  color: #ff6b35;
+}
+
+.bmi-result {
+  display: flex;
+  gap: 3rem;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 2.5rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-circle {
+  width: 150px;
+  height: 150px;
+  border: 5px solid;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bmi-value {
+  font-size: 3rem;
+  font-weight: bold;
+}
+
+.bmi-label {
+  font-size: 1rem;
+  color: #999;
+  margin-top: -10px;
+}
+
+.result-info {
+  flex: 1;
+}
+
+.result-info h3 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.bmi-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.scale-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #ccc;
+  font-size: 0.95rem;
+}
+
+.scale-color {
+  width: 30px;
+  height: 15px;
+  border-radius: 3px;
+}
+
+.scale-color.underweight {
+  background: #3498db;
+}
+
+.scale-color.normal {
+  background: #2ecc71;
+}
+
+.scale-color.overweight {
+  background: #f39c12;
+}
+
+.scale-color.obese {
+  background: #e74c3c;
+}
+
+@media (max-width: 768px) {
+  .bmi-result {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .result-circle {
+    width: 120px;
+    height: 120px;
+  }
+
+  .bmi-value {
+    font-size: 2.5rem;
+  }
+
+  .result-info h3 {
+    font-size: 1.5rem;
+  }
+}
