@@ -1,0 +1,162 @@
+"use client";
+
+import Card from "../../ui-element/Card";
+import Image from "next/image";
+import { resolveProfileImage } from "@/hooks/useDashboard";
+import { memo } from "react";
+import type { MouseEvent } from "react";
+
+export interface NewJoineesData {
+  id: number;
+  name: string;
+  position: string;
+  joinDate: string;
+  avatar: string;
+  profile_picture?: string;
+}
+export interface RecentJoineesData {
+  emp_firstname?: string;
+  emp_lastname?: string;
+  full_name?: string;
+  profile_picture?: string;
+  join_date?: string;
+  gender?: string;
+}
+interface NewJoineesProps {
+    employees: NewJoineesData[];
+    recentJoinees: RecentJoineesData[];
+    newJoineesCardClass: string;
+    isExpandedNewJoinees: boolean;
+    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
+}
+
+function NewJoinees({
+        employees,
+        recentJoinees,
+        newJoineesCardClass,
+        isExpandedNewJoinees,
+        onToggle,
+}: NewJoineesProps) {
+
+    return (
+        <Card className={newJoineesCardClass}>
+            <div className="card-header border-bottom py-3 px-4">
+                <div className="d-flex align-items-center justify-content-between">
+                    <div className="d-flex align-items-center gap-2">
+                        <div className="d-flex align-items-center justify-content-center rounded bg-primary shadow-sm dashboardIcon36">
+                            <i className="pli-male text-white fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 className="mb-0 fw-bold">New Joinees</h5>
+                            <small className="text-muted">Recent additions</small>
+                        </div>
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                        <span className="badge text-bg-primary bg-opacity-10 text-primary px-3 py-2 dashboardBadgeFont">Today ({employees.length})</span>
+                        <button 
+                            className="btn btn-sm btn-icon btn-hover rounded-circle p-0 dashboardToggleBtn" 
+                            type="button" 
+                            onClick={onToggle}
+                            aria-label="Toggle"
+                        >
+                            <i 
+                                className={`pli-arrow-down dashboardToggleIcon ${isExpandedNewJoinees ? 'dashboardToggleIconExpanded' : ''}`}
+                            ></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {isExpandedNewJoinees && (
+                <div className="card-body p-0">
+                    <div className={`overflow-auto dashboardListScroll ${recentJoinees.length === 0 ? 'dashboardBlank' : ''}`}>
+                        {employees.length === 0 ? (
+                            <div className="text-center py-5">
+                                <div className="mb-3 mx-auto d-flex align-items-center justify-content-center bg-body-secondary rounded-circle dashboardEmptyStateCircle">
+                                    <i className="pli-male fs-1 text-muted opacity-25"></i>
+                                </div>
+                                <p className="text-muted small mb-0">No new joinees today</p>
+                            </div>
+                        ) : (
+                            <div>
+                                {employees.map((employee: any, index: number) => (
+                                    <div 
+                                        key={employee.id} 
+                                        className="px-4 py-3 border-top list-group-item list-group-item-action cursor-pointer"
+                                    >
+                                        <div className="d-flex align-items-center gap-3">
+                                            <div className="position-relative">
+                                                <Image
+                                                    src={resolveProfileImage(employee.profile_picture)}
+                                                    alt={employee.name}
+                                                    width={50}
+                                                    height={50}
+                                                    className="rounded-circle img-thumbnail dashboardAvatarLg"
+                                                />
+                                                <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-light rounded-circle">
+                                                    <span className="visually-hidden">Online</span>
+                                                </span>
+                                            </div>
+                                            <div className="flex-grow-1 min-w-0">
+                                                <h6 className="mb-1 fw-bold fs-6">
+                                                    {employee.name}
+                                                </h6>
+                                                <div className="d-flex align-items-center gap-2 flex-wrap">
+                                                    <span className="badge bg-body-secondary text-body dashboardBadgeFont">
+                                                        {employee.position}
+                                                    </span>
+                                                    <small className="text-muted">
+                                                        <i className="pli-calendar me-1"></i>
+                                                        Joined {formatJoinDate(employee.joinDate)}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <i className="pli-arrow-right text-muted opacity-50"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* Recent Joinees Section */}
+            {isExpandedNewJoinees && recentJoinees.length > 0 && (
+                <>
+                    <div className="px-4 py-3 border-top">
+                        <h6 className="mb-3">Recent Joinees</h6>
+                        <div className="d-flex gap-3 overflow-auto pb-2 dashboardUpcomingRow">
+                            {recentJoinees.map((person: any, idx: number) => (
+                                <div 
+                                    key={idx}
+                                    className="text-center dashboardUpcomingItem"
+                                >
+                                    <div className="mb-2">
+                                        <Image
+                                            src={resolveProfileImage(person.profile_picture)}
+                                            alt={person.full_name || "Employee"}
+                                            width={50}
+                                            height={50}
+                                            className="rounded-circle img-thumbnail dashboardAvatarSm"
+                                        />
+                                    </div>
+                                    <h6 className="fs-7 dashboardNameTiny">
+                                        {person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
+                                    </h6>
+                                    <small className="text-muted d-block dashboardTextTiny">
+                                        {person.join_date}
+                                    </small>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </>
+            )}
+        </Card>
+    );
+}
+
+export default memo(NewJoinees);

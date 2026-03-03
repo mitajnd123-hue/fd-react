@@ -1,0 +1,103 @@
+"use client";
+
+import Image from "next/image";
+import ProfileAvatar from "./ProfileAvatar";
+import type { ProfileCardData } from '@/hooks/useUserProfile';
+
+interface ProfileCardProps {
+    employeeData: ProfileCardData;
+    onPhotoupdated?: () => void | Promise<void>;
+    isPhotoUpdating?: boolean;
+    photoPreviewSrc?: string | null;
+    onProfilePhotoChange?: (event: React.ChangeEvent<HTMLInputElement>, onPhotoupdated?: () => void | Promise<void>) => Promise<void>;
+}
+
+export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdating, photoPreviewSrc, onProfilePhotoChange }: ProfileCardProps) {
+    const hasReportingManager = Boolean(
+        employeeData.reportingManager?.name?.trim()
+    );
+    return (
+        <div className="card shadow-sm border-0 mb-4">
+            <div className="card-body p-4">
+                <div className="row align-items-center">
+                    {/* Profile Image */}
+                    <div className="col-auto">
+                        <ProfileAvatar
+                            name={employeeData.name}
+                            avatarSrc={employeeData.avatarSrc}
+                            onPhotoupdated={onPhotoupdated}
+                            isUpdating={isPhotoUpdating}
+                            previewSrc={photoPreviewSrc}
+                            onFileChange={onProfilePhotoChange}
+                        />
+                    </div>
+
+                    {/* Profile Info */}
+                    <div className="col">
+                        <div className="d-flex align-items-center gap-3 mb-2">
+                            <h2 className="mb-0 fw-bold">{employeeData.name}</h2>
+                            <span className="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                {employeeData.status}
+                            </span>
+                        </div>
+
+                        {/* Info Grid */}
+                        <div className="row g-3 mt-1">
+                            <div className="col-md-4">
+                                <div className="d-flex align-items-center gap-2 text-muted">
+                                    <i className="pli-suitcase fs-5 text-primary"></i>
+                                    <span className="fw-medium">{employeeData.position}</span>
+                                </div>
+                            </div>
+                            <div className="col-md-4">
+                                <div className="d-flex align-items-center gap-2 text-muted">
+                                    <i className="pli-mail fs-5 text-primary"></i>
+                                    <span className="fw-medium">{employeeData.email}</span>
+                                </div>
+                            </div>
+                            <div className="col-md-4">
+                                <div className="d-flex align-items-center gap-2 text-muted">
+                                    <i className="pli-map-marker fs-5 text-primary"></i>
+                                    <span className="fw-medium">{employeeData.location}</span>
+                                </div>
+                            </div>
+                            <div className="col-md-4">
+                                <div className="d-flex align-items-center gap-2 text-muted">
+                                    <i className="pli-id-card fs-5 text-primary"></i>
+                                    <span className="fw-medium">{employeeData.employeeId}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Additional Info Row */}
+                        <div className="row g-4 mt-3 pt-3 border-top">
+                            <div className="col-md-4">
+                                <div className="text-muted small mb-1">Business Unit</div>
+                                <div className="fw-bold">{employeeData.businessUnit}</div>
+                            </div>
+                            <div className="col-md-4">
+                                <div className="text-muted small mb-1">Department</div>
+                                <div className="fw-bold">{employeeData.department}</div>
+                            </div>
+                            {hasReportingManager && (
+                                <div className="col-md-4">
+                                    <div className="text-muted small mb-1">Reporting Manager</div>
+                                    <div className="d-flex align-items-center gap-2">
+                                        <Image
+                                            src={employeeData.reportingManager?.avatar || ""}
+                                            alt={employeeData.reportingManager?.name || ""}
+                                            width={32}
+                                            height={32}
+                                            className="rounded-circle"
+                                        />
+                                        <span className="fw-bold">{employeeData.reportingManager?.name}</span>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

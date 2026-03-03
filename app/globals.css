@@ -1,0 +1,9 @@
+/* Ensure MegaMenu dropdown appears above sidebar */
+.mega-dropdown {
+	z-index: 1080 !important;
+}
+
+.icon-lg {
+	font-size: 1rem !important;
+	font-weight: 900 !important;
+}

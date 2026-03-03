@@ -1,0 +1,166 @@
+"use client";
+
+import Card from "../../ui-element/Card";
+import Image from "next/image";
+import { ASSET_BASE } from "@/themes/nifty/utils/assets";
+import { memo } from "react";
+import type { MouseEvent } from "react";
+
+export interface BirthdayData {
+  id: number;
+  name: string;
+  department: string;
+  avatar: string;
+  profile_picture?: string;
+  gender?: string;
+}
+
+export interface UpcomingBirthdayData {
+  emp_number?: number;
+  full_name?: string;
+  emp_firstname?: string;
+  emp_lastname?: string;
+  profile_picture?: string;
+  formatted_birthday?: string;
+  birthday_on?: string;
+  gender?: string;
+}
+
+interface BirthdaysProps {
+    birthdays: BirthdayData[];
+    upcomingBirthdays: UpcomingBirthdayData[];
+    birthdaysCardClass: string;
+    isExpandedBirthdays: boolean;
+    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
+}
+
+function Birthdays({
+        birthdays,
+        upcomingBirthdays,
+        birthdaysCardClass,
+        isExpandedBirthdays,
+        onToggle,
+}: BirthdaysProps) {
+    return (
+        <Card className={birthdaysCardClass}>
+            <div className="card-header border-bottom py-3 px-4">
+                <div className="d-flex align-items-center justify-content-between">
+                    <div className="d-flex align-items-center gap-2">
+                        <div className="d-flex align-items-center justify-content-center rounded bg-danger shadow-sm dashboardIcon36">
+                            <i className="pli-calendar text-white fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 className="mb-0 fw-bold">Birthdays</h5>
+                            <small className="text-muted">Celebrate today</small>
+                        </div>
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                        <span className="badge text-bg-danger bg-opacity-10 text-danger px-3 py-2 dashboardBadgeFont">Today ({birthdays.length})</span>
+                        <button 
+                            className="btn btn-sm btn-icon btn-hover rounded-circle p-0 dashboardToggleBtn"
+                            type="button"
+                            onClick={onToggle}
+                            aria-label="Toggle"
+                        >
+                            <i 
+                                className={`pli-arrow-down dashboardToggleIcon ${isExpandedBirthdays ? 'dashboardToggleIconExpanded' : ''}`}
+                            ></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {isExpandedBirthdays && (
+                <div className="card-body p-0">
+                    <div className={`overflow-auto dashboardListScroll ${upcomingBirthdays.length === 0 ? 'dashboardBlank' : ''}`}>
+                        {birthdays.length === 0 ? (
+                            <div className="text-center py-5">
+                                <div className="mb-3 mx-auto d-flex align-items-center justify-content-center bg-body-secondary rounded-circle dashboardEmptyStateCircle">
+                                    <i className="pli-calendar fs-1 text-muted opacity-25"></i>
+                                </div>
+                                <p className="text-muted small mb-0">No birthdays today</p>
+                            </div>
+                        ) : (
+                            <div>
+                                {birthdays.map((person: any) => (
+                                    <div 
+                                        key={person.id} 
+                                        className="px-4 py-3 border-top list-group-item list-group-item-action cursor-pointer"
+                                    >
+                                        <div className="d-flex align-items-center gap-3">
+                                            <div className="position-relative">
+                                                <Image
+                                                    src={person.profile_picture || `${ASSET_BASE}${person.gender?.toLowerCase() === 'female' ? 'no-user-female.png' : 'no-user-male.png'}`}
+                                                    alt={person.name}
+                                                    width={50}
+                                                    height={50}
+                                                    className="rounded-circle img-thumbnail dashboardAvatarLg"
+                                                />
+                                                <span className="position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center bg-danger border border-light rounded-circle dashboardBirthdayEmoji">
+                                                    🎂
+                                                </span>
+                                            </div>
+                                            <div className="flex-grow-1 min-w-0">
+                                                <h6 className="mb-1 fw-bold fs-6">
+                                                    {person.name}
+                                                </h6>
+                                                <div className="d-flex align-items-center gap-2 flex-wrap">
+                                                    <span className="badge text-bg-danger bg-opacity-10 text-danger dashboardBadgeFont">
+                                                        🎉 Happy Birthday!
+                                                    </span>
+                                                    
+                                                </div>
+                                                <small className="text-muted">
+                                                    {person.department}
+                                                </small>
+                                            </div>
+                                            <div>
+                                                <i className="pli-arrow-right text-muted opacity-50"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                                
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* Upcoming Birthdays Section */}
+            {isExpandedBirthdays && upcomingBirthdays.length > 0 && (
+                <>
+                    <div className="px-4 py-3 border-top">
+                        <h6 className="mb-3">Upcoming Birthdays</h6>
+                        <div className="d-flex gap-3 overflow-auto pb-2 dashboardUpcomingRow">
+                            {upcomingBirthdays.map((person: any, idx: number) => (
+                                <div 
+                                    key={person.emp_number || idx}
+                                    className="text-center dashboardUpcomingItem"
+                                >
+                                    <div className="mb-2">
+                                        <Image
+                                            src={person.profile_picture || `${ASSET_BASE}${person.gender?.toLowerCase() === 'female' ? 'no-user-female.png' : 'no-user-male.png'}`}
+                                            alt={person.full_name || "Employee"}
+                                            width={50}
+                                            height={50}
+                                            className="rounded-circle img-thumbnail dashboardAvatarSm"
+                                        />
+                                    </div>
+                                    <h6 className="fs-7 dashboardNameTiny">
+                                        {person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
+                                    </h6>
+                                    <small className="text-muted d-block dashboardTextTiny">
+                                        {person.formatted_birthday}
+                                    </small>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </>
+            )}
+        </Card>
+    );
+}
+
+export default memo(Birthdays);

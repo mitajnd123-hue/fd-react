@@ -1,0 +1,105 @@
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema, LoginFormData } from '@/themes/nifty/utils/validation';
+import { login } from '@/services/authService';
+import { setAuthTokens, syncAuthCookies } from '@/utils/auth';
+import { useRouter } from '@/i18n/navigation';
+import { useUserStore } from '@/stores/useUserStore';
+import { parseValidationErrors } from '@/utils/apiResponseHelpers';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import type { User } from '@/types/auth.types';
+
+
+/**
+ * Custom hook to encapsulate all login form logic
+ */
+export function useLoginForm() {
+  const t = useTranslations();
+  const router = useRouter();
+  const { setUser } = useUserStore();
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  const onSubmit = async (data: LoginFormData) => {
+    setLoginError(null);
+    setIsLoading(true);
+    
+    const isSuccess = await handleLogin({
+      ...data,
+      setError: setLoginError,
+      setUser,
+      router,
+    });
+
+    if (!isSuccess) {
+      setIsLoading(false);
+    }
+  };
+
+  return {
+    register,
+    handleSubmit: handleSubmit(onSubmit),
+    errors,
+    loginError,
+    isLoading,
+    t,
+  };
+}
+
+/**
+ * Handles the full login process
+ */
+export async function handleLogin({
+  username,
+  password,
+  setError,
+  setUser,
+  router,
+}: {
+  username: string;
+  password: string;
+  setError: (msg: string) => void;
+  setUser: (user: User | null) => void;
+  router: { push: (href: string) => void | Promise<void> };
+}): Promise<boolean> {
+  try {
+    const response = await login({ username, password });
+
+    if (response.success) {
+      // Store JWT tokens
+      setAuthTokens(response.data.accessToken, response.data.refreshToken);
+
+      // ✅ Decrypt API encrypted user BEFORE storing in Zustand
+      const decryptedUser = response.data.user
+        ? decryptIfEnabled<User>(response.data.user)
+        : null;
+        // console.log("Decrypted user in login handler:", decryptedUser);
+      setUser(decryptedUser);
+
+      // Sync cookies for legacy backend
+      syncAuthCookies();
+
+      // Redirect to home/dashboard
+      await router.push('/');
+      return true;
+    } else {
+      const errorMessage =
+        parseValidationErrors(response.errors) || response.message || 'Login failed';
+      setError(errorMessage);
+      return false;
+    }
+  } catch (err: unknown) {
+    setError(err instanceof Error ? err.message : 'An unexpected error occurred');
+    return false;
+  }
+}

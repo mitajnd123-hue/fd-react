@@ -1,0 +1,161 @@
+"use client";
+
+import Card from "../../ui-element/Card";
+import Image from "next/image";
+import { resolveProfileImage } from "@/hooks/useDashboard";
+import { memo } from "react";
+import type { MouseEvent } from "react";
+
+export interface AnniversaryData {
+  id: number;
+  name: string;
+  yearsCompleted: number;
+  position: string;
+  avatar: string;
+  profile_picture?: string;
+}
+
+export interface UpcomingAnniversaryData {
+  emp_firstname?: string;
+  emp_lastname?: string;
+  full_name?: string;
+  profile_picture?: string;
+  formatted_anniversary?: string;
+  total_years_of_experience?: string;
+}
+interface WorkAnniversariesProps {
+    anniversaries: AnniversaryData[];
+    upcomingAnniversaries: UpcomingAnniversaryData[];
+    anniversariesCardClass: string;
+    isExpandedAnniversaries: boolean;
+    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
+}
+
+function WorkAnniversaries({
+        anniversaries,
+        upcomingAnniversaries,
+        anniversariesCardClass,
+        isExpandedAnniversaries,
+        onToggle,
+}: WorkAnniversariesProps) {
+    return (
+        <Card className={anniversariesCardClass}>
+            <div className="card-header border-bottom py-3 px-4">
+                <div className="d-flex align-items-center justify-content-between">
+                    <div className="d-flex align-items-center gap-2">
+                        <div className="d-flex align-items-center justify-content-center rounded bg-success shadow-sm dashboardIcon36">
+                            <i className="pli-star text-white fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 className="mb-0 fw-bold">Work Anniversaries</h5>
+                            <small className="text-muted">Milestones achieved</small>
+                        </div>
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                        <span className="badge text-bg-success bg-opacity-10 text-success px-3 py-2 dashboardBadgeFont">Today ({anniversaries.length})</span>
+                        <button 
+                            className="btn btn-sm btn-icon btn-hover rounded-circle p-0 dashboardToggleBtn" 
+                            type="button"
+                            onClick={onToggle}
+                            aria-label="Toggle"
+                        >
+                            <i 
+                                className={`pli-arrow-down dashboardToggleIcon ${isExpandedAnniversaries ? 'dashboardToggleIconExpanded' : ''}`}
+                            ></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {isExpandedAnniversaries && (
+                <div className="card-body p-0">
+                    <div className={`overflow-auto dashboardListScroll ${upcomingAnniversaries.length === 0 ? 'dashboardBlank' : ''}`}>
+                        {anniversaries.length === 0 ? (
+                            <div className="text-center py-5">
+                                <div className="mb-3 mx-auto d-flex align-items-center justify-content-center bg-body-secondary rounded-circle dashboardEmptyStateCircle">
+                                    <i className="pli-star fs-1 text-muted opacity-25"></i>
+                                </div>
+                                <p className="text-muted small mb-0">No anniversaries today</p>
+                            </div>
+                        ) : (
+                            <div>
+                                {anniversaries.map((person: any) => (
+                                    <div 
+                                        key={person.id} 
+                                        className="px-4 py-3 border-top list-group-item list-group-item-action cursor-pointer"
+                                    >
+                                        <div className="d-flex align-items-center gap-3">
+                                            <div className="position-relative">
+                                                <Image
+                                                    src={resolveProfileImage(person.profile_picture) || person.avatar || "https://via.placeholder.com/50/AA96DA/FFFFFF?text=U"}
+                                                    alt={person.name}
+                                                    width={50}
+                                                    height={50}
+                                                    className="rounded-circle img-thumbnail dashboardAvatarLg"
+                                                />
+                                                {/* <span className="position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center bg-warning text-dark fw-bold border border-light rounded-circle shadow-sm" style={{ width: '24px', height: '24px', fontSize: '10px' }}>
+                                                    {person.yearsCompleted}
+                                                </span> */}
+                                            </div>
+                                            <div className="flex-grow-1 min-w-0">
+                                                <h6 className="mb-1 fw-bold fs-6">
+                                                    {person.name}
+                                                </h6>
+                                                <div className="d-flex align-items-center gap-2 flex-wrap">
+                                                    <span className="badge text-bg-success bg-opacity-10 text-success dashboardBadgeFont">
+                                                        🎉 {person.yearsCompleted} {person.yearsCompleted === 1 ? 'year' : 'years'} completed
+                                                    </span>
+                                                </div>
+                                                <small className="text-muted d-block mt-1">
+                                                    {person.position}
+                                                </small>
+                                            </div>
+                                            <div>
+                                                <i className="pli-arrow-right text-muted opacity-50"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* Upcoming Anniversaries Section */}
+            {isExpandedAnniversaries && upcomingAnniversaries.length > 0 && (
+                <>
+                    <div className="px-4 py-3 border-top">
+                        <h6 className="mb-3">Upcoming Anniversaries</h6>
+                        <div className="d-flex gap-3 overflow-auto pb-2 dashboardUpcomingRow">
+                            {upcomingAnniversaries.map((person: any, idx: number) => (
+                                <div 
+                                    key={idx}
+                                    className="text-center dashboardUpcomingItem"
+                                >
+                                    <div className="mb-2">
+                                        <Image
+                                            src={resolveProfileImage(person.profile_picture)}
+                                            alt={person.full_name || "Employee"}
+                                            width={50}
+                                            height={50}
+                                            className="rounded-circle img-thumbnail dashboardAvatarSm"
+                                        />
+                                    </div>
+                                    <h6 className="fs-7 dashboardNameTiny">
+                                        {person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
+                                    </h6>
+                                    <small className="text-muted d-block dashboardTextTiny">
+                                        {person.formatted_anniversary}
+                                    </small>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </>
+            )}
+        </Card>
+    );
+}
+
+export default memo(WorkAnniversaries);
