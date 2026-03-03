@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification System Integration Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .section h4 {
+            color: #555;
+            font-size: 1.1em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .warning-box {
+            background: #fff8e1;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .code-block .comment {
+            color: #75715e;
+        }
+        
+        .code-block .string {
+            color: #e6db74;
+        }
+        
+        .code-block .keyword {
+            color: #f92672;
+        }
+        
+        .code-block .function {
+            color: #66d9ef;
+        }
+        
+        .code-block .property {
+            color: #a6e22e;
+        }
+        
+        .step {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 15px;
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .step-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        
+        .badge-success {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .badge-warning {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .badge-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .badge-info {
+            background: #2196F3;
+            color: white;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 10px;
+        }
+        
+        li {
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            background: #f5f7fa;
+            padding: 30px 40px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .api-endpoint {
+            background: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 10px 0;
+            border-left: 3px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 Notification System Integration Guide</h1>
+            <p>Complete Guide for Using Dynamic API-Based Notifications in PMS System</p>
+        </div>
+        
+        <div class="content">
+            <!-- Overview Section -->
+            <div class="section">
+                <h2>📋 Overview</h2>
+                <p>This notification system provides a seamless way to display dynamic messages from API responses using the Awesome Notifications library. The system automatically handles notification display based on API success/failure states.</p>
+                
+                <div class="info-box">
+                    <strong>Key Features:</strong>
+                    <ul>
+                        <li>✅ Dynamic messages from API responses</li>
+                        <li>✅ Automatic display on HTTP client responses</li>
+                        <li>✅ Four notification types: Success, Warning, Danger, Info</li>
+                        <li>✅ Customizable positioning</li>
+                        <li>✅ Auto-dismiss with close button support</li>
+                        <li>✅ 60-second default duration</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Notification Types -->
+            <div class="section">
+                <h2>🎨 Notification Types</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Badge</th>
+                            <th>Use Case</th>
+                            <th>Example Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>success</strong></td>
+                            <td><span class="badge badge-success">SUCCESS</span></td>
+                            <td>Operation completed successfully</td>
+                            <td>"Profile updated successfully"</td>
+                        </tr>
+                        <tr>
+                            <td><strong>warning</strong></td>
+                            <td><span class="badge badge-warning">WARNING</span></td>
+                            <td>Action requires attention</td>
+                            <td>"Your session will expire soon"</td>
+                        </tr>
+                        <tr>
+                            <td><strong>danger</strong></td>
+                            <td><span class="badge badge-danger">DANGER</span></td>
+                            <td>Error or critical issue</td>
+                            <td>"Failed to save data"</td>
+                        </tr>
+                        <tr>
+                            <td><strong>info</strong></td>
+                            <td><span class="badge badge-info">INFO</span></td>
+                            <td>General information</td>
+                            <td>"New features available"</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Backend Integration -->
+            <div class="section">
+                <h2>🔧 Backend API Integration (PHP)</h2>
+                
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <span class="step-title">API Response Format</span>
+                    </div>
+                    <p>Your PHP API must return responses in the following JSON format:</p>
+                    
+                    <h4>Success Response:</h4>
+                    <div class="code-block">
+<span class="keyword">return</span> [
+    <span class="string">'success'</span> => <span class="keyword">true</span>,
+    <span class="string">'message'</span> => <span class="string">'Operation completed successfully'</span>,
+    <span class="string">'data'</span> => [
+        <span class="comment">// Your data here</span>
+        <span class="string">'id'</span> => <span class="string">123</span>,
+        <span class="string">'name'</span> => <span class="string">'John Doe'</span>
+    ],
+    <span class="string">'statusCode'</span> => <span class="string">200</span>
+];
+                    </div>
+
+                    <h4>Error Response:</h4>
+                    <div class="code-block">
+<span class="keyword">return</span> [
+    <span class="string">'success'</span> => <span class="keyword">false</span>,
+    <span class="string">'message'</span> => <span class="string">'Validation failed: Email is required'</span>,
+    <span class="string">'data'</span> => <span class="keyword">null</span>,
+    <span class="string">'statusCode'</span> => <span class="string">400</span>
+];
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <span class="step-title">PHP Controller Example</span>
+                    </div>
+                    <p>Example implementation in your PHP controllers:</p>
+                    
+                    <div class="code-block">
+<span class="keyword">class</span> <span class="function">PreferencesController</span> <span class="keyword">extends</span> <span class="function">BaseApiController</span>
+{
+    <span class="keyword">public function</span> <span class="function">actionUpdate</span>()
+    {
+        <span class="comment">// Validate request</span>
+        $request = Yii::$app->request;
+        $data = $request->post();
+
+        <span class="keyword">if</span> (empty($data[<span class="string">'theme'</span>])) {
+            <span class="keyword">return</span> $this-><span class="function">sendResponse</span>([
+                <span class="string">'success'</span> => <span class="keyword">false</span>,
+                <span class="string">'message'</span> => <span class="string">'Theme is required'</span>,
+                <span class="string">'statusCode'</span> => <span class="string">400</span>
+            ]);
+        }
+
+        <span class="comment">// Process update</span>
+        $preferences = UserPreferences::<span class="function">findOne</span>([<span class="string">'user_id'</span> => Yii::$app->user->id]);
+        $preferences->theme = $data[<span class="string">'theme'</span>];
+
+        <span class="keyword">if</span> ($preferences-><span class="function">save</span>()) {
+            <span class="keyword">return</span> $this-><span class="function">sendResponse</span>([
+                <span class="string">'success'</span> => <span class="keyword">true</span>,
+                <span class="string">'message'</span> => <span class="string">'Preferences updated successfully'</span>,
+                <span class="string">'data'</span> => $preferences,
+                <span class="string">'statusCode'</span> => <span class="string">200</span>
+            ]);
+        }
+
+        <span class="keyword">return</span> $this-><span class="function">sendResponse</span>([
+            <span class="string">'success'</span> => <span class="keyword">false</span>,
+            <span class="string">'message'</span> => <span class="string">'Failed to save preferences'</span>,
+            <span class="string">'statusCode'</span> => <span class="string">500</span>
+        ]);
+    }
+}
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Important:</strong> Always include the <code>message</code> field in your API response. This message will be displayed in the notification. Make messages user-friendly and descriptive.
+                </div>
+            </div>
+
+            <!-- Frontend Integration -->
+            <div class="section">
+                <h2>💻 Frontend Integration (Next.js/React)</h2>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <span class="step-title">Import the Notification Function</span>
+                    </div>
+                    <p>Import the notification function in your React component or service file:</p>
+                    <div class="code-block">
+<span class="keyword">import</span> { notification_alert } <span class="keyword">from</span> <span class="string">'@/utils/notifications'</span>;
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <span class="step-title">Basic Usage</span>
+                    </div>
+                    
+                    <h4>Method 1: Automatic (Recommended)</h4>
+                    <p>When using the HTTP client (<code>httpClient.ts</code>), notifications are displayed automatically based on API responses:</p>
+                    <div class="code-block">
+<span class="keyword">import</span> request <span class="keyword">from</span> <span class="string">'@/utils/httpClient'</span>;
+
+<span class="comment">// The httpClient automatically displays notifications</span>
+<span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">request</span>({
+    url: <span class="string">'/api/preferences'</span>,
+    method: <span class="string">'PUT'</span>,
+    data: { theme: <span class="string">'dark'</span> }
+});
+
+<span class="comment">// ✅ Success message from API will be shown automatically</span>
+<span class="comment">// ❌ Error message from API will be shown automatically</span>
+                    </div>
+
+                    <h4>Method 2: Manual Call</h4>
+                    <p>For custom scenarios, call the notification function manually:</p>
+                    <div class="code-block">
+<span class="keyword">import</span> { notification_alert } <span class="keyword">from</span> <span class="string">'@/utils/notifications'</span>;
+
+<span class="comment">// Display success notification</span>
+<span class="function">notification_alert</span>(<span class="string">'success'</span>, <span class="string">'Profile updated successfully'</span>);
+
+<span class="comment">// Display error notification</span>
+<span class="function">notification_alert</span>(<span class="string">'danger'</span>, <span class="string">'Failed to save data'</span>);
+
+<span class="comment">// Display warning notification</span>
+<span class="function">notification_alert</span>(<span class="string">'warning'</span>, <span class="string">'Session will expire soon'</span>);
+
+<span class="comment">// Display info notification</span>
+<span class="function">notification_alert</span>(<span class="string">'info'</span>, <span class="string">'New features available'</span>);
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">3</span>
+                        <span class="step-title">React Query Integration</span>
+                    </div>
+                    <p>Using with React Query mutations (recommended pattern):</p>
+                    <div class="code-block">
+<span class="keyword">import</span> { useMutation, useQueryClient } <span class="keyword">from</span> <span class="string">'@tanstack/react-query'</span>;
+<span class="keyword">import</span> { notification_alert } <span class="keyword">from</span> <span class="string">'@/utils/notifications'</span>;
+<span class="keyword">import</span> request <span class="keyword">from</span> <span class="string">'@/utils/httpClient'</span>;
+
+<span class="keyword">export function</span> <span class="function">useUpdatePreferences</span>() {
+    <span class="keyword">const</span> queryClient = <span class="function">useQueryClient</span>();
+
+    <span class="keyword">return</span> <span class="function">useMutation</span>({
+        mutationFn: <span class="keyword">async</span> (data) => {
+            <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">request</span>({
+                url: <span class="string">'/api/preferences'</span>,
+                method: <span class="string">'PUT'</span>,
+                data
+            });
+            <span class="keyword">return</span> response?.data;
+        },
+        <span class="property">onSuccess</span>: (data, variables, context) => {
+            <span class="comment">// API message displayed automatically by httpClient</span>
+            queryClient.<span class="function">invalidateQueries</span>({ queryKey: [<span class="string">'preferences'</span>] });
+        },
+        <span class="property">onError</span>: (error: any) => {
+            <span class="comment">// Error message displayed automatically by httpClient</span>
+            <span class="comment">// Or display custom fallback message:</span>
+            <span class="keyword">if</span> (!error.response) {
+                <span class="function">notification_alert</span>(<span class="string">'danger'</span>, <span class="string">'Network error. Please try again.'</span>);
+            }
+        }
+    });
+}
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">4</span>
+                        <span class="step-title">Component Usage Example</span>
+                    </div>
+                    <div class="code-block">
+<span class="keyword">import</span> { useUpdatePreferences } <span class="keyword">from</span> <span class="string">'@/hooks/usePreferences'</span>;
+
+<span class="keyword">export default function</span> <span class="function">SettingsComponent</span>() {
+    <span class="keyword">const</span> updateMutation = <span class="function">useUpdatePreferences</span>();
+
+    <span class="keyword">const</span> <span class="function">handleSave</span> = <span class="keyword">async</span> () => {
+        updateMutation.<span class="function">mutate</span>({ theme: <span class="string">'dark'</span> });
+        <span class="comment">// Notification will be shown automatically!</span>
+    };
+
+    <span class="keyword">return</span> (
+        <span class="property">&lt;button</span> <span class="property">onClick</span>={handleSave}<span class="property">&gt;</span>
+            Save Settings
+        <span class="property">&lt;/button&gt;</span>
+    );
+}
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Reference -->
+            <div class="section">
+                <h2>📚 API Reference</h2>
+                
+                <h3>notification_alert()</h3>
+                <p>Display a toast notification with a message.</p>
+                
+                <h4>Parameters:</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Type</th>
+                            <th>Required</th>
+                            <th>Default</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>alert_style</code></td>
+                            <td>string</td>
+                            <td>No</td>
+                            <td>'success'</td>
+                            <td>Notification type: 'success', 'warning', 'danger', 'info'</td>
+                        </tr>
+                        <tr>
+                            <td><code>msg</code></td>
+                            <td>string</td>
+                            <td>Yes</td>
+                            <td>''</td>
+                            <td>The message to display</td>
+                        </tr>
+                        <tr>
+                            <td><code>title</code></td>
+                            <td>string</td>
+                            <td>No</td>
+                            <td>''</td>
+                            <td>Optional title (leave empty for most cases)</td>
+                        </tr>
+                        <tr>
+                            <td><code>position</code></td>
+                            <td>string</td>
+                            <td>No</td>
+                            <td>'top-right'</td>
+                            <td>Position: 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'top-center', 'bottom-center'</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Examples:</h4>
+                <div class="code-block">
+<span class="comment">// Simple usage (most common)</span>
+<span class="function">notification_alert</span>(<span class="string">'success'</span>, <span class="string">'Data saved successfully'</span>);
+
+<span class="comment">// With custom position</span>
+<span class="function">notification_alert</span>(<span class="string">'warning'</span>, <span class="string">'Please review changes'</span>, <span class="string">''</span>, <span class="string">'bottom-right'</span>);
+
+<span class="comment">// Using API response message</span>
+<span class="function">notification_alert</span>(<span class="string">'danger'</span>, response.message);
+                </div>
+            </div>
+
+            <!-- Step by Step Implementation -->
+            <div class="section">
+                <h2>🚀 Step-by-Step Implementation Guide</h2>
+
+                <div class="success-box">
+                    <strong>Complete Flow: Adding Notifications to a New Feature</strong>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <span class="step-title">Setup Your PHP API Endpoint</span>
+                    </div>
+                    <p><strong>File Location:</strong> <code>api/modules/v1/controllers/YourController.php</code></p>
+                    <div class="code-block">
+<span class="keyword">public function</span> <span class="function">actionCreate</span>()
+{
+    $request = Yii::$app->request;
+    $data = $request->post();
+
+    <span class="comment">// Validate input</span>
+    <span class="keyword">if</span> (empty($data[<span class="string">'name'</span>])) {
+        <span class="keyword">return</span> [
+            <span class="string">'success'</span> => <span class="keyword">false</span>,
+            <span class="string">'message'</span> => <span class="string">'Name is required'</span>, <span class="comment">// ← This message will be shown</span>
+            <span class="string">'statusCode'</span> => <span class="string">400</span>
+        ];
+    }
+
+    <span class="comment">// Create record</span>
+    $model = <span class="keyword">new</span> YourModel();
+    $model->attributes = $data;
+
+    <span class="keyword">if</span> ($model-><span class="function">save</span>()) {
+        <span class="keyword">return</span> [
+            <span class="string">'success'</span> => <span class="keyword">true</span>,
+            <span class="string">'message'</span> => <span class="string">'Record created successfully'</span>, <span class="comment">// ← This message will be shown</span>
+            <span class="string">'data'</span> => $model,
+            <span class="string">'statusCode'</span> => <span class="string">201</span>
+        ];
+    }
+
+    <span class="keyword">return</span> [
+        <span class="string">'success'</span> => <span class="keyword">false</span>,
+        <span class="string">'message'</span> => <span class="string">'Failed to create record'</span>, <span class="comment">// ← This message will be shown</span>
+        <span class="string">'statusCode'</span> => <span class="string">500</span>
+    ];
+}
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <span class="step-title">Create Next.js API Route (Proxy)</span>
+                    </div>
+                    <p><strong>File Location:</strong> <code>frontend/app/api/your-endpoint/route.ts</code></p>
+                    <div class="code-block">
+<span class="keyword">import</span> { NextRequest, NextResponse } <span class="keyword">from</span> <span class="string">'next/server'</span>;
+
+<span class="keyword">const</span> API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+<span class="keyword">export async function</span> <span class="function">POST</span>(request: NextRequest) {
+    <span class="keyword">try</span> {
+        <span class="keyword">const</span> body = <span class="keyword">await</span> request.<span class="function">json</span>();
+        
+        <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(`${API_BASE_URL}/v1/your-endpoint`, {
+            method: <span class="string">'POST'</span>,
+            headers: {
+                <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,
+            },
+            body: JSON.<span class="function">stringify</span>(body),
+        });
+
+        <span class="keyword">const</span> data = <span class="keyword">await</span> response.<span class="function">json</span>();
+        <span class="keyword">return</span> NextResponse.<span class="function">json</span>(data);
+        
+    } <span class="keyword">catch</span> (error) {
+        <span class="keyword">return</span> NextResponse.<span class="function">json</span>(
+            { 
+                success: <span class="keyword">false</span>, 
+                message: <span class="string">'Server error occurred'</span> <span class="comment">// ← Fallback message</span>
+            },
+            { status: <span class="string">500</span> }
+        );
+    }
+}
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">3</span>
+                        <span class="step-title">Create React Query Hook</span>
+                    </div>
+                    <p><strong>File Location:</strong> <code>frontend/hooks/useYourFeature.ts</code></p>
+                    <div class="code-block">
+<span class="keyword">import</span> { useMutation, useQueryClient } <span class="keyword">from</span> <span class="string">'@tanstack/react-query'</span>;
+<span class="keyword">import</span> request <span class="keyword">from</span> <span class="string">'@/utils/httpClient'</span>;
+
+<span class="keyword">export function</span> <span class="function">useCreateRecord</span>() {
+    <span class="keyword">const</span> queryClient = <span class="function">useQueryClient</span>();
+
+    <span class="keyword">return</span> <span class="function">useMutation</span>({
+        mutationFn: <span class="keyword">async</span> (data: any) => {
+            <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">request</span>({
+                url: <span class="string">'/api/your-endpoint'</span>,
+                method: <span class="string">'POST'</span>,
+                data
+            });
+            <span class="keyword">return</span> response?.data;
+        },
+        <span class="property">onSuccess</span>: () => {
+            <span class="comment">// ✅ Success notification shown automatically by httpClient</span>
+            queryClient.<span class="function">invalidateQueries</span>({ queryKey: [<span class="string">'your-records'</span>] });
+        },
+        <span class="property">onError</span>: () => {
+            <span class="comment">// ❌ Error notification shown automatically by httpClient</span>
+        }
+    });
+}
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-header">
+                        <span class="step-number">4</span>
+                        <span class="step-title">Use in Your Component</span>
+                    </div>
+                    <p><strong>File Location:</strong> <code>frontend/app/components/YourComponent.tsx</code></p>
+                    <div class="code-block">
+<span class="string">'use client'</span>;
+
+<span class="keyword">import</span> { useState } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> { useCreateRecord } <span class="keyword">from</span> <span class="string">'@/hooks/useYourFeature'</span>;
+
+<span class="keyword">export default function</span> <span class="function">YourComponent</span>() {
+    <span class="keyword">const</span> [name, setName] = <span class="function">useState</span>(<span class="string">''</span>);
+    <span class="keyword">const</span> createMutation = <span class="function">useCreateRecord</span>();
+
+    <span class="keyword">const</span> <span class="function">handleSubmit</span> = <span class="keyword">async</span> (e: React.FormEvent) => {
+        e.<span class="function">preventDefault</span>();
+        
+        <span class="comment">// Just call mutate - notifications handled automatically!</span>
+        createMutation.<span class="function">mutate</span>({ name });
+    };
+
+    <span class="keyword">return</span> (
+        <span class="property">&lt;form</span> <span class="property">onSubmit</span>={handleSubmit}<span class="property">&gt;</span>
+            <span class="property">&lt;input</span>
+                <span class="property">value</span>={name}
+                <span class="property">onChange</span>={(e) => <span class="function">setName</span>(e.target.value)}
+                <span class="property">placeholder</span>=<span class="string">"Enter name"</span>
+            <span class="property">/&gt;</span>
+            <span class="property">&lt;button</span> <span class="property">type</span>=<span class="string">"submit"</span><span class="property">&gt;</span>
+                Create
+            <span class="property">&lt;/button&gt;</span>
+        <span class="property">&lt;/form&gt;</span>
+    );
+}
+                    </div>
+                </div>
+
+                <div class="success-box">
+                    <strong>✅ That's it! Notifications will automatically appear based on your API responses.</strong>
+                </div>
+            </div>
+
+            <!-- Best Practices -->
+            <div class="section">
+                <h2>✨ Best Practices</h2>
+                
+                <div class="step">
+                    <h3>Backend (PHP)</h3>
+                    <ol>
+                        <li><strong>Always include a message:</strong> Every API response should have a descriptive message</li>
+                        <li><strong>Use user-friendly language:</strong> "Profile updated successfully" not "Update OK"</li>
+                        <li><strong>Be specific with errors:</strong> "Email is already taken" not "Error occurred"</li>
+                        <li><strong>Consistent format:</strong> Always return success, message, data, statusCode</li>
+                        <li><strong>HTTP status codes:</strong> Use proper codes (200, 201, 400, 401, 404, 500)</li>
+                    </ol>
+                </div>
+
+                <div class="step">
+                    <h3>Frontend (Next.js)</h3>
+                    <ol>
+                        <li><strong>Let httpClient handle it:</strong> Use the automatic notification feature in httpClient</li>
+                        <li><strong>Don't duplicate notifications:</strong> Avoid calling notification_alert if httpClient already does</li>
+                        <li><strong>Use React Query:</strong> Integrate with onSuccess/onError callbacks</li>
+                        <li><strong>Handle network errors:</strong> Add fallback messages for when API is unreachable</li>
+                        <li><strong>Test notifications:</strong> Verify messages display correctly in all scenarios</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Common Patterns -->
+            <div class="section">
+                <h2>🔄 Common Patterns</h2>
+
+                <h3>Pattern 1: CRUD Operations</h3>
+                <div class="code-block">
+<span class="comment">// PHP: Create</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">true</span>, <span class="string">'message'</span> => <span class="string">'Record created successfully'</span>];
+
+<span class="comment">// PHP: Update</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">true</span>, <span class="string">'message'</span> => <span class="string">'Record updated successfully'</span>];
+
+<span class="comment">// PHP: Delete</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">true</span>, <span class="string">'message'</span> => <span class="string">'Record deleted successfully'</span>];
+                </div>
+
+                <h3>Pattern 2: Validation Errors</h3>
+                <div class="code-block">
+<span class="comment">// PHP: Single field error</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">false</span>, <span class="string">'message'</span> => <span class="string">'Email is required'</span>];
+
+<span class="comment">// PHP: Multiple field errors</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">false</span>, <span class="string">'message'</span> => <span class="string">'Validation failed: Email and password are required'</span>];
+                </div>
+
+                <h3>Pattern 3: Authentication</h3>
+                <div class="code-block">
+<span class="comment">// PHP: Login success</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">true</span>, <span class="string">'message'</span> => <span class="string">'Login successful'</span>];
+
+<span class="comment">// PHP: Login failed</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">false</span>, <span class="string">'message'</span> => <span class="string">'Invalid credentials'</span>];
+
+<span class="comment">// PHP: Unauthorized</span>
+<span class="keyword">return</span> [<span class="string">'success'</span> => <span class="keyword">false</span>, <span class="string">'message'</span> => <span class="string">'You do not have permission to perform this action'</span>];
+                </div>
+            </div>
+
+            <!-- Troubleshooting -->
+            <div class="section">
+                <h2>🔍 Troubleshooting</h2>
+
+                <h3>Notification not showing?</h3>
+                <div class="warning-box">
+                    <strong>Check these items:</strong>
+                    <ol>
+                        <li>Verify API response includes <code>message</code> field</li>
+                        <li>Check browser console for JavaScript errors</li>
+                        <li>Ensure AWN library is loaded (check <code>window.AWN</code>)</li>
+                        <li>Verify you're using the httpClient for API calls</li>
+                        <li>Check if notification is being hidden by CSS (z-index)</li>
+                    </ol>
+                </div>
+
+                <h3>Wrong notification type displaying?</h3>
+                <div class="warning-box">
+                    <strong>Solution:</strong>
+                    <ul>
+                        <li>Verify API returns correct <code>success</code> boolean value</li>
+                        <li>Check HTTP status codes (2xx = success, 4xx = error, 5xx = error)</li>
+                        <li>Ensure httpClient error handling is working</li>
+                    </ul>
+                </div>
+
+                <h3>Message is undefined or null?</h3>
+                <div class="warning-box">
+                    <strong>Solution:</strong>
+                    <ul>
+                        <li>Always return <code>message</code> from PHP API</li>
+                        <li>Check API response structure matches documentation</li>
+                        <li>Add fallback messages in frontend: <code>data?.message || 'An error occurred'</code></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Quick Reference -->
+            <div class="section">
+                <h2>⚡ Quick Reference</h2>
+                
+                <div class="step">
+                    <h3>PHP API Response (Copy & Paste Template)</h3>
+                    <div class="code-block">
+<span class="comment">// Success Response Template</span>
+<span class="keyword">return</span> [
+    <span class="string">'success'</span> => <span class="keyword">true</span>,
+    <span class="string">'message'</span> => <span class="string">'YOUR_SUCCESS_MESSAGE_HERE'</span>,
+    <span class="string">'data'</span> => $yourData,
+    <span class="string">'statusCode'</span> => <span class="string">200</span>
+];
+
+<span class="comment">// Error Response Template</span>
+<span class="keyword">return</span> [
+    <span class="string">'success'</span> => <span class="keyword">false</span>,
+    <span class="string">'message'</span> => <span class="string">'YOUR_ERROR_MESSAGE_HERE'</span>,
+    <span class="string">'data'</span> => <span class="keyword">null</span>,
+    <span class="string">'statusCode'</span> => <span class="string">400</span>
+];
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>Frontend Manual Call (Copy & Paste Template)</h3>
+                    <div class="code-block">
+<span class="keyword">import</span> { notification_alert } <span class="keyword">from</span> <span class="string">'@/utils/notifications'</span>;
+
+<span class="comment">// Simple call</span>
+<span class="function">notification_alert</span>(<span class="string">'success'</span>, <span class="string">'Operation completed'</span>);
+<span class="function">notification_alert</span>(<span class="string">'danger'</span>, <span class="string">'Operation failed'</span>);
+<span class="function">notification_alert</span>(<span class="string">'warning'</span>, <span class="string">'Please check your input'</span>);
+<span class="function">notification_alert</span>(<span class="string">'info'</span>, <span class="string">'Information message'</span>);
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files -->
+            <div class="section">
+                <h2>📁 Important Files</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>File Path</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>frontend/utils/notifications.ts</code></td>
+                            <td>Core notification system functions</td>
+                        </tr>
+                        <tr>
+                            <td><code>frontend/utils/httpClient.ts</code></td>
+                            <td>HTTP client with automatic notification integration</td>
+                        </tr>
+                        <tr>
+                            <td><code>frontend/hooks/usePreferences.ts</code></td>
+                            <td>Example React Query hooks implementation</td>
+                        </tr>
+                        <tr>
+                            <td><code>api/modules/v1/controllers/PreferencesController.php</code></td>
+                            <td>Example PHP controller implementation</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>PMS Notification System</strong> | Version 1.0 | Last Updated: February 2026</p>
+            <p>For questions or issues, contact the development team</p>
+        </div>
+    </div>
+</body>
+</html>

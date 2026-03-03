@@ -1,0 +1,43 @@
+import * as z from 'zod';
+
+// Reusable basic schemas
+export const emailSchema = z.string().email('Invalid email address').min(1, 'Email is required');
+export const passwordSchema = z.string().min(8, 'Password must be at least 8 characters');
+export const requiredSchema = (fieldName: string) => z.string().min(1, `${fieldName} is required`);
+
+// Login Form Schema
+export const loginSchema = z.object({
+    username: z.string().min(1, 'Username is required'),
+    password: z.string().min(1, 'Password is required'), // Login might not require 8 chars if it's a simple check
+});
+
+export type LoginFormData = z.infer<typeof loginSchema>;
+
+// Block Styled Form Schema
+export const blockStyledFormSchema = z.object({
+    email: emailSchema,
+    password: passwordSchema,
+    address: requiredSchema('Address'),
+    address2: z.string().optional(),
+    city: requiredSchema('City'),
+    state: z.string().refine((val) => val !== 'Choose...', 'Please select a state'),
+    zip: z.string().min(5, 'Zip code must be at least 5 characters'),
+    checkMeOut: z.boolean().refine((val) => val === true, 'You must check this box'),
+    profileImage: z.any()
+        .refine((files) => files?.length > 0, "Profile image is required")
+        .refine((files) => files?.[0]?.size <= 5000000, `Max file size is 5MB.`),
+});
+
+//Change password Form validation..
+export const changePasswordSchema = z.object({
+    currentPassword: passwordSchema,
+    newPassword: passwordSchema,
+    retypePassword: passwordSchema
+}).refine((data) => data.newPassword === data.retypePassword, {
+    message: "Retyped password must match the new password.",
+    path: ["retypePassword"],
+});
+ 
+export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
+
+export type BlockStyledFormData = z.infer<typeof blockStyledFormSchema>;

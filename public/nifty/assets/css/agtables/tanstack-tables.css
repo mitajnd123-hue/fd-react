@@ -1,0 +1,96 @@
+/* TanStack Table Styles */
+.tanstack-table-wrapper {
+    overflow: auto;
+    max-height: 600px;
+    /* Adjust as needed */
+    border: 1px solid #dee2e6;
+}
+
+.tanstack-table {
+    width: 100%;
+    border-collapse: separate;
+    /* Required for sticky header border */
+    border-spacing: 0;
+}
+
+.tanstack-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #f8f9fa;
+}
+
+.tanstack-table thead th {
+    background-color: #f8f9fa;
+    /* Ensure background is solid when sticky */
+}
+
+.tanstack-table thead th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #495057;
+    border-right: 1px solid #dee2e6;
+    border-bottom: 2px solid #dee2e6;
+    vertical-align: top;
+}
+
+.tanstack-table thead th:last-child {
+    border-right: none;
+}
+
+.tanstack-table tbody td {
+    padding: 12px;
+    border-right: 1px solid #dee2e6;
+    border-bottom: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.tanstack-table tbody td:last-child {
+    border-right: none;
+}
+
+.tanstack-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tanstack-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.tanstack-table tbody tr.table-striped:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.tanstack-table tbody tr.table-striped:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+/* Sorting cursor */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.select-none {
+    user-select: none;
+}
+
+/* Filter input styling */
+.tanstack-table input[type="text"] {
+    width: 100%;
+}
+
+/* Checkbox styling */
+.tanstack-table .form-check-input {
+    cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .tanstack-table thead th,
+    .tanstack-table tbody td {
+        padding: 8px;
+        font-size: 14px;
+    }
+}

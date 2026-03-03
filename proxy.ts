@@ -1,0 +1,84 @@
+import createMiddleware from 'next-intl/middleware';
+import { NextRequest, NextResponse } from "next/server";
+import { locales, defaultLocale } from '@/i18n/config';
+import { LEGACY_CONFIG } from '@/legacy-bridge/config';
+import { isLegacyPath } from '@/legacy-bridge/utils';
+
+const intlMiddleware = createMiddleware({
+  locales,
+  defaultLocale,
+  localePrefix: 'never'
+});
+
+export function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  const basePath = req.nextUrl.basePath || "";
+  const envBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  const loginPath = `${basePath}/login`;
+  const appRootPath = basePath || "/";
+  const basePathWithSlash = basePath ? `${basePath}/` : "/";
+  const plainLoginPath = "/login";
+  const fullPath = `${basePath}${pathname}` || pathname;
+
+  const authToken = req.cookies.get("authToken")?.value;
+  const accessToken = req.cookies.get("access_token")?.value;
+
+  if (!basePath && envBasePath && pathname.startsWith('/__nextjs_')) {
+    const url = req.nextUrl.clone();
+    url.pathname = `${envBasePath}${pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/__nextjs_') ||
+    pathname.startsWith('/api') ||
+    pathname.startsWith('/nifty') ||
+    pathname.startsWith('/assets') ||
+    pathname === '/favicon.ico'
+  ) {
+    return NextResponse.next();
+  }
+
+  const isAuthPage = pathname === loginPath || pathname === plainLoginPath;
+  const isAuthenticated = authToken === "true" && Boolean(accessToken);
+
+  if (!isAuthenticated) {
+    if (fullPath === '/app' || fullPath === '/app/') {
+      return NextResponse.redirect(new URL(loginPath, req.url));
+    }
+    if ((pathname === "/" || pathname === basePath || pathname === basePathWithSlash) && pathname !== loginPath) {
+      return NextResponse.redirect(new URL(loginPath, req.url));
+    }
+    if (!isAuthPage && pathname !== "/favicon.ico") {
+      return NextResponse.redirect(new URL(loginPath, req.url));
+    }
+  }
+
+  if (isAuthenticated && isAuthPage) {
+    return NextResponse.redirect(new URL(appRootPath, req.url));
+  }
+
+  if (LEGACY_CONFIG.isFailoverEnabled && isLegacyPath(pathname)) {
+    const destination = `${LEGACY_CONFIG.backendUrl}${pathname}${req.nextUrl.search}`;
+    return NextResponse.redirect(new URL(destination));
+  }
+
+  const response = intlMiddleware(req);
+
+  response.headers.set("x-pathname", pathname);
+
+  if (isAuthenticated && !isAuthPage) {
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+    response.headers.set("Pragma", "no-cache");
+    response.headers.set("Expires", "0");
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    '/((?!api|_next/static|_next/image|assets|nifty|favicon.ico).*)',
+  ],
+};

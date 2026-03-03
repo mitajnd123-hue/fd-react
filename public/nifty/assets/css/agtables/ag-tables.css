@@ -1,0 +1,35 @@
+.ag-theme-quartz {
+    --ag-border-color: #dee2e6;
+}
+
+/* Vertical Borders between columns */
+.ag-theme-quartz .ag-cell,
+.ag-theme-quartz .ag-header-cell {
+    border-right: 1px solid var(--ag-border-color) !important;
+}
+
+/* Horizontal Borders between rows */
+.ag-theme-quartz .ag-row {
+    border-bottom: 1px solid var(--ag-border-color) !important;
+}
+
+/* Header border */
+.ag-theme-quartz .ag-header {
+    border-bottom: 2px solid var(--ag-border-color) !important;
+}
+
+/* Remove last column right border */
+.ag-theme-quartz .ag-cell:last-child,
+.ag-theme-quartz .ag-header-cell:last-child {
+    border-right: none !important;
+}
+
+/* Pagination Panel Visibility */
+.ag-theme-quartz .ag-paging-panel {
+    color: #495057 !important;
+    font-weight: 500;
+}
+
+.ag-theme-quartz .ag-paging-row-summary-panel {
+    color: #495057 !important;
+}
