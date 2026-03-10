@@ -198,6 +198,11 @@
             "configuration": "Configuration",
             "year": "Year"
         },
+        "event": {
+            "title": "Event",
+            "games": "Games",
+            "teams": "Teams"
+        },
         "auction": {
             "title": "Auction",
             "dashboard": "Dashboard",

@@ -32,6 +32,7 @@ export const LEGACY_CONFIG = {
         'activity-year',
         'auction',
         'act-year-team',
+        'act-team-player',
         'act-category',
     ],
 

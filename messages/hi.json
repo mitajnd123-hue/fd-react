@@ -198,6 +198,11 @@
             "configuration": "विन्यास",
             "year": "वर्ष"
         },
+          "event": {
+            "title": "इवेंट",
+            "games": "खेल",
+            "teams": "टीमें"
+        },
         "auction": {
             "title": "नीलामी",
             "dashboard": "डैशबोर्ड",
