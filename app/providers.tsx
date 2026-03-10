@@ -33,13 +33,6 @@ export function Providers({ children }: { children: ReactNode }) {
       clearUser(); // Also clear Zustand store
     };
 
-    const getCookie = (name: string) => {
-      const match = document.cookie
-        .split('; ')
-        .find(row => row.startsWith(`${name}=`));
-      return match ? match.split('=')[1] : null;
-    };
-
     const handleLogout = () => {
       clearLocalAuth();
       syncLegacyAuth(null);
@@ -61,18 +54,10 @@ export function Providers({ children }: { children: ReactNode }) {
 
     window.addEventListener('storage', onStorage);
 
-    const interval = window.setInterval(() => {
-      const authToken = getCookie('authToken');
-      if (authToken !== 'true') {
-        handleLogout();
-      }
-    }, 4000);
-
     return () => {
       window.removeEventListener('storage', onStorage);
-      window.clearInterval(interval);
     };
-  }, [pathname, router]);
+  }, [clearUser, pathname, router]);
 
   return (
     <QueryClientProvider client={queryClient}>

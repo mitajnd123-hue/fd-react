@@ -70,31 +70,7 @@ export async function handleLogout({
 
     // ! Call Yii2 logout endpoint to force logout from backend
     const basePath = LEGACY_CONFIG.basePath || '';
-    let redirectUrl = `${basePath}/login`;
-    try {
-      const response = await fetch(`${LEGACY_CONFIG.backendUrl}/site/logout`, {
-        method: 'POST',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include', // Important: Send cookies with request
-      });
-
-      if (response.ok) {
-        try {
-          const data = await response.json();
-          // If backend returns a full URL, use it; otherwise use local login
-          redirectUrl = data.redirectUrl || `${basePath}/login`;
-        } catch {
-          // Response is not JSON, use default redirect
-        }
-      }
-    } catch (err) {
-      // Yii2 logout failed, continue with local cleanup
-      console.error('Backend logout warning: ' + (err instanceof Error ? err.message : 'Unknown error'));
-    }
-
+    const redirectUrl = `${basePath}/login`;
     // Always clear local storage, session storage, and cookies regardless of API response
     localStorage.clear();
     sessionStorage.clear();
@@ -137,7 +113,7 @@ export async function handleLogout({
       window.history.replaceState(null, '', redirectUrl);
 
       // Prevent back button navigation
-      window.addEventListener('popstate', function (event) {
+      window.addEventListener('popstate', function () {
         window.history.pushState(null, '', redirectUrl);
       });
     } catch {

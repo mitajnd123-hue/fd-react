@@ -22,6 +22,7 @@ export function proxy(req: NextRequest) {
 
   const authToken = req.cookies.get("authToken")?.value;
   const accessToken = req.cookies.get("access_token")?.value;
+  const switchToken = req.nextUrl.searchParams.get('token');
 
   if (!basePath && envBasePath && pathname.startsWith('/__nextjs_')) {
     const url = req.nextUrl.clone();
@@ -42,8 +43,15 @@ export function proxy(req: NextRequest) {
 
   const isAuthPage = pathname === loginPath || pathname === plainLoginPath;
   const isAuthenticated = authToken === "true" && Boolean(accessToken);
+  const hasIncomingSwitchToken = Boolean(switchToken);
 
   if (!isAuthenticated) {
+    if (hasIncomingSwitchToken && !isAuthPage) {
+      const response = intlMiddleware(req);
+      response.headers.set('x-pathname', pathname);
+      return response;
+    }
+
     if (fullPath === '/app' || fullPath === '/app/') {
       return NextResponse.redirect(new URL(loginPath, req.url));
     }

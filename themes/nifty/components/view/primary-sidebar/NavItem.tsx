@@ -4,9 +4,14 @@ import React from "react";
 import NavSubmenulist from "./NavSubmenulist";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLocale } from 'next-intl';
-import { locales } from "@/i18n/config";
 import { isLegacyPath, LEGACY_CONFIG } from "@/legacy-bridge";
+import { useUserStore } from "@/stores/useUserStore";
+import {
+    createInternalClickHandler,
+    getLegacyAutoLoginHref,
+    getStorageAuthTokens,
+    normalizeNavPath,
+} from "./navHelpers";
 
 interface SubItem {
     label: string;
@@ -36,30 +41,20 @@ export default function NavItem({
     currentPath,
 }: NavItemProps) {
     const router = useRouter();
+    const { user } = useUserStore();
     const hasSub = subItems && subItems.length > 0;
 
-    const normalizePath = (p?: string) => {
-        if (!p) return undefined;
-        let normalized = p.replace(/^\.\//, '/');
-        if (normalized.endsWith('.html')) {
-            normalized = normalized.replace(/\.html$/, '');
-        }
-        return normalized;
-    };
-
     // Determine if this item or any of its sub-items are active
-    const normalizedNavItemPath = normalizePath(path);
+    const normalizedNavItemPath = normalizeNavPath(path);
     const isPathActive = normalizedNavItemPath === currentPath;
-    const isSubActive = subItems?.some(sub => normalizePath(sub.path) === currentPath);
+    const isSubActive = subItems?.some(sub => normalizeNavPath(sub.path) === currentPath);
     const isActive = isPathActive || isSubActive;
     // FIX: prevent full reload, use Next navigation
     const isExternal = LEGACY_CONFIG.isFailoverEnabled && !!normalizedNavItemPath && isLegacyPath(normalizedNavItemPath);
+    const { accessToken, refreshToken } = getStorageAuthTokens();
+
     // FIX: prevent full reload, use Next navigation
-    const handleInternalClick = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        router.push(href);
-    };
+    const handleInternalClick = (href: string) => createInternalClickHandler(href, (url) => router.push(url));
 
     if (hasSub) {
         return (
@@ -86,7 +81,7 @@ export default function NavItem({
                 isExternal ? (
                     // FIX: prevent full reload, use Next navigation
                     <Link
-                        href={normalizedNavItemPath || '#'}
+                        href={normalizedNavItemPath ? getLegacyAutoLoginHref(normalizedNavItemPath, user, accessToken, refreshToken) : '#'}
                         className={`nav-link mininav-toggle ${isPathActive ? 'active' : ''}`}
                     >
                         <i className={`${icon} fs-5 me-2`} />

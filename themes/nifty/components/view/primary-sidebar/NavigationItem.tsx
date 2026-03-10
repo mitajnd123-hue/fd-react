@@ -9,7 +9,7 @@ interface SubItem {
   label: string;
   path?: string;
   isExternal?: boolean;
-  subItems?: SubItem[]; // Nested submenus માટે
+  subItems?: SubItem[]; // Nested submenus 
 }
 
 interface MenuItem {
