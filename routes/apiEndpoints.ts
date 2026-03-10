@@ -30,7 +30,13 @@ export const API_ENDPOINTS = {
     INDEX: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/preferences`,
   },
 
-  ORGEMPLOYEE:{
+  ORGEMPLOYEE: {
     GET_EMPLOYEE: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/employee`,
-  }
+  },
+  
+  ATTENDANCE: {
+    INDEX: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/attendance`,
+    CUSTOM_PUNCH_IN_OUT: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/attendance/custom-punch-in-out`,
+    LOG_DETAILS: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/attendance/log-details`,
+  },
 } as const;
