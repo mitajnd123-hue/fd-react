@@ -47,7 +47,7 @@ export default function UserProfile() {
     ? parsedUser.employee.profile_picture
     : `${ASSET_BASE}/img/profile-photos/4.png`;
 
-  const displayRole = parsedUser?.role || 'User';
+  const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
   const displayEmail = parsedUser?.employee?.emp_work_email || parsedUser?.email || '';
 
   const { data: preferences, isLoading } = usePreferences();
