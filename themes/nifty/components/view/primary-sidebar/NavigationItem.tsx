@@ -3,7 +3,7 @@ import NavCategory from "./NavCategory";
 import NavItem from "./NavItem";
 import { useTranslations } from "next-intl";
 
-import { isLegacyPath, LEGACY_CONFIG } from "@/legacy-bridge";
+import { isYiiLegacyPath } from "@/legacy-bridge";
 
 interface SubItem {
   label: string;
@@ -254,8 +254,8 @@ export default function NavigationItem() {
   // Recursively process subItems to mark legacy paths
   const processSubItems = (subItems?: SubItem[]): SubItem[] | undefined => {
     return subItems?.map(subItem => {
-      const isLegacy = !!subItem.path && isLegacyPath(subItem.path);
-      // const isLegacy = LEGACY_CONFIG.isFailoverEnabled && !!subItem.path && isLegacyPath(subItem.path);
+      // Switch bridge: determine whether submenu links should navigate to Yii.
+      const isLegacy = !!subItem.path && isYiiLegacyPath(subItem.path);
       return {
         ...subItem,
         isExternal: subItem.isExternal ?? (isLegacy ? true : undefined),

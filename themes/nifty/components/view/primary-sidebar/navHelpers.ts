@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 import type { User } from "@/types/auth.types";
-import { buildLegacyAutoLoginUrl } from "@/legacy-bridge/switch-links";
+import { buildYiiAutoLoginUrl } from "@/legacy-bridge";
 
 export function normalizeNavPath(path?: string): string {
     if (!path) return "";
@@ -33,8 +33,8 @@ export function getLegacyAutoLoginHref(
     accessToken: string | null,
     refreshToken: string | null,
 ): string {
-    return buildLegacyAutoLoginUrl({
-        yiiBaseUrl: process.env.BACKEND_URL || "",
+    // Switch bridge: build tokenized Next.js -> Yii URL from one shared helper.
+    return buildYiiAutoLoginUrl({
         redirectPath: legacyPath,
         user,
         accessToken,

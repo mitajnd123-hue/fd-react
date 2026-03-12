@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react';
-import { syncLegacyAuth } from '@/legacy-bridge';
+import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 
@@ -74,7 +74,8 @@ export async function handleLogout({
     localStorage.clear();
     sessionStorage.clear();
     clearUser();
-    syncLegacyAuth(null);
+    // Switch bridge: clear Yii-compatible cookies when local logout starts.
+    syncSwitchBridgeAuth(null);
 
     // Notify backend about frontend logout (for API routes)
     try {
@@ -128,7 +129,8 @@ export async function handleLogout({
     // Still clear local data even if error occurs
     try {
       clearLocalAuth();
-      syncLegacyAuth(null);
+      // Switch bridge: fallback cleanup to keep Yii and Next.js logout states aligned.
+      syncSwitchBridgeAuth(null);
       document.cookie = 'authToken=; path=/; max-age=0';
       document.cookie = 'access_token=; path=/; max-age=0';
       document.cookie = 'refresh_token=; path=/; max-age=0';

@@ -1,4 +1,4 @@
-import { syncLegacyAuth } from '@/legacy-bridge';
+import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 /**
  * Authentication Utilities
  * Handles token storage and user session management
@@ -85,5 +85,6 @@ export function isAuthenticated(): boolean {
 
 export function syncAuthCookies(): void {
   if (!isClient()) return;
-  syncLegacyAuth(getAccessToken());
+  // Switch bridge: keep Yii-compatible auth cookies synchronized with current token.
+  syncSwitchBridgeAuth(getAccessToken());
 }

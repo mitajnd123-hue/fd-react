@@ -1,6 +1,7 @@
 import { encryptSwitchPayload, SwitchTokenPayload } from './crypto';
 import type { User } from '@/types/auth.types';
 
+// Builds Yii /switch/login URL that carries an encrypted switch token and target redirect path.
 export function buildNextToYiiSwitchLoginUrl(
   yiiBaseUrl: string,
   redirectPath: string,
@@ -20,6 +21,7 @@ export function buildNextToYiiSwitchLoginUrl(
   return url.toString();
 }
 
+// Resolves a stable numeric user id for switch payloads from id/emp_number variants.
 function resolveLegacyUserId(user?: Pick<User, 'id' | 'emp_number'>): number | null {
   if (!user) return null;
 
@@ -40,6 +42,7 @@ function resolveLegacyUserId(user?: Pick<User, 'id' | 'emp_number'>): number | n
   return null;
 }
 
+// Safe fallback URL when tokenized switching cannot be generated.
 function buildLegacyFallbackUrl(yiiBaseUrl: string, redirectPath: string): string {
   const normalizedRedirect = redirectPath.startsWith('/') ? redirectPath : `/${redirectPath}`;
   if (!yiiBaseUrl) return normalizedRedirect;
@@ -51,6 +54,7 @@ function buildLegacyFallbackUrl(yiiBaseUrl: string, redirectPath: string): strin
   }
 }
 
+// Main entry for menu/link callers: returns tokenized switch URL or fallback URL.
 export function buildLegacyAutoLoginUrl({
   yiiBaseUrl,
   redirectPath,

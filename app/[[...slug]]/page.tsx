@@ -6,7 +6,7 @@ import { getRouteByPath } from '@/routes/config';
 import { componentMap } from '@/routes/components';
 import { getThemeComponents } from '@/themes';
 import ErrorPage from '@/themes/nifty/components/view/error-page/error';
-import { LEGACY_CONFIG } from '@/legacy-bridge';
+import { isYiiLegacyPath, redirectToYii } from '@/legacy-bridge';
 import { isAuthenticated } from '@/utils/auth';
 import { useAutoLogin } from '@/hooks/useAutoLogin';
 
@@ -57,17 +57,10 @@ export default function DynamicPage() {
     };
 
     if (!route) {
-        // Failover to Yii2 backend if route not found in Next.js
-        if (typeof window !== 'undefined') {
-            const isLegacyModule = LEGACY_CONFIG.modules.some((module: string) =>
-                path.startsWith(`/${module}`)
-            );
-
-            if (isLegacyModule) {
-            // if (isLegacyModule && LEGACY_CONFIG.isFailoverEnabled) {
-                window.location.assign(`${process.env.BACKEND_URL}${path}`);
-                return null;
-            }
+        // Switch bridge: client-side failover to Yii when this route belongs to legacy modules.
+        if (typeof window !== 'undefined' && isYiiLegacyPath(path)) {
+            redirectToYii(path);
+            return null;
         }
 
         const ErrorComponent = componentMap['Error404'];

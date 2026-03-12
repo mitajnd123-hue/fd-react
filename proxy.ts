@@ -1,7 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from '@/i18n/config';
-import { isLegacyPath } from '@/legacy-bridge/utils';
+import { buildYiiUrl, isYiiLegacyPath } from '@/legacy-bridge';
 
 const intlMiddleware = createMiddleware({
   locales,
@@ -13,7 +13,6 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const basePath = req.nextUrl.basePath || "";
   const envBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-  const backendBasePath = process.env.BACKEND_URL || "";
   const loginPath = `${basePath}/login`;
   const appRootPath = basePath || "/";
   const basePathWithSlash = basePath ? `${basePath}/` : "/";
@@ -67,9 +66,9 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(appRootPath, req.url));
   }
 
-  // if (LEGACY_CONFIG.isFailoverEnabled && isLegacyPath(pathname)) {
-  if (isLegacyPath(pathname)) {
-    const destination = `${backendBasePath}${pathname}${req.nextUrl.search}`;
+  // Switch bridge: centralized Next.js -> Yii failover routing.
+  if (isYiiLegacyPath(pathname)) {
+    const destination = buildYiiUrl(pathname, req.nextUrl.search);
     return NextResponse.redirect(new URL(destination));
   }
 

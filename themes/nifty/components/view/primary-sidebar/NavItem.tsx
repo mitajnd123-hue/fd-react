@@ -4,7 +4,7 @@ import React from "react";
 import NavSubmenulist from "./NavSubmenulist";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { isLegacyPath, LEGACY_CONFIG } from "@/legacy-bridge";
+import { isYiiLegacyPath } from "@/legacy-bridge";
 import { useUserStore } from "@/stores/useUserStore";
 import {
     createInternalClickHandler,
@@ -49,9 +49,8 @@ export default function NavItem({
     const isPathActive = normalizedNavItemPath === currentPath;
     const isSubActive = subItems?.some(sub => normalizeNavPath(sub.path) === currentPath);
     const isActive = isPathActive || isSubActive;
-    // FIX: prevent full reload, use Next navigation
-    // const isExternal = LEGACY_CONFIG.isFailoverEnabled && !!normalizedNavItemPath && isLegacyPath(normalizedNavItemPath);
-    const isExternal = !!normalizedNavItemPath && isLegacyPath(normalizedNavItemPath);
+    // Switch bridge: mark Yii-targeting routes as external so they use bridge URL generation.
+    const isExternal = !!normalizedNavItemPath && isYiiLegacyPath(normalizedNavItemPath);
     const { accessToken, refreshToken } = getStorageAuthTokens();
 
     // FIX: prevent full reload, use Next navigation

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { decryptSwitchPayload } from '@/legacy-bridge/crypto';
+import { decodeIncomingSwitchToken } from '@/legacy-bridge';
 import { useUserStore } from '@/stores/useUserStore';
 import type { User } from '@/types/auth.types';
 import { applyAuthenticatedSession } from '@/hooks/useLogin';
@@ -12,10 +12,12 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 // Prefix for per-tab replay protection so the same switch token is not processed twice.
 const USED_TOKEN_PREFIX = 'switch_login_used:';
 
+// Tight token lifetime reduces replay window for cross-platform switch links.
 function getTtlSeconds(): number {
   return 60;
 }
 
+// Creates a minimal User object when switch token does not include full profile.
 function normalizeUser(payload: {
   user_id: number;
   username: string;
@@ -42,10 +44,11 @@ export function useAutoLogin() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { setUser } = useUserStore();``
+  const { setUser } = useUserStore();
   const token = searchParams.get('token');
   const [isProcessing, setIsProcessing] = useState(Boolean(token));
 
+  // Removes one-time switch token from URL after processing to avoid reuse/bookmark leaks.
   const cleanedPath = useMemo(() => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete('token');
@@ -77,7 +80,8 @@ export function useAutoLogin() {
 
       safeSetProcessing(true);
 
-      const payload = decryptSwitchPayload(token);
+      // Switch bridge: validate/decode incoming Yii switch token via centralized helper.
+      const payload = decodeIncomingSwitchToken(token);
       if (!payload || !payload.user_id || !payload.username || !payload.timestamp) {
         redirectToLogin();
         return;
