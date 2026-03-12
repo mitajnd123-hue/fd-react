@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 export interface LogoutRequestBody {
   access_token: string;
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
 
     // Call backend API
     const data = await httpClient.post<LogoutBackendResponse>(
-      '/v1/auth/logout',
+      BACKEND_API_ENDPOINTS.AUTH.LOGOUT,
       {
         access_token: body.access_token,
       }
