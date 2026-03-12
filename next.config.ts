@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
   env: {
     BACKEND_URL: process.env.BACKEND_URL,
     API_URL: process.env.API_URL,
+    SWITCH_TO_YII_ENABLED: process.env.SWITCH_TO_YII_ENABLED,
     // COOKIE_DOMAIN: process.env.COOKIE_DOMAIN,
     API_ENCRYPTION_KEY: process.env.API_ENCRYPTION_KEY,
     NEXT_PUBLIC_BASE_PATH: process.env.NEXT_PUBLIC_BASE_PATH || '',

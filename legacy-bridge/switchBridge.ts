@@ -19,7 +19,7 @@ function normalizeSearch(search: string): string {
 
 export function isSwitchBridgeEnabled(): boolean {
   // Single runtime toggle for all switch bridge behavior.
-  return process.env.SWITCH_TO_YII_ENABLED !== 'TRUE';
+  return process.env.SWITCH_TO_YII_ENABLED === 'TRUE';
 }
 
 export function getYiiBaseUrl(): string {
