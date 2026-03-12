@@ -5,7 +5,6 @@
 
 import { useState } from 'react';
 import { syncLegacyAuth } from '@/legacy-bridge';
-import { LEGACY_CONFIG } from '@/legacy-bridge/config';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 
@@ -68,8 +67,8 @@ export async function handleLogout({
       .find(row => row.startsWith('authToken='))
       ?.split('=')[1];
 
-    // ! Call Yii2 logout endpoint to force logout from backend
-    const basePath = LEGACY_CONFIG.basePath || '';
+    // Call Yii2 logout endpoint to force logout from backend
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
     const redirectUrl = `${basePath}/login`;
     // Always clear local storage, session storage, and cookies regardless of API response
     localStorage.clear();
@@ -77,7 +76,7 @@ export async function handleLogout({
     clearUser();
     syncLegacyAuth(null);
 
-    // ! Notify backend about frontend logout (for API routes)
+    // Notify backend about frontend logout (for API routes)
     try {
       await fetch(`${API_ENDPOINTS.AUTH.LOGOUT}`, {
         method: 'POST',
@@ -94,7 +93,7 @@ export async function handleLogout({
       // API logout failed, but continue
     }
 
-    // ! Use BroadcastChannel to notify other tabs
+    // Notify other tabs about logout using BroadcastChannel
     try {
       const logoutChannel = new BroadcastChannel('auth_channel');
       logoutChannel.postMessage({ type: 'LOGOUT', timestamp: Date.now() });
@@ -106,7 +105,7 @@ export async function handleLogout({
       // ignore
     }
 
-    // ! Prevent back button after logout - clear history and use replace
+    // Prevent back button after logout - clear history and use replace
     try {
       // Clear browser history to prevent back navigation
       window.history.pushState(null, '', redirectUrl);
@@ -120,7 +119,7 @@ export async function handleLogout({
       // Ignore history manipulation errors
     }
 
-    // ! Redirect to login page immediately (replace prevents back button)
+    // Redirect to login page immediately (replace prevents back button)
     window.location.replace(redirectUrl);
 
   } catch (err: unknown) {

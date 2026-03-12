@@ -1,7 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from '@/i18n/config';
-import { LEGACY_CONFIG } from '@/legacy-bridge/config';
 import { isLegacyPath } from '@/legacy-bridge/utils';
 
 const intlMiddleware = createMiddleware({
@@ -14,6 +13,7 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const basePath = req.nextUrl.basePath || "";
   const envBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  const backendBasePath = process.env.BACKEND_URL || "";
   const loginPath = `${basePath}/login`;
   const appRootPath = basePath || "/";
   const basePathWithSlash = basePath ? `${basePath}/` : "/";
@@ -67,8 +67,9 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(appRootPath, req.url));
   }
 
-  if (LEGACY_CONFIG.isFailoverEnabled && isLegacyPath(pathname)) {
-    const destination = `${LEGACY_CONFIG.backendUrl}${pathname}${req.nextUrl.search}`;
+  // if (LEGACY_CONFIG.isFailoverEnabled && isLegacyPath(pathname)) {
+  if (isLegacyPath(pathname)) {
+    const destination = `${backendBasePath}${pathname}${req.nextUrl.search}`;
     return NextResponse.redirect(new URL(destination));
   }
 

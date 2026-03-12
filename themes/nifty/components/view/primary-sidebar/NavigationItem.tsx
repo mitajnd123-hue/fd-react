@@ -254,7 +254,8 @@ export default function NavigationItem() {
   // Recursively process subItems to mark legacy paths
   const processSubItems = (subItems?: SubItem[]): SubItem[] | undefined => {
     return subItems?.map(subItem => {
-      const isLegacy = LEGACY_CONFIG.isFailoverEnabled && !!subItem.path && isLegacyPath(subItem.path);
+      const isLegacy = !!subItem.path && isLegacyPath(subItem.path);
+      // const isLegacy = LEGACY_CONFIG.isFailoverEnabled && !!subItem.path && isLegacyPath(subItem.path);
       return {
         ...subItem,
         isExternal: subItem.isExternal ?? (isLegacy ? true : undefined),

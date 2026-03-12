@@ -50,7 +50,8 @@ export default function NavItem({
     const isSubActive = subItems?.some(sub => normalizeNavPath(sub.path) === currentPath);
     const isActive = isPathActive || isSubActive;
     // FIX: prevent full reload, use Next navigation
-    const isExternal = LEGACY_CONFIG.isFailoverEnabled && !!normalizedNavItemPath && isLegacyPath(normalizedNavItemPath);
+    // const isExternal = LEGACY_CONFIG.isFailoverEnabled && !!normalizedNavItemPath && isLegacyPath(normalizedNavItemPath);
+    const isExternal = !!normalizedNavItemPath && isLegacyPath(normalizedNavItemPath);
     const { accessToken, refreshToken } = getStorageAuthTokens();
 
     // FIX: prevent full reload, use Next navigation

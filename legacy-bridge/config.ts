@@ -7,12 +7,8 @@
 
 export const LEGACY_CONFIG = {
     // The base URL of the old Yii2 project
-    backendUrl: process.env.BACKEND_URL,
-    basePath: process.env.NEXT_PUBLIC_BASE_PATH,
-
-    // Base domain for sharing cookies (e.g., .local.io)
-    // Leave empty for current domain only
-    cookieDomain: process.env.COOKIE_DOMAIN,
+    // backendUrl: process.env.BACKEND_URL,
+    // basePath: process.env.NEXT_PUBLIC_BASE_PATH,
 
     // List of modules that should be proxied to the legacy backend
     modules: [
@@ -36,8 +32,8 @@ export const LEGACY_CONFIG = {
         'act-category',
     ],
 
-    // Whether the failover mechanism is active
-    isFailoverEnabled: true,
+    // // Whether the failover mechanism is active
+    // isFailoverEnabled: true,
 
     // Legacy paths already migrated to Next.js and should NOT fail over
     migratedPaths: [

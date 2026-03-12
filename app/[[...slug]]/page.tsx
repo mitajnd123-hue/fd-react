@@ -63,8 +63,9 @@ export default function DynamicPage() {
                 path.startsWith(`/${module}`)
             );
 
-            if (isLegacyModule && LEGACY_CONFIG.isFailoverEnabled) {
-                window.location.assign(`${LEGACY_CONFIG.backendUrl}${path}`);
+            if (isLegacyModule) {
+            // if (isLegacyModule && LEGACY_CONFIG.isFailoverEnabled) {
+                window.location.assign(`${process.env.BACKEND_URL}${path}`);
                 return null;
             }
         }

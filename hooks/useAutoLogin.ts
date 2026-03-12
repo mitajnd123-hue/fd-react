@@ -7,7 +7,9 @@ import { useUserStore } from '@/stores/useUserStore';
 import type { User } from '@/types/auth.types';
 import { applyAuthenticatedSession } from '@/hooks/useLogin';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 
+// Prefix for per-tab replay protection so the same switch token is not processed twice.
 const USED_TOKEN_PREFIX = 'switch_login_used:';
 
 function getTtlSeconds(): number {
@@ -34,10 +36,13 @@ function normalizeUser(payload: {
 }
 
 export function useAutoLogin() {
+  // console.log(API_ENDPOINTS.AUTH.SWITCH_LOGIN);
+  // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  // console.log(`Auto-login switch endpoint: ${basePath}/api/users/profile`);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { setUser } = useUserStore();
+  const { setUser } = useUserStore();``
   const token = searchParams.get('token');
   const [isProcessing, setIsProcessing] = useState(Boolean(token));
 
@@ -113,8 +118,7 @@ export function useAutoLogin() {
 
       // Fetch full profile right after token session is set so UI behaves like regular login.
       try {
-        const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-        const profileResponse = await fetch(`${basePath}/api/users/profile`, {
+        const profileResponse = await fetch(API_ENDPOINTS.AUTH.SWITCH_LOGIN, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${accessToken}`,

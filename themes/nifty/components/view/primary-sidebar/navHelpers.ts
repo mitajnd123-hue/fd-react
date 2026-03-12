@@ -1,6 +1,5 @@
 import type { MouseEvent } from "react";
 import type { User } from "@/types/auth.types";
-import { LEGACY_CONFIG } from "@/legacy-bridge";
 import { buildLegacyAutoLoginUrl } from "@/legacy-bridge/switch-links";
 
 export function normalizeNavPath(path?: string): string {
@@ -35,7 +34,7 @@ export function getLegacyAutoLoginHref(
     refreshToken: string | null,
 ): string {
     return buildLegacyAutoLoginUrl({
-        yiiBaseUrl: LEGACY_CONFIG.backendUrl || "",
+        yiiBaseUrl: process.env.BACKEND_URL || "",
         redirectPath: legacyPath,
         user,
         accessToken,
