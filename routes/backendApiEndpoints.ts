@@ -30,6 +30,10 @@ export const BACKEND_API_ENDPOINTS = {
     INDEX: `/v1/preferences`,
   },
 
+  NAVIGATION: {
+    INDEX: `/v1/navigation`,
+  },
+
   ORGEMPLOYEE:{
     GET_EMPLOYEE: `/v1/employee`,
   }
