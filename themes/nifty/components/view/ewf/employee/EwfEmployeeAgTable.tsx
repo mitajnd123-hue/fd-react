@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+import { AllCommunityModule, ColDef, ModuleRegistry } from 'ag-grid-community';
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
 
@@ -81,7 +81,7 @@ export default function EwfEmployeeAgTable() {
         [],
     );
 
-    const optInColumnDefs = useMemo(
+    const optInColumnDefs = useMemo<ColDef<OptInRow>[]>(
         () => [
             { headerName: 'EMP #', field: 'empNumber', minWidth: 110 },
             { headerName: 'Employee', field: 'employee', minWidth: 180 },
@@ -101,7 +101,10 @@ export default function EwfEmployeeAgTable() {
             {
                 headerName: 'Profit Share / %',
                 minWidth: 210,
-                valueGetter: (params: { data: OptInRow }) => `${currencyFormatter.format(params.data.profitShare)} | ${params.data.contributionPercent.toFixed(2)}%`,
+                valueGetter: (params) => {
+                    if (!params.data) return '';
+                    return `${currencyFormatter.format(params.data.profitShare)} | ${params.data.contributionPercent.toFixed(2)}%`;
+                },
             },
             {
                 headerName: 'Status',
@@ -118,7 +121,7 @@ export default function EwfEmployeeAgTable() {
         [],
     );
 
-    const optOutColumnDefs = useMemo(
+    const optOutColumnDefs = useMemo<ColDef<OptOutRow>[]>(
         () => [
             { headerName: 'EMP #', field: 'empNumber', minWidth: 110 },
             { headerName: 'Employee', field: 'employee', minWidth: 180 },
@@ -144,7 +147,10 @@ export default function EwfEmployeeAgTable() {
             {
                 headerName: 'Refund % / Difference',
                 minWidth: 210,
-                valueGetter: (params: { data: OptOutRow }) => `${params.data.refundPercent.toFixed(2)}% | ${currencyFormatter.format(params.data.retainedAmount)} retained`,
+                valueGetter: (params) => {
+                    if (!params.data) return '';
+                    return `${params.data.refundPercent.toFixed(2)}% | ${currencyFormatter.format(params.data.retainedAmount)} retained`;
+                },
             },
             {
                 headerName: 'Opt-Out Date',
@@ -181,9 +187,6 @@ export default function EwfEmployeeAgTable() {
         }),
         [],
     );
-
-    const activeRows = activeTab === 'optIn' ? optInRows : optOutRows;
-    const activeColumns = activeTab === 'optIn' ? optInColumnDefs : optOutColumnDefs;
 
     return (
         <>
@@ -227,16 +230,29 @@ export default function EwfEmployeeAgTable() {
                     </ul>
 
                     <div className="ag-theme-quartz" style={{ height: 560, width: '100%' }}>
-                        <AgGridReact
-                            theme="legacy"
-                            rowData={activeRows}
-                            columnDefs={activeColumns}
-                            defaultColDef={defaultColDef}
-                            pagination
-                            paginationPageSize={10}
-                            suppressCellFocus
-                            animateRows
-                        />
+                        {activeTab === 'optIn' ? (
+                            <AgGridReact<OptInRow>
+                                theme="legacy"
+                                rowData={optInRows}
+                                columnDefs={optInColumnDefs}
+                                defaultColDef={defaultColDef}
+                                pagination
+                                paginationPageSize={10}
+                                suppressCellFocus
+                                animateRows
+                            />
+                        ) : (
+                            <AgGridReact<OptOutRow>
+                                theme="legacy"
+                                rowData={optOutRows}
+                                columnDefs={optOutColumnDefs}
+                                defaultColDef={defaultColDef}
+                                pagination
+                                paginationPageSize={10}
+                                suppressCellFocus
+                                animateRows
+                            />
+                        )}
                     </div>
                 </div>
             </Card>

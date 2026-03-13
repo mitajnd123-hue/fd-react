@@ -43,41 +43,6 @@ function createCloseButton(notification: any): void {
   }
 }
 
-function showNotification(
-  AWN: any,
-  alert_style: NotificationType,
-  msg: string,
-  title: string,
-  position: NotificationPosition,
-  container?: HTMLElement | null
-): void {
-  const notifier = new AWN({
-    position,
-    durations: { global: 60000 },
-    ...(container ? { container } : {})
-  });
-
-  let notification = null;
-
-  switch (alert_style) {
-    case 'success':
-      notification = notifier.success(msg, { labels: { success: title } });
-      break;
-    case 'warning':
-      notification = notifier.warning(msg, { labels: { warning: title } });
-      break;
-    case 'danger':
-      notification = notifier.alert(msg, { labels: { alert: title } });
-      break;
-    default:
-      notification = notifier.info(msg, { labels: { info: title } });
-  }
-
-  if (notification) {
-    createCloseButton(notification);
-  }
-}
-
 /**
  * Show notification with theme icon and close button (60 second duration)
  */
@@ -88,13 +53,33 @@ export function notification_alert(
   position: NotificationPosition = 'top-right'
 ): void {
   const AWN = getAWN();
-  if (!AWN) {
-    console.warn('AWN is not loaded. Ensure theme script loaders are mounted before calling notifications.');
-    return;
-  }
+  if (!AWN) return;
 
   try {
-    showNotification(AWN, alert_style, msg, title, position);
+    const notifier = new AWN({
+      position,
+      durations: { global: 60000 }
+    });
+
+    let notification = null;
+
+    switch (alert_style) {
+      case 'success':
+        notification = notifier.success(msg, { labels: { success: title } });
+        break;
+      case 'warning':
+        notification = notifier.warning(msg, { labels: { warning: title } });
+        break;
+      case 'danger':
+        notification = notifier.alert(msg, { labels: { alert: title } });
+        break;
+      default:
+        notification = notifier.info(msg, { labels: { info: title } });
+    }
+
+    if (notification) {
+      createCloseButton(notification);
+    }
   } catch (error) {
     console.error('Notification error:', error);
   }
@@ -109,14 +94,36 @@ export function notification_banner(
   title: string = ''
 ): void {
   const AWN = getAWN();
-  if (!AWN) {
-    console.warn('AWN is not loaded. Ensure theme script loaders are mounted before calling notifications.');
-    return;
-  }
+  if (!AWN) return;
 
   try {
     const container = document.getElementById('notification-container');
-    showNotification(AWN, alert_style, msg, title, 'top-right', container);
+    
+    const notifier = new AWN({
+      position: 'top-right' as NotificationPosition,
+      durations: { global: 60000 },
+      container
+    });
+
+    let notification = null;
+
+    switch (alert_style) {
+      case 'success':
+        notification = notifier.success(msg, { labels: { success: title } });
+        break;
+      case 'warning':
+        notification = notifier.warning(msg, { labels: { warning: title } });
+        break;
+      case 'danger':
+        notification = notifier.alert(msg, { labels: { alert: title } });
+        break;
+      default:
+        notification = notifier.info(msg, { labels: { info: title } });
+    }
+
+    if (notification) {
+      createCloseButton(notification);
+    }
   } catch (error) {
     console.error('Banner notification error:', error);
   }
@@ -132,13 +139,33 @@ export function notification_bottom(
   position: NotificationPosition = 'bottom-right'
 ): void {
   const AWN = getAWN();
-  if (!AWN) {
-    console.warn('AWN is not loaded. Ensure theme script loaders are mounted before calling notifications.');
-    return;
-  }
+  if (!AWN) return;
 
   try {
-    showNotification(AWN, alert_style, msg, title, position);
+    const notifier = new AWN({
+      position,
+      durations: { global: 60000 }
+    });
+
+    let notification = null;
+
+    switch (alert_style) {
+      case 'success':
+        notification = notifier.success(msg, { labels: { success: title } });
+        break;
+      case 'warning':
+        notification = notifier.warning(msg, { labels: { warning: title } });
+        break;
+      case 'danger':
+        notification = notifier.alert(msg, { labels: { alert: title } });
+        break;
+      default:
+        notification = notifier.info(msg, { labels: { info: title } });
+    }
+
+    if (notification) {
+      createCloseButton(notification);
+    }
   } catch (error) {
     console.error('Bottom notification error:', error);
   }

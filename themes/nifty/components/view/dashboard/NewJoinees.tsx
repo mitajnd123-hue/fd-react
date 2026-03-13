@@ -107,7 +107,7 @@ function NewJoinees({
                                                     </span>
                                                     <small className="text-muted">
                                                         <i className="pli-calendar me-1"></i>
-                                                        Joined {formatJoinDate(employee.joinDate)}
+                                                        Joined {new Date(employee.joinDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                                                     </small>
                                                 </div>
                                             </div>
