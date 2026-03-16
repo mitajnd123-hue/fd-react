@@ -176,6 +176,7 @@
         "my-team": {
             "title": "Mon équipe",
             "attendance": "Présence",
+            "summary": "Résumé",
             "leave": "Congé",
             "performance": "Performance",
             "pms": "PMS",
@@ -197,6 +198,11 @@
             "teams": "Équipes",
             "configuration": "Configuration",
             "year": "Année"
+        },
+          "event": {
+            "title": "Événement",
+            "games": "Jeux",
+            "teams": "Mes Équipes"
         },
         "auction": {
             "title": "Enchères",

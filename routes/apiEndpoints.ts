@@ -3,34 +3,39 @@
  * Only change values here — never change keys.
  */
 
-import { LEGACY_CONFIG } from "@/legacy-bridge";
+const API_BASE = process.env.NEXT_PUBLIC_BASE_PATH;
 
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/auth/login`,
-    LOGOUT: `${LEGACY_CONFIG.basePath}/api/auth/logout`,
-    REFRESH: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/auth/refresh`,
-    CHANGE_PASSWORD: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/users/change-password`,
+    LOGIN: `${API_BASE}/api/auth/login`,
+    LOGOUT: `${API_BASE}/api/auth/logout`,
+    REFRESH: `${API_BASE}/api/auth/refresh`,
+    CHANGE_PASSWORD: `${API_BASE}/api/users/change-password`,
+    SWITCH_LOGIN: `${API_BASE}/api/users/profile`,
   },
 
   USER: {
-    UPDATE_PHOTO: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/users/profile`,
-
+    UPDATE_PHOTO: `${API_BASE}/api/users/profile`,
+    PROFILE: `${API_BASE}/api/users/profile`,
   },
 
   DASHBOARD: {
-    HOME: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/dashboard`,
+    HOME: `${API_BASE}/api/dashboard`,
   },
 
   EWF: {
-    DASHBOARD: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/ewf/dashboard`,
+    DASHBOARD: `${API_BASE}/api/ewf/dashboard`,
   },
 
   PREFERENCES: {
-    INDEX: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/preferences`,
+    INDEX: `${API_BASE}/api/preferences`,
+  },
+
+  NAVIGATION: {
+    CONTEXT: `${API_BASE}/api/navigation/context`,
   },
 
   ORGEMPLOYEE:{
-    GET_EMPLOYEE: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/employee`,
+    GET_EMPLOYEE: `${API_BASE}/api/employee`,
   }
 } as const;

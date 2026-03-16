@@ -28,15 +28,15 @@ export function syncLegacyAuth(accessToken: string | null): void {
     const baseDomain = domainParts.length >= 2 ? domainParts.slice(-2).join('.') : '';
 
     // Configured domain
-    const configDomain = LEGACY_CONFIG.cookieDomain || '';
+    // const configDomain = LEGACY_CONFIG.cookieDomain || '';
 
     const expiry = '; max-age=31536000; path=/; SameSite=Lax';
 
     if (accessToken) {
         // Set cookies for legacy backend access
-        const setDomain = configDomain ? `; domain=${configDomain}` : '';
-        document.cookie = `access_token=${accessToken}${expiry}${setDomain}`;
-        document.cookie = `authToken=true${expiry}${setDomain}`;
+        // const setDomain = configDomain ? `; domain=${configDomain}` : '';
+        document.cookie = `access_token=${accessToken}${expiry}`;
+        document.cookie = `authToken=true${expiry}`;
     } else {
         // Clear all session-related cookies aggressively
         const cookiesToClear = [
@@ -57,8 +57,7 @@ export function syncLegacyAuth(accessToken: string | null): void {
             '', // No domain (host-only)
             hostname,
             `.${hostname}`,
-            configDomain,
-            `.${configDomain}`,
+            
             baseDomain,
             `.${baseDomain}`
         ].filter(Boolean);
@@ -83,5 +82,5 @@ export function syncLegacyAuth(accessToken: string | null): void {
  */
 export function redirectToLegacy(path: string): void {
     if (typeof window === 'undefined') return;
-    window.location.href = `${LEGACY_CONFIG.backendUrl}${path}`;
+    window.location.href = `${process.env.BACKEND_URL}${path}`;
 }

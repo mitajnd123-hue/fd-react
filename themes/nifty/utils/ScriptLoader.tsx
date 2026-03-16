@@ -43,6 +43,10 @@ export function ScriptLoader() {
             {bootstrapLoaded && (
                 <>
                     <Script
+                        src={ASSET_BASE + "/vendors/awesome-notifications/index_variable.js"}
+                        strategy="afterInteractive"
+                    />
+                    <Script
                         src={`${ASSET_BASE}/js/nifty.js?v=${timestamp}`}
                         strategy="afterInteractive"
                         onLoad={() => {

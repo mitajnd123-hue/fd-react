@@ -3,6 +3,7 @@
  */
 
 import { User } from '@/types/auth.types';
+import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 
 // User profile type
 export interface UserProfile extends User {
@@ -33,7 +34,7 @@ export async function getCurrentUser(): Promise<UserProfile> {
   }
 
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-  const response = await fetch(`${basePath}/api/users/profile`, {
+  const response = await fetch(API_ENDPOINTS.USER.PROFILE, {
     method: 'GET',
     headers,
   });

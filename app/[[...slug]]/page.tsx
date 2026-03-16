@@ -1,13 +1,14 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import { getRouteByPath } from '@/routes/config';
 import { componentMap } from '@/routes/components';
 import { getThemeComponents } from '@/themes';
 import ErrorPage from '@/themes/nifty/components/view/error-page/error';
-import { LEGACY_CONFIG } from '@/legacy-bridge';
+import { isYiiLegacyPath, redirectToYii } from '@/legacy-bridge';
 import { isAuthenticated } from '@/utils/auth';
+import { useAutoLogin } from '@/hooks/useAutoLogin';
 
 
 const {
@@ -19,7 +20,12 @@ const {
 export default function DynamicPage() {
     const path = usePathname();
     const router = useRouter();
-    const [isHydrated, setIsHydrated] = useState(false);
+    const isHydrated = useSyncExternalStore(
+        () => () => {},
+        () => true,
+        () => false,
+    );
+    const { isProcessingAutoLogin } = useAutoLogin();
 
     const route = getRouteByPath(path);
     const isErrorRoute =
@@ -28,21 +34,18 @@ export default function DynamicPage() {
     const isUserAuthenticated = isHydrated ? isAuthenticated() : false;
 
     useEffect(() => {
-        setIsHydrated(true);
-    }, []);
-
-    useEffect(() => {
         if (!isHydrated) return;
+        if (isProcessingAutoLogin) return;
         if (!isAuthRoute && !isUserAuthenticated) {
             router.replace('/login');
         }
-    }, [isAuthRoute, isHydrated, isUserAuthenticated, router]);
+    }, [isAuthRoute, isHydrated, isProcessingAutoLogin, isUserAuthenticated, router]);
 
-    if (!isHydrated && !isAuthRoute) {
+    if ((!isHydrated || isProcessingAutoLogin) && !isAuthRoute) {
         return null;
     }
 
-    if (!isAuthRoute && !isUserAuthenticated) {
+    if (!isAuthRoute && !isProcessingAutoLogin && !isUserAuthenticated) {
         return null;
     }
 
@@ -54,25 +57,18 @@ export default function DynamicPage() {
     };
 
     if (!route) {
-        // Failover to Yii2 backend if route not found in Next.js
-        if (typeof window !== 'undefined') {
-            const isLegacyModule = LEGACY_CONFIG.modules.some((module: string) =>
-                path.startsWith(`/${module}`)
-            );
-
-            if (isLegacyModule && LEGACY_CONFIG.isFailoverEnabled) {
-                window.location.href = `${LEGACY_CONFIG.backendUrl}${path}`;
-                return null;
-            }
+        // Switch bridge: client-side failover to Yii when this route belongs to legacy modules.
+        if (typeof window !== 'undefined' && isYiiLegacyPath(path)) {
+            redirectToYii(path);
+            return null;
         }
 
         const ErrorComponent = componentMap['Error404'];
-        const Fallback404: React.FC = () => <ErrorPage errorCode={404} />;
-        const Render404: React.FC = () => <ErrorComponent />;
+        const error404Content = ErrorComponent ? <ErrorComponent /> : <ErrorPage errorCode={404} />;
         return (
             <DefaultMainLayout key={`404-${path}`}>
                 <PageMetadata title='404 - Page Not Found' description='The requested page does not exist.' />
-                {ErrorComponent ? <Render404 /> : <Fallback404 />}
+                {error404Content}
             </DefaultMainLayout>
         );
     }
@@ -81,15 +77,14 @@ export default function DynamicPage() {
 
     if (!Component) {
         const ErrorComponent = componentMap['Error500'];
-        const Fallback500: React.FC = () => <ErrorPage errorCode={500} />;
-        const Render500: React.FC = () => <ErrorComponent />;
+        const error500Content = ErrorComponent ? <ErrorComponent /> : <ErrorPage errorCode={500} />;
         return (
             <DefaultMainLayout key={`500-${path}`}>
                 <PageMetadata
                     title='500 - Internal Server Error'
                     description={`Component for ${route.componentKey} not found`}
                 />
-                {ErrorComponent ? <Render500 /> : <Fallback500 />}
+                {error500Content}
             </DefaultMainLayout>
         );
     }
@@ -97,14 +92,13 @@ export default function DynamicPage() {
     // Error pages
     if (isErrorRoute) {
         const errorCode = getStatusFromComponentKey(route.componentKey) as 403 | 404 | 500;
-        const RenderError: React.FC = () => <ErrorPage errorCode={errorCode} />;
         return (
             <DefaultMainLayout key={path}>
                 <PageMetadata
                     title={route.metadata?.title || 'Error'}
                     description={route.metadata?.description || 'Error occurred.'}
                 />
-                <RenderError />
+                <ErrorPage errorCode={errorCode} />
             </DefaultMainLayout>
         );
     }

@@ -176,6 +176,7 @@
         "my-team": {
             "title": "मेरी टीम",
             "attendance": "उपस्थिति",
+            "summary": "सारांश",
             "leave": "छुट्टी",
             "performance": "प्रदर्शन",
             "pms": "PMS",
@@ -197,6 +198,11 @@
             "teams": "टीमें",
             "configuration": "विन्यास",
             "year": "वर्ष"
+        },
+          "event": {
+            "title": "इवेंट",
+            "games": "खेल",
+            "teams": "मेरी टीमें"
         },
         "auction": {
             "title": "नीलामी",

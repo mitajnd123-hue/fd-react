@@ -176,6 +176,7 @@
         "my-team": {
             "title": "My Team",
             "attendance": "Attendance",
+            "summary": "Summary",
             "leave": "Leave",
             "performance": "Performance",
             "pms": "PMS",
@@ -197,6 +198,11 @@
             "teams": "Teams",
             "configuration": "Configuration",
             "year": "Year"
+        },
+        "event": {
+            "title": "Event",
+            "games": "Games",
+            "teams": "My Teams"
         },
         "auction": {
             "title": "Auction",

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 interface BackendEmployee {
   emp_number: number;
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
     if (employeeId) backendParams.append('employee_id', employeeId);
 
     // Call backend /v1/employee API with token and params
-    const backendResponse = await httpClient.get<BackendApiResponse>(`/v1/employee?${backendParams.toString()}`, { token });
+    const backendResponse = await httpClient.get<BackendApiResponse>(`${BACKEND_API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}?${backendParams.toString()}`, { token });
     const resultData = backendResponse.data;
 
     // Extract employee data based on response structure

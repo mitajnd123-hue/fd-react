@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 interface BackendEwfDashboardResponse {
   status: string;
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
     }
 
-    const backendResponse = await httpClient.get<BackendEwfDashboardResponse>('/v1/ewf-dashboard', { token });
+    const backendResponse = await httpClient.get<BackendEwfDashboardResponse>(BACKEND_API_ENDPOINTS.EWF.DASHBOARD, { token });
     const payload = backendResponse.data;
 
     return NextResponse.json(

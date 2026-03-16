@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse, parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 export interface ChangePasswordRequestBody {
   currentPassword: string;
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await httpClient.post<ChangePasswordBackendResponse>(
-      '/v1/user/change-password',
+      BACKEND_API_ENDPOINTS.AUTH.CHANGE_PASSWORD,
       encryptionEnabled
         ? { payload: body.payload }
         : {

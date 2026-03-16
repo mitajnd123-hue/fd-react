@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useEffect } from 'react';
 import { User } from '@/types/auth.types';
 import { encryptIfEnabled, decryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { encryptPayload } from '@/utils/encryption';
@@ -25,6 +26,7 @@ function sanitizeUser(user: User): User {
     username: user.username,
     email: user.email,
     emp_number: user.emp_number,
+    role: user.role,
     employee: user.employee,
     roles: user.roles,
   };
@@ -99,6 +101,11 @@ export const useUserStore = create<UserState>((set, get) => ({
 
 export function useCurrentUser() {
   const { user, isInitialized, initializeUser } = useUserStore();
-  if (!isInitialized && typeof window !== 'undefined') initializeUser();
+  useEffect(() => {
+    if (!isInitialized && typeof window !== 'undefined') {
+      initializeUser();
+    }
+  }, [isInitialized, initializeUser]);
+
   return user;
 }

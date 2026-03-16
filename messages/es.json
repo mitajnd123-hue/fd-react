@@ -176,6 +176,7 @@
         "my-team": {
             "title": "Mi equipo",
             "attendance": "Asistencia",
+            "summary": "Resumen",
             "leave": "Licencia",
             "performance": "Desempeño",
             "pms": "PMS",
@@ -197,6 +198,11 @@
             "teams": "Equipos",
             "configuration": "Configuración",
             "year": "Año"
+        },
+          "event": {
+            "title": "Evento",
+            "games": "Juegos",
+            "teams": "Mis Equipos"
         },
         "auction": {
             "title": "Subasta",

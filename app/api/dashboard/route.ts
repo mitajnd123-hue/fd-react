@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 interface BackendEmployee {
   emp_number: number;
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Call backend /v1/dashboard API with token
-    const backendResponse = await httpClient.get<BackendApiResponse>('/v1/dashboard', { token });
+    const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.DASHBOARD.HOME, { token });
     const backendData = backendResponse.data;
 
     // Transform data to match frontend expectations
