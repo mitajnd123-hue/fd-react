@@ -31,6 +31,10 @@ export const API_ENDPOINTS = {
     INDEX: `${API_BASE}/api/preferences`,
   },
 
+  NAVIGATION: {
+    CONTEXT: `${API_BASE}/api/navigation/context`,
+  },
+
   ORGEMPLOYEE:{
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
   }
