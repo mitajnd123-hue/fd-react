@@ -1,0 +1,194 @@
+/* Gradient Light Body */
+.cardGradientLight {
+    background: linear-gradient(135deg, var(--team-light) 0%, #fff 50%) !important;
+    color: var(--team-light-text) !important;
+}
+
+/* Body */
+.cardBody {
+    background-color: var(--team-light) !important;
+    color: var(--team-light-text) !important;
+}
+
+.cardDark {
+    background-color: var(--team-dark) !important;
+    color: var(--team-dark-text) !important;
+}
+
+.cardLight {
+    background-color: var(--team-light) !important;
+    /* color: var(--team-light-text) !important; */
+    color: rgb(41, 41, 41) !important;
+}
+
+/* Label */
+.label {
+    /* display: inline-block;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    border-radius: 5px;
+    font-weight: 700; */
+    background-color: var(--team-dark);
+    color: var(--team-dark-text);
+}
+
+.BlueGradient {
+    /* background: linear-gradient(135deg, var(--team-light) 20%, var(--team-dark) 100%) !important; */
+    background: linear-gradient(270deg, #f5f7ff 0%, #ffffff 70%);
+    color: var(--team-dark-text) !important;
+}
+
+.OrangeGradient {
+    background: linear-gradient(270deg, #fff7e0 0%, #ffffff 60%);
+    color: var(--team-dark-text) !important;
+}
+
+.LightBlueGradient {
+    background: linear-gradient(270deg, #edf7ff 0%, #ffffff 70%);
+    color: var(--team-dark-text) !important;
+}
+
+/* Dark colors */
+/* .aqua { --team-light: #e0ffff; --team-light-text: #000; --team-dark: #00bcd4; --team-dark-text: #fff; } .blue { --team-light: #d6e8ff; --team-light-text: #000; --team-dark: #007bff; --team-dark-text: #fff; } .green { --team-light: #d9f2d9; --team-light-text: #000; --team-dark: #28a745; --team-dark-text: #fff; } .red { --team-light: #f8d7da; --team-light-text: #000; --team-dark: #dc3545; --team-dark-text: #fff; } .violet { --team-light: #e6d6f5; --team-light-text: #000; --team-dark: #8a2be2; --team-dark-text: #fff; } .orange { --team-light: #ffe5cc; --team-light-text: #000; --team-dark: #fd7e14; --team-dark-text: #fff; } .pink { --team-light: #ffd6ec; --team-light-text: #000; --team-dark: #e83e8c; --team-dark-text: #fff; } .brown { --team-light: #e8d4c3; --team-light-text: #000; --team-dark: #8b4513; --team-dark-text: #fff; } .lime { --team-light: #f1f8c4; --team-light-text: #000; --team-dark: #cddc39; --team-dark-text: #000; } .black { --team-light: #eeeeee; --team-light-text: #000; --team-dark: #333333; --team-dark-text: #fff; } .cyan { --team-light: #e0f7fa; --team-light-text: #000; --team-dark: #00bcd4; --team-dark-text: #000; } .magenta { --team-light: #fde0ef; --team-light-text: #000; --team-dark: #d5006b; --team-dark-text: #fff; } */
+/* Light Colors */
+.aqua {
+    --team-light: #e0ffff;
+    --team-light-text: #000;
+
+    --team-dark: #33c9d8;
+    --team-dark-text: #fff;
+}
+
+.blue {
+    --team-light: #d6e8ff;
+    --team-light-text: #000;
+
+    --team-dark: #3399ff;
+    --team-dark-text: #fff;
+}
+
+.green {
+    --team-light: #d9f2d9;
+    --team-light-text: #000;
+
+    --team-dark: #5cd46a;
+    --team-dark-text: #fff;
+}
+
+.red {
+    --team-light: #f8d7da;
+    --team-light-text: #000;
+
+    --team-dark: #e03d53;
+    --team-dark-text: #fff;
+}
+
+.purple {
+    --team-light: #e6d6f5;
+    --team-light-text: #000;
+
+    --team-dark: #8920ad;
+    --team-dark-text: #fff;
+}
+
+.orange {
+    --team-light: #ffe5cc;
+    --team-light-text: #000;
+
+    --team-dark: #fd8c2b;
+    --team-dark-text: #fff;
+}
+
+.pink {
+    --team-light: #ffd6ec;
+    --team-light-text: #000;
+
+    --team-dark: #e91e74;
+    --team-dark-text: #fff;
+}
+
+.brown {
+    --team-light: #e8d4c3;
+    --team-light-text: #000;
+
+    --team-dark: #9e5a30;
+    --team-dark-text: #fff;
+}
+
+.lime {
+    --team-light: #f1f8c4;
+    --team-light-text: #000;
+
+    --team-dark: #b0c735;
+    --team-dark-text: #000;
+}
+
+.black {
+    --team-light: #eeeeee;
+    --team-light-text: #000;
+
+    --team-dark: #1d1d1d;
+    --team-dark-text: #fff;
+}
+
+.cyan {
+    --team-light: #e0f7fa;
+    --team-light-text: #000;
+
+    --team-dark: #33b8d4;
+    --team-dark-text: #000;
+}
+
+.magenta {
+    --team-light: #fde0ef;
+    --team-light-text: #000;
+
+    --team-dark: #e10057;
+    --team-dark-text: #fff;
+}
+
+.gold {
+    --team-light: #fff8e1;
+    --team-light-text: #000;
+
+    --team-dark: #EFBF04;
+    --team-dark-text: #fff;
+}
+
+.white {
+    --team-light: #ffffff;
+    --team-light-text: #000;
+
+    --team-dark: #edebeb;
+    --team-dark-text: #000;
+}
+
+.silver {
+    --team-light: #f0f0f0;
+    --team-light-text: #000;
+
+    --team-dark: #c0c0c0;
+    --team-dark-text: #000;
+}
+
+.yellow {
+    --team-light: #fff9c4;
+    --team-light-text: #000;
+
+    --team-dark: #fff44f;
+    --team-dark-text: #000000;
+}
+
+.act a:hover {
+    background-color: rgba(136, 136, 136, 0.267) !important;
+    transition: all 0.3s ease;
+}
+
+html[data-bs-theme='dark'] .BlueGradient,
+html[data-bs-theme='dark'] .OrangeGradient,
+html[data-bs-theme='dark'] .cardGradientLight,
+html[data-bs-theme='dark'] .LightBlueGradient {
+    background: none !important;
+    background-color: transparent !important;
+}

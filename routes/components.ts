@@ -17,6 +17,17 @@ const NiftyChartsDashboard = dynamic(() => import('@/themes/nifty/components/vie
 const NiftyChangePassword = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangePassword'));
 const NiftyEwfDashboard = dynamic(() => import('@/themes/nifty/components/view/ewf/EwfDashboard'));
 const NiftyEwfEmployeeAgTable = dynamic(() => import('@/themes/nifty/components/view/ewf/employee/EwfEmployeeAgTable'));
+const NiftyActYearTeamList = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamList"));
+const NiftyActYearTeamEdit = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamEdit"));
+const NiftyActYearTeamPlayers = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamPlayers"));
+const NiftyAuctionCategoryTable = dynamic(() => import("@/themes/nifty/components/view/auction/category/AuctionCategoryTable"));
+const NiftyAuctionCategoryView = dynamic(() => import("@/themes/nifty/components/view/auction/category/ViewAuctionCategory"));
+const NiftyAuctionCategoryUpdate = dynamic(() => import("@/themes/nifty/components/view/auction/category/UpdateAuctionCategory"));
+const NiftyAuctionCategoryCreate = dynamic(() => import("@/themes/nifty/components/view/auction/category/CreateAuctionCategory"));
+const NiftyAuctionPlayersList = dynamic(() => import("@/themes/nifty/components/view/auction/players/AuctionPlayersList"));
+const NiftyAddAuctionPlayers = dynamic(() => import("@/themes/nifty/components/view/auction/players/AddAuctionPlayers"));
+const NiftyAuctionConfigurationList = dynamic(() => import("@/themes/nifty/components/view/auction/configuration/AuctionConfigurationList"));
+const NiftyAuctionConfigurationEdit = dynamic(() => import("@/themes/nifty/components/view/auction/configuration/AuctionConfigurationEdit"));
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
     Dashboard: NiftyDashboard,
@@ -36,4 +47,15 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     ChangePassword: NiftyChangePassword,
     EwfDashboard: NiftyEwfDashboard,
     EwfEmployeeAgTable: NiftyEwfEmployeeAgTable,
+    ActYearTeamList: NiftyActYearTeamList,
+    ActYearTeamEdit: NiftyActYearTeamEdit,
+    ActYearTeamPlayers: NiftyActYearTeamPlayers,
+    AuctionCategoryTable: NiftyAuctionCategoryTable,
+    AuctionCategoryView: NiftyAuctionCategoryView,
+    AuctionCategoryUpdate: NiftyAuctionCategoryUpdate,
+    AuctionCategoryCreate: NiftyAuctionCategoryCreate,
+    AuctionPlayersList: NiftyAuctionPlayersList,
+    AddAuctionPlayers: NiftyAddAuctionPlayers,
+    AuctionConfigurationList: NiftyAuctionConfigurationList,
+    AuctionConfigurationEdit: NiftyAuctionConfigurationEdit,
 };

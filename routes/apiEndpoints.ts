@@ -37,5 +37,15 @@ export const API_ENDPOINTS = {
 
   ORGEMPLOYEE:{
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
+  },
+  ACTIVITY: {
+    TEAMS: `${API_BASE}/api/activity/act-year-team`,
+    TEAM_PLAYERS: `${API_BASE}/api/activity/team-players`,
+  },
+  AUCTION: {
+    // Single endpoint for all auction category actions (list, get, create, update)
+    CATEGORY: `${API_BASE}/api/auction/category`,
+    PLAYERS: `${API_BASE}/api/auction/players`,
+    CONFIGURATION: `${API_BASE}/api/auction/configuration`,
   }
 } as const;
