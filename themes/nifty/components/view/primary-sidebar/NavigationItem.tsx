@@ -223,7 +223,7 @@ export default function NavigationItem() {
       items: [
         {
           label: t('followBack.event.title'),
-          icon: "pli-money-bag",
+          icon: "pli-calendar-3",
           visible: visibility?.event,
           subItems: [
             { label: t('followBack.event.games'), path: "/act-team-player/index" },

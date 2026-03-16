@@ -12,13 +12,11 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 
 export default function HeaderActions() {
-  const { data: preferences, isLoading } = usePreferences();
+  const { data: preferences } = usePreferences();
   const { mutate: updateSinglePreference } = useUpdateSinglePreference();
   const { showLoading, hideLoading } = useLoading();
   const router = useRouter();
   const queryClient = useQueryClient();
-
-  if (isLoading || !preferences) return null;
 
   const handleChange = (key: keyof UserPreferences, value: unknown) => {
     showLoading();
