@@ -14,7 +14,7 @@ export function useIdleLogout() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    const publicPaths = ['/login', '/register', '/forgot-password'];
+    const publicPaths = ['/login', '/register', '/forgot-password', '/reset-password'];
     const isPublicPage = publicPaths.some(path => pathname?.includes(path));
 
     if (isPublicPage) {

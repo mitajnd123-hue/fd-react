@@ -5,6 +5,8 @@ import React from 'react';
 const NiftyDashboard = dynamic(() => import('@/themes/nifty/components/view/dashboard/Dashboard'));
 // const NiftyDashboard2 = dynamic(() => import('@/themes/nifty/components/view/dashboard-2/Dashboard-2'));
 const NiftyLogin = dynamic(() => import('@/themes/nifty/components/view/login/Login'));
+const NiftyForgotPassword = dynamic(() => import('@/themes/nifty/components/view/login/ForgotPassword'));
+const NiftyResetPassword = dynamic(() => import('@/themes/nifty/components/view/login/ResetPassword'));
 const NiftyAgTables = dynamic(() => import('@/themes/nifty/components/view/agtables/AgTables'));
 const NiftyTanStackTables = dynamic(() => import('@/themes/nifty/components/view/tanstacktables/TanStackTables'));
 const NiftyGeneralForm = dynamic(() => import('@/themes/nifty/components/view/forms/GeneralForm'));
@@ -23,6 +25,8 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     Dashboard: NiftyDashboard,
     // Dashboard2: NiftyDashboard2,
     Login: NiftyLogin,
+    ForgotPassword: NiftyForgotPassword,
+    ResetPassword: NiftyResetPassword,
     AgTables: NiftyAgTables,
     EmployeeAgTables: NiftyEmployeeAgTables,
     EmployeeTanStackTables: NiftyEmployeeTanStackTables,

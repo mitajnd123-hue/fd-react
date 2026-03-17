@@ -17,6 +17,10 @@ export function proxy(req: NextRequest) {
   const appRootPath = basePath || "/";
   const basePathWithSlash = basePath ? `${basePath}/` : "/";
   const plainLoginPath = "/login";
+  const plainForgotPasswordPath = "/forgot-password";
+  const plainResetPasswordPath = "/reset-password";
+  const forgotPasswordPath = `${basePath}/forgot-password`;
+  const resetPasswordPath = `${basePath}/reset-password`;
   const fullPath = `${basePath}${pathname}` || pathname;
 
   const authToken = req.cookies.get("authToken")?.value;
@@ -40,7 +44,13 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const isAuthPage = pathname === loginPath || pathname === plainLoginPath;
+  const isAuthPage =
+    pathname === loginPath ||
+    pathname === plainLoginPath ||
+    pathname === forgotPasswordPath ||
+    pathname === plainForgotPasswordPath ||
+    pathname === resetPasswordPath ||
+    pathname === plainResetPasswordPath;
   const isAuthenticated = authToken === "true" && Boolean(accessToken);
   const hasIncomingSwitchToken = Boolean(switchToken);
 

@@ -22,6 +22,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/forgot-password',
+        name: 'Forgot Password',
+        componentKey: 'ForgotPassword',
+        layout: 'auth',
+        metadata: {
+            title: 'Forgot Password | Nifty Admin Template',
+            description: 'Request password reset assistance.',
+        },
+    },
+    {
+        path: '/reset-password',
+        name: 'Reset Password',
+        componentKey: 'ResetPassword',
+        layout: 'auth',
+        metadata: {
+            title: 'Reset Password | Nifty Admin Template',
+            description: 'Set your new password.',
+        },
+    },
+    {
         path: '/agtables',
         name: 'AgGrid Tables',
         componentKey: 'AgTables',

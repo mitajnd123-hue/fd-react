@@ -13,6 +13,22 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
+export const forgotPasswordSchema = z.object({
+    username: z.string().min(1, 'Username is required'),
+});
+
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z.object({
+    newPassword: passwordSchema,
+    confirmPassword: passwordSchema,
+}).refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Confirm password must match new password.',
+    path: ['confirmPassword'],
+});
+
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+
 // Block Styled Form Schema
 export const blockStyledFormSchema = z.object({
     email: emailSchema,
