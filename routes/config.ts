@@ -194,7 +194,16 @@ export const routes: RouteConfig[] = [
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {
-    // Normalize path (ensure it starts with / and handle trailing slashes if necessary)
-    const normalizedPath = path === '' ? '/' : path;
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    let normalizedPath = path === '' ? '/' : path;
+
+    if (basePath && normalizedPath.startsWith(basePath)) {
+        normalizedPath = normalizedPath.slice(basePath.length) || '/';
+    }
+
+    if (normalizedPath.length > 1 && normalizedPath.endsWith('/')) {
+        normalizedPath = normalizedPath.slice(0, -1);
+    }
+
     return routes.find((route) => route.path === normalizedPath);
 };

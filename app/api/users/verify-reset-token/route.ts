@@ -21,8 +21,13 @@ export interface VerifyResetTokenBackendResponse {
 
 export async function POST(request: NextRequest) {
   try {
+    const REQUIRED_TYPE = 'forgot-password' as const;
     const body: VerifyResetTokenRequestBody = await request.json();
     const encryptionEnabled = isEncryptionEnabled();
+
+    if (body?.type !== REQUIRED_TYPE) {
+      return NextResponse.json(errorResponse('type must be forgot-password', 200), { status: 200 });
+    }
 
     if (encryptionEnabled) {
       if (!body || typeof body !== 'object' || !body.payload) {
@@ -35,8 +40,8 @@ export async function POST(request: NextRequest) {
     const data = await httpClient.post<VerifyResetTokenBackendResponse>(
       BACKEND_API_ENDPOINTS.AUTH.VERIFY_RESET_TOKEN,
       encryptionEnabled
-        ? { payload: body.payload }
-        : { token: body.token, type: body.type || 'forgot-password' },
+        ? { payload: body.payload, type: REQUIRED_TYPE }
+        : { token: body.token, type: REQUIRED_TYPE },
       { showNotification: false }
     );
 

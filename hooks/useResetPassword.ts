@@ -47,7 +47,9 @@ export function useResetPassword() {
       setTokenError(null);
 
       const encryptedPayload = encryptIfEnabled({ token, type: 'forgot-password' });
-      const requestBody = isEncryptionEnabled() ? { payload: encryptedPayload } : encryptedPayload;
+      const requestBody = isEncryptionEnabled()
+        ? { payload: encryptedPayload, type: 'forgot-password' }
+        : encryptedPayload;
 
       try {
         const response = await fetch(API_ENDPOINTS.AUTH.VERIFY_RESET_TOKEN, {

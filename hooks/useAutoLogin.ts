@@ -46,7 +46,18 @@ export function useAutoLogin() {
   const searchParams = useSearchParams();
   const { setUser } = useUserStore();
   const token = searchParams.get('token');
-  const [isProcessing, setIsProcessing] = useState(Boolean(token));
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  const normalizedPath =
+    basePath && pathname.startsWith(basePath)
+      ? (pathname.slice(basePath.length) || '/')
+      : pathname;
+  const isExcludedAuthPath =
+    normalizedPath === '/login' ||
+    normalizedPath === '/forgot-password' ||
+    normalizedPath === '/reset-password' ||
+    normalizedPath === '/lock-screen';
+
+  const [isProcessing, setIsProcessing] = useState(Boolean(token && !isExcludedAuthPath));
 
   // Removes one-time switch token from URL after processing to avoid reuse/bookmark leaks.
   const cleanedPath = useMemo(() => {
@@ -73,6 +84,11 @@ export function useAutoLogin() {
     };
 
     const runAutoLogin = async () => {
+      if (isExcludedAuthPath) {
+        safeSetProcessing(false);
+        return;
+      }
+
       if (!token) {
         safeSetProcessing(false);
         return;
@@ -153,7 +169,7 @@ export function useAutoLogin() {
     return () => {
       cancelled = true;
     };
-  }, [cleanedPath, router, setUser, token]);
+  }, [cleanedPath, isExcludedAuthPath, router, setUser, token]);
 
   return { isProcessingAutoLogin: isProcessing };
 }
