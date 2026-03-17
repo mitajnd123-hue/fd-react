@@ -7,6 +7,7 @@ import {
 } from "@/utils/apiResponseHelpers";
 import { decryptPayload } from "@/utils/decryptPayload";
 import { encryptPayload } from "@/utils/encryption";
+import { BACKEND_API_ENDPOINTS } from "@/routes/backendApiEndpoints";
 
 export interface LoginRequestBody {
   username: string;
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
     // );
 
     const backendResponse = await httpClient.post<LoginBackendResponse>(
-      "/v1/auth/login",
+      BACKEND_API_ENDPOINTS.AUTH.LOGIN,
       backendPayload,
     );
 

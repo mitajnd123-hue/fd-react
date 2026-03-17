@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
-import { useQuery, keepPreviousData, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 export type Status =
@@ -247,11 +247,12 @@ const getHeaders = () => {
     };
 };
 
-export const useAttendance = (month?: string) => {
+export const useAttendance = (month?: string, enabled: boolean = true) => {
     const normalizedMonth = normalizeMonth(month);
 
     return useQuery<any>({
         queryKey: ["attendance-summary", normalizedMonth],
+        enabled,
         queryFn: async () => {
             const response = await fetch(`${API_PATH}`, {
                 method: "POST",
@@ -268,7 +269,6 @@ export const useAttendance = (month?: string) => {
         refetchOnMount: "always",
         refetchOnWindowFocus: false,
         refetchOnReconnect: "always",
-        placeholderData: keepPreviousData,
     });
 };
 
@@ -347,12 +347,37 @@ export const useAttendanceLogTable = (params: {
         return computedTabs[0]?.title ?? "";
     }, [computedTabs, activeMonth]);
 
+    const activeMonthSummary = useMemo(() => {
+        if (!summary) return undefined;
+
+        const rawSummaryMonth = String(
+            summary?.selectedMonth ??
+            summary?.selected_month ??
+            summary?.month ??
+            ""
+        ).trim();
+        const normalizedSummaryMonth = /^\d{4}-\d{2}-\d{2}$/.test(rawSummaryMonth)
+            ? rawSummaryMonth.slice(0, 7)
+            : rawSummaryMonth;
+
+        if (!activeMonth || !normalizedSummaryMonth || normalizedSummaryMonth === activeMonth) {
+            return summary;
+        }
+
+        return undefined;
+    }, [summary, activeMonth]);
+
     const rows: Row[] = useMemo(() => {
         if (!summary?.logs || summary.logs.length === 0) return [];
-        return summary.logs.map((log: any, index: number) => mapLogToRow(log, index));
-    }, [summary]);
 
-    const stats = useMemo(() => computeStats(summary, rows), [summary, rows]);
+        const scopedLogs = activeMonth
+            ? summary.logs.filter((log: any) => String(log?.date ?? "").startsWith(activeMonth))
+            : summary.logs;
+
+        return scopedLogs.map((log: any, index: number) => mapLogToRow(log, index));
+    }, [summary, activeMonth]);
+
+    const stats = useMemo(() => computeStats(activeMonthSummary, rows), [activeMonthSummary, rows]);
 
     const [popoverRowId, setPopoverRowId] = useState<string | null>(null);
     const [popoverDate, setPopoverDate] = useState<string | null>(null);

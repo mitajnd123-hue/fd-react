@@ -12,16 +12,6 @@ export const routes: RouteConfig[] = [
         },
     },
     {
-        path: '/dashboard-2',
-        name: 'Dashboard 2',
-        componentKey: 'Dashboard2',
-        layout: 'main',
-        metadata: {
-            title: 'Dashboard v2 | Nifty Admin Template',
-            description: 'Secondary dashboard view with detailed analytics.',
-        },
-    },
-    {
         path: '/login',
         name: 'Login',
         componentKey: 'Login',

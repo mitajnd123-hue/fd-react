@@ -13,6 +13,7 @@ const AttendanceSummaryPanel: React.FC<Props> = ({ data }) => {
         unpaidLeaves: data?.unpaidLeaves ?? data?.unpaid_leave ?? 0,
         payableDays: data?.payableDays ?? data?.payable_days ?? 0,
     };
+
     const fieldKeys = [
         { key: 'workingDays', label: 'Working Days', icon: 'pli-time-clock', tone: 'info', },
         { key: 'presentDays', label: 'Present Days', icon: 'pli-calendar-4', tone: 'success', },

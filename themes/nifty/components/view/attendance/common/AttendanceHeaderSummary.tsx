@@ -1,6 +1,6 @@
 
 import { useState, useEffect} from 'react';
-import { useCurrentUser } from '@/stores/useUserStore';
+import { useAttendanceOrg } from '@/hooks/useAttendanceOrg';
 
 interface AttendanceHeaderSummaryProps {
     onTabChange?: (tab: string) => void;
@@ -8,14 +8,13 @@ interface AttendanceHeaderSummaryProps {
 
 
 const AttendanceHeaderSummary = ({ onTabChange }: AttendanceHeaderSummaryProps) => {
-    const user = useCurrentUser();
-    const isUser0002 = user?.username === '0002';
+    const { data } = useAttendanceOrg();
+    const canViewEmployeeDropdown = data?.canViewDropdown ?? false;
 
-    // Tab definitions based on user
-    // User '0002' sees 'Logs' tab, others see 'Attendance' tab
+    // Managers with dropdown access see Logs tab, others see Attendance tab.
     const tabs = [
         { key: 'summary', label: 'Summary' },
-        { key: isUser0002 ? 'logs' : 'attendance', label: isUser0002 ? 'Logs' : 'Attendance' },
+        { key: canViewEmployeeDropdown ? 'logs' : 'attendance', label: canViewEmployeeDropdown ? 'Logs' : 'Attendance' },
     ];
 
     // Default to 'attendance' tab if present, otherwise first tab

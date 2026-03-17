@@ -1,8 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from "next/server";
 import { locales, defaultLocale } from '@/i18n/config';
-import { LEGACY_CONFIG } from '@/legacy-bridge/config';
-import { isLegacyPath } from '@/legacy-bridge/utils';
+import { buildYiiUrl, isYiiLegacyPath } from '@/legacy-bridge';
 
 const intlMiddleware = createMiddleware({
   locales,
@@ -22,6 +21,7 @@ export function proxy(req: NextRequest) {
 
   const authToken = req.cookies.get("authToken")?.value;
   const accessToken = req.cookies.get("access_token")?.value;
+  const switchToken = req.nextUrl.searchParams.get('token');
 
   if (!basePath && envBasePath && pathname.startsWith('/__nextjs_')) {
     const url = req.nextUrl.clone();
@@ -42,8 +42,15 @@ export function proxy(req: NextRequest) {
 
   const isAuthPage = pathname === loginPath || pathname === plainLoginPath;
   const isAuthenticated = authToken === "true" && Boolean(accessToken);
+  const hasIncomingSwitchToken = Boolean(switchToken);
 
   if (!isAuthenticated) {
+    if (hasIncomingSwitchToken && !isAuthPage) {
+      const response = intlMiddleware(req);
+      response.headers.set('x-pathname', pathname);
+      return response;
+    }
+
     if (fullPath === '/app' || fullPath === '/app/') {
       return NextResponse.redirect(new URL(loginPath, req.url));
     }
@@ -59,8 +66,9 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(new URL(appRootPath, req.url));
   }
 
-  if (LEGACY_CONFIG.isFailoverEnabled && isLegacyPath(pathname)) {
-    const destination = `${LEGACY_CONFIG.backendUrl}${pathname}${req.nextUrl.search}`;
+  // Switch bridge: centralized Next.js -> Yii failover routing.
+  if (isYiiLegacyPath(pathname)) {
+    const destination = buildYiiUrl(pathname, req.nextUrl.search);
     return NextResponse.redirect(new URL(destination));
   }
 

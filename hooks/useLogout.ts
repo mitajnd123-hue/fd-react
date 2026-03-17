@@ -4,8 +4,7 @@
  */
 
 import { useState } from 'react';
-import { syncLegacyAuth } from '@/legacy-bridge';
-import { LEGACY_CONFIG } from '@/legacy-bridge/config';
+import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 
@@ -68,40 +67,17 @@ export async function handleLogout({
       .find(row => row.startsWith('authToken='))
       ?.split('=')[1];
 
-    // ! Call Yii2 logout endpoint to force logout from backend
-    const basePath = LEGACY_CONFIG.basePath || '';
-    let redirectUrl = `${basePath}/login`;
-    try {
-      const response = await fetch(`${LEGACY_CONFIG.backendUrl}/site/logout`, {
-        method: 'POST',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include', // Important: Send cookies with request
-      });
-
-      if (response.ok) {
-        try {
-          const data = await response.json();
-          // If backend returns a full URL, use it; otherwise use local login
-          redirectUrl = data.redirectUrl || `${basePath}/login`;
-        } catch {
-          // Response is not JSON, use default redirect
-        }
-      }
-    } catch (err) {
-      // Yii2 logout failed, continue with local cleanup
-      console.error('Backend logout warning: ' + (err instanceof Error ? err.message : 'Unknown error'));
-    }
-
+    // Call Yii2 logout endpoint to force logout from backend
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    const redirectUrl = `${basePath}/login`;
     // Always clear local storage, session storage, and cookies regardless of API response
     localStorage.clear();
     sessionStorage.clear();
     clearUser();
-    syncLegacyAuth(null);
+    // Switch bridge: clear Yii-compatible cookies when local logout starts.
+    syncSwitchBridgeAuth(null);
 
-    // ! Notify backend about frontend logout (for API routes)
+    // Notify backend about frontend logout (for API routes)
     try {
       await fetch(`${API_ENDPOINTS.AUTH.LOGOUT}`, {
         method: 'POST',
@@ -118,7 +94,7 @@ export async function handleLogout({
       // API logout failed, but continue
     }
 
-    // ! Use BroadcastChannel to notify other tabs
+    // Notify other tabs about logout using BroadcastChannel
     try {
       const logoutChannel = new BroadcastChannel('auth_channel');
       logoutChannel.postMessage({ type: 'LOGOUT', timestamp: Date.now() });
@@ -130,21 +106,21 @@ export async function handleLogout({
       // ignore
     }
 
-    // ! Prevent back button after logout - clear history and use replace
+    // Prevent back button after logout - clear history and use replace
     try {
       // Clear browser history to prevent back navigation
       window.history.pushState(null, '', redirectUrl);
       window.history.replaceState(null, '', redirectUrl);
 
       // Prevent back button navigation
-      window.addEventListener('popstate', function (event) {
+      window.addEventListener('popstate', function () {
         window.history.pushState(null, '', redirectUrl);
       });
     } catch {
       // Ignore history manipulation errors
     }
 
-    // ! Redirect to login page immediately (replace prevents back button)
+    // Redirect to login page immediately (replace prevents back button)
     window.location.replace(redirectUrl);
 
   } catch (err: unknown) {
@@ -153,7 +129,8 @@ export async function handleLogout({
     // Still clear local data even if error occurs
     try {
       clearLocalAuth();
-      syncLegacyAuth(null);
+      // Switch bridge: fallback cleanup to keep Yii and Next.js logout states aligned.
+      syncSwitchBridgeAuth(null);
       document.cookie = 'authToken=; path=/; max-age=0';
       document.cookie = 'access_token=; path=/; max-age=0';
       document.cookie = 'refresh_token=; path=/; max-age=0';

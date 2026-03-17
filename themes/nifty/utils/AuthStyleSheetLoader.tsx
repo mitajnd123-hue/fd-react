@@ -12,6 +12,7 @@ const AUTH_STYLE_LINKS = [
     `${ASSET_BASE}/css/nifty.min.css`,
     `${ASSET_BASE}/css/demo-purpose/demo-settings.min.css`,
     `${ASSET_BASE}/vendors/loader.css/loader.min.css`,
+    `${ASSET_BASE}/vendors/awesome-notifications/style.css`,
 ];
 
 export default function AuthStyleSheetLoader() {

@@ -198,6 +198,11 @@
             "configuration": "Configuration",
             "year": "Année"
         },
+          "event": {
+            "title": "Événement",
+            "games": "Jeux",
+            "teams": "Équipes"
+        },
         "auction": {
             "title": "Enchères",
             "dashboard": "Tableau de bord",

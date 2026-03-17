@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 interface PreferencesBackendResponse {
     data: unknown;
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const backendResponse = await httpClient.get<PreferencesBackendResponse>('/v1/preferences', { token });
+        const backendResponse = await httpClient.get<PreferencesBackendResponse>(BACKEND_API_ENDPOINTS.PREFERENCES.INDEX, { token });
 
         return NextResponse.json(
             successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Preferences fetched successfully'),

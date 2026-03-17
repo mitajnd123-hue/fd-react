@@ -76,18 +76,12 @@ export async function handleLogin({
     const response = await login({ username, password });
 
     if (response.success) {
-      // Store JWT tokens
-      setAuthTokens(response.data.accessToken, response.data.refreshToken);
-
-      // ✅ Decrypt API encrypted user BEFORE storing in Zustand
-      const decryptedUser = response.data.user
-        ? decryptIfEnabled<User>(response.data.user)
-        : null;
-        // console.log("Decrypted user in login handler:", decryptedUser);
-      setUser(decryptedUser);
-
-      // Sync cookies for legacy backend
-      syncAuthCookies();
+      applyAuthenticatedSession({
+        accessToken: response.data.accessToken,
+        refreshToken: response.data.refreshToken,
+        user: response.data.user,
+        setUser,
+      });
 
       // Redirect to home/dashboard
       await router.push('/');
@@ -102,4 +96,30 @@ export async function handleLogin({
     setError(err instanceof Error ? err.message : 'An unexpected error occurred');
     return false;
   }
+}
+
+export function applyAuthenticatedSession({
+  accessToken,
+  refreshToken,
+  user,
+  setUser,
+}: {
+  accessToken: string;
+  refreshToken: string;
+  user: unknown;
+  setUser: (user: User | null) => void;
+}): void {
+  setAuthTokens(accessToken, refreshToken);
+
+  const decryptedUser = user ? decryptIfEnabled<User>(user as User) : null;
+  setUser(decryptedUser);
+
+  // Force host cookies so proxy checks work even if COOKIE_DOMAIN is misconfigured.
+  document.cookie = `access_token=${encodeURIComponent(accessToken)}; path=/; SameSite=Lax`;
+  document.cookie = `authToken=true; path=/; SameSite=Lax`;
+  if (refreshToken) {
+    document.cookie = `refresh_token=${encodeURIComponent(refreshToken)}; path=/; SameSite=Lax`;
+  }
+
+  syncAuthCookies();
 }

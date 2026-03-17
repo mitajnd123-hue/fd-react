@@ -3,6 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useUserStore } from "@/stores/useUserStore";
+import {
+    createInternalClickHandler,
+    getLegacyAutoLoginHref,
+    getStorageAuthTokens,
+    normalizeNavPath,
+} from "./navHelpers";
 
 interface SubItem {
     label: string;
@@ -21,30 +28,21 @@ interface NavSubmenulistProps {
     currentPath: string;
 }
 
-const normalizePath = (path: string) => {
-    if (!path) return '';
-    let normalized = path.replace(/^\.\//, '/');
-    if (normalized.endsWith('.html')) {
-        normalized = normalized.replace(/\.html$/, '');
-    }
-    return normalized;
-};
-
 export default function NavSubmenulist({ items, currentPath }: NavSubmenulistProps) {
     const router = useRouter();
+    const { user } = useUserStore();
+    const { accessToken, refreshToken } = getStorageAuthTokens();
+
     // FIX: prevent full reload, use Next navigation
-    const handleInternalClick = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        router.push(href);
-    };
+    const handleInternalClick = (href: string) => createInternalClickHandler(href, (url) => router.push(url));
+
     return (
         <ul className="mininav-content nav collapse">
             <li data-popper-arrow="" className="arrow" />
             {items.map((item, index) => {
-                const normalizedItemPath = item.path ? normalizePath(item.path) : '';
+                const normalizedItemPath = normalizeNavPath(item.path);
                 const hasNestedSubItems = item.subItems && item.subItems.length > 0;
-                const isSubActive = item.subItems?.some(sub => sub.path && normalizePath(sub.path) === currentPath);
+                const isSubActive = item.subItems?.some(sub => sub.path && normalizeNavPath(sub.path) === currentPath);
                 const isActive = currentPath === normalizedItemPath || isSubActive;
 
                 return (
@@ -68,7 +66,7 @@ export default function NavSubmenulist({ items, currentPath }: NavSubmenulistPro
                             </>
                         ) : item.isExternal ? (
                             <Link
-                                href={normalizedItemPath}
+                                href={normalizedItemPath ? getLegacyAutoLoginHref(normalizedItemPath, user, accessToken, refreshToken) : '#'}
                                 className={`nav-link ${currentPath === normalizedItemPath ? 'active' : ''} ${item.badge ? 'd-flex align-items-center' : ''} ${item.disabled ? 'disabled' : ''}`}
                                 tabIndex={item.disabled ? -1 : undefined}
                                 aria-disabled={item.disabled ? 'true' : undefined}

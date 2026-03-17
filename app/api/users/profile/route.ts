@@ -8,6 +8,7 @@ import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import type { UserProfile } from '@/services/userService';
 import { API_BASE_URL } from '@/utils/httpClient';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 interface BackendApiResponse {
   status: string;
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Call backend /me API with token
-    const backendResponse = await httpClient.get<BackendApiResponse>('/v1/user/me', { token });
+    const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.USER.USER_PROFILE, { token });
     
     // Backend response structure: { status, data: { actual_user_data } }
     // httpClient will return the JSON response directly
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
     const backendFormData = new FormData();
     backendFormData.append('photo', photo);
 
-    const backendResponse = await fetch(`${API_BASE_URL}/v1/user/update-photo`, {
+    const backendResponse = await fetch(`${API_BASE_URL}${BACKEND_API_ENDPOINTS.USER.UPDATE_PHOTO}`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,

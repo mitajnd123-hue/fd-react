@@ -3,7 +3,7 @@ import React from 'react';
 
 // Theme: Nifty
 const NiftyDashboard = dynamic(() => import('@/themes/nifty/components/view/dashboard/Dashboard'));
-const NiftyDashboard2 = dynamic(() => import('@/themes/nifty/components/view/dashboard-2/Dashboard-2'));
+// const NiftyDashboard2 = dynamic(() => import('@/themes/nifty/components/view/dashboard-2/Dashboard-2'));
 const NiftyLogin = dynamic(() => import('@/themes/nifty/components/view/login/Login'));
 const NiftyAgTables = dynamic(() => import('@/themes/nifty/components/view/agtables/AgTables'));
 const NiftyTanStackTables = dynamic(() => import('@/themes/nifty/components/view/tanstacktables/TanStackTables'));
@@ -22,7 +22,7 @@ const NiftyAttendanceCustomPunchInOut = dynamic(() => import('@/themes/nifty/com
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
     Dashboard: NiftyDashboard,
-    Dashboard2: NiftyDashboard2,
+    // Dashboard2: NiftyDashboard2,
     Login: NiftyLogin,
     AgTables: NiftyAgTables,
     EmployeeAgTables: NiftyEmployeeAgTables,
