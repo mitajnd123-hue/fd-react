@@ -7,12 +7,21 @@ import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const USER_KEY = 'user';
+const LOCKED_SESSION_KEY = 'session_locked';
+const LOCKED_USERNAME_KEY = 'locked_username';
+const LOCKED_REDIRECT_PATH_KEY = 'locked_redirect_path';
+const SESSION_LOCK_CHANGED_EVENT = 'session-lock-changed';
 
 /**
  * Check if code is running on client side
  */
 function isClient(): boolean {
   return typeof window !== 'undefined';
+}
+
+function emitSessionLockChanged(): void {
+  if (!isClient()) return;
+  window.dispatchEvent(new Event(SESSION_LOCK_CHANGED_EVENT));
 }
 
 /**
@@ -82,6 +91,49 @@ export function clearAuth(): void {
 export function isAuthenticated(): boolean {
   return !!getAccessToken();
 }
+// ============= Session Locking Utilities =============
+export function lockSession(username?: string, redirectPath?: string): void {
+  if (!isClient()) return;
+
+  sessionStorage.setItem(LOCKED_SESSION_KEY, 'true');
+  if (username) {
+    sessionStorage.setItem(LOCKED_USERNAME_KEY, username);
+  }
+  if (redirectPath) {
+    sessionStorage.setItem(LOCKED_REDIRECT_PATH_KEY, redirectPath);
+  }
+  emitSessionLockChanged();
+}
+// clear session lock without clearing auth tokens (used for lock screen)
+export function unlockSession(): void {
+  if (!isClient()) return;
+
+  sessionStorage.removeItem(LOCKED_SESSION_KEY);
+  sessionStorage.removeItem(LOCKED_USERNAME_KEY);
+  sessionStorage.removeItem(LOCKED_REDIRECT_PATH_KEY);
+  emitSessionLockChanged();
+}
+
+// Check if session is currently locked
+export function isSessionLocked(): boolean {
+  if (!isClient()) return false;
+  return sessionStorage.getItem(LOCKED_SESSION_KEY) === 'true';
+}
+
+// Get the username associated with the locked session (if any)
+export function getLockedUsername(): string | null {
+  if (!isClient()) return null;
+  return sessionStorage.getItem(LOCKED_USERNAME_KEY);
+}
+
+// Get the redirect path to navigate to after unlocking (if any)
+export function getLockedRedirectPath(): string {
+  if (!isClient()) return '/';
+  return sessionStorage.getItem(LOCKED_REDIRECT_PATH_KEY) || '/';
+}
+
+// overlay so reacts immediately to lock state changes without waiting for next render cycle of Providers
+export const SESSION_LOCK_EVENT_NAME = SESSION_LOCK_CHANGED_EVENT;
 
 export function syncAuthCookies(): void {
   if (!isClient()) return;
