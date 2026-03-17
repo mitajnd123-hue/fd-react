@@ -161,6 +161,16 @@ export const routes: RouteConfig[] = [
             description: 'Change your account password.',
         },
     },
+    {
+        path: '/lock-screen',
+        name: 'Lock Screen',
+        componentKey: 'LockScreen',
+        layout: 'auth',
+        metadata: {
+            title: 'Lock Screen | Nifty Admin Template',
+            description: 'Lock screen page.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {

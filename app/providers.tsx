@@ -1,12 +1,14 @@
 
 'use client';
 
-import { useEffect, ReactNode } from 'react';
+import { useEffect, ReactNode, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
+import { isSessionLocked, SESSION_LOCK_EVENT_NAME } from '@/utils/auth';
+import LockScreen from '@/themes/nifty/components/view/lock-screen/LockScreen';
 
 // Create a client
 const queryClient = new QueryClient();
@@ -16,6 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { initializeUser, clearUser } = useUserStore();
+  const [locked, setLocked] = useState(false);
   
   useIdleLogout();
   
@@ -23,6 +26,21 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     initializeUser();
   }, [initializeUser]);
+
+  useEffect(() => {
+    const syncLockedState = () => {
+      setLocked(isSessionLocked());
+    };
+
+    syncLockedState();
+    window.addEventListener(SESSION_LOCK_EVENT_NAME, syncLockedState);
+    window.addEventListener('focus', syncLockedState);
+
+    return () => {
+      window.removeEventListener(SESSION_LOCK_EVENT_NAME, syncLockedState);
+      window.removeEventListener('focus', syncLockedState);
+    };
+  }, []);
   
   useEffect(() => {
     const clearLocalAuth = () => {
@@ -63,6 +81,14 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
+      {locked && pathname !== '/login' && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100"
+          style={{ zIndex: 2000, backgroundColor: 'rgba(255,255,255,0.92)' }}
+        >
+          <LockScreen onUnlocked={() => setLocked(false)} />
+        </div>
+      )}
     </QueryClientProvider>
   );
 }
