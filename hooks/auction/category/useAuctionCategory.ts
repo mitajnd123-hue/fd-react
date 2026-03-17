@@ -227,6 +227,7 @@ export function useAuctionCategory({
     enabled: mode === 'list',
     queryFn: () => callCategoryApi({ page, pageSize, year: selectedYear.trim() || undefined }),
     ...queryConfig,
+    refetchOnMount: true,
   });
 
   const detailQuery = useQuery<DetailData, Error>({

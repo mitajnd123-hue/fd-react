@@ -170,7 +170,7 @@ async function fetchActivityTeams(year?: string): Promise<ActivityTeamsListRespo
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.ACTIVITY.TEAMS, {
+  const response = await fetch(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
     method: 'POST',
     credentials: 'include',
     headers: getAuthHeaders(),
@@ -215,7 +215,7 @@ async function fetchActivityTeamDetails(team: string, year?: string, mode?: 'edi
     ? { payload: encryptedPayload }
     : requestPayload;
 
-  const response = await fetch(API_ENDPOINTS.ACTIVITY.TEAM_PLAYERS, {
+  const response = await fetch(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
     method: 'POST',
     credentials: 'include',
     headers: getAuthHeaders(),
@@ -257,7 +257,7 @@ async function updateActivityTeamLeadership(payload: UpdateActivityTeamLeadershi
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.ACTIVITY.TEAM_PLAYERS, {
+  const response = await fetch(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
     method: 'POST',
     credentials: 'include',
     headers: getAuthHeaders(),
@@ -292,7 +292,7 @@ async function deleteActivityTeam(payload: DeleteActivityTeamPayload): Promise<D
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.ACTIVITY.TEAMS, {
+  const response = await fetch(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
     method: 'DELETE',
     credentials: 'include',
     headers: getAuthHeaders(),
@@ -320,7 +320,7 @@ export function useActivityTeams(year?: string): UseQueryResult<ActivityTeamsLis
     queryKey: ACTIVITY_QUERY_KEYS.teams(year),
     queryFn: () => fetchActivityTeams(year),
     staleTime: 60_000,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnWindowFocus: false,
     retry: 1,
   });

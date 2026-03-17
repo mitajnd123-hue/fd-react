@@ -26,7 +26,7 @@ export function useActivityTeamEditView() {
 
   useEffect(() => {
     if (!isInitialized || team) return;
-    notification_alert("warning", "Session expired or invalid page access. Please select a team again.");
+    notification_alert("warning", "Invalid page access. Please select a team again.");
     router.replace('/act-year-team');
   }, [isInitialized, team, router]);
 

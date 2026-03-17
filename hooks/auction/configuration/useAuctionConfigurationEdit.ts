@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 
 import {
   getAuctionConfigurationById,
@@ -20,6 +21,7 @@ const toNullableNumber = (value: string): number | null => {
 
 export function useAuctionConfigurationEdit() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { context, isInitialized, initializeContext, clearContext } = useAuctionConfigurationStore();
 
   // Set to true when intentionally leaving (cancel / save) to suppress
@@ -84,6 +86,14 @@ export function useAuctionConfigurationEdit() {
     return true;
   }, [form]);
 
+  const validationErrors = useMemo(() => {
+    const errors: Record<string, string> = {};
+    if (!form?.name?.trim()) errors.name = 'Name cannot be blank.';
+    if (!form?.year?.trim()) errors.year = 'Year cannot be blank.';
+    if (!form?.status?.trim()) errors.status = 'Status cannot be blank.';
+    return errors;
+  }, [form]);
+
   const setField = useCallback(<K extends keyof AuctionConfigurationItem>(field: K, value: AuctionConfigurationItem[K]) => {
     setForm((prev) => (prev ? { ...prev, [field]: value } : prev));
   }, []);
@@ -103,13 +113,15 @@ export function useAuctionConfigurationEdit() {
 
   const onSave = useCallback(async () => {
     if (!form || !canSubmit) {
-      notification_alert('danger', 'Please fill required fields');
+      const firstError = Object.values(validationErrors)[0] || 'Please fill required fields';
+      notification_alert('danger', firstError);
       return;
     }
 
     try {
       setIsSaving(true);
       await updateAuctionConfiguration(form);
+      queryClient.invalidateQueries({ queryKey: ['auction-configuration'] });
       isLeavingRef.current = true;
       clearContext();
       router.push('/auction/config');
@@ -118,13 +130,15 @@ export function useAuctionConfigurationEdit() {
     } finally {
       setIsSaving(false);
     }
-  }, [form, canSubmit, clearContext, router]);
+  }, [form, canSubmit, validationErrors, clearContext, router]);
 
   return {
     isLoading,
     isSaving,
     form,
     canSubmit,
+    validationErrors,
+    getValidationErrors: validationErrors,
     setField,
     setNumberField,
     onCancel,

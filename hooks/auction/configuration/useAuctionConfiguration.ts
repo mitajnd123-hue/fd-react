@@ -132,7 +132,7 @@ export function useAuctionConfiguration(initialPageSize = 10) {
     queryKey: ['auction-configuration', page, pageSize],
     queryFn: () => callAuctionConfigurationApi({ page, pageSize }),
     staleTime: 60_000,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     retry: 1,

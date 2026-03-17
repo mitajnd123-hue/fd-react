@@ -49,7 +49,7 @@ const handleApiError = (error: unknown, fallbackMessage: string) => {
 	return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
 };
 
-export async function GET(request: NextRequest) {
+export async function GET() {
 	try {
 		return NextResponse.json(
 			errorResponse('Method not allowed. Use POST for this endpoint.', 405),
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
 		const input = encryptionEnabled ? (decryptedBody || {}) : body;
 		const team = toTrimmedString(input.team);
 		const year = toTrimmedString(input.year);
-		const mode = input.mode; // 'edit' for minimal data, undefined/'view' for full data
+		const mode = input.mode;
 		const captainEmpNumber = input.captain_emp_number;
 		const isFetchRequest = !!team && (captainEmpNumber === undefined || captainEmpNumber === null || captainEmpNumber === '');
 

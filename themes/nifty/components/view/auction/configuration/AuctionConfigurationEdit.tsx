@@ -14,7 +14,7 @@ const STATUS_OPTIONS = ['ACTIVE', 'INACTIVE'] as const;
 const CURRENT_STATUS_OPTIONS = ['START', 'STOP', 'CLOSED'] as const;
 
 const AuctionConfigurationEdit: React.FC = () => {
-  const { isLoading, isSaving, form, canSubmit, setField, setNumberField, onCancel, onSave } = useAuctionConfigurationEdit();
+  const { isLoading, isSaving, form, canSubmit, setField, setNumberField, onCancel, onSave, getValidationErrors } = useAuctionConfigurationEdit();
 
   if (isLoading || !form) {
     return (
@@ -40,12 +40,14 @@ const AuctionConfigurationEdit: React.FC = () => {
           <div className="row g-3">
             <div className="col-md-6">
               <label className="form-label">Name *</label>
-              <Input className="form-control" value={form.name} onChange={(e) => setField('name', e.target.value)} />
+              <Input className="form-control" value={form.name} onChange={(e) => setField('name', e.target.value)} isInvalid={!!getValidationErrors?.name} />
+              {getValidationErrors?.name && <div className="text-danger small mt-1">{getValidationErrors.name}</div>}
             </div>
 
             <div className="col-md-3">
               <label className="form-label">Year *</label>
-              <Input className="form-control" value={form.year} onChange={(e) => setField('year', e.target.value)} />
+              <Input className="form-control" value={form.year} onChange={(e) => setField('year', e.target.value)} isInvalid={!!getValidationErrors?.year} />
+              {getValidationErrors?.year && <div className="text-danger small mt-1">{getValidationErrors.year}</div>}
             </div>
 
             <div className="col-md-3">
@@ -85,13 +87,14 @@ const AuctionConfigurationEdit: React.FC = () => {
 
             <div className="col-md-3">
               <label className="form-label">Status *</label>
-              <Select className="form-select" value={form.status} onChange={(e) => setField('status', e.target.value)}>
+              <Select className="form-select" value={form.status} onChange={(e) => setField('status', e.target.value)} isInvalid={!!getValidationErrors?.status}>
                 {STATUS_OPTIONS.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>
                 ))}
               </Select>
+              {getValidationErrors?.status && <div className="text-danger small mt-1">{getValidationErrors.status}</div>}
             </div>
 
             <div className="col-md-3">

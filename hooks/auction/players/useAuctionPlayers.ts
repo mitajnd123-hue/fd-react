@@ -153,6 +153,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   const [year, setYear] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [playerName, setPlayerName] = useState('');
+  const [debouncedPlayerName, setDebouncedPlayerName] = useState('');
 
   // Custom paging logic
   const [initialLoadDone, setInitialLoadDone] = useState(false);
@@ -170,9 +171,24 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   // Infinite scroll sentinel for list page
   const sentinelRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setDebouncedPlayerName(playerName.trim());
+    }, 350);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [playerName]);
+
+  useEffect(() => {
+    if (mode !== 'list') return;
+    firstLoadRef.current = true;
+    setInitialLoadDone(false);
+    setManualLoadMore(false);
+  }, [mode, year, categoryId, debouncedPlayerName]);
+
   // Queries
   const listQuery = useInfiniteQuery<ListData, Error>({
-    queryKey: ['auction-players', 'team-list', year, categoryId, playerName],
+    queryKey: ['auction-players', 'team-list', year, categoryId, debouncedPlayerName],
     enabled: mode === 'list',
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
@@ -185,7 +201,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
         mode: 'team',
         year: year || undefined,
         category_id: categoryId || undefined,
-        player_name: playerName || undefined,
+        player_name: debouncedPlayerName || undefined,
         page: pageParam as number,
         pageSize: effectivePageSize,
       });
@@ -208,13 +224,13 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   });
 
   const addQuery = useQuery<ListData, Error>({
-    queryKey: ['auction-players', 'add-list', year, playerName],
+    queryKey: ['auction-players', 'add-list', year, debouncedPlayerName],
     enabled: mode === 'add',
     queryFn: async () => {
       const result = await callAuctionPlayersApi({
         mode: 'add',
         year: year || undefined,
-        player_name: playerName || undefined,
+        player_name: debouncedPlayerName || undefined,
       });
       return result as ListData;
     },

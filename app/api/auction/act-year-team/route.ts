@@ -10,8 +10,6 @@ interface BackendApiResponse {
 	message?: string;
 }
 
-// export const dynamic = 'force-dynamic';
-
 type ActYearTeamRequestBody = {
 	payload?: string;
 	id?: number | string;
