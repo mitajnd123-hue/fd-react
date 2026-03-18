@@ -15,7 +15,7 @@ import LoadingScreen from '../../common/LoadingScreen';
 import { PageHeaderProvider, usePageHeader } from '@/themes/nifty/context/PageHeaderContext';
 import Breadcrumbs from '../../common/Breadcrumbs';
 import { usePreferences } from '@/hooks/usePreferences';
-import ConfirmDialog from '../../ui-element/ConfirmDialog';
+import ConfirmDialogLockPin from '../../ui-element/ConfirmDialogLockPin';
 import NewLockPinForm from '../../view/login/NewLockPinForm';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { hasPendingNewLockPinPrompt } from '@/utils/auth';
@@ -134,7 +134,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                 </section>
                 <SecondarySidebar />
             </div>
-            <ConfirmDialog
+            <ConfirmDialogLockPin
                 show={showLockPinDialog}
                 title="Set Lock PIN"
                 onClose={handleLockPinDialogClose}
@@ -142,7 +142,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                 size="sm"
             >
                 <NewLockPinForm onSuccess={() => setShowLockPinDialog(false)} />
-            </ConfirmDialog>
+            </ConfirmDialogLockPin>
         </>
     );
 }

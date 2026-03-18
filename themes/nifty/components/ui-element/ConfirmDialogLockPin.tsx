@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 
-interface ConfirmDialogProps {
+interface ConfirmDialogLockPinProps {
     show: boolean;
     title: string;
     children?: React.ReactNode;
@@ -16,7 +16,7 @@ interface ConfirmDialogProps {
     size?: "sm" | "lg" | "xl";
 }
 
-export default function ConfirmDialog({
+export default function ConfirmDialogLockPin({
     show,
     title,
     children,
@@ -27,7 +27,7 @@ export default function ConfirmDialog({
     confirmButtonClass = "btn-danger",
     hideFooter = false,
     size,
-}: ConfirmDialogProps) {
+}: ConfirmDialogLockPinProps) {
     const canUseDOM = typeof window !== "undefined" && typeof document !== "undefined" && !!document.body;
 
     useEffect(() => {
