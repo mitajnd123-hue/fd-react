@@ -5,7 +5,7 @@ const DEFAULT_GROSS_HOURS = "00:00:00";
 const DEFAULT_REMAINING_HOURS = "08:30:00";
 const EMPTY_TIME_SUMMARY: TimeSummary = {
     grossHours: "00:00:00",
-    breakHours: "0m",
+    breakHours: "00:00:00",
     effectiveHours: "00:00:00",
     remainingHours: "00:00:00",
 };
@@ -19,8 +19,10 @@ export type TimeSummary = {
 
 const normalizeTime = (t?: string) => {
     if (!t) return undefined;
-    if (/^\d{2}:\d{2}$/.test(t)) return `${t}:00`;
-    return t;
+    const trimmed = String(t).trim();
+    if (trimmed === "-" || trimmed === "" || trimmed.toLowerCase() === "null") return undefined;
+    if (/^\d{2}:\d{2}$/.test(trimmed)) return `${trimmed}:00`;
+    return trimmed;
 };
 
 const durationToSeconds = (value?: string): number => {
@@ -61,14 +63,7 @@ const secondsToTime = (totalSeconds: number): string => {
 
 const formatBreakDisplay = (value?: string): string => {
     const totalSeconds = durationToSeconds(value);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-
-    if (hours > 0) {
-        return `${hours}h ${String(minutes).padStart(2, "0")}m`;
-    }
-
-    return `${minutes}m`;
+    return secondsToTime(totalSeconds);
 };
 
 const getTodayLog = (data: any): any | undefined => {
@@ -116,17 +111,18 @@ const getTimeSummary = (data: any): TimeSummary => {
     const todayLog = getTodayLog(data);
     const rawBreak = todayLog?.break_hours ?? todayLog?.breakHours ?? data?.breakHours ?? data?.break_hours;
 
+    const normalizeAndFormat = (rawValue?: any, defaultValue: string = DEFAULT_GROSS_HOURS): string => {
+        const normalized = normalizeTime(rawValue);
+        if (!normalized) return defaultValue;
+        const seconds = durationToSeconds(normalized);
+        return secondsToTime(seconds);
+    };
+
     return {
-        grossHours:
-            normalizeTime(todayLog?.gross_hours ?? todayLog?.grossHours ?? data?.grossHours ?? data?.gross_hours)
-            ?? DEFAULT_GROSS_HOURS,
-        breakHours: formatBreakDisplay(String(rawBreak ?? "00:00:00")),
-        effectiveHours:
-            normalizeTime(todayLog?.effective_hours ?? todayLog?.effectiveHours ?? data?.effectiveHours ?? data?.effective_hours)
-            ?? DEFAULT_GROSS_HOURS,
-        remainingHours:
-            normalizeTime(todayLog?.remaining_hours ?? todayLog?.remainingHours ?? data?.remainingHours ?? data?.remaining_hours)
-            ?? DEFAULT_REMAINING_HOURS,
+        grossHours: normalizeAndFormat(todayLog?.gross_hours ?? todayLog?.grossHours ?? data?.grossHours ?? data?.gross_hours, DEFAULT_GROSS_HOURS),
+        breakHours: normalizeAndFormat(rawBreak ?? "00:00:00", "00:00:00"),
+        effectiveHours: normalizeAndFormat(todayLog?.effective_hours ?? todayLog?.effectiveHours ?? data?.effectiveHours ?? data?.effective_hours, DEFAULT_GROSS_HOURS),
+        remainingHours: normalizeAndFormat(todayLog?.remaining_hours ?? todayLog?.remainingHours ?? data?.remainingHours ?? data?.remaining_hours, DEFAULT_REMAINING_HOURS),
     };
 };
 

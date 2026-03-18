@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, httpClient } from "@/utils/httpClient";
 import { errorResponse, successResponse } from "@/utils/apiResponseHelpers";
+import { BACKEND_API_ENDPOINTS } from "@/routes/backendApiEndpoints";
 
 const getToken = (request: NextRequest) => {
     const authHeader = request.headers.get("authorization");
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
 
         // Call backend API with commonly accepted employee ID keys.
         const backendResponse = await httpClient.post<any>(
-            `/v1/attendance-org/attendance-org-employee-detail`,
+            BACKEND_API_ENDPOINTS.ATTENDANCE_ORG.ATTENDANCE_ORG_EMP_DETAIL,
             {
                 employee_id: empId,
                 ...(selectedMonth ? { month: selectedMonth } : {}),

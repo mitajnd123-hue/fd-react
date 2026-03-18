@@ -1,10 +1,43 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery } from "@tanstack/react-query";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
-
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.FETCH_ORG_EMPLOYEE_LIST;
 const FETCH_ORG_EMPLOYEE_DETAIL = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEE_DETAIL;
+
+export interface Employee {
+    id: string;
+    name: string;
+}
+export interface EmployeeDetailData {
+    [key: string]: unknown;
+}
+
+export interface EmployeeDetailViewModel {
+    displayName: string;
+    displayId: string;
+    displayDesignation: string;
+    displayEmail: string;
+    displayLocation: string;
+    displayStatus: string;
+    displayBusinessUnit: string;
+    displayDepartment: string;
+    displayReportingManager: string;
+    displayProfilePhoto: string;
+    profileInitials: string;
+}
+
+export interface AttendanceOrgListData {
+    employees: Employee[];
+    canViewDropdown: boolean;
+}
+export interface UserDetailTab {
+    key: string;
+    label: string;
+}
 
 const getHeader = () => {
     const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
@@ -15,64 +48,51 @@ const getHeader = () => {
         }
     };
 };
-// Employee type definition
-export interface Employee {
-    id: string;
-    name: string;
-}
 
-export interface EmployeeDetailData {
-    [key: string]: unknown;
-}
+export const USER_DETAIL_TABS: ReadonlyArray<UserDetailTab> = [
+    { key: "profile", label: "Profile" },
+    { key: "job", label: "Job" },
+    { key: "document", label: "Document" },
+    { key: "appraisal", label: "Appraisal" },
+    { key: "attendance", label: "Attendance" },
+    { key: "performance", label: "Performance" },
+];
 
-export interface AttendanceOrgListData {
-    employees: Employee[];
-    canViewDropdown: boolean;
-}
-
-const normalizeMonth = (month?: string | null): string | undefined => {
-    if (!month) return undefined;
-    const value = String(month).trim();
-    if (!value) return undefined;
-    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.slice(0, 7) : value;
-};
-
+//  start employee list get employee name/id from various possible payload shapes and keys, with graceful fallback.
 const getEmployeeName = (item: any): string => {
     if (typeof item === "string" || typeof item === "number") {
         return String(item).trim();
     }
 
-    const fullName = [item?.emp_firstname, item?.emp_middle_name, item?.emp_lastname]
-        .filter(Boolean)
-        .join(" ")
-        .trim();
+    if (!item || typeof item !== "object") {
+        return "";
+    }
 
     return String(
-        item?.name ??
-        item?.emp_name ??
-        item?.employee_name ??
-        item?.employeeName ??
-        fullName ??
+        item.employee_name ??
+        item.name ??
         ""
     ).trim();
 };
 
-const getEmployeeId = (item: any, fallback: string | number): string => {
+const getEmployeeId = (item: any): string => {
+    if (!item || typeof item !== "object") {
+        return "";
+    }
+
     return String(
-        item?.employee_id ??
-        item?.emp_number ??
-        item?.empId ??
-        item?.id ??
-        fallback
+        item.employee_id ??
+        item.id ??
+        ""
     ).trim();
 };
 
-// Utility function to convert various payload formats to a list of employees with id
 const toEmployeeList = (payload: unknown): Employee[] => {
     if (Array.isArray(payload)) {
+        // Array mode: parse only canonical keys from API payload.
         return payload
-            .map((item, index) => ({
-                id: getEmployeeId(item, index),
+            .map((item) => ({
+                id: getEmployeeId(item),
                 name: getEmployeeName(item),
             }))
             .filter((emp) => emp.name && emp.id);
@@ -80,25 +100,31 @@ const toEmployeeList = (payload: unknown): Employee[] => {
 
     if (payload && typeof payload === "object") {
         return Object.entries(payload as Record<string, any>)
-        .filter(([key, value]) => {
-            const keyText = String(key).trim();
-            const isObjectValue = value !== null && typeof value === "object";
-            const isNumericKeyNamePair = typeof value === "string" && /^\d+$/.test(keyText);
+            .map(([key, value]) => {
+                const keyText = String(key).trim();
+                const isObjectValue = value !== null && typeof value === "object";
+                const isNumericKeyNamePair =
+                    (typeof value === "string" || typeof value === "number") && /^\d+$/.test(keyText);
 
-            // Exclude scalar metadata like total_accessible_employees from employee conversion.
-            return isObjectValue || isNumericKeyNamePair;
-        })
-        .map(([key, value]) => ({
-            id: getEmployeeId(value, key),
-            name: getEmployeeName(value),
-        }))
-        .filter((emp) => emp.name && emp.id);
+                if (isNumericKeyNamePair) {
+                    // Supports payload shape like: { "123": "John" }
+                    return { id: keyText, name: String(value).trim() };
+                }
+
+                if (isObjectValue) {
+                    return {
+                        id: getEmployeeId(value),
+                        name: getEmployeeName(value),
+                    };
+                }
+                return { id: "", name: "" };
+            })
+            .filter((emp) => emp.name && emp.id);
     }
 
     return [];
 };
 
-// Utility functions for employee initials and avatar colors
 export const getInitials = (name: string): string => {
     return name
         .split(" ")
@@ -114,7 +140,6 @@ export const getAvatarColor = (name: string): string => {
     return colors[charCode % colors.length];
 };
 
-// Custom hook to fetch organization employees for attendance
 export const useAttendanceOrg = () => {
     return useQuery<AttendanceOrgListData>({
         queryKey: ["attendance-org-employee-list"],
@@ -131,7 +156,7 @@ export const useAttendanceOrg = () => {
             const result = await response.json();
             const encryptedOrRaw = result?.data?.data ?? result?.data ?? result;
             const rawData = decryptIfEnabled(encryptedOrRaw as unknown);
-            
+
             const rawDataObj =
                 rawData && typeof rawData === "object"
                     ? (rawData as Record<string, unknown>)
@@ -187,12 +212,87 @@ export const useAttendanceOrg = () => {
         retry: 1,
     });
 };
+// end employee list and org related hooks
 
 
-/**
- * Fetches detailed information for a single employee.
- * Kept in this file to maintain a single attendance-org hook module.
- */
+// start employee detail related hooks and utils, with flexible payload parsing and view model mapping for existing UI.
+export const mapEmployeeDetailToViewModel = (
+    employeeDetail: EmployeeDetailData | undefined,
+    employeeName: string,
+    employeeId: string
+): EmployeeDetailViewModel => {
+    const displayName = employeeName;
+    const displayId = employeeDetail?.employee_id ? String(employeeDetail.employee_id) : employeeId;
+
+    const jobTitleCode = employeeDetail?.jobTitleCode as Record<string, unknown> | undefined;
+    const displayDesignation =
+        jobTitleCode?.job_title
+            ? String(jobTitleCode.job_title)
+            : employeeDetail?.emp_title_code
+                ? String(employeeDetail.emp_title_code)
+                : "N/A";
+
+    const displayEmail = employeeDetail?.emp_work_email ? String(employeeDetail.emp_work_email) : "N/A";
+    const displayLocation = employeeDetail?.city_code ? String(employeeDetail.city_code) : "N/A";
+    const displayStatus = employeeDetail?.status ? String(employeeDetail.status) : "N/A";
+
+    const workStation = employeeDetail?.workStation as Record<string, unknown> | undefined;
+    const displayDepartment =
+        workStation?.name
+            ? String(workStation.name)
+            : employeeDetail?.work_station
+                ? String(employeeDetail.work_station)
+                : employeeDetail?.emp_department
+                    ? String(employeeDetail.emp_department)
+                    : employeeDetail?.department
+                        ? String(employeeDetail.department)
+                        : "N/A";
+
+    const manager = employeeDetail?.manager as Record<string, unknown> | undefined;
+    const managerFirstName = manager?.emp_firstname ? String(manager.emp_firstname).trim() : "";
+    const managerLastName = manager?.emp_lastname ? String(manager.emp_lastname).trim() : "";
+    const displayReportingManager = [managerFirstName, managerLastName].filter(Boolean).join(" ") || "N/A";
+
+    const rawProfilePhoto = String(
+        employeeDetail?.profile_picture ??
+        employeeDetail?.profilePhoto ??
+        employeeDetail?.emp_profile_pic ??
+        employeeDetail?.emp_image ??
+        employeeDetail?.photo ??
+        ""
+    ).trim();
+
+    const displayProfilePhoto =
+        rawProfilePhoto &&
+            (rawProfilePhoto.startsWith("data:image") ||
+                rawProfilePhoto.startsWith("http://") ||
+                rawProfilePhoto.startsWith("https://"))
+            ? rawProfilePhoto
+            : "";
+
+    const profileInitials = getInitials(displayName) || "U";
+    return {
+        displayName,
+        displayId,
+        displayDesignation,
+        displayEmail,
+        displayLocation,
+        displayStatus,
+        displayBusinessUnit: "NuWave Communication pvt ltd.",
+        displayDepartment,
+        displayReportingManager,
+        displayProfilePhoto,
+        profileInitials,
+    };
+};
+
+const normalizeMonth = (month?: string | null): string | undefined => {
+    if (!month) return undefined;
+    const value = String(month).trim();
+    if (!value) return undefined;
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.slice(0, 7) : value;
+};
+
 export const useEmployeeDetail = (employeeNumber: string | null, month?: string) => {
     const normalizedMonth = normalizeMonth(month);
 
@@ -230,7 +330,7 @@ export const useEmployeeDetail = (employeeNumber: string | null, month?: string)
                 // daySummary: payload?.daySummary,
                 attendanceLogs: payload?.attendanceLogs,
                 // decoratedLogs: payload?.decoratedLogs,
-                status : payload?.status ?? employee?.status,
+                status: payload?.status ?? employee?.status,
             } as EmployeeDetailData;
         },
         enabled: !!employeeNumber,
@@ -240,4 +340,67 @@ export const useEmployeeDetail = (employeeNumber: string | null, month?: string)
         refetchOnMount: false,
         retry: 1,
     });
+};
+// end employee detail related hooks and utils, with flexible payload parsing and view model mapping for existing UI.
+
+
+// It's employee search and selection related hook that uses the above org employee list and detail hooks, with additional state management.
+export const useAttendanceEmployeeSearch = () => {
+    const [query, setQuery] = useState("");
+    const [isOpen, setIsOpen] = useState(false);
+
+    const { data, isLoading, isError, isFetched } = useAttendanceOrg();
+    const employees = data?.employees ?? [];
+    const canViewDropdown = data?.canViewDropdown ?? false;
+
+    const { selectedEmployee, setSelectedEmployee, clearSelectedEmployee } = useAttendanceEmployeeStore();
+    const router = useRouter();
+    const pathname = usePathname();
+    const isAttendancePage = pathname.endsWith("/attendance");
+
+    useEffect(() => {
+        if (!isAttendancePage) {
+            clearSelectedEmployee();
+            setQuery("");
+            setIsOpen(false);
+        }
+    }, [isAttendancePage, clearSelectedEmployee]);
+
+    const filteredEmployees = useMemo(() => {
+        const normalizedQuery = query.trim().toLowerCase();
+
+        if (!normalizedQuery) {
+            return employees;
+        }
+
+        return employees.filter((employee) =>
+            employee.name.toLowerCase().includes(normalizedQuery)
+        );
+    }, [employees, query]);
+
+    const handleEmployeeSelect = (employee: Employee) => {
+        setSelectedEmployee(employee);
+        setIsOpen(false);
+        setQuery("");
+        if (!isAttendancePage) {
+            router.push("/attendance");
+        }
+    };
+
+    const buttonLabel = selectedEmployee?.name ?? "Search Employee";
+    const shouldHideDropdown = isFetched && !isLoading && !isError && !canViewDropdown;
+
+    return {
+        query,
+        setQuery,
+        isOpen,
+        setIsOpen,
+        isLoading,
+        isError,
+        filteredEmployees,
+        selectedEmployee,
+        handleEmployeeSelect,
+        buttonLabel,
+        shouldHideDropdown,
+    };
 };

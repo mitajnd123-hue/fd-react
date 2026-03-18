@@ -30,7 +30,18 @@ export const BACKEND_API_ENDPOINTS = {
     INDEX: `/v1/preferences`,
   },
 
-  ORGEMPLOYEE:{
+  ORGEMPLOYEE: {
     GET_EMPLOYEE: `/v1/employee`,
+  },
+
+  ATTENDANCE: {
+    ATTENDANCE: `/v1/attendance`,
+    LOG_DETAILS: `/v1/attendance/log-details`,
+    CUSTOM_PUNCH_IN_OUT: `/v1/attendance/custom-punch-in-out`,
+  },
+
+  ATTENDANCE_ORG: {
+    ATTENDANCE_ORG_EMP_LIST: `/v1/attendance-org/attendance-org-employee-list`,
+    ATTENDANCE_ORG_EMP_DETAIL: `/v1/attendance-org/attendance-org-employee-detail`,
   }
 } as const;

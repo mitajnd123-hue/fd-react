@@ -1,5 +1,6 @@
 import React from "react";
-import { type EmployeeDetailData } from "@/hooks/useAttendanceOrg";
+import { mapEmployeeDetailToViewModel, type EmployeeDetailData } from "@/hooks/useAttendanceOrg";
+import { USER_DETAIL_TABS } from "@/hooks/useAttendanceOrg";
 
 interface UserDetailProps {
     activeTab: string;
@@ -11,91 +12,39 @@ interface UserDetailProps {
     error?: Error | null;
 }
 
-const UserDetail = ({
-    activeTab,
-    onTabChange,
-    employeeDetail,
-    employeeName,
-    employeeId,
-    isLoading,
-    error,
+const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, employeeId, isLoading, error,
 }: UserDetailProps) => {
-    const tabs = [
-        { key: "profile", label: "Profile" },
-        { key: "job", label: "Job" },
-        { key: "document", label: "Document" },
-        { key: "appraisal", label: "Appraisal" },
-        { key: "attendance", label: "Attendance" },
-        { key: "performance", label: "Performance" },
-    ];
-    // Extract data from API response or use defaults
-    const displayName = employeeName;
-    const displayId = employeeDetail?.employee_id ? String(employeeDetail.employee_id) : employeeId;
-
-    // Designation: API returns nested jobTitleCode.job_title
-    const jobTitleCode = employeeDetail?.jobTitleCode as Record<string, unknown> | undefined;
-    const displayDesignation =
-        jobTitleCode?.job_title
-            ? String(jobTitleCode.job_title)
-            : employeeDetail?.emp_title_code
-                ? String(employeeDetail.emp_title_code)
-                : "N/A";
-
-    const displayEmail = employeeDetail?.emp_work_email ? String(employeeDetail.emp_work_email) : "N/A";
-    const displayLocation = employeeDetail?.city_code ? String(employeeDetail.city_code) : "N/A";
-    const displayStatus = employeeDetail?.status ? String(employeeDetail.status) : "N/A";
-
-    // Business Unit: static company name (not available in API)
-    const displayBusinessUnit = "NuWave Communication pvt ltd.";
-
-    // Department: PHP backend uses $employee['workStation']['name']
-    const workStation = employeeDetail?.workStation as Record<string, unknown> | undefined;
-    const displayDepartment =
-        workStation?.name
-            ? String(workStation.name)
-            : employeeDetail?.work_station
-                ? String(employeeDetail.work_station)
-                : employeeDetail?.emp_department
-                    ? String(employeeDetail.emp_department)
-                    : employeeDetail?.department
-                        ? String(employeeDetail.department)
-                        : "N/A";
-
-    // Reporting Manager: API returns manager object with emp_firstname + emp_lastname
-    const manager = employeeDetail?.manager as Record<string, unknown> | undefined;
-    const managerFirstName = manager?.emp_firstname ? String(manager.emp_firstname).trim() : "";
-    const managerLastName = manager?.emp_lastname ? String(manager.emp_lastname).trim() : "";
-    const displayReportingManager = [managerFirstName, managerLastName].filter(Boolean).join(" ") || "N/A";
-
-    const rawProfilePhoto = String(
-        employeeDetail?.profile_picture ??
-        employeeDetail?.profilePhoto ??
-        employeeDetail?.emp_profile_pic ??
-        employeeDetail?.emp_image ??
-        employeeDetail?.photo ??
-        ""
-    ).trim();
-
-    const displayProfilePhoto =
-        rawProfilePhoto &&
-            (rawProfilePhoto.startsWith("data:image") ||
-                rawProfilePhoto.startsWith("http://") ||
-                rawProfilePhoto.startsWith("https://"))
-            ? rawProfilePhoto
-            : "";
-
-    const profileInitials = displayName
-        .split(" ")
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((word) => word[0]?.toUpperCase())
-        .join("") || "U";
+    const tabs = USER_DETAIL_TABS;
+    const {
+        displayName,
+        displayId,
+        displayDesignation,
+        displayEmail,
+        displayLocation,
+        displayStatus,
+        displayBusinessUnit,
+        displayDepartment,
+        displayReportingManager,
+        displayProfilePhoto,
+        profileInitials,
+    } = React.useMemo(
+        () => mapEmployeeDetailToViewModel(employeeDetail, employeeName, employeeId),
+        [employeeDetail, employeeName, employeeId]
+    );
 
     const [isImageBroken, setIsImageBroken] = React.useState(false);
 
     React.useEffect(() => {
         setIsImageBroken(false);
     }, [displayProfilePhoto]);
+
+    const handleImageError = () => {
+        setIsImageBroken(true);
+    };
+
+    const handleTabClick = (tabKey: string) => {
+        onTabChange?.(tabKey);
+    };
 
     return (
         <div className="row">
@@ -173,7 +122,7 @@ const UserDetail = ({
                                             alt={displayName || "User"}
                                             className="rounded"
                                             style={{ width: "100%", maxWidth: 200, height: "auto", objectFit: "cover" }}
-                                            onError={() => setIsImageBroken(true)}
+                                            onError={handleImageError}
                                         />
                                     ) : (
                                         <div
@@ -201,7 +150,7 @@ const UserDetail = ({
                                     key={tab.key}
                                     type="button"
                                     className={`btn btn-sm fs-6 fs-md-5 ${activeTab === tab.key ? 'btn-primary' : 'btn-outline-primary'}`}
-                                    onClick={() => onTabChange?.(tab.key)}
+                                    onClick={() => handleTabClick(tab.key)}
                                 >
                                     {tab.label}
                                 </button>
