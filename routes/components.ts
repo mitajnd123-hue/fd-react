@@ -17,6 +17,8 @@ const NiftyChartsDashboard = dynamic(() => import('@/themes/nifty/components/vie
 const NiftyChangePassword = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangePassword'));
 const NiftyEwfDashboard = dynamic(() => import('@/themes/nifty/components/view/ewf/EwfDashboard'));
 const NiftyEwfEmployeeAgTable = dynamic(() => import('@/themes/nifty/components/view/ewf/employee/EwfEmployeeAgTable'));
+const NiftyAttendance = dynamic(() => import('@/themes/nifty/components/view/attendance/Attendance'));
+const NiftyAttendanceCustomPunchInOut = dynamic(() => import('@/themes/nifty/components/view/attendance/common/AttendanceCustomPunchInOut'));
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
     Dashboard: NiftyDashboard,
@@ -36,4 +38,6 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     ChangePassword: NiftyChangePassword,
     EwfDashboard: NiftyEwfDashboard,
     EwfEmployeeAgTable: NiftyEwfEmployeeAgTable,
+    Attendance: NiftyAttendance,
+    AttendanceCustomPunchInOut: NiftyAttendanceCustomPunchInOut,
 };

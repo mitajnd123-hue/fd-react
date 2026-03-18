@@ -161,6 +161,26 @@ export const routes: RouteConfig[] = [
             description: 'Change your account password.',
         },
     },
+    {
+        path: '/attendance',
+        name: 'Attendance',
+        componentKey: 'Attendance',
+        layout: 'main',
+        metadata: {
+            title: 'Attendance | Nifty Admin Template',
+            description: 'View and manage attendance records.',
+        },
+    },
+    {
+        path: '/attendance/custom-punch-in-out',
+        name: 'Custom Punch In/Out',
+        componentKey: 'AttendanceCustomPunchInOut',
+        layout: 'main',
+        metadata: {
+            title: 'Custom Punch In/Out | Nifty Admin Template',
+            description: 'View and manage custom punch in/out records.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {

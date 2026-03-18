@@ -35,7 +35,13 @@ export const API_ENDPOINTS = {
     CONTEXT: `${API_BASE}/api/navigation/context`,
   },
 
-  ORGEMPLOYEE:{
+  ORGEMPLOYEE: {
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
-  }
+  },
+  
+  ATTENDANCE: {
+    INDEX: `${API_BASE}/api/attendance`,
+    CUSTOM_PUNCH_IN_OUT: `${API_BASE}/api/attendance/custom-punch-in-out`,
+    LOG_DETAILS: `${API_BASE}/api/attendance/log-details`,
+  },
 } as const;
