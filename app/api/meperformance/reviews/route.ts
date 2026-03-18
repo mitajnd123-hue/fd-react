@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 interface BackendReviewsResponse {
   data: unknown;
@@ -25,11 +26,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
 
-    const backendResponse = await httpClient.post<BackendReviewsResponse | Record<string, unknown>>(
-      '/v1/me-performance/me-reviews-list',
-      body,
-      { token }
-    );
+    const backendResponse = await httpClient.post<BackendReviewsResponse | Record<string, unknown>>(BACKEND_API_ENDPOINTS.MEPERFORMANCE.REVIEWS_LIST, body, { token });
 
     const payload = (backendResponse as BackendReviewsResponse)?.data ?? backendResponse;
 
