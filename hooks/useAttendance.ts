@@ -1,6 +1,11 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
-import { useQuery, keepPreviousData, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+
+const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
+const API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
+const CUSTOM_PUNCH_API_PATH = API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT;
+const LOG_DETAILS_API_PATH = API_ENDPOINTS.ATTENDANCE.LOG_DETAILS;
 
 export type Status =
     | "PRESENT"
@@ -43,6 +48,228 @@ export type MonthTab = {
     title: string;
 };
 
+type AttendanceTone = "info" | "success" | "danger" | "primary" | "warning" | "secondary";
+type UnknownRecord = Record<string, unknown>;
+
+interface SummaryMetricConfig {
+    key: keyof AttendanceSummaryMetrics;
+    label: string;
+    icon: string;
+    tone: AttendanceTone;
+}
+
+interface TimeMetricConfig {
+    key: keyof AttendanceTimeSummary;
+    label: string;
+    icon: string;
+    tone: AttendanceTone;
+}
+export interface CustomPunchFormState {
+    punchType: "in" | "out";
+    date: string;
+    time: string;
+    message: string;
+    isPending: boolean;
+}
+export interface AttendanceSummaryMetrics {
+    workingDays: number;
+    presentDays: number;
+    absentDays: number;
+    paidLeaves: number;
+    unpaidLeaves: number;
+    payableDays: number;
+}
+
+export interface AttendanceTimeSummary {
+    grossHours: string;
+    breakHours: string;
+    effectiveHours: string;
+    remainingHours: string;
+}
+
+export interface AttendanceSummaryCardViewModel {
+    key: keyof AttendanceSummaryMetrics;
+    title: string;
+    value: number;
+    iconClass: string;
+    iconWrapClass: string;
+    borderClass: string;
+    colClass: string;
+}
+
+export interface AttendanceTimeCardViewModel {
+    key: keyof AttendanceTimeSummary;
+    title: string;
+    value: string;
+    iconClass: string;
+    iconWrapClass: string;
+    colClass: string;
+    tone: AttendanceTone;
+}
+
+export interface AttendanceHeaderTab {
+    key: "summary" | "logs" | "attendance";
+    label: "Summary" | "Logs" | "Attendance";
+}
+
+const SUMMARY_FIELD_KEYS: ReadonlyArray<SummaryMetricConfig> = [
+    { key: "workingDays", label: "Working Days", icon: "pli-time-clock", tone: "info" },
+    { key: "presentDays", label: "Present Days", icon: "pli-calendar-4", tone: "success" },
+    { key: "absentDays", label: "Absent Days", icon: "pli-calendar", tone: "danger" },
+    { key: "paidLeaves", label: "Paid Leaves", icon: "pli-money", tone: "primary" },
+    { key: "unpaidLeaves", label: "Unpaid Leaves", icon: "pli-money-bag", tone: "warning" },
+    { key: "payableDays", label: "Payable Days", icon: "pli-wallet", tone: "secondary" },
+];
+
+const TIMELOG_FIELD_KEYS: ReadonlyArray<TimeMetricConfig> = [
+    { key: "grossHours", label: "Gross Hours", icon: "pli-timer", tone: "success" },
+    { key: "breakHours", label: "Break Hours", icon: "pli-pause", tone: "warning" },
+    { key: "effectiveHours", label: "Effective Hours", icon: "pli-clock", tone: "info" },
+    { key: "remainingHours", label: "Remaining Hours", icon: "pli-receipt-4", tone: "secondary" },
+];
+
+const getNumber = (value: unknown): number => {
+    const num = Number(value);
+    return Number.isFinite(num) ? num : 0;
+};
+
+export const getAttendanceHeaderTabs = (canViewEmployeeDropdown: boolean): AttendanceHeaderTab[] => {
+    return [
+        { key: "summary", label: "Summary" },
+        {
+            key: canViewEmployeeDropdown ? "logs" : "attendance",
+            label: canViewEmployeeDropdown ? "Logs" : "Attendance",
+        },
+    ];
+};
+
+export const getDefaultAttendanceHeaderTab = (tabs: AttendanceHeaderTab[]): AttendanceHeaderTab["key"] => {
+    return tabs.find((tab) => tab.key === "attendance")?.key ?? tabs[0]?.key ?? "summary";
+};
+
+export const useAttendanceHeaderSummaryTabs = (
+    canViewEmployeeDropdown: boolean,
+    onTabChange?: (tab: string) => void
+) => {
+    const tabs = useMemo(
+        () => getAttendanceHeaderTabs(canViewEmployeeDropdown),
+        [canViewEmployeeDropdown]
+    );
+    const defaultTab = useMemo(() => getDefaultAttendanceHeaderTab(tabs), [tabs]);
+    const [activeTab, setActiveTab] = useState<AttendanceHeaderTab["key"]>(defaultTab);
+
+    useEffect(() => {
+        setActiveTab(defaultTab);
+        if (defaultTab !== "summary") {
+            onTabChange?.(defaultTab);
+        }
+    }, [defaultTab, onTabChange]);
+
+    const handleTabClick = (tabKey: AttendanceHeaderTab["key"]) => {
+        setActiveTab(tabKey);
+        onTabChange?.(tabKey);
+    };
+
+    return {
+        tabs,
+        activeTab,
+        handleTabClick,
+    };
+};
+
+export const mapAttendanceSummaryMetrics = (data: unknown): AttendanceSummaryMetrics => {
+    const source = (data ?? {}) as UnknownRecord;
+
+    return {
+        workingDays: getNumber(source.workingDays ?? source.working_days),
+        presentDays: getNumber(source.presentDays ?? source.present_days),
+        absentDays: getNumber(source.absentDays ?? source.absent_days),
+        paidLeaves: getNumber(source.paidLeaves ?? source.paid_leave),
+        unpaidLeaves: getNumber(source.unpaidLeaves ?? source.unpaid_leave),
+        payableDays: getNumber(source.payableDays ?? source.payable_days),
+    };
+};
+
+export const mapAttendanceSummaryCards = (data: unknown): AttendanceSummaryCardViewModel[] => {
+    const summary = mapAttendanceSummaryMetrics(data);
+
+    return SUMMARY_FIELD_KEYS.map(({ key, label, icon, tone }) => ({
+        key,
+        title: label,
+        value: summary[key],
+        iconClass: `pli ${icon} fs-4 text-${tone}`,
+        iconWrapClass: `p-2 rounded-2 bg-${tone} bg-opacity-10`,
+        borderClass: `border-${tone}`,
+        colClass: "col-lg-2 col-md-4 col-sm-6",
+    }));
+};
+
+export const mapAttendanceTimeCards = (summary: AttendanceTimeSummary): AttendanceTimeCardViewModel[] => {
+    return TIMELOG_FIELD_KEYS.map(({ key, label, icon, tone }) => ({
+        key,
+        title: label,
+        value: summary[key],
+        iconClass: `pli ${icon} fs-4 text-${tone}`,
+        iconWrapClass: `p-2 rounded-2 bg-${tone} bg-opacity-10`,
+        colClass: "col-lg-3 col-md-6",
+        tone,
+    }));
+};
+
+// Get current local date and time in standardized formats.
+export const getCurrentLocalDateTime = () => {
+    const now = new Date();
+    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const localTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    return { localDate, localTime };
+};
+
+// Convert datetime string to HH:MM format for input fields.
+export const toInputTime = (dateTime?: string): string | null => {
+    if (!dateTime) return null;
+    const d = new Date(dateTime.replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return null;
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+// Restore form state from localStorage or return defaults.
+const getInitialFormState = (todayDate: string): { date: string; time: string } => {
+    const fallback = getCurrentLocalDateTime();
+
+    if (typeof window === "undefined") {
+        return { date: todayDate, time: fallback.localTime };
+    }
+
+    try {
+        const savedRaw = localStorage.getItem(CUSTOM_PUNCH_FORM_STORAGE_KEY);
+        if (!savedRaw) {
+            return { date: todayDate, time: fallback.localTime };
+        }
+
+        const saved = JSON.parse(savedRaw) as { date?: string; time?: string };
+        const isDateValid = !!saved?.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date) && saved.date <= todayDate;
+        const isTimeValid = !!saved?.time && /^\d{2}:\d{2}$/.test(saved.time);
+
+        return {
+            date: isDateValid && saved.date ? saved.date : todayDate,
+            time: isTimeValid && saved.time ? saved.time : fallback.localTime,
+        };
+    } catch {
+        return { date: todayDate, time: fallback.localTime };
+    }
+};
+
+// Determine next allowed punch type based on day logs.
+const getNextPunchType = (dayLogsData: any): "in" | "out" => {
+    const logs = Array.isArray(dayLogsData?.logs) ? dayLogsData.logs : [];
+    if (logs.length === 0) {
+        return "in";
+    }
+
+    const hasOpenSession = logs.some((entry: { outTime?: string | null }) => !entry?.outTime);
+    return hasOpenSession ? "out" : "in";
+};
+
 // Build month-tab metadata once from server month payload.
 export const buildMonthTabs = (months?: MonthItem[]): MonthTab[] => {
     if (!months || months.length === 0) return [];
@@ -60,6 +287,40 @@ const normalizeHourDisplay = (value: unknown): string | undefined => {
         return undefined;
     }
     return normalized;
+};
+
+const parseDurationToMinutes = (value: unknown): number | null => {
+    const text = String(value ?? "").trim().toLowerCase();
+    if (!text || text === "-" || text === "--" || text === "null") {
+        return null;
+    }
+
+    const hhmmss = text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (hhmmss) {
+        const hours = Number(hhmmss[1] ?? 0);
+        const minutes = Number(hhmmss[2] ?? 0);
+        const seconds = Number(hhmmss[3] ?? 0);
+        return hours * 60 + minutes + Math.floor(seconds / 60);
+    }
+
+    const hMatch = text.match(/(\d+)\s*h/);
+    const mMatch = text.match(/(\d+)\s*m/);
+    if (hMatch || mMatch) {
+        const hours = Number(hMatch?.[1] ?? 0);
+        const minutes = Number(mMatch?.[1] ?? 0);
+        return hours * 60 + minutes;
+    }
+
+    return null;
+};
+
+const formatMinutesAsHm = (totalMinutes: number): string => {
+    const safeMinutes = Math.max(0, totalMinutes);
+    const hours = Math.floor(safeMinutes / 60);
+    const minutes = safeMinutes % 60;
+    if (hours > 0 && minutes > 0) return `${hours}h ${minutes}m`;
+    if (hours > 0) return `${hours}h`;
+    return `${minutes}m`;
 };
 
 // Convert raw API log into a UI-safe row object used by attendance timeline.
@@ -109,6 +370,28 @@ export const mapLogToRow = (log: any, index: number): Row => {
 
     const safeDate = log.date ? new Date(`${log.date}T00:00:00`) : null;
 
+    const rawBreak =
+        log.break_hours ??
+        log.breakHours ??
+        log.break_time ??
+        log.breakTime ??
+        log.total_break ??
+        log.totalBreak ??
+        log.break;
+
+    const resolvedBreak = (() => {
+        const explicitBreak = normalizeHourDisplay(rawBreak);
+        if (explicitBreak) return explicitBreak;
+
+        const grossMinutes = parseDurationToMinutes(log.gross_hours);
+        const effectiveMinutes = parseDurationToMinutes(log.effective_hours);
+
+        if (grossMinutes === null || effectiveMinutes === null) return undefined;
+        if (grossMinutes < effectiveMinutes) return undefined;
+
+        return formatMinutesAsHm(grossMinutes - effectiveMinutes);
+    })();
+
     return {
         id: log.date || String(index),
         date: log.date,
@@ -123,7 +406,7 @@ export const mapLogToRow = (log: any, index: number): Row => {
         status,
         effective: !shouldHideHours ? normalizeHourDisplay(log.effective_hours) : undefined,
         gross: !shouldHideHours ? normalizeHourDisplay(log.gross_hours) : undefined,
-        break: !shouldHideHours ? normalizeHourDisplay(log.break_hours) : undefined,
+        break: !shouldHideHours ? resolvedBreak : undefined,
         hint: displayHint,
         punches: log.punches || [],
     };
@@ -230,9 +513,7 @@ const calculatePopoverPos = (rect: DOMRect, entriesCount: number): PopoverPos =>
     return { top, left };
 };
 
-const API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
-const CUSTOM_PUNCH_API_PATH = API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT;
-const LOG_DETAILS_API_PATH = API_ENDPOINTS.ATTENDANCE.LOG_DETAILS;
+
 
 const normalizeMonth = (month?: string) => {
     if (!month) return undefined;
@@ -247,11 +528,12 @@ const getHeaders = () => {
     };
 };
 
-export const useAttendance = (month?: string) => {
+export const useAttendance = (month?: string, enabled: boolean = true) => {
     const normalizedMonth = normalizeMonth(month);
 
     return useQuery<any>({
         queryKey: ["attendance-summary", normalizedMonth],
+        enabled,
         queryFn: async () => {
             const response = await fetch(`${API_PATH}`, {
                 method: "POST",
@@ -268,7 +550,6 @@ export const useAttendance = (month?: string) => {
         refetchOnMount: "always",
         refetchOnWindowFocus: false,
         refetchOnReconnect: "always",
-        placeholderData: keepPreviousData,
     });
 };
 
@@ -318,6 +599,80 @@ export const useAttendanceCustomPunch = () => {
     });
 };
 
+// Manage custom punch form state, validation, storage, and submission.
+export const useAttendanceCustomPunchForm = () => {
+    const { localDate: todayDate } = getCurrentLocalDateTime();
+    const initialFormState = useMemo(() => getInitialFormState(todayDate), [todayDate]);
+
+    const [punchType, setPunchType] = useState<"in" | "out">("in");
+    const [date, setDate] = useState(() => initialFormState.date);
+    const [time, setTime] = useState(() => initialFormState.time);
+    const [message, setMessage] = useState("");
+
+    const customPunchMutation = useAttendanceCustomPunch();
+    const { data: dayLogsData } = useAttendanceLogDetails(date);
+
+    // Update punch type based on logs from the selected date.
+    const nextAllowedPunchType = useMemo(() => getNextPunchType(dayLogsData), [dayLogsData]);
+
+    useEffect(() => {
+        setPunchType(nextAllowedPunchType);
+    }, [nextAllowedPunchType]);
+
+    // Persist form state to localStorage whenever date or time changes.
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        localStorage.setItem(CUSTOM_PUNCH_FORM_STORAGE_KEY, JSON.stringify({ date, time }));
+    }, [date, time]);
+
+    const isPunchInNext = punchType === "in";
+    const nextActionTitle = isPunchInNext ? "Next Action: Punch In" : "Next Action: Punch Out";
+    const nextActionHint = isPunchInNext
+        ? "Note: You are currently punched out. Click Punch In to start a new session."
+        : "Note: You are currently punched in. Click Punch Out to close the active session.";
+
+    // Submit punch request and update local state/message on response.
+    const handleSubmit = async () => {
+        try {
+            setMessage("");
+            const response = await customPunchMutation.mutateAsync({
+                punchType,
+                date,
+                time,
+            });
+
+            const persistedTime =
+                toInputTime(response?.currentPunchTime) ||
+                (punchType === "in" ? toInputTime(response?.firstPunchIn) : toInputTime(response?.lastPunchOut));
+
+            if (persistedTime) {
+                setTime(persistedTime);
+            }
+
+            const workingSessionTime = response?.workingSessionTime ? ` | Session: ${response.workingSessionTime}` : "";
+            setMessage(`${punchType === "in" ? "Punch in" : "Punch out"} saved successfully${workingSessionTime}`);
+            setPunchType((current) => (current === "in" ? "out" : "in"));
+        } catch (error) {
+            setMessage(error instanceof Error ? error.message : "Failed to process punch");
+        }
+    };
+
+    return {
+        punchType,
+        date,
+        time,
+        message,
+        isPending: customPunchMutation.isPending,
+        todayDate,
+        isPunchInNext,
+        nextActionTitle,
+        nextActionHint,
+        setDate,
+        setTime,
+        handleSubmit,
+    };
+};
+
 export const useAttendanceLogTable = (params: {
     months?: MonthItem[];
     selectedMonth?: string | null;
@@ -329,17 +684,14 @@ export const useAttendanceLogTable = (params: {
     const computedTabs = useMemo(() => buildMonthTabs(months), [months]);
     const [activeMonth, setActiveMonth] = useState<string>(() => selectedMonth ?? computedTabs[0]?.value ?? "");
 
+    // Sync activeMonth when selectedMonth prop changes or when tabs load for first time
     useEffect(() => {
-        if (selectedMonth && selectedMonth !== activeMonth) {
+        if (selectedMonth) {
             setActiveMonth(selectedMonth);
-        }
-    }, [selectedMonth, activeMonth]);
-
-    useEffect(() => {
-        if (!selectedMonth && computedTabs.length > 0 && !activeMonth) {
+        } else if (!activeMonth && computedTabs.length > 0) {
             setActiveMonth(computedTabs[0].value);
         }
-    }, [computedTabs, selectedMonth, activeMonth]);
+    }, [selectedMonth, computedTabs]);
 
     const monthTitle = useMemo(() => {
         const found = computedTabs.find((tab) => tab.value === activeMonth);
@@ -347,12 +699,37 @@ export const useAttendanceLogTable = (params: {
         return computedTabs[0]?.title ?? "";
     }, [computedTabs, activeMonth]);
 
+    const activeMonthSummary = useMemo(() => {
+        if (!summary) return undefined;
+
+        const rawSummaryMonth = String(
+            summary?.selectedMonth ??
+            summary?.selected_month ??
+            summary?.month ??
+            ""
+        ).trim();
+        const normalizedSummaryMonth = /^\d{4}-\d{2}-\d{2}$/.test(rawSummaryMonth)
+            ? rawSummaryMonth.slice(0, 7)
+            : rawSummaryMonth;
+
+        if (!activeMonth || !normalizedSummaryMonth || normalizedSummaryMonth === activeMonth) {
+            return summary;
+        }
+
+        return undefined;
+    }, [summary, activeMonth]);
+
     const rows: Row[] = useMemo(() => {
         if (!summary?.logs || summary.logs.length === 0) return [];
-        return summary.logs.map((log: any, index: number) => mapLogToRow(log, index));
-    }, [summary]);
 
-    const stats = useMemo(() => computeStats(summary, rows), [summary, rows]);
+        const scopedLogs = activeMonth
+            ? summary.logs.filter((log: any) => String(log?.date ?? "").startsWith(activeMonth))
+            : summary.logs;
+
+        return scopedLogs.map((log: any, index: number) => mapLogToRow(log, index));
+    }, [summary, activeMonth]);
+
+    const stats = useMemo(() => computeStats(activeMonthSummary, rows), [activeMonthSummary, rows]);
 
     const [popoverRowId, setPopoverRowId] = useState<string | null>(null);
     const [popoverDate, setPopoverDate] = useState<string | null>(null);

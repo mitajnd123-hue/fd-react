@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 const getToken = (request: NextRequest) => {
 	const authHeader = request.headers.get('authorization');
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
 		}
 
 		const backendResponse = await httpClient.post<any>(
-			'/v1/attendance/custom-punch-in-out',
+			BACKEND_API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT,
 			{ punchType, date, time },
 			{ token }
 		);

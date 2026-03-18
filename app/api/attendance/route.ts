@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 /**
  * Fetch attendance summary for the logged-in employee.
@@ -19,10 +20,10 @@ export async function POST(request: NextRequest) {
         }
         const body = await request.json();
         const month = body?.month ? String(body.month) : undefined;
-        const endpoint = '/v1/attendance';
+        const endpoint = BACKEND_API_ENDPOINTS.ATTENDANCE.ATTENDANCE; // Using the main attendance endpoint for summary, backend will handle month filtering
         const backendResponse = await httpClient.post<any>(
             endpoint,
-             month ? { month } : {}, // Send month in request body for POST request
+            month ? { month } : {}, // Send month in request body for POST request
             { token }
         );
         return NextResponse.json(

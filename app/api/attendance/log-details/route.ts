@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 const getToken = (request: NextRequest) => {
     const authHeader = request.headers.get('authorization');
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(errorResponse('Date is required', 400), { status: 400 });
         }
 
-        const backendResponse = await httpClient.post<any>('/v1/attendance/log-details', { date }, { token });
+        const backendResponse = await httpClient.post<any>(BACKEND_API_ENDPOINTS.ATTENDANCE.LOG_DETAILS, { date }, { token });
         return NextResponse.json(successResponse(backendResponse.data), { status: 200 });
     } catch (error) {
         if (error instanceof ApiError) {

@@ -246,3 +246,36 @@
 .attn-footerMetaText {
   font-size: 10px;
 }
+
+.attn-searchButtonLabel {
+  max-width: 160px;
+}
+
+.attn-searchDropdownMenu {
+  width: 320px;
+  max-height: 450px;
+  overflow-y: auto;
+}
+
+.attn-searchCountBadge {
+  width: 24px;
+  height: 24px;
+}
+
+.attn-searchItemDefault {
+  background-color: transparent;
+}
+
+.attn-searchItemAlternate {
+  background-color: rgba(0, 0, 0, 0.01);
+}
+
+.attn-searchItemSelected {
+  background-color: rgba(13, 110, 253, 0.08);
+}
+
+.attn-searchAvatar {
+  width: 40px;
+  height: 40px;
+  font-size: 0.85rem;
+}

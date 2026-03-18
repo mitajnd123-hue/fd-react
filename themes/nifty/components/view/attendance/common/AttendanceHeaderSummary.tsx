@@ -1,6 +1,7 @@
-
-import { useState, useEffect} from 'react';
-import { useCurrentUser } from '@/stores/useUserStore';
+import {
+    useAttendanceHeaderSummaryTabs,
+} from '@/hooks/useAttendance';
+import { useAttendanceOrg } from '@/hooks/useAttendanceOrg';
 
 interface AttendanceHeaderSummaryProps {
     onTabChange?: (tab: string) => void;
@@ -8,32 +9,9 @@ interface AttendanceHeaderSummaryProps {
 
 
 const AttendanceHeaderSummary = ({ onTabChange }: AttendanceHeaderSummaryProps) => {
-    const user = useCurrentUser();
-    const isUser0002 = user?.username === '0002';
-
-    // Tab definitions based on user
-    // User '0002' sees 'Logs' tab, others see 'Attendance' tab
-    const tabs = [
-        { key: 'summary', label: 'Summary' },
-        { key: isUser0002 ? 'logs' : 'attendance', label: isUser0002 ? 'Logs' : 'Attendance' },
-    ];
-
-    // Default to 'attendance' tab if present, otherwise first tab
-    const defaultTab = tabs.find(tab => tab.key === 'attendance')?.key || tabs[0].key;
-    const [activeTab, setActiveTab] = useState(defaultTab);
-
-    // Notify parent on mount if default is not 'summary'
-    useEffect(() => {
-        if (activeTab !== 'summary') {
-            onTabChange?.(activeTab);
-        }
-    }, []);
-
-    const handleTabClick = (tabKey: string) => {
-        setActiveTab(tabKey);
-        onTabChange?.(tabKey);
-    };
-
+    const { data } = useAttendanceOrg();
+    const canViewEmployeeDropdown = data?.canViewDropdown ?? false;
+    const { tabs, activeTab, handleTabClick } = useAttendanceHeaderSummaryTabs(canViewEmployeeDropdown, onTabChange);
     return (
         <>
             <div className="row">
@@ -41,7 +19,6 @@ const AttendanceHeaderSummary = ({ onTabChange }: AttendanceHeaderSummaryProps) 
                     <div className="card shadow-sm">
                         <div className="card-body py-3">
                             <div className="d-flex flex-wrap gap-2 align-items-center">
-                                {/* Render tab buttons */}
                                 {tabs.map((tab) => (
                                     <button
                                         key={tab.key}
@@ -52,7 +29,6 @@ const AttendanceHeaderSummary = ({ onTabChange }: AttendanceHeaderSummaryProps) 
                                         {tab.label}
                                     </button>
                                 ))}
-                                {/* Report dropdown button */}
                                 <div className="btn-group">
                                     <button type="button" className="btn btn-sm btn-outline-primary fs-6 fs-md-5 dropdown-toggle hstack gap-2" data-bs-toggle="dropdown" aria-expanded="false">
                                         Report

@@ -44,4 +44,10 @@ export const API_ENDPOINTS = {
     CUSTOM_PUNCH_IN_OUT: `${API_BASE}/api/attendance/custom-punch-in-out`,
     LOG_DETAILS: `${API_BASE}/api/attendance/log-details`,
   },
+
+  ATTENDANCE_ORG: { 
+    FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance-org/attendance-org-employee-list`,
+    EMPLOYEE_DETAIL: `${API_BASE}/api/attendance-org/attendance-org-employee-detail`,
+  },
+
 } as const;

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useAttendanceHeaderTimeLog } from "@/hooks/useAttendanceHeaderTimeLog";
+import { mapAttendanceTimeCards } from "@/hooks/useAttendance";
 import AttendanceCard from "../../../ui-element/AttendanceCard";
 
 export default function AttendanceHeaderTimeLog({
@@ -12,27 +13,7 @@ export default function AttendanceHeaderTimeLog({
     selectedMonth?: string;
 }) {
     const { liveSummary } = useAttendanceHeaderTimeLog(data, selectedMonth);
-
-    const fieldKeys = [
-        { key: "grossHours", label: "Gross Hours", icon: "pli-timer", tone: "success" },
-        { key: "breakHours", label: "Break Hours", icon: "pli-pause", tone: "warning" },
-        { key: "effectiveHours", label: "Effective Hours", icon: "pli-clock", tone: "info" },
-        { key: "remainingHours", label: "Remaining Hours", icon: "pli-receipt-4", tone: "secondary" },
-    ] as const;
-
-    const cards = useMemo(
-        () =>
-            fieldKeys.map(({ key, label, icon, tone }) => ({
-                key,
-                title: label,
-                value: liveSummary[key],
-                iconClass: `pli ${icon} fs-4 text-${tone}`,
-                iconWrapClass: `p-2 rounded-2 bg-${tone} bg-opacity-10`,
-                colClass: "col-lg-3 col-md-6",
-                tone,
-            })),
-        [liveSummary]
-    );
+    const cards = useMemo(() => mapAttendanceTimeCards(liveSummary), [liveSummary]);
 
     return (
         <div className="row g-3 mb-4">
