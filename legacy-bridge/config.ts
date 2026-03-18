@@ -13,7 +13,7 @@ export const LEGACY_CONFIG = {
     // List of modules that should be proxied to the legacy backend
     modules: [
         'attendance',
-        'performance',
+        //'performance',
         'site',
         'ewf',
         'helpdesk',
