@@ -14,6 +14,7 @@ export const BACKEND_API_ENDPOINTS = {
     VERIFY_RESET_TOKEN: `/v1/user/verify-reset-token`,
     RESET_PASSWORD: `/v1/user/reset-password`,
     CHANGE_PASSWORD: `/v1/user/change-password`,
+    CHANGE_LOCK_PIN: `/v1/user/change-lock-pin`,
   },
 
   USER: {

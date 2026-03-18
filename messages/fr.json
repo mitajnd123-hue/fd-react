@@ -144,7 +144,10 @@
         "change": "Changer",
         "currentPassword": "Mot de passe actuel",
         "newPassword": "Nouveau mot de passe",
-        "retypePassword": "Retaper le mot de passe"
+        "retypePassword": "Retaper le mot de passe",
+        "changeLockPinTitle": "Changer le PIN de verrouillage",
+        "newPin": "Nouveau PIN",
+        "confirmPin": "Confirmer le PIN"
     },
     "table": {
         "title": "Tableau AG-Grid",

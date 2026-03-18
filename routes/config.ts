@@ -191,6 +191,16 @@ export const routes: RouteConfig[] = [
             description: 'Lock screen page.',
         },
     },
+    {
+        path: '/my-profile/change-lock-pin',
+        name: 'Change Lock PIN',
+        componentKey: 'ChangeLockPin',
+        layout: 'main',
+        metadata: {
+            title: 'Change Lock PIN | Nifty Admin Template',
+            description: 'Change your account lock PIN.',
+        },
+    }
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {

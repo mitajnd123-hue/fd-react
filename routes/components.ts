@@ -20,6 +20,7 @@ const NiftyChangePassword = dynamic(() => import('@/themes/nifty/components/view
 const NiftyEwfDashboard = dynamic(() => import('@/themes/nifty/components/view/ewf/EwfDashboard'));
 const NiftyEwfEmployeeAgTable = dynamic(() => import('@/themes/nifty/components/view/ewf/employee/EwfEmployeeAgTable'));
 const NiftyLockScreen = dynamic(() => import('@/themes/nifty/components/view/lock-screen/LockScreen'));
+const NiftyChangeLockPin = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangeLockPin'));
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
     Dashboard: NiftyDashboard,
@@ -42,4 +43,5 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     EwfDashboard: NiftyEwfDashboard,
     EwfEmployeeAgTable: NiftyEwfEmployeeAgTable,
     LockScreen: NiftyLockScreen,
+    ChangeLockPin: NiftyChangeLockPin,
 };

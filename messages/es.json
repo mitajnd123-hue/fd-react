@@ -144,7 +144,10 @@
         "change": "Cambiar",
         "currentPassword": "Contraseña actual",
         "newPassword": "Nueva contraseña",
-        "retypePassword": "Reescribir contraseña"
+        "retypePassword": "Reescribir contraseña",
+        "changeLockPinTitle": "Cambiar PIN de Bloqueo",
+        "newPin": "Nuevo PIN",
+        "confirmPin": "Confirmar PIN"
     },
     "table": {
         "title": "Tabla AG-Grid",

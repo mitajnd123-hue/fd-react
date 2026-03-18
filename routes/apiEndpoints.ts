@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: `${API_BASE}/api/users/reset-password`,
     CHANGE_PASSWORD: `${API_BASE}/api/users/change-password`,
     VERIFY_LOCK_PIN: `${API_BASE}/api/users/verify-lock-pin`,
+    CHANGE_LOCK_PIN: `${API_BASE}/api/users/change-lock-pin`,
     SWITCH_LOGIN: `${API_BASE}/api/users/profile`,
   },
 

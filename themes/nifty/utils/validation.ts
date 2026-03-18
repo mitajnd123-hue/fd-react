@@ -3,6 +3,7 @@ import * as z from 'zod';
 // Reusable basic schemas
 export const emailSchema = z.string().email('Invalid email address').min(1, 'Email is required');
 export const passwordSchema = z.string().min(8, 'Password must be at least 8 characters');
+export const lockPinSchema = z.string().min(6, 'Lock PIN must be at least 6 characters');
 export const requiredSchema = (fieldName: string) => z.string().min(1, `${fieldName} is required`);
 
 // Login Form Schema
@@ -55,5 +56,16 @@ export const changePasswordSchema = z.object({
 });
  
 export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
+
+//Change lock PIN Form validation..
+export const changeLockPinSchema = z.object({
+    newPin: lockPinSchema,
+    confirmPin: lockPinSchema
+}).refine((data) => data.newPin === data.confirmPin, {
+    message: "Confirm PIN must match the new PIN.",
+    path: ["confirmPin"],
+});
+ 
+export type ChangeLockPinFormData = z.infer<typeof changeLockPinSchema>;
 
 export type BlockStyledFormData = z.infer<typeof blockStyledFormSchema>;

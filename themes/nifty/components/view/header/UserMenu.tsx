@@ -57,6 +57,10 @@ export default function UserMenu() {
                         <i className="pli-lock-2 fs-5 me-2"></i>
                         <span>Change Password</span>
                     </Link>
+                   <Link href="/my-profile/change-lock-pin" className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center">
+                        <i className="pli-type-pass fs-5 me-2"></i>
+                        <span>Change Lock PIN</span>
+                    </Link>
                     <Link href="#" onClick={handleLockScreen} className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center">
                         <i className="pli-computer-secure fs-5 me-2"></i>
                         <span>{t('header.lockScreen')}</span>
