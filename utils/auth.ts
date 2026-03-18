@@ -86,11 +86,43 @@ export function clearAuth(): void {
   localStorage.removeItem(USER_KEY);
 }
 
+function getCookieValue(name: string): string | null {
+  if (!isClient()) return null;
+
+  const cookie = document.cookie
+    .split('; ')
+    .find((item) => item.startsWith(`${name}=`));
+
+  if (!cookie) return null;
+
+  return decodeURIComponent(cookie.slice(name.length + 1));
+}
+
+export function hasStoredAuthSession(): boolean {
+  if (!isClient()) return false;
+
+  const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+  const user = localStorage.getItem(USER_KEY);
+
+  return Boolean(accessToken) && refreshToken !== null && user !== null;
+}
+
+export function hasAuthCookies(): boolean {
+  if (!isClient()) return false;
+
+  return getCookieValue('authToken') === 'true' && Boolean(getCookieValue('access_token'));
+}
+
+export function hasActiveClientSession(): boolean {
+  return hasStoredAuthSession() && hasAuthCookies();
+}
+
 /**
  * Check if user is authenticated
  */
 export function isAuthenticated(): boolean {
-  return !!getAccessToken();
+  return hasActiveClientSession();
 }
 // ============= Session Locking Utilities =============
 export function lockSession(username?: string, redirectPath?: string): void {

@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
-import { isSessionLocked, SESSION_LOCK_EVENT_NAME } from '@/utils/auth';
+import { hasActiveClientSession, isSessionLocked, SESSION_LOCK_EVENT_NAME } from '@/utils/auth';
 import LockScreen from '@/themes/nifty/components/view/lock-screen/LockScreen';
 
 // Create a client
@@ -19,6 +19,16 @@ export function Providers({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { initializeUser, clearUser } = useUserStore();
   const [locked, setLocked] = useState(false);
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  const normalizedPath =
+    basePath && pathname.startsWith(basePath)
+      ? (pathname.slice(basePath.length) || '/')
+      : pathname;
+  const isAuthPage =
+    normalizedPath === '/login' ||
+    normalizedPath === '/forgot-password' ||
+    normalizedPath === '/reset-password' ||
+    normalizedPath === '/lock-screen';
   
   useIdleLogout();
   
@@ -59,29 +69,64 @@ export function Providers({ children }: { children: ReactNode }) {
       document.cookie = 'access_token=; path=/; max-age=0';
       document.cookie = 'refresh_token=; path=/; max-age=0';
       document.cookie = 'userRole=; path=/; max-age=0';
-      if (pathname !== '/login') {
+      if (!isAuthPage) {
         router.replace('/login');
         router.refresh();
       }
     };
 
+    const validateActiveSession = () => {
+      if (isAuthPage) return;
+
+      if (!hasActiveClientSession()) {
+        handleLogout();
+      }
+    };
+
     const onStorage = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        event.key === 'access_token' ||
+        event.key === 'refresh_token' ||
+        event.key === 'user'
+      ) {
+        validateActiveSession();
+      }
+
       if (event.key === 'logout') {
         handleLogout();
       }
     };
 
+    const onFocus = () => {
+      validateActiveSession();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        validateActiveSession();
+      }
+    };
+
+    validateActiveSession();
+
+    const intervalId = window.setInterval(validateActiveSession, 1500);
     window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      window.clearInterval(intervalId);
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [clearUser, pathname, router]);
+  }, [clearUser, isAuthPage, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {locked && pathname !== '/login' && (
+      {locked && !isAuthPage && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100"
           style={{ zIndex: 2000, backgroundColor: 'rgba(255,255,255,0.92)' }}
