@@ -61,6 +61,7 @@ export interface User {
   id: number | string;
   username: string;
   email?: string;
+  has_lock_pin?: boolean;
   emp_number?: number;
   status?: number;
   role?: string;

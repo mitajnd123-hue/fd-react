@@ -10,6 +10,7 @@ const USER_KEY = 'user';
 const LOCKED_SESSION_KEY = 'session_locked';
 const LOCKED_USERNAME_KEY = 'locked_username';
 const LOCKED_REDIRECT_PATH_KEY = 'locked_redirect_path';
+const NEW_LOCK_PIN_PROMPT_KEY = 'new_lock_pin_prompt';
 const SESSION_LOCK_CHANGED_EVENT = 'session-lock-changed';
 
 /**
@@ -130,6 +131,33 @@ export function getLockedUsername(): string | null {
 export function getLockedRedirectPath(): string {
   if (!isClient()) return '/';
   return sessionStorage.getItem(LOCKED_REDIRECT_PATH_KEY) || '/';
+}
+
+export function setNewLockPinPromptPending(isPending: boolean): void {
+  if (!isClient()) return;
+
+  if (isPending) {
+    sessionStorage.setItem(NEW_LOCK_PIN_PROMPT_KEY, 'true');
+    return;
+  }
+
+  sessionStorage.removeItem(NEW_LOCK_PIN_PROMPT_KEY);
+}
+
+export function hasPendingNewLockPinPrompt(): boolean {
+  if (!isClient()) return false;
+  return sessionStorage.getItem(NEW_LOCK_PIN_PROMPT_KEY) === 'true';
+}
+
+export function consumeNewLockPinPrompt(): boolean {
+  if (!isClient()) return false;
+
+  const isPending = hasPendingNewLockPinPrompt();
+  if (isPending) {
+    sessionStorage.removeItem(NEW_LOCK_PIN_PROMPT_KEY);
+  }
+
+  return isPending;
 }
 
 // overlay so reacts immediately to lock state changes without waiting for next render cycle of Providers

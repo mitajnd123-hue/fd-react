@@ -8,6 +8,7 @@ import type { User } from '@/types/auth.types';
 import { applyAuthenticatedSession } from '@/hooks/useLogin';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { setNewLockPinPromptPending } from '@/utils/auth';
 
 // Prefix for per-tab replay protection so the same switch token is not processed twice.
 const USED_TOKEN_PREFIX = 'switch_login_used:';
@@ -150,6 +151,11 @@ export function useAutoLogin() {
           const profileData = decryptIfEnabled<User>(profileJson?.data);
           if (!cancelled && profileData) {
             setUser(profileData);
+
+            const shouldPrompt =
+              Object.prototype.hasOwnProperty.call(profileData, 'has_lock_pin') &&
+              (profileData as { has_lock_pin?: boolean }).has_lock_pin === false;
+            setNewLockPinPromptPending(shouldPrompt);
           }
         }
       } catch {

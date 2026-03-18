@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, LoginFormData } from '@/themes/nifty/utils/validation';
 import { login } from '@/services/authService';
 import { setAuthTokens, syncAuthCookies } from '@/utils/auth';
+import { setNewLockPinPromptPending } from '@/utils/auth';
 import { useRouter } from '@/i18n/navigation';
 import { useUserStore } from '@/stores/useUserStore';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
@@ -77,6 +78,17 @@ export async function handleLogin({
     const response = await login({ username, password });
 
     if (response.success) {
+      const decryptedUser = response.data.user
+        ? decryptIfEnabled<User>(response.data.user as User)
+        : null;
+
+      const shouldShowLockPinPrompt =
+        !!decryptedUser &&
+        Object.prototype.hasOwnProperty.call(decryptedUser, 'has_lock_pin') &&
+        (decryptedUser as { has_lock_pin?: boolean }).has_lock_pin === false;
+
+      setNewLockPinPromptPending(shouldShowLockPinPrompt);
+
       applyAuthenticatedSession({
         accessToken: response.data.accessToken,
         refreshToken: response.data.refreshToken,
