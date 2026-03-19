@@ -1,0 +1,147 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+
+import {
+  getAuctionConfigurationById,
+  updateAuctionConfiguration,
+  type AuctionConfigurationItem,
+} from '@/hooks/auction/configuration/useAuctionConfiguration';
+import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
+import { notification_alert } from '@/utils/notifications';
+
+const toNullableNumber = (value: string): number | null => {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+export function useAuctionConfigurationEdit() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { context, isInitialized, initializeContext, clearContext } = useAuctionConfigurationStore();
+
+  // Set to true when intentionally leaving (cancel / save) to suppress
+  // the effect from firing a second redirect when context becomes null.
+  const isLeavingRef = useRef(false);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [form, setForm] = useState<AuctionConfigurationItem | null>(null);
+
+  useEffect(() => {
+    // If not yet initialized, read from localStorage and re-run.
+    if (!isInitialized) {
+      initializeContext();
+      return;
+    }
+
+    // Don't do anything if we're navigating away intentionally.
+    if (isLeavingRef.current) return;
+
+    const auctionId = Number(context?.auctionId || 0);
+
+    // No valid id after initialization → alert once and redirect.
+    if (!auctionId || auctionId <= 0) {
+      notification_alert('danger', 'Invalid configuration id');
+      router.replace('/auction/config');
+      return;
+    }
+
+    let ignore = false;
+    setIsLoading(true);
+
+    getAuctionConfigurationById(auctionId)
+      .then((item) => {
+        if (ignore) return;
+        setForm({
+          ...item,
+          status: item.status?.trim() || 'ACTIVE',
+          current_status: item.current_status?.trim() || 'START',
+        });
+      })
+      .catch((error) => {
+        if (ignore) return;
+        notification_alert('danger', error instanceof Error ? error.message : 'Failed to load configuration');
+      })
+      .finally(() => {
+        if (ignore) return;
+        setIsLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [context?.auctionId, isInitialized]);
+
+  const canSubmit = useMemo(() => {
+    if (!form) return false;
+    if (!form.name?.trim()) return false;
+    if (!form.year?.trim()) return false;
+    if (!form.status?.trim()) return false;
+    return true;
+  }, [form]);
+
+  const validationErrors = useMemo(() => {
+    const errors: Record<string, string> = {};
+    if (!form?.name?.trim()) errors.name = 'Name cannot be blank.';
+    if (!form?.year?.trim()) errors.year = 'Year cannot be blank.';
+    if (!form?.status?.trim()) errors.status = 'Status cannot be blank.';
+    return errors;
+  }, [form]);
+
+  const setField = useCallback(<K extends keyof AuctionConfigurationItem>(field: K, value: AuctionConfigurationItem[K]) => {
+    setForm((prev) => (prev ? { ...prev, [field]: value } : prev));
+  }, []);
+
+  const setNumberField = useCallback(
+    <K extends keyof AuctionConfigurationItem>(field: K, value: string) => {
+      setField(field, toNullableNumber(value) as AuctionConfigurationItem[K]);
+    },
+    [setField]
+  );
+
+  const onCancel = useCallback(() => {
+    isLeavingRef.current = true;
+    clearContext();
+    router.push('/auction/config');
+  }, [clearContext, router]);
+
+  const onSave = useCallback(async () => {
+    if (!form || !canSubmit) {
+      const firstError = Object.values(validationErrors)[0] || 'Please fill required fields';
+      notification_alert('danger', firstError);
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      await updateAuctionConfiguration(form);
+      queryClient.invalidateQueries({ queryKey: ['auction-configuration'] });
+      isLeavingRef.current = true;
+      clearContext();
+      router.push('/auction/config');
+    } catch (error) {
+      notification_alert('danger', error instanceof Error ? error.message : 'Failed to update configuration');
+    } finally {
+      setIsSaving(false);
+    }
+  }, [form, canSubmit, validationErrors, clearContext, router]);
+
+  return {
+    isLoading,
+    isSaving,
+    form,
+    canSubmit,
+    validationErrors,
+    getValidationErrors: validationErrors,
+    setField,
+    setNumberField,
+    onCancel,
+    onSave,
+  };
+}

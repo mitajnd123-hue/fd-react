@@ -19,6 +19,7 @@ const STYLE_LINKS = [
     `${ASSET_BASE}/premium/icon-sets/line-icons/premium-line-icons.css`,
     `${ASSET_BASE}/vendors/awesome-notifications/style.css`,
     `${ASSET_BASE}/css/attendance/attendance.css`,
+    `${ASSET_BASE}/css/activity/act-team-card.css`,
 ];
 
 export default function StyleSheetLoader() {
