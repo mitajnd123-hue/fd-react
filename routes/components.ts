@@ -21,6 +21,10 @@ const NiftyEwfDashboard = dynamic(() => import('@/themes/nifty/components/view/e
 const NiftyEwfEmployeeAgTable = dynamic(() => import('@/themes/nifty/components/view/ewf/employee/EwfEmployeeAgTable'));
 const NiftyLockScreen = dynamic(() => import('@/themes/nifty/components/view/lock-screen/LockScreen'));
 const NiftyChangeLockPin = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangeLockPin'));
+const NiftyPerformanceKpis = dynamic(() => import('@/themes/nifty/components/view/me/performance/kpis/PerformanceKpis'));
+const NiftyPerformanceReviews = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviews'));
+const NiftyPerformanceReviewView = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviewView'));
+
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
     Dashboard: NiftyDashboard,
@@ -44,4 +48,7 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     EwfEmployeeAgTable: NiftyEwfEmployeeAgTable,
     LockScreen: NiftyLockScreen,
     ChangeLockPin: NiftyChangeLockPin,
+    PerformanceKpis: NiftyPerformanceKpis,
+    PerformanceReviews: NiftyPerformanceReviews,
+    PerformanceReviewView: NiftyPerformanceReviewView,
 };

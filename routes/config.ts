@@ -200,7 +200,37 @@ export const routes: RouteConfig[] = [
             title: 'Change Lock PIN | Nifty Admin Template',
             description: 'Change your account lock PIN.',
         },
-    }
+    },
+    {
+        path: '/me/performance/kpis',
+        name: 'Performance KPIs',
+        componentKey: 'PerformanceKpis',
+        layout: 'main',
+        metadata: {
+            title: 'Performance KPIs | Nifty Admin Template',
+            description: 'View and manage performance KPIs.',
+        },
+    },
+    {
+        path: '/me/performance/reviews',
+        name: 'Performance Reviews',
+        componentKey: 'PerformanceReviews',
+        layout: 'main',
+        metadata: {
+            title: 'Performance Reviews | Nifty Admin Template',
+            description: 'View and manage performance reviews.',
+        },
+    },
+    {
+        path: '/me/performance/reviews/views/[reviewId]',
+        name: 'Performance Review Detail',
+        componentKey: 'PerformanceReviewView',
+        layout: 'main',
+        metadata: {
+            title: 'Performance Review Detail | Nifty Admin Template',
+            description: 'View performance review detail.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {
@@ -216,4 +246,5 @@ export const getRouteByPath = (path: string): RouteConfig | undefined => {
     }
 
     return routes.find((route) => route.path === normalizedPath);
-};
+        
+ };

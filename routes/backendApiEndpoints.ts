@@ -41,5 +41,11 @@ export const BACKEND_API_ENDPOINTS = {
 
   ORGEMPLOYEE:{
     GET_EMPLOYEE: `/v1/employee`,
+  },
+
+  MEPERFORMANCE: {
+    REVIEWS_LIST: `/v1/me-performance/me-reviews-list`,
+    REVIEWS_LIST_VIEW: `/v1/me-performance/me-reviews-list/view`,
   }
+
 } as const;
