@@ -231,6 +231,26 @@ export const routes: RouteConfig[] = [
             description: 'View performance review detail.',
         },
     },
+    {
+        path: '/ewf/my/index',
+        name: 'EWF My Dashboard',
+        componentKey: 'EwfMyIndex',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Dashboard | Nifty Admin Template',
+            description: 'View your EWF contributions and summary.',
+        },
+    },
+    {
+        path: '/ewf/my/loan',
+        name: 'EWF My Loan',
+        componentKey: 'EwfMyLoan',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Loan | Nifty Admin Template',
+            description: 'View your EWF loan summary and details.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {

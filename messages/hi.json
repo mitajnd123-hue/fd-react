@@ -237,5 +237,37 @@
     },
     "charts": {
         "chartsDashboardTitle": "चार्ट डैशबोर्ड"
+    },
+    "ewf": {
+        "title": "EWF डैशबोर्ड",
+        "welcome": "अपने EWF डैशबोर्ड में आपका स्वागत है",
+        "description": "एक ही स्थान पर अपने योगदान, फंड प्रदर्शन और शेष राशि देखें।",
+        "my": "मेरा",
+        "loan": "ऋण",
+        "eligible": "पात्र",
+        "active": "सक्रिय",
+        "members": "सदस्य",
+        "current": "वर्तमान",
+        "balance": "शेष राशि",
+        "fund": "फंड",
+        "profit": "लाभ",
+        "of": "का",
+        "total": "कुल",
+        "contributions": "योगदान",
+        "value": "मूल्य",
+        "outstanding": "बकाया",
+        "includes": "शामिल है",
+        "employee": "कर्मचारी",
+        "employer": "नियोक्ता",
+        "principal": "मूलधन",
+        "ongoing": "चल रहा है",
+        "emi": "ईएमआई",
+        "monthly": "मासिक",
+        "loans": "ऋण",
+        "issued": "जारी किया गया",
+        "request": "अनुरोध",
+        "new": "नया",
+        "noLoans": "कोई ऋण नहीं मिला।",
+        "cleared": "साफ़ किया गया"
     }
 }

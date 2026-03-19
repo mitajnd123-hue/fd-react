@@ -30,6 +30,9 @@ export const API_ENDPOINTS = {
 
   EWF: {
     DASHBOARD: `${API_BASE}/api/ewf/dashboard`,
+    MY_INDEX: `${API_BASE}/api/ewf/my/index`,
+    MY_LOAN: `${API_BASE}/api/ewf/my/loan`,
+    MY_OPT_IN_REQUEST: `${API_BASE}/api/ewf/my/opt-in-request`,
   },
 
   PREFERENCES: {

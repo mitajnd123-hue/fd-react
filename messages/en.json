@@ -237,5 +237,38 @@
     },
     "charts": {
         "chartsDashboardTitle": "Charts Dashboard"
+    },
+    "ewf": {
+            "title": "EWF Dashboard",
+            "welcome": "Welcome to your EWF Dashboard",
+            "description": "View your contributions, fund performance, and balances in one place.",
+            "my" :"My",
+            "loan": "Loan",
+            "eligible": "Eligible",
+            "active": "Active",
+            "members": "Members",
+            "current": "Current",
+            "balance": "Balance",
+            "fund": "Fund",
+            "profit": "Profit",
+            "of" : "of",
+            "total": "Total",
+            "contributions": "Contributions",
+            "value": "Value",
+            "outstanding": "Outstanding",
+            "includes": "Includes",
+            "employee": "Employee", 
+            "employer": "Employer",
+            "principal": "Principal",
+            "ongoing": "Ongoing",
+            "emi": "EMI",
+            "monthly": "Monthly",
+            "loans": "Loans",
+            "issued": "Issued",
+            "request": "Request",
+            "new": "New",
+            "noLoans": "No loans found.",
+            "cleared": "Cleared"
+            
     }
 }

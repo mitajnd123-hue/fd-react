@@ -19,6 +19,7 @@ import ConfirmDialogLockPin from '../../ui-element/ConfirmDialogLockPin';
 import NewLockPinForm from '../../view/login/NewLockPinForm';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { hasPendingNewLockPinPrompt } from '@/utils/auth';
+import { usePathname } from 'next/navigation';
 
 function LoadingTrigger() {
     const { showLoading, hideLoading } = useLoading();
@@ -46,6 +47,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const [isVisible, setIsVisible] = useState(false);
     const [showLockPinDialog, setShowLockPinDialog] = useState(false);
     const user = useCurrentUser();
+    const pathname = usePathname();
 
     // Fetch user preferences on load
     const { data: preferences, isLoading } = usePreferences();
@@ -60,6 +62,24 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const layoutStickySidebar = Boolean(preferences?.sidebar_sticky_nav);
     const sidebarNavigationMode = preferences?.sidebar_navigation_mode || 'maxi';
     const fontSize = preferences?.font_size || 16;
+
+    // This keeps every AG Grid instance in sync with the current app theme 
+    // Run this whenever theme changes or when route content updates.
+    const syncAgGridTheme = (mode: string) => {
+        const useDark = mode === 'dark';
+        const agThemeElements = document.querySelectorAll<HTMLElement>('.ag-theme-quartz, .ag-theme-quartz-dark');
+
+        agThemeElements.forEach((element) => {
+            if (useDark) {
+                element.classList.remove('ag-theme-quartz');
+                element.classList.add('ag-theme-quartz-dark');
+                return;
+            }
+
+            element.classList.remove('ag-theme-quartz-dark');
+            element.classList.add('ag-theme-quartz');
+        });
+    };
 
     useEffect(() => {
 
@@ -84,6 +104,9 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
         document.documentElement.setAttribute('dir', layoutDirection);
         document.documentElement.style.fontSize = `${fontSize}px`;
 
+        // Ensure AG Grid theme matches the selected color mode.
+        syncAgGridTheme(colorMode);
+
         const timer = setTimeout(() => setIsVisible(true), 50);
         return () => clearTimeout(timer);
 
@@ -99,6 +122,16 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const handleLockPinDialogClose = () => {
         // Intentionally do nothing to enforce lock PIN setup.
     };
+
+    // Re-run AG Grid sync after route changes.
+    // Some tables mount after navigation, so this guarantees correct class assignment.
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            syncAgGridTheme(colorMode);
+        }, 0);
+
+        return () => window.clearTimeout(timer);
+    }, [pathname, colorMode]);
 
     return (
         <>

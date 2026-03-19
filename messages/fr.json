@@ -237,5 +237,37 @@
     },
     "charts": {
         "chartsDashboardTitle": "Tableau de bord des graphiques"
+    },
+    "ewf": {
+        "title": "Tableau de bord EWF",
+        "welcome": "Bienvenue sur votre Tableau de bord EWF",
+        "description": "Consultez vos contributions, la performance du fonds et les soldes en un seul endroit.",
+        "my": "Mon",
+        "loan": "Prêt",
+        "eligible": "Éligible",
+        "active": "Actif",
+        "members": "Membres",
+        "current": "Actuel",
+        "balance": "Solde",
+        "fund": "Fonds",
+        "profit": "Profit",
+        "of": "de",
+        "total": "Total",
+        "contributions": "Contributions",
+        "value": "Valeur",
+        "outstanding": "En cours",
+        "includes": "Comprend",
+        "employee": "Employé",
+        "employer": "Employeur",
+        "principal": "Impayé",
+        "ongoing": "En cours",
+        "emi": "EMI",
+        "monthly": "Mensuel",
+        "loans": "Prêts",
+        "issued": "Émis",
+        "request": "Demande",
+        "new": "Nouveau",
+        "noLoans": "Aucun prêt trouvé.",
+        "cleared": "Liquidé"
     }
 }

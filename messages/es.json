@@ -237,5 +237,38 @@
     },
     "charts": {
         "chartsDashboardTitle": "Tablero de Gráficos"
+    },
+    "ewf": {
+            "title": "Tablero EWF",
+            "welcome": "Bienvenido a tu Tablero EWF",
+            "description": "Consulta tus contribuciones, el rendimiento del fondo y los saldos en un solo lugar.",
+            "my": "Mi",
+            "loan": "Préstamo",
+            "eligible": "Elegible",
+            "active": "Activo",
+            "members": "Miembros",
+            "current": "Actual",
+            "balance": "Saldo",
+            "fund": "Fondo",
+            "profit": "Beneficio",
+            "of": "de",
+            "total": "Total",
+            "contributions": "Contribuciones",
+            "value": "Valor",
+            "outstanding": "Pendiente",
+            "includes": "Incluye",
+            "employee": "Empleado",
+            "employer": "Empleador",
+            "principal": "Capital",
+            "ongoing": "En curso",
+            "emi": "EMI",
+            "monthly": "Mensual",
+            "loans": "Préstamos",
+            "issued": "Emitido",
+            "request": "Solicitud",
+            "new": "Nuevo",
+            "noLoans": "No se encontraron préstamos.",
+            "cleared": "Liquidado"
+       
     }
 }

@@ -25,6 +25,8 @@ const NiftyPerformanceKpis = dynamic(() => import('@/themes/nifty/components/vie
 const NiftyPerformanceReviews = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviews'));
 const NiftyPerformanceReviewView = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviewView'));
 
+const NiftyEwfMyIndex = dynamic(() => import('@/themes/nifty/components/view/ewf/my/Index'));
+const NiftyEwfMyLoan = dynamic(() => import('@/themes/nifty/components/view/ewf/my/loan'));
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
     Dashboard: NiftyDashboard,
@@ -51,4 +53,6 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     PerformanceKpis: NiftyPerformanceKpis,
     PerformanceReviews: NiftyPerformanceReviews,
     PerformanceReviewView: NiftyPerformanceReviewView,
+    EwfMyIndex: NiftyEwfMyIndex,
+    EwfMyLoan: NiftyEwfMyLoan,
 };
