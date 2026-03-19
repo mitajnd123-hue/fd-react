@@ -26,10 +26,10 @@ export const LEGACY_CONFIG = {
         // 'org',
         'act-teams',
         'activity-year',
-        'auction',
-        'act-year-team',
+        // 'auction',
+        // 'act-year-team',
         'act-team-player',
-        'act-category',
+        // 'act-category',
     ],
 
     // // Whether the failover mechanism is active

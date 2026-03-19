@@ -1,0 +1,167 @@
+/* Gradient Light Body */
+.atc-gradient-light {
+    background: linear-gradient(135deg, var(--team-light) 0%, #fff 50%) !important;
+    color: var(--team-light-text) !important;
+}
+
+.atc-card-dark {
+    background-color: var(--team-dark) !important;
+    color: var(--team-dark-text) !important;
+}
+
+.atc-blue-gradient {
+    /* background: linear-gradient(135deg, var(--team-light) 20%, var(--team-dark) 100%) !important; */
+    background: linear-gradient(270deg, #f5f7ff 0%, #ffffff 70%);
+    color: var(--team-dark-text) !important;
+}
+
+.atc-orange-gradient {
+    background: linear-gradient(270deg, #fff7e0 0%, #ffffff 60%);
+    color: var(--team-dark-text) !important;
+}
+
+.atc-light-blue-gradient {
+    background: linear-gradient(270deg, #edf7ff 0%, #ffffff 70%);
+    color: var(--team-dark-text) !important;
+}
+
+.atc-aqua {
+    --team-light: #e0ffff;
+    --team-light-text: #000;
+
+    --team-dark: #33c9d8;
+    --team-dark-text: #fff;
+}
+
+.atc-blue {
+    --team-light: #d6e8ff;
+    --team-light-text: #000;
+
+    --team-dark: #3399ff;
+    --team-dark-text: #fff;
+}
+
+.atc-green {
+    --team-light: #d9f2d9;
+    --team-light-text: #000;
+
+    --team-dark: #5cd46a;
+    --team-dark-text: #fff;
+}
+
+.atc-red {
+    --team-light: #f8d7da;
+    --team-light-text: #000;
+
+    --team-dark: #e03d53;
+    --team-dark-text: #fff;
+}
+
+.atc-purple {
+    --team-light: #e6d6f5;
+    --team-light-text: #000;
+
+    --team-dark: #8920ad;
+    --team-dark-text: #fff;
+}
+
+.atc-orange {
+    --team-light: #ffe5cc;
+    --team-light-text: #000;
+
+    --team-dark: #fd8c2b;
+    --team-dark-text: #fff;
+}
+
+.atc-pink {
+    --team-light: #ffd6ec;
+    --team-light-text: #000;
+
+    --team-dark: #e91e74;
+    --team-dark-text: #fff;
+}
+
+.atc-brown {
+    --team-light: #e8d4c3;
+    --team-light-text: #000;
+
+    --team-dark: #9e5a30;
+    --team-dark-text: #fff;
+}
+
+.atc-lime {
+    --team-light: #f1f8c4;
+    --team-light-text: #000;
+
+    --team-dark: #b0c735;
+    --team-dark-text: #000;
+}
+
+.atc-black {
+    --team-light: #eeeeee;
+    --team-light-text: #000;
+
+    --team-dark: #1d1d1d;
+    --team-dark-text: #fff;
+}
+
+.atc-cyan {
+    --team-light: #e0f7fa;
+    --team-light-text: #000;
+
+    --team-dark: #33b8d4;
+    --team-dark-text: #000;
+}
+
+.atc-magenta {
+    --team-light: #fde0ef;
+    --team-light-text: #000;
+
+    --team-dark: #e10057;
+    --team-dark-text: #fff;
+}
+
+.atc-gold {
+    --team-light: #fff8e1;
+    --team-light-text: #000;
+
+    --team-dark: #EFBF04;
+    --team-dark-text: #fff;
+}
+
+.atc-white {
+    --team-light: #ffffff;
+    --team-light-text: #000;
+
+    --team-dark: #edebeb;
+    --team-dark-text: #000;
+}
+
+.atc-silver {
+    --team-light: #f0f0f0;
+    --team-light-text: #000;
+
+    --team-dark: #c0c0c0;
+    --team-dark-text: #000;
+}
+
+.atc-yellow {
+    --team-light: #fff9c4;
+    --team-light-text: #000;
+
+    --team-dark: #fff44f;
+    --team-dark-text: #000000;
+}
+
+.atc-act a:hover {
+    background-color: rgba(136, 136, 136, 0.267) !important;
+    transition: all 0.3s ease;
+}
+
+html[data-bs-theme='dark'] .atc-blue-gradient,
+html[data-bs-theme='dark'] .atc-orange-gradient,
+html[data-bs-theme='dark'] .atc-gradient-light,
+html[data-bs-theme='dark'] .atc-light-blue-gradient {
+    background: none !important;
+    background-color: transparent !important;
+}
