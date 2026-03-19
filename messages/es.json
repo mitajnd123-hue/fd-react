@@ -110,11 +110,19 @@
     "login": {
         "title": "Inicio de Sesión",
         "subtitle": "Inicie sesión en su cuenta",
+        "forgotPasswordTitle": "¿Olvidó su contraseña?",
+        "forgotPasswordSubtitle": "Ingrese su nombre de usuario para continuar",
+        "resetPasswordTitle": "Restablecer contraseña",
+        "resetPasswordSubtitle": "Establezca una nueva contraseña para su cuenta",
         "usernamePlaceholder": "Nombre de usuario (admin o user)",
         "passwordPlaceholder": "Contraseña",
+        "confirmPasswordPlaceholder": "Confirmar contraseña",
         "rememberMe": "Recuérdame",
         "signIn": "Iniciar Sesión",
+        "sendResetRequest": "Enviar solicitud",
+        "resetPasswordButton": "Actualizar contraseña",
         "forgotPassword": "¿Olvidó su contraseña?",
+        "backToLogin": "Volver al inicio de sesión",
         "createAccount": "Crear una nueva cuenta",
         "invalidCredentials": "Nombre de usuario o contraseña no válidos. Por favor, inténtelo de nuevo."
     },
@@ -136,7 +144,10 @@
         "change": "Cambiar",
         "currentPassword": "Contraseña actual",
         "newPassword": "Nueva contraseña",
-        "retypePassword": "Reescribir contraseña"
+        "retypePassword": "Reescribir contraseña",
+        "changeLockPinTitle": "Cambiar PIN de Bloqueo",
+        "newPin": "Nuevo PIN",
+        "confirmPin": "Confirmar PIN"
     },
     "table": {
         "title": "Tabla AG-Grid",

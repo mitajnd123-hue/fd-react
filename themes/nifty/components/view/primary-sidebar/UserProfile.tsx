@@ -11,6 +11,8 @@ import { usePreferences } from '@/hooks/usePreferences';
 import { decryptPayload } from '@/utils/decryptPayload';
 import { debug } from 'console';
 import { getParsedUser } from '@/utils/getParsedUser';
+import { useLogout } from '@/hooks/useLogout';
+import { lockSession } from '@/utils/auth';
 
 function LoadingTrigger() {
   const { showLoading, hideLoading } = useLoading();
@@ -26,6 +28,11 @@ export default function UserProfile() {
   const t = useTranslations();
   const user = useCurrentUser();
   const parsedUser = getParsedUser(user);
+  const { handleLogout } = useLogout();
+  const handleLockScreen = (e: React.MouseEvent) => {
+          e.preventDefault();
+          lockSession(parsedUser?.username);
+  };
     
   // Display user info if available, otherwise show defaults
   // const displayName = user
@@ -102,15 +109,15 @@ export default function UserProfile() {
               <i className="pli-male fs-5 me-2" />
               <span className="ms-1">{t('navigation.profile')}</span>
             </Link>
-            <Link href="#" className="nav-link">
+            <Link href="/preferences" className="nav-link">
               <i className="pli-gear fs-5 me-2" />
               <span className="ms-1">{t('header.settings')}</span>
             </Link>
-            <Link href="#" className="nav-link">
+            <Link href="#" onClick={handleLockScreen} className="nav-link">
               <i className="pli-computer-secure fs-5 me-2" />
               <span className="ms-1">{t('header.lockScreen')}</span>
             </Link>
-            <Link href="#" className="nav-link">
+            <Link href="#" onClick={handleLogout} className="nav-link">
               <i className="pli-unlock fs-5 me-2" />
               <span className="ms-1">{t('header.logout')}</span>
             </Link>

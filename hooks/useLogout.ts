@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { notification_alert } from '@/utils/notifications';
 
 /**
  * Custom hook to encapsulate all logout logic
@@ -78,8 +79,9 @@ export async function handleLogout({
     syncSwitchBridgeAuth(null);
 
     // Notify backend about frontend logout (for API routes)
+    let logoutMessage = '';
     try {
-      await fetch(`${API_ENDPOINTS.AUTH.LOGOUT}`, {
+      const response = await fetch(`${API_ENDPOINTS.AUTH.LOGOUT}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -90,6 +92,8 @@ export async function handleLogout({
           access_token: token || '',
         }),
       });
+      const data = await response.json().catch(() => ({}));
+      logoutMessage = data?.message || '';
     } catch {
       // API logout failed, but continue
     }
@@ -105,6 +109,9 @@ export async function handleLogout({
     } catch {
       // ignore
     }
+
+    // Show success notification before redirecting
+    notification_alert('success', logoutMessage || 'Logged out successfully');
 
     // Prevent back button after logout - clear history and use replace
     try {
