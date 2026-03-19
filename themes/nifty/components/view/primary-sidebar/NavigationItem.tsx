@@ -205,10 +205,10 @@ export default function NavigationItem() {
           visible: visibility?.auction,
           subItems: [
             { label: t('followBack.auction.dashboard'), path: "/auction/dashboard", visible: hasPermission('/auction/dashboard') },
-            { label: t('followBack.auction.teams'), path: "/act-year-team/index", visible: hasRole('SUPERADMIN') && hasPermission('/act-year-team/index') },
-            { label: t('followBack.auction.category'), path: "/act-category/index", visible: hasRole('SUPERADMIN') && hasPermission('/act-category/index') },
+            { label: t('followBack.auction.teams'), path: "/act-year-team", visible: hasRole('SUPERADMIN') && hasPermission('/act-year-team/index') },
+            { label: t('followBack.auction.category'), path: "/act-category", visible: hasRole('SUPERADMIN') && hasPermission('/act-category/index') },
             { label: t('followBack.auction.players'), path: "/auction/players", visible: hasRole('SUPERADMIN') && hasPermission('/auction/players') },
-            { label: t('followBack.auction.configuration'), path: "/auction/index", visible: hasRole('SUPERADMIN') && hasPermission('/auction/index') },
+            { label: t('followBack.auction.configuration'), path: "/auction/config", visible: hasRole('SUPERADMIN') && hasPermission('/auction/index') },
 
           ]
         },

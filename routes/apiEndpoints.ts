@@ -52,6 +52,14 @@ export const API_ENDPOINTS = {
     GET_REVIEWS: `${API_BASE}/api/meperformance/reviews`,
     GET_REVIEW_VIEW: `${API_BASE}/api/meperformance/reviews/view`,
   },
+  AUCTION: {
+    ACT_YEAR_TEAM: `${API_BASE}/api/auction/act-year-team`,
+    TEAM_PLAYERS: `${API_BASE}/api/auction/team-players`,
+    // Single endpoint for all auction category actions (list, get, create, update)
+    CATEGORY: `${API_BASE}/api/auction/category`,
+    PLAYERS: `${API_BASE}/api/auction/players`,
+    CONFIGURATION: `${API_BASE}/api/auction/configuration`,
+  },
   
   ATTENDANCE: {
     INDEX: `${API_BASE}/api/attendance`,
