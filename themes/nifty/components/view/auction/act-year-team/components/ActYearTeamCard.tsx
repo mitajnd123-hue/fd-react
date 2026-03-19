@@ -42,10 +42,10 @@ export default function ActivityYearTeamCard({
 }: ActivityYearTeamCardProps) {
 
     return (
-        <Card className={`border-0 shadow-lg transition-all hover-lift rounded-4 overflow-hidden ${team.team.toLowerCase()} cardGradientLight act  `}>
+        <Card className={`border-0 shadow-lg transition-all hover-lift rounded-4 overflow-hidden atc-${team.team.toLowerCase()} atc-gradient-light atc-act  `}>
 
             {/* Header */}
-            <div className="card-header border-0 p-4 pb-5 position-relative shadow-sm cardDark">
+            <div className="card-header border-0 p-4 pb-5 position-relative shadow-sm atc-card-dark">
                 <div className="d-flex justify-content-between align-items-start">
                     <div>
                         <small className="text-uppercase fw-bold opacity-75 d-block fs-6">

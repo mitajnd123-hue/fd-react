@@ -16,9 +16,9 @@ export default function TeamBudgetCard({
   formatAmount,
 }: TeamBudgetCardProps) {
   return (
-    <Card className="border-0 shadow-sm rounded-4 mb-3 overflow-hidden act">
+    <Card className="border-0 shadow-sm rounded-4 mb-3 overflow-hidden atc-act">
       <div className="card-body p-0">
-        <div className="bg-opacity-50 p-3 text-center cardDark">
+        <div className="bg-opacity-50 p-3 text-center atc-card-dark">
           <small className="text-uppercase fw-bold d-block mb-1">Budget Status</small>
           <h2 className="fw-bold mb-0">#{formatAmount(available)}</h2>
           <small>Available</small>
@@ -27,7 +27,7 @@ export default function TeamBudgetCard({
         <div className="p-3 border-bottom">
           <div className="progress mb-2" style={{ height: '8px' }}>
             <div
-              className="progress-bar cardDark"
+              className="progress-bar atc-card-dark"
               role="progressbar"
               style={{ width: `${spentPerc}%` }}
               aria-valuenow={spentPerc}

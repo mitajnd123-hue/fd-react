@@ -37,6 +37,11 @@ export const BACKEND_API_ENDPOINTS = {
   ORGEMPLOYEE:{
     GET_EMPLOYEE: `/v1/employee`,
   },
+
+  MEPERFORMANCE: {
+    REVIEWS_LIST: `/v1/me-performance/me-reviews-list`,
+    REVIEWS_LIST_VIEW: `/v1/me-performance/me-reviews-list/view`,
+  },
   ACTIVITY: {
     ACT_YEAR_TEAM: `/v1/activity/act-year-team`,
     TEAM_PLAYERS: `/v1/activity/team-players`,
@@ -55,4 +60,5 @@ export const BACKEND_API_ENDPOINTS = {
     LIST_PLAYERS: `/v1/auction/list-players`,
     CREATE_PLAYERS: `/v1/auction/create-players`,
   },
+
 } as const;

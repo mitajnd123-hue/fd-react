@@ -28,7 +28,7 @@ export default function ActivityYearTeamEditView() {
 
     if (!team) {
         return (
-            <Card className="border-0 shadow-sm rounded-3 mb-4 red">
+            <Card className="border-0 shadow-sm rounded-3 mb-4 atc-red">
                 <div className="p-4 text-danger">Team context not found. Please go back and click Edit from the team card.</div>
                 <Button
                     className="btn btn-link btn-sm text-body-secondary fw-bold p-0"
@@ -51,11 +51,11 @@ export default function ActivityYearTeamEditView() {
                     { label: "Edit Leadership Roles", active: true },
                 ]}
             />
-            <Card className={`border-0 shadow-sm rounded-4 mb-4 ${team.toLowerCase()}`}>
+            <Card className={`border-0 shadow-sm rounded-4 mb-4 atc-${team.toLowerCase()}`}>
                 <div className="row g-0">
 
                     {/* Header */}
-                    <div className="d-flex align-items-center justify-content-center py-3 cardDark rounded-top-4 ">
+                    <div className="d-flex align-items-center justify-content-center py-3 atc-card-dark rounded-top-4 ">
                         <div className="text-center d-flex fs-2 fw-bold">
                             <div className="border-end pe-2 opacity-50">TEAM</div>
                             <div className="ps-2">{team.toUpperCase()}</div>
@@ -78,7 +78,7 @@ export default function ActivityYearTeamEditView() {
                                     <RoleSelector
                                         label="Captain"
                                         color="primary"
-                                        classes="BlueGradient"
+                                        classes="atc-blue-gradient"
                                         options={playerOptions}
                                         value={captain}
                                         onChange={setCaptain}
@@ -87,7 +87,7 @@ export default function ActivityYearTeamEditView() {
                                     <RoleSelector
                                         label="Vice Captain"
                                         color="warning"
-                                        classes="OrangeGradient"
+                                        classes="atc-orange-gradient"
                                         options={playerOptions}
                                         value={viceCaptain}
                                         onChange={setViceCaptain}
@@ -96,7 +96,7 @@ export default function ActivityYearTeamEditView() {
                                     <RoleSelector
                                         label="Mentor"
                                         color="info"
-                                        classes="LightBlueGradient"
+                                        classes="atc-light-blue-gradient"
                                         options={mentorOptions}
                                         value={mentor}
                                         onChange={setMentor}

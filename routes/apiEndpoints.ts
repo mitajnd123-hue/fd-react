@@ -38,6 +38,15 @@ export const API_ENDPOINTS = {
   ORGEMPLOYEE:{
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
   },
+
+  MEPERFORMANCE: {
+    GET_KPIS: `${API_BASE}/api/meperformance/kpis`,
+  },
+
+  MEPERFORMANCEREVIEWS: {
+    GET_REVIEWS: `${API_BASE}/api/meperformance/reviews`,
+    GET_REVIEW_VIEW: `${API_BASE}/api/meperformance/reviews/view`,
+  },
   AUCTION: {
     ACT_YEAR_TEAM: `${API_BASE}/api/auction/act-year-team`,
     TEAM_PLAYERS: `${API_BASE}/api/auction/team-players`,

@@ -45,12 +45,6 @@ const AuctionConfigurationEdit: React.FC = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Year *</label>
-              <Input className="form-control" value={form.year} onChange={(e) => setField('year', e.target.value)} isInvalid={!!getValidationErrors?.year} />
-              {getValidationErrors?.year && <div className="text-danger small mt-1">{getValidationErrors.year}</div>}
-            </div>
-
-            <div className="col-md-3">
               <label className="form-label">Point Per Team</label>
               <Input className="form-control" value={form.point_per_team ?? ''} onChange={(e) => setNumberField('point_per_team', e.target.value)} />
             </div>

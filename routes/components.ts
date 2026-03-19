@@ -17,6 +17,10 @@ const NiftyChartsDashboard = dynamic(() => import('@/themes/nifty/components/vie
 const NiftyChangePassword = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangePassword'));
 const NiftyEwfDashboard = dynamic(() => import('@/themes/nifty/components/view/ewf/EwfDashboard'));
 const NiftyEwfEmployeeAgTable = dynamic(() => import('@/themes/nifty/components/view/ewf/employee/EwfEmployeeAgTable'));
+const NiftyPerformanceKpis = dynamic(() => import('@/themes/nifty/components/view/me/performance/kpis/PerformanceKpis'));
+const NiftyPerformanceReviews = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviews'));
+const NiftyPerformanceReviewView = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviewView'));
+
 const NiftyActYearTeamList = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamList"));
 const NiftyActYearTeamEdit = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamEdit"));
 const NiftyActYearTeamPlayers = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamPlayers"));
@@ -47,6 +51,9 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     ChangePassword: NiftyChangePassword,
     EwfDashboard: NiftyEwfDashboard,
     EwfEmployeeAgTable: NiftyEwfEmployeeAgTable,
+    PerformanceKpis: NiftyPerformanceKpis,
+    PerformanceReviews: NiftyPerformanceReviews,
+    PerformanceReviewView: NiftyPerformanceReviewView,
     ActYearTeamList: NiftyActYearTeamList,
     ActYearTeamEdit: NiftyActYearTeamEdit,
     ActYearTeamPlayers: NiftyActYearTeamPlayers,
