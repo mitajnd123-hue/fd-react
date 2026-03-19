@@ -161,10 +161,52 @@ export const routes: RouteConfig[] = [
             description: 'Change your account password.',
         },
     },
+    {
+        path: '/me/performance/kpis',
+        name: 'Performance KPIs',
+        componentKey: 'PerformanceKpis',
+        layout: 'main',
+        metadata: {
+            title: 'Performance KPIs | Nifty Admin Template',
+            description: 'View and manage performance KPIs.',
+        },
+    },
+    {
+        path: '/me/performance/reviews',
+        name: 'Performance Reviews',
+        componentKey: 'PerformanceReviews',
+        layout: 'main',
+        metadata: {
+            title: 'Performance Reviews | Nifty Admin Template',
+            description: 'View and manage performance reviews.',
+        },
+    },
+    {
+        path: '/me/performance/reviews/views/[reviewId]',
+        name: 'Performance Review Detail',
+        componentKey: 'PerformanceReviewView',
+        layout: 'main',
+        metadata: {
+            title: 'Performance Review Detail | Nifty Admin Template',
+            description: 'View performance review detail.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {
     // Normalize path (ensure it starts with / and handle trailing slashes if necessary)
     const normalizedPath = path === '' ? '/' : path;
-    return routes.find((route) => route.path === normalizedPath);
+    return routes.find((route) => {
+        if (route.path === normalizedPath) {
+            return true;
+        }
+
+        if (!route.path.includes('[')) {
+            return false;
+        }
+
+        const pattern = route.path.replace(/\[[^/]+\]/g, '[^/]+');
+        const routeRegex = new RegExp(`^${pattern}$`);
+        return routeRegex.test(normalizedPath);
+    });
 };
