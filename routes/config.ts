@@ -182,6 +182,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/attendance',
+        name: 'Attendance',
+        componentKey: 'Attendance',
+        layout: 'main',
+        metadata: {
+            title: 'Attendance | Nifty Admin Template',
+            description: 'View and manage attendance records.',
+        },
+    },
+    {
+        path: '/attendance/custom-punch-in-out',
+        name: 'Custom Punch In/Out',
+        componentKey: 'AttendanceCustomPunchInOut',
+        layout: 'main',
+        metadata: {
+            title: 'Custom Punch In/Out | Nifty Admin Template',
+            description: 'View and manage custom punch in/out records.',
+        },
+    },
+    {
         path: '/lock-screen',
         name: 'Lock Screen',
         componentKey: 'LockScreen',

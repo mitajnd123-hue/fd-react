@@ -184,7 +184,8 @@
             "ewf": "EWF",
             "helpdesk": "Helpdesk",
             "aps": "APS",
-            "timesheet": "Timesheet"
+            "timesheet": "Timesheet",
+            "punch-in-out": "Punch In/Out"
         },
         "my-team": {
             "title": "My Team",
