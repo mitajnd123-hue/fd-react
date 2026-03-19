@@ -27,10 +27,21 @@ export default function DynamicPage() {
     );
     const { isProcessingAutoLogin } = useAutoLogin();
 
-    const route = getRouteByPath(path);
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    const normalizedPath =
+        basePath && path.startsWith(basePath)
+            ? (path.slice(basePath.length) || '/')
+            : path;
+
+    const route = getRouteByPath(normalizedPath);
     const isErrorRoute =
         route?.componentKey === 'Error404' || route?.componentKey === 'Error500' || route?.componentKey === 'Error403';
-    const isAuthRoute = route?.layout === 'auth' || path === '/login';
+    const isAuthRoute =
+        route?.layout === 'auth' ||
+        normalizedPath === '/login' ||
+        normalizedPath === '/forgot-password' ||
+        normalizedPath === '/reset-password' ||
+        normalizedPath === '/lock-screen';
     const isUserAuthenticated = isHydrated ? isAuthenticated() : false;
 
     useEffect(() => {

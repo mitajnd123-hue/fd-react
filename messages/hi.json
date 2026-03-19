@@ -110,11 +110,19 @@
     "login": {
         "title": "खाता लॉगिन",
         "subtitle": "अपने खाते में साइन इन करें",
+        "forgotPasswordTitle": "पासवर्ड भूल गए",
+        "forgotPasswordSubtitle": "अपना उपयोगकर्ता नाम दर्ज करें ताकि आप जारी रख सकें",
+        "resetPasswordTitle": "पासवर्ड रीसेट करें",
+        "resetPasswordSubtitle": "अपने खाते के लिए नया पासवर्ड सेट करें",
         "usernamePlaceholder": "उपयोगकर्ता नाम (admin या user)",
         "passwordPlaceholder": "पासवर्ड",
+        "confirmPasswordPlaceholder": "पासवर्ड की पुष्टि करें",
         "rememberMe": "मुझे याद रखें",
         "signIn": "साइन इन करें",
+        "sendResetRequest": "अनुरोध भेजें",
+        "resetPasswordButton": "पासवर्ड अपडेट करें",
         "forgotPassword": "पासवर्ड भूल गए?",
+        "backToLogin": "लॉगिन पर वापस जाएं",
         "createAccount": "नया खाता बनाएं",
         "invalidCredentials": "अमान्य उपयोगकर्ता नाम या पासवर्ड। कृपया पुनः प्रयास करें।"
     },
@@ -136,7 +144,10 @@
         "change": "बदलें",
         "currentPassword": "वर्तमान पासवर्ड",
         "newPassword": "नया पासवर्ड",
-        "retypePassword": "पासवर्ड पुनः टाइप करें"
+        "retypePassword": "पासवर्ड पुनः टाइप करें",
+        "changeLockPinTitle": "लॉक पिन बदलें",
+        "newPin": "नया पिन",
+        "confirmPin": "पिन की पुष्टि करें"
     },
     "table": {
         "title": "एजी-ग्रिड तालिका",

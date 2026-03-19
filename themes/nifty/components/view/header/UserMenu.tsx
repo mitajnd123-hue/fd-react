@@ -3,11 +3,13 @@ import Image from 'next/image';
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 import { useLogout } from '@/hooks/useLogout';
 import { useCurrentUser } from '@/stores/useUserStore';
-import { decryptPayload } from '@/utils/decryptPayload';
 import { getParsedUser } from '@/utils/getParsedUser';
+import { lockSession } from '@/utils/auth';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 export default function UserMenu() {
+    const t = useTranslations();
     const { handleLogout } = useLogout();
     const user = useCurrentUser();
     const parsedUser = getParsedUser(user);
@@ -15,6 +17,11 @@ export default function UserMenu() {
         ? parsedUser.employee.profile_picture
         : `${ASSET_BASE}/img/profile-photos/4.png`;
     const userName = parsedUser?.employee?.full_name || parsedUser?.username || 'User';
+
+    const handleLockScreen = (e: React.MouseEvent) => {
+        e.preventDefault();
+        lockSession(parsedUser?.username);
+    };
 
     return (
         <div className="dropdown">
@@ -50,10 +57,18 @@ export default function UserMenu() {
                         <i className="pli-lock-2 fs-5 me-2"></i>
                         <span>Change Password</span>
                     </Link>
-                    <a href="#" onClick={handleLogout} className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center border-top">
+                   <Link href="/my-profile/change-lock-pin" className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center">
+                        <i className="pli-type-pass fs-5 me-2"></i>
+                        <span>Change Lock PIN</span>
+                    </Link>
+                    <Link href="#" onClick={handleLockScreen} className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center">
+                        <i className="pli-computer-secure fs-5 me-2"></i>
+                        <span>{t('header.lockScreen')}</span>
+                    </Link>
+                    <Link href="#" onClick={handleLogout} className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center border-top">
                         <i className="pli-unlock fs-5 me-2"></i>
                         <span>Sign Out</span>
-                    </a>
+                    </Link>
                 </div>
             </div>
         </div>
