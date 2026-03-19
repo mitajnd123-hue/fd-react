@@ -40,7 +40,7 @@ export const API_ENDPOINTS = {
     CONTEXT: `${API_BASE}/api/navigation/context`,
   },
 
-  ORGEMPLOYEE:{
+  ORGEMPLOYEE: {
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
   },
 
@@ -51,5 +51,17 @@ export const API_ENDPOINTS = {
   MEPERFORMANCEREVIEWS: {
     GET_REVIEWS: `${API_BASE}/api/meperformance/reviews`,
     GET_REVIEW_VIEW: `${API_BASE}/api/meperformance/reviews/view`,
-  }
+  },
+  
+  ATTENDANCE: {
+    INDEX: `${API_BASE}/api/attendance`,
+    CUSTOM_PUNCH_IN_OUT: `${API_BASE}/api/attendance/custom-punch-in-out`,
+    LOG_DETAILS: `${API_BASE}/api/attendance/log-details`,
+  },
+
+  ATTENDANCE_ORG: { 
+    FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance-org/attendance-org-employee-list`,
+    EMPLOYEE_DETAIL: `${API_BASE}/api/attendance-org/attendance-org-employee-detail`,
+  },
+
 } as const;
