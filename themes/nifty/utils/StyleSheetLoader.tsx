@@ -3,24 +3,7 @@
 
 import { useEffect } from "react";
 import { ASSET_BASE } from "./assets";
-
-const STYLE_LINKS = [
-    "https://fonts.googleapis.com",
-    "https://fonts.gstatic.com",
-    "https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap",
-    `${ASSET_BASE}/css/bootstrap.min.css`,
-    `${ASSET_BASE}/css/nifty.css`,
-    `${ASSET_BASE}/css/demo-purpose/demo-icons.min.css`,
-    `${ASSET_BASE}/css/demo-purpose/demo-settings.min.css`,
-    `${ASSET_BASE}/vendors/loader.css/loader.min.css`,
-    `${ASSET_BASE}/css/agtables/ag-tables.css`,
-    `${ASSET_BASE}/vendors/themify-icons/themify-icons.css`,
-    `${ASSET_BASE}/vendors/flag-icons/css/flag-icons.min.css`,
-    `${ASSET_BASE}/premium/icon-sets/line-icons/premium-line-icons.css`,
-    `${ASSET_BASE}/vendors/awesome-notifications/style.css`,
-    `${ASSET_BASE}/css/attendance/attendance.css`,
-    `${ASSET_BASE}/css/activity/act-team-card.css`,
-];
+import { getMainStyleLinks } from "@/themes/utils/mainStyleLinks";
 
 export default function StyleSheetLoader() {
     useEffect(() => {
@@ -30,7 +13,7 @@ export default function StyleSheetLoader() {
             )
         );
 
-        const addLink = (href: string, rel: "stylesheet" | "preconnect", crossOrigin?: string) => {
+        const addLink = (href: string, rel: "stylesheet" | "preconnect", crossOrigin?: "anonymous") => {
             if (!href || existing.has(href)) return;
             const link = document.createElement("link");
             link.setAttribute("data-theme-style", "nifty");
@@ -43,9 +26,9 @@ export default function StyleSheetLoader() {
             existing.add(href);
         };
 
-        addLink(STYLE_LINKS[0], "preconnect");
-        addLink(STYLE_LINKS[1], "preconnect", "anonymous");
-        STYLE_LINKS.slice(2).forEach((href) => addLink(href, "stylesheet"));
+        getMainStyleLinks(ASSET_BASE).forEach((link) => {
+            addLink(link.href, link.rel, link.crossOrigin);
+        });
     }, []);
 
     return null;
