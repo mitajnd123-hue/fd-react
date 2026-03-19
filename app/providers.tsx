@@ -28,6 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
     normalizedPath === '/login' ||
     normalizedPath === '/forgot-password' ||
     normalizedPath === '/reset-password' ||
+    normalizedPath === '/encrypt-decrypt-tool' ||
     normalizedPath === '/lock-screen';
   
   useIdleLogout();

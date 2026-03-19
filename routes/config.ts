@@ -361,6 +361,16 @@ export const routes: RouteConfig[] = [
             description: 'Assign UNSOLD players to a selected team.',
         },
     },
+    {
+        path: '/encrypt-decrypt-tool',
+        name: 'Encrypt / Decrypt Tool',
+        componentKey: 'EncryptDecryptTool',
+        layout: 'auth',
+        metadata: {
+            title: 'Encrypt / Decrypt Tool | Nifty Admin Template',
+            description: 'Test AES encryption and decryption of payloads.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {

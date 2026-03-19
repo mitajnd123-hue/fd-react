@@ -39,5 +39,6 @@ export const LEGACY_CONFIG = {
     migratedPaths: [
         '/ewf/default/index',
         '/ewf/employee/index',
+        '/encrypt-decrypt-tool',
     ],
 };

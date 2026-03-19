@@ -25,8 +25,10 @@ export function proxy(req: NextRequest) {
   const plainLoginPath = "/login";
   const plainForgotPasswordPath = "/forgot-password";
   const plainResetPasswordPath = "/reset-password";
+  const plainEncryptDecryptToolPath = "/encrypt-decrypt-tool";
   const forgotPasswordPath = `${effectiveBasePath}/forgot-password`;
   const resetPasswordPath = `${effectiveBasePath}/reset-password`;
+  const encryptDecryptToolPath = `${effectiveBasePath}/encrypt-decrypt-tool`;
   const fullPath = `${effectiveBasePath}${normalizedPath}` || normalizedPath;
 
   const authToken = req.cookies.get("authToken")?.value;
@@ -57,9 +59,12 @@ export function proxy(req: NextRequest) {
     pathname === plainForgotPasswordPath ||
     pathname === resetPasswordPath ||
     pathname === plainResetPasswordPath ||
+    pathname === encryptDecryptToolPath ||
+    pathname === plainEncryptDecryptToolPath ||
     normalizedPath === plainLoginPath ||
     normalizedPath === plainForgotPasswordPath ||
-    normalizedPath === plainResetPasswordPath;
+    normalizedPath === plainResetPasswordPath ||
+    normalizedPath === plainEncryptDecryptToolPath;
   const isLoginPage =
     pathname === loginPath ||
     pathname === plainLoginPath ||

@@ -109,10 +109,10 @@ export default function UserProfile() {
               <i className="pli-male fs-5 me-2" />
               <span className="ms-1">{t('navigation.profile')}</span>
             </Link>
-            <Link href="/preferences" className="nav-link">
+            {/* <Link href="/preferences" className="nav-link">
               <i className="pli-gear fs-5 me-2" />
               <span className="ms-1">{t('header.settings')}</span>
-            </Link>
+            </Link> */}
             <Link href="#" onClick={handleLockScreen} className="nav-link">
               <i className="pli-computer-secure fs-5 me-2" />
               <span className="ms-1">{t('header.lockScreen')}</span>

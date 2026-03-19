@@ -26,6 +26,7 @@ const NiftyChangeLockPin = dynamic(() => import('@/themes/nifty/components/view/
 const NiftyPerformanceKpis = dynamic(() => import('@/themes/nifty/components/view/me/performance/kpis/PerformanceKpis'));
 const NiftyPerformanceReviews = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviews'));
 const NiftyPerformanceReviewView = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviewView'));
+const NiftyEncryptDecryptTool = dynamic(() => import('@/themes/nifty/components/view/EncryptDecryptTool'));
 
 const NiftyActYearTeamList = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamList"));
 const NiftyActYearTeamEdit = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamEdit"));
@@ -77,4 +78,5 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     AddAuctionPlayers: NiftyAddAuctionPlayers,
     AuctionConfigurationList: NiftyAuctionConfigurationList,
     AuctionConfigurationEdit: NiftyAuctionConfigurationEdit,
+    EncryptDecryptTool: NiftyEncryptDecryptTool,
 };
