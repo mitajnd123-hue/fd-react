@@ -23,6 +23,14 @@ export interface LoginResponse {
   user: User | null;
 }
 
+export interface VerifyLockPinPayload {
+  pin: string;
+}
+
+export interface VerifyLockPinResponse {
+  message: string;
+}
+
 /**
  * Login user
  */
@@ -77,6 +85,38 @@ export async function login(
   } catch (error) {
     return errorResponse(
       error instanceof Error ? error.message : "Network error occurred",
+    );
+  }
+}
+
+export async function verifyLockPin(
+  payload: VerifyLockPinPayload,
+  token: string,
+): Promise<ApiResponse<VerifyLockPinResponse>> {
+  try {
+    const isEncryptionEnabled = process.env.API_ENCRYPTION_KEY === 'TRUE';
+    let requestBody: VerifyLockPinPayload | { payload: string };
+    if (isEncryptionEnabled) {
+      const encryptedPayload = encryptPayload(payload);
+      requestBody = { payload: encryptedPayload };
+    } else {
+      requestBody = payload;
+    }
+
+    const response = await fetch(API_ENDPOINTS.AUTH.VERIFY_LOCK_PIN, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    return errorResponse(
+      error instanceof Error ? error.message : 'Network error occurred',
     );
   }
 }

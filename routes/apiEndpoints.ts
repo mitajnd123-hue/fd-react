@@ -10,7 +10,12 @@ export const API_ENDPOINTS = {
     LOGIN: `${API_BASE}/api/auth/login`,
     LOGOUT: `${API_BASE}/api/auth/logout`,
     REFRESH: `${API_BASE}/api/auth/refresh`,
+    FORGOT_PASSWORD: `${API_BASE}/api/users/forgot-password`,
+    VERIFY_RESET_TOKEN: `${API_BASE}/api/users/verify-reset-token`,
+    RESET_PASSWORD: `${API_BASE}/api/users/reset-password`,
     CHANGE_PASSWORD: `${API_BASE}/api/users/change-password`,
+    VERIFY_LOCK_PIN: `${API_BASE}/api/users/verify-lock-pin`,
+    CHANGE_LOCK_PIN: `${API_BASE}/api/users/change-lock-pin`,
     SWITCH_LOGIN: `${API_BASE}/api/users/profile`,
   },
 
@@ -35,7 +40,7 @@ export const API_ENDPOINTS = {
     CONTEXT: `${API_BASE}/api/navigation/context`,
   },
 
-  ORGEMPLOYEE:{
+  ORGEMPLOYEE: {
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
   },
 
@@ -54,5 +59,17 @@ export const API_ENDPOINTS = {
     CATEGORY: `${API_BASE}/api/auction/category`,
     PLAYERS: `${API_BASE}/api/auction/players`,
     CONFIGURATION: `${API_BASE}/api/auction/configuration`,
-  }
+  },
+  
+  ATTENDANCE: {
+    INDEX: `${API_BASE}/api/attendance`,
+    CUSTOM_PUNCH_IN_OUT: `${API_BASE}/api/attendance/custom-punch-in-out`,
+    LOG_DETAILS: `${API_BASE}/api/attendance/log-details`,
+  },
+
+  ATTENDANCE_ORG: { 
+    FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance-org/attendance-org-employee-list`,
+    EMPLOYEE_DETAIL: `${API_BASE}/api/attendance-org/attendance-org-employee-detail`,
+  },
+
 } as const;

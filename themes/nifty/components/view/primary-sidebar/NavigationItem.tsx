@@ -64,7 +64,7 @@ export default function NavigationItem() {
           label: t('followBack.me.title'),
           icon: "pli-male",
           subItems: [
-            { label: t('followBack.me.attendance'), path: "/attendance/me/index" },
+            { label: t('followBack.me.attendance'), path: "/attendance" },
             { label: t('followBack.me.leave'), path: "/leave/me/index" },
             {
               label: t('followBack.me.performance'),
@@ -77,7 +77,7 @@ export default function NavigationItem() {
             { label: t('followBack.me.helpdesk'), path: "/helpdesk/me/summary" },
             { label: t('followBack.me.timesheet'), path: "/pms/me/timesheet-index" },
             { label: t('followBack.me.aps'), path: "/aps/me/index" },
-
+            { label: t('followBack.me.timesheet'), path: "/timesheet/me/index" },
           ]
         },
       ]

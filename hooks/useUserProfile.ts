@@ -191,7 +191,7 @@ export function useUserProfile() {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
     const formData = new FormData();
     formData.append('photo', photo);
 
@@ -202,8 +202,11 @@ export function useUserProfile() {
     });
 
     const data = await response.json().catch(() => null);
-
+    if (data.ok) {
+      notification_alert('success', data?.message || '');
+    }
     if (!response.ok) {
+      // notification_alert('danger', data?.message || 'Failed to upload profile photo');
       throw new Error(data?.message || 'Failed to upload profile photo');
     }
 

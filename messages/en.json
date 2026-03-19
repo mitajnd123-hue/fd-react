@@ -110,11 +110,19 @@
     "login": {
         "title": "Account Login",
         "subtitle": "Sign In to your account",
+        "forgotPasswordTitle": "Forgot Password",
+        "forgotPasswordSubtitle": "Enter your username to continue",
+        "resetPasswordTitle": "Reset Password",
+        "resetPasswordSubtitle": "Set a new password for your account",
         "usernamePlaceholder": "Username (admin or user)",
         "passwordPlaceholder": "Password",
+        "confirmPasswordPlaceholder": "Confirm Password",
         "rememberMe": "Remember me",
         "signIn": "Sign In",
+        "sendResetRequest": "Send Request",
+        "resetPasswordButton": "Update Password",
         "forgotPassword": "Forgot password ?",
+        "backToLogin": "Back to login",
         "createAccount": "Create a new account",
         "invalidCredentials": "Invalid username or password. Please try again."
     },
@@ -136,7 +144,10 @@
         "change": "Change",
         "currentPassword": "Current Password",
         "newPassword": "New Password",
-        "retypePassword": "ReType Password"
+        "retypePassword": "ReType Password",
+        "changeLockPinTitle": "Change Lock PIN",
+        "newPin": "New PIN",
+        "confirmPin": "Confirm PIN"
     },
     "table": {
         "title": "Tables",
@@ -173,7 +184,8 @@
             "ewf": "EWF",
             "helpdesk": "Helpdesk",
             "aps": "APS",
-            "timesheet": "Timesheet"
+            "timesheet": "Timesheet",
+            "punch-in-out": "Punch In/Out"
         },
         "my-team": {
             "title": "My Team",

@@ -15,6 +15,10 @@ import LoadingScreen from '../../common/LoadingScreen';
 import { PageHeaderProvider, usePageHeader } from '@/themes/nifty/context/PageHeaderContext';
 import Breadcrumbs from '../../common/Breadcrumbs';
 import { usePreferences } from '@/hooks/usePreferences';
+import ConfirmDialogLockPin from '../../ui-element/ConfirmDialogLockPin';
+import NewLockPinForm from '../../view/login/NewLockPinForm';
+import { useCurrentUser } from '@/stores/useUserStore';
+import { hasPendingNewLockPinPrompt } from '@/utils/auth';
 
 function LoadingTrigger() {
     const { showLoading, hideLoading } = useLoading();
@@ -40,6 +44,8 @@ function LoadingTrigger() {
 function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const { title, breadcrumbs, heading, isHideBreadcrumb } = usePageHeader();
     const [isVisible, setIsVisible] = useState(false);
+    const [showLockPinDialog, setShowLockPinDialog] = useState(false);
+    const user = useCurrentUser();
 
     // Fetch user preferences on load
     const { data: preferences, isLoading } = usePreferences();
@@ -83,39 +89,61 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
 
     }, [layoutType, colorMode, colorScheme, layoutDirection, layoutTransition, layoutStickyHeader, layoutStickySidebar, sidebarNavigationMode, fontSize]);
 
-    return (
-        <div
-            id="root"
-            className={`root ${sidebarNavigationMode === 'mini' ? 'mn--min' : (sidebarNavigationMode === 'maxi' ? 'mn--max' : `mn--${sidebarNavigationMode}`)} ${ColorHeaderMode} ${layoutStickyHeader ? 'hd--sticky' : ''} ${layoutStickySidebar ? 'mn--sticky' : ''}`}
-            style={{ opacity: isVisible ? 1 : 0, transition: 'opacity 0.3s ease-in-out' }}
-        >
-            <Header />
-            <PrimarySidebar />
-            <section id="content" className="content">
-                <div className="content__header content__boxed overlapping">
-                    <div className="content__wrap">
-                        {/* Breadcrumb Section */}
-                        {!isHideBreadcrumb && <Breadcrumbs items={breadcrumbs} />}
+    useEffect(() => {
+        if (!user || user.has_lock_pin !== false) return;
+        if (!hasPendingNewLockPinPrompt()) return;
 
-                        {/* Page Heading Section */}
-                        {heading ? (
-                            <div className="pad-all text-center">
-                                {heading}
-                            </div>
-                        ) : (
-                            <h1 className="page-title mb-0 fs-2">{title}</h1>
-                        )}
+        setShowLockPinDialog(true);
+    }, [user]);
+
+    const handleLockPinDialogClose = () => {
+        // Intentionally do nothing to enforce lock PIN setup.
+    };
+
+    return (
+        <>
+            <div
+                id="root"
+                className={`root ${sidebarNavigationMode === 'mini' ? 'mn--min' : (sidebarNavigationMode === 'maxi' ? 'mn--max' : `mn--${sidebarNavigationMode}`)} ${ColorHeaderMode} ${layoutStickyHeader ? 'hd--sticky' : ''} ${layoutStickySidebar ? 'mn--sticky' : ''}`}
+                style={{ opacity: isVisible ? 1 : 0, transition: 'opacity 0.3s ease-in-out' }}
+            >
+                <Header />
+                <PrimarySidebar />
+                <section id="content" className="content">
+                    <div className="content__header content__boxed overlapping">
+                        <div className="content__wrap">
+                            {/* Breadcrumb Section */}
+                            {!isHideBreadcrumb && <Breadcrumbs items={breadcrumbs} />}
+
+                            {/* Page Heading Section */}
+                            {heading ? (
+                                <div className="pad-all text-center">
+                                    {heading}
+                                </div>
+                            ) : (
+                                <h1 className="page-title mb-0 fs-2">{title}</h1>
+                            )}
+                        </div>
                     </div>
-                </div>
-                <div className="content__boxed">
-                    <div className="content__wrap">
-                        {children}
+                    <div className="content__boxed">
+                        <div className="content__wrap">
+                            {children}
+                        </div>
                     </div>
-                </div>
-                <Footer />
-            </section>
-            <SecondarySidebar />
-        </div>
+                    <Footer />
+                </section>
+                <SecondarySidebar />
+            </div>
+            <ConfirmDialogLockPin
+                show={showLockPinDialog}
+                title="Set Lock PIN"
+                onClose={handleLockPinDialogClose}
+                hideFooter
+                size="sm"
+            >
+                <NewLockPinForm onSuccess={() => setShowLockPinDialog(false)} />
+            </ConfirmDialogLockPin>
+        </>
     );
 }
 
