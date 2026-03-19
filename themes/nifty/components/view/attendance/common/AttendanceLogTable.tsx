@@ -2,7 +2,7 @@
 
 import React from "react";
 import AttendanceLogModal from "./AttendanceLogModal";
-import { hasLogsForRow, rowStyle, statusMeta, useAttendanceLogTable, type Row } from "@/hooks/useAttendance";
+import { hasLogsForRow, rowStyle, statusMeta, getHintClassName, useAttendanceLogTable, type Row } from "@/hooks/useAttendance";
 import Link from "next/link";
 
 type Props = {
@@ -121,19 +121,7 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                         ) : rows.map((row: Row) => {
                             const meta = statusMeta(row.status);
                             const showLogs = hasLogsForRow(row);
-                            const hintValue = row.hint ? String(row.hint).toUpperCase() : "";
-                            const isFullDayOrHalfPaid =
-                                !!row.hint &&
-                                (hintValue === "FULL DAY" || (hintValue.includes("HALF") && hintValue.includes("PAID")));
-                            const hintClassName = isFullDayOrHalfPaid
-                                ? "attn-hintFullDay"
-                                : row.status === "ABSENT"
-                                    ? "attn-hintAbsent"
-                                    : row.status === "HOLIDAY"
-                                        ? "attn-hintHoliday"
-                                        : row.status === "PAID_LEAVE"
-                                            ? "attn-hintPaidLeave"
-                                            : "attn-hintDefault";
+                            const hintClassName = getHintClassName(row);
 
                             return (
                                 <div

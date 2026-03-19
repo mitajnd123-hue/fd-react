@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import AttendanceSummaryPanel from './common/AttendanceSummaryPanel';
-import { useAttendance } from '@/hooks/useAttendance';
+import { useAttendanceTab, useAttendanceMonthSelection, useResolvedAttendanceData } from '@/hooks/useAttendance';
 
 import { useTranslations } from 'next-intl';
 import AttendanceLogTable from './common/AttendanceLogTable';
@@ -9,36 +9,20 @@ import UserDetail from './org/UserDetail';
 import AttendanceHeaderSummary from './common/AttendanceHeaderSummary';
 import AttendanceHeaderTimeLog from './common/AttendanceHeaderTimeLog';
 import AttendanceHeaderInfo from './common/AttendanceHeaderInfo';
-import { useAttendanceOrg, useEmployeeDetail } from '@/hooks/useAttendanceOrg';
-import { useAttendanceEmployeeStore } from '@/stores/useAttendanceEmployeeStore';
+import { useAttendanceEmployeeContext } from '@/hooks/useAttendanceOrg';
 
 const Attendance = () => {
 
     const t = useTranslations();
 
-    const [activeTab, setActiveTab] = useState('attendance');
-    const [activeUserTab, setActiveUserTab] = useState('attendance');
-    const [selectedMonth, setSelectedMonth] = useState<string | undefined>(undefined);
+    const { setActiveTab, activeUserTab, setActiveUserTab } = useAttendanceTab();
+    const { selectedMonth, setSelectedMonth } = useAttendanceMonthSelection();
+    const { selectedEmployee, canViewEmployeeDropdown, isEmployeeView, employeeDetail, isDetailLoading, detailError, employeeAttendanceSummary,
+    } = useAttendanceEmployeeContext(selectedMonth);
 
-    // Read selected employee from the shared navbar store — no local state needed
-    const selectedEmployee = useAttendanceEmployeeStore((s) => s.selectedEmployee);
-    const { data: orgData } = useAttendanceOrg();
-    const canViewEmployeeDropdown = orgData?.canViewDropdown ?? false;
-    const isEmployeeView = canViewEmployeeDropdown && !!selectedEmployee;
-
-    const { data } = useAttendance(selectedMonth, !isEmployeeView);
-
-    // Fires only when an employee is selected (enabled: !!id inside the hook)
-    const {
-        data: employeeDetail,
-        isLoading: isDetailLoading,
-        error: detailError,
-    } = useEmployeeDetail(selectedEmployee?.id ?? null, selectedMonth);
-
-    const employeeAttendanceSummary = (employeeDetail?.attendanceSummary as Record<string, unknown> | undefined) ?? undefined;
-    const attendanceData = isEmployeeView
-        ? (isDetailLoading ? undefined : employeeAttendanceSummary)
-        : data;
+    const { attendanceData } = useResolvedAttendanceData({
+        selectedMonth, isEmployeeView, employeeAttendanceSummary, isEmployeeDetailLoading: isDetailLoading,
+    });
 
     return (
         <>

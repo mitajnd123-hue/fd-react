@@ -253,14 +253,7 @@ export const mapEmployeeDetailToViewModel = (
     const managerLastName = manager?.emp_lastname ? String(manager.emp_lastname).trim() : "";
     const displayReportingManager = [managerFirstName, managerLastName].filter(Boolean).join(" ") || "N/A";
 
-    const rawProfilePhoto = String(
-        employeeDetail?.profile_picture ??
-        employeeDetail?.profilePhoto ??
-        employeeDetail?.emp_profile_pic ??
-        employeeDetail?.emp_image ??
-        employeeDetail?.photo ??
-        ""
-    ).trim();
+    const rawProfilePhoto = String(employeeDetail?.profile_picture ?? "").trim();
 
     const displayProfilePhoto =
         rawProfilePhoto &&
@@ -340,6 +333,32 @@ export const useEmployeeDetail = (employeeNumber: string | null, month?: string)
         refetchOnMount: false,
         retry: 1,
     });
+};
+
+export const useAttendanceEmployeeContext = (selectedMonth?: string) => {
+    const selectedEmployee = useAttendanceEmployeeStore((state) => state.selectedEmployee);
+    const { data: orgData } = useAttendanceOrg();
+    const canViewEmployeeDropdown = orgData?.canViewDropdown ?? false;
+    const isEmployeeView = canViewEmployeeDropdown && !!selectedEmployee;
+
+    const {
+        data: employeeDetail,
+        isLoading: isDetailLoading,
+        error: detailError,
+    } = useEmployeeDetail(selectedEmployee?.id ?? null, selectedMonth);
+
+    const employeeAttendanceSummary =
+        (employeeDetail?.attendanceSummary as Record<string, unknown> | undefined) ?? undefined;
+
+    return {
+        selectedEmployee,
+        canViewEmployeeDropdown,
+        isEmployeeView,
+        employeeDetail,
+        isDetailLoading,
+        detailError,
+        employeeAttendanceSummary,
+    };
 };
 // end employee detail related hooks and utils, with flexible payload parsing and view model mapping for existing UI.
 

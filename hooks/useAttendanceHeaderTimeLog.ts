@@ -61,11 +61,6 @@ const secondsToTime = (totalSeconds: number): string => {
     return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 };
 
-const formatBreakDisplay = (value?: string): string => {
-    const totalSeconds = durationToSeconds(value);
-    return secondsToTime(totalSeconds);
-};
-
 const getTodayLog = (data: any): any | undefined => {
     if (!Array.isArray(data?.logs) || data.logs.length === 0) return undefined;
 

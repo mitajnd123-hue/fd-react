@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
-const API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
+const ATTENDANCE_API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
 const CUSTOM_PUNCH_API_PATH = API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT;
 const LOG_DETAILS_API_PATH = API_ENDPOINTS.ATTENDANCE.LOG_DETAILS;
 
@@ -369,15 +369,7 @@ export const mapLogToRow = (log: any, index: number): Row => {
     }
 
     const safeDate = log.date ? new Date(`${log.date}T00:00:00`) : null;
-
-    const rawBreak =
-        log.break_hours ??
-        log.breakHours ??
-        log.break_time ??
-        log.breakTime ??
-        log.total_break ??
-        log.totalBreak ??
-        log.break;
+    const rawBreak = log.break_hours
 
     const resolvedBreak = (() => {
         const explicitBreak = normalizeHourDisplay(rawBreak);
@@ -397,11 +389,11 @@ export const mapLogToRow = (log: any, index: number): Row => {
         date: log.date,
         dateLabel: safeDate
             ? safeDate.toLocaleDateString("en-GB", {
-                  weekday: "short",
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-              })
+                weekday: "short",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+            })
             : "-",
         status,
         effective: !shouldHideHours ? normalizeHourDisplay(log.effective_hours) : undefined,
@@ -440,6 +432,19 @@ export const computeStats = (summary: any, rows: Row[]) => {
 export const hasLogsForRow = (row: Row) => row.status === "PRESENT" || (!!row.punches && row.punches.length > 0);
 
 // Visual metadata used by badge/dot styling in UI components.
+export const getHintClassName = (row: Row): string => {
+    const hintValue = row.hint ? String(row.hint).toUpperCase() : "";
+    const isFullDayOrHalfPaid =
+        !!row.hint &&
+        (hintValue === "FULL DAY" || (hintValue.includes("HALF") && hintValue.includes("PAID")));
+
+    if (isFullDayOrHalfPaid) return "attn-hintFullDay";
+    if (row.status === "ABSENT") return "attn-hintAbsent";
+    if (row.status === "HOLIDAY") return "attn-hintHoliday";
+    if (row.status === "PAID_LEAVE") return "attn-hintPaidLeave";
+    return "attn-hintDefault";
+};
+
 export const statusMeta = (status: Status) => {
     switch (status) {
         case "PRESENT":
@@ -535,7 +540,7 @@ export const useAttendance = (month?: string, enabled: boolean = true) => {
         queryKey: ["attendance-summary", normalizedMonth],
         enabled,
         queryFn: async () => {
-            const response = await fetch(`${API_PATH}`, {
+            const response = await fetch(`${ATTENDANCE_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify({ month: normalizedMonth }),
@@ -551,6 +556,34 @@ export const useAttendance = (month?: string, enabled: boolean = true) => {
         refetchOnWindowFocus: false,
         refetchOnReconnect: "always",
     });
+};
+
+export const useResolvedAttendanceData = (params: {
+    selectedMonth?: string;
+    isEmployeeView: boolean;
+    employeeAttendanceSummary?: Record<string, unknown>;
+    isEmployeeDetailLoading: boolean;
+}) => {
+    const {
+        selectedMonth,
+        isEmployeeView,
+        employeeAttendanceSummary,
+        isEmployeeDetailLoading,
+    } = params;
+
+    const { data } = useAttendance(selectedMonth, !isEmployeeView);
+
+    const attendanceData = useMemo(() => {
+        if (isEmployeeView) {
+            return isEmployeeDetailLoading ? undefined : employeeAttendanceSummary;
+        }
+
+        return data;
+    }, [data, employeeAttendanceSummary, isEmployeeDetailLoading, isEmployeeView]);
+
+    return {
+        attendanceData,
+    };
 };
 
 export const useAttendanceLogDetails = (date?: string | null) => {
@@ -670,6 +703,28 @@ export const useAttendanceCustomPunchForm = () => {
         setDate,
         setTime,
         handleSubmit,
+    };
+};
+
+export const useAttendanceTab = () => {
+    const [activeTab, setActiveTab] = useState('attendance');
+    const [activeUserTab, setActiveUserTab] = useState('attendance');
+
+    return {
+        activeTab,
+        setActiveTab,
+        activeUserTab,
+        setActiveUserTab,
+    };
+};
+
+// Hook for managing month selection and attendance data display
+export const useAttendanceMonthSelection = () => {
+    const [selectedMonth, setSelectedMonth] = useState<string | undefined>(undefined);
+
+    return {
+        selectedMonth,
+        setSelectedMonth,
     };
 };
 
@@ -835,6 +890,7 @@ export const useAttendanceLogTable = (params: {
     };
 
     const toggleHolidayList = () => setShowHolidayList((current) => !current);
+
 
     return {
         computedTabs,

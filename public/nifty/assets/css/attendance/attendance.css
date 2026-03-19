@@ -194,8 +194,8 @@
   border-radius: 10px;
 }
 
-.attn-logItem:hover {
-  background: #fcfcfc !important;
+.attn-modalCard .attn-customScroll .attn-logItem:hover {
+  background: #fcfcfc;
 }
 
 .attn-badgeSession {
