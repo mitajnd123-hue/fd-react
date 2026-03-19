@@ -1,0 +1,672 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import type {
+  LeaveBootstrapData,
+  LeaveBalancesData,
+} from '@/types/leave.types';
+
+export const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const AG_DEFAULT_COL_DEF = {
+  resizable: true,
+  sortable: true,
+  filter: true,
+  floatingFilter: true,
+  filterParams: {
+    debounceMs: 500,
+  },
+};
+
+export const LEAVE_STATUS_OPTIONS = [
+  { value: 1, label: 'Pending' },
+  { value: 6, label: 'Approved' },
+  { value: -1, label: 'Rejected' },
+  { value: 0, label: 'Cancelled' },
+];
+
+export type DaySelection = 'full' | 'first' | 'second';
+
+export function formatDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return 'N/A';
+  try {
+    return new Date(dateStr).toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    return dateStr;
+  }
+}
+
+export function statusBadgeClass(statusLabel: string): string {
+  const s = statusLabel?.toLowerCase();
+  if (s === 'pending') return 'badge bg-warning text-dark';
+  if (s === 'approved') return 'badge bg-success';
+  if (s === 'rejected') return 'badge bg-danger';
+  if (s === 'cancelled') return 'badge bg-secondary';
+  return 'badge bg-secondary';
+}
+
+export function nextAppUrl(path: string): string {
+  const envBase = process.env.NEXT_PUBLIC_BASE_PATH;
+  const base = (envBase && envBase.trim()) || '/app';
+  const normalizedBase = base.endsWith('/') ? base.slice(0, -1) : base;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${normalizedBase}${normalizedPath}`;
+}
+
+export function toYmd(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function daySelectionToPayload(selection: DaySelection): {
+  value: number;
+  half: 'first' | 'second' | null;
+} {
+  if (selection === 'first') return { value: 0.5, half: 'first' };
+  if (selection === 'second') return { value: 0.5, half: 'second' };
+  return { value: 1, half: null };
+}
+
+function handleUnauthorized(): never {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    const base = process.env.NEXT_PUBLIC_BASE_PATH || '/app';
+    const normalizedBase = base.endsWith('/') ? base.slice(0, -1) : base;
+    window.location.replace(`${normalizedBase}/login`);
+  }
+  throw new Error('Session expired. Redirecting to login...');
+}
+
+async function parseApiError(response: Response, fallbackMessage: string): Promise<never> {
+  if (response.status === 401) {
+    return handleUnauthorized();
+  }
+
+  try {
+    const result = await response.json();
+    throw new Error(result?.message ?? fallbackMessage);
+  } catch {
+    throw new Error(fallbackMessage);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Shared fetch helper
+// ---------------------------------------------------------------------------
+
+async function fetchLeave<T>(url: string, year?: number): Promise<T> {
+  const token =
+    typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+
+  const builtUrl = year ? `${url}?year=${year}` : url;
+
+  const response = await fetch(builtUrl, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!response.ok) {
+    return parseApiError(response, `Leave API error: ${response.status}`);
+  }
+
+  const result = await response.json();
+  return decryptIfEnabled(result.data) as T;
+}
+
+// ---------------------------------------------------------------------------
+// Hooks
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetches aggregated leave dashboard payload in a single API call.
+ * Corresponds to GET /api/leave/bootstrap
+ */
+export function useLeaveBootstrap(year?: number) {
+  return useQuery<LeaveBootstrapData>({
+    queryKey: ['leave-bootstrap', year],
+    queryFn: () => fetchLeave<LeaveBootstrapData>(API_ENDPOINTS.LEAVE.BOOTSTRAP, year),
+    staleTime: 1000 * 60,
+    retry: 1,
+  });
+}
+
+/**
+ * Fetches per-type leave balance data for balance cards.
+ * Corresponds to GET /api/leave/balances
+ */
+export function useLeaveBalances(year?: number) {
+  return useQuery<LeaveBalancesData>({
+    queryKey: ['leave-balances', year],
+    queryFn: async () => {
+      const token =
+        typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const url = year
+        ? `${API_ENDPOINTS.LEAVE.BALANCES}?year=${year}`
+        : API_ENDPOINTS.LEAVE.BALANCES;
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return parseApiError(response, 'Failed to fetch leave balances');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as LeaveBalancesData;
+    },
+    staleTime: 1000 * 60,
+    retry: 1,
+  });
+}
+
+export interface PartialDayPayload {
+  from_date: string;
+  partial_type: 'late' | 'early' | 'intervening';
+  comment: string;
+  late_minutes?: number;
+  early_minutes?: number;
+  intervening_minutes?: number;
+  intervening_start_time?: string;
+  intervening_end_time?: string;
+}
+
+/**
+ * Submits a new partial-day leave request.
+ * Corresponds to POST /api/leave/partial-day
+ * Invalidates leave-summary on success so the pending list refreshes.
+ */
+export function useSavePartialDay() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: PartialDayPayload) => {
+      const token =
+        typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+
+      const response = await fetch(API_ENDPOINTS.LEAVE.PARTIAL_DAY, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          return handleUnauthorized();
+        }
+        throw new Error(result?.message ?? 'Failed to submit partial leave');
+      }
+
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Helper for table-style GET requests with arbitrary query params
+// ---------------------------------------------------------------------------
+
+async function fetchLeaveTable<T>(url: string, params: Record<string, unknown>): Promise<T> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+  const qs = new URLSearchParams();
+  for (const [key, val] of Object.entries(params)) {
+    if (val === undefined || val === null) continue;
+    if (Array.isArray(val)) {
+      val.forEach((v) => qs.append(`${key}[]`, String(v)));
+    } else {
+      qs.set(key, String(val));
+    }
+  }
+  const fullUrl = `${url}?${qs.toString()}`;
+  const response = await fetch(fullUrl, { headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) return parseApiError(response, `API error: ${response.status}`);
+  const result = await response.json();
+  return decryptIfEnabled(result.data) as T;
+}
+
+// ---------------------------------------------------------------------------
+// Leave Types
+// ---------------------------------------------------------------------------
+
+export interface LeaveType {
+  id: number;
+  name: string;
+  available: number | null;
+  availableText: string;
+  isUnpaid: boolean;
+}
+
+export function useLeaveTypes(year?: number) {
+  return useQuery<{ data: LeaveType[]; year: number }>({
+    queryKey: ['leave-types', year],
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const url = year ? `${API_ENDPOINTS.LEAVE.LEAVE_TYPES}?year=${year}` : API_ENDPOINTS.LEAVE.LEAVE_TYPES;
+      const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) return parseApiError(response, 'Failed to fetch leave types');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as { data: LeaveType[]; year: number };
+    },
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Blocked Dates
+// ---------------------------------------------------------------------------
+
+export interface BlockedDate {
+  date: string;
+  name: string;
+  status: string;
+}
+
+export function useBlockedDates() {
+  return useQuery<BlockedDate[]>({
+    queryKey: ['leave-blocked-dates'],
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.BLOCKED_DATES, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return parseApiError(response, 'Failed to fetch blocked dates');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as BlockedDate[];
+    },
+    staleTime: 1000 * 60 * 30,
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Leave Request (submit)
+// ---------------------------------------------------------------------------
+
+export interface LeaveRequestPayload {
+  from_date: string;
+  to_date: string;
+  leave_type_id: number;
+  leave_reason?: string;
+  duration_type?: string;
+  per_day_data?: string;
+  length_days?: number;
+}
+
+export function useSaveLeaveRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: LeaveRequestPayload) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.REQUEST, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 401) {
+          return handleUnauthorized();
+        }
+        throw new Error(result?.message ?? 'Failed to submit leave request');
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-history'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Leave History table
+// ---------------------------------------------------------------------------
+
+export interface LeaveHistoryParams {
+  draw?: number;
+  start?: number;
+  length?: number;
+  year?: number;
+  leave_type?: number[];
+  status?: number[];
+  'search[value]'?: string;
+  'order[0][column]'?: number;
+  'order[0][dir]'?: 'asc' | 'desc';
+}
+
+export interface LeaveHistoryRow {
+  leave_date: string;
+  leave_type: string;
+  status: string;
+  requested_by: string;
+  applied_on: string;
+  leave_note: string;
+  rejection_reason: string;
+  action_meta?: {
+    type: 'leave';
+    id: number;
+    status: number;
+    can_view: boolean;
+    can_edit: boolean;
+    can_cancel: boolean;
+    view_url: string;
+    edit_url?: string | null;
+    cancel_url?: string | null;
+  };
+  actions: string;
+}
+
+export interface DataTableResponse<T> {
+  draw: number;
+  recordsTotal: number;
+  recordsFiltered: number;
+  data: T[];
+}
+
+export function useLeaveHistory(params: LeaveHistoryParams) {
+  return useQuery<DataTableResponse<LeaveHistoryRow>>({
+    queryKey: ['leave-history', params],
+    queryFn: () =>
+      fetchLeaveTable<DataTableResponse<LeaveHistoryRow>>(API_ENDPOINTS.LEAVE.HISTORY, params as Record<string, unknown>),
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Leave Conversions table
+// ---------------------------------------------------------------------------
+
+export interface LeaveConversionParams {
+  draw?: number;
+  start?: number;
+  length?: number;
+  year?: number;
+  leave_type?: number[];
+  status?: number[];
+}
+
+export interface LeaveConversionRow {
+  requested_date: string;
+  from_leave_type_name: string;
+  to_leave_type_name: string;
+  leave_used: string;
+  leave_credited: string;
+  status_label: string;
+  status_class: string;
+  requested_by: string;
+  approved_date: string;
+  rejection_reason: string;
+  action_meta?: {
+    type: 'conversion';
+    id: number;
+    status: number;
+    can_view: boolean;
+    can_edit: boolean;
+    can_cancel: boolean;
+    view_url: string;
+    edit_url?: string | null;
+    cancel_url?: string | null;
+  };
+  actions: string;
+}
+
+export function useLeaveConversions(params: LeaveConversionParams) {
+  return useQuery<DataTableResponse<LeaveConversionRow>>({
+    queryKey: ['leave-conversions', params],
+    queryFn: () =>
+      fetchLeaveTable<DataTableResponse<LeaveConversionRow>>(API_ENDPOINTS.LEAVE.CONVERSIONS, params as Record<string, unknown>),
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Comp-Off Requests table
+// ---------------------------------------------------------------------------
+
+export interface CompOffParams {
+  draw?: number;
+  start?: number;
+  length?: number;
+  year?: number;
+  status?: number[];
+  'search[value]'?: string;
+}
+
+export interface CompOffRow {
+  created_at: string;
+  from_date: string;
+  duration: string;
+  status_label: string;
+  status_class: string;
+  reason: string;
+  attendance_verified: string;
+  rejection_reason: string;
+  action_meta?: {
+    type: 'comp_off';
+    id: number;
+    status: number;
+    can_view: boolean;
+    can_edit: boolean;
+    can_cancel: boolean;
+    view_url: string;
+    edit_url?: string | null;
+    cancel_url?: string | null;
+  };
+  actions: string;
+}
+
+export function useCompOffs(params: CompOffParams) {
+  return useQuery<DataTableResponse<CompOffRow>>({
+    queryKey: ['leave-comp-offs', params],
+    queryFn: () =>
+      fetchLeaveTable<DataTableResponse<CompOffRow>>(API_ENDPOINTS.LEAVE.COMP_OFFS, params as Record<string, unknown>),
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Partial Leave Conversion
+// ---------------------------------------------------------------------------
+
+export interface ConversionOption {
+  value: number;
+  label: string;
+}
+
+export function useConversionOptions() {
+  return useQuery<ConversionOption[]>({
+    queryKey: ['leave-conversion-options'],
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.CONVERSION_OPTIONS, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch conversion options');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as ConversionOption[];
+    },
+    staleTime: 1000 * 60,
+    retry: 1,
+  });
+}
+
+export interface ConvertPartialPayload {
+  leave_used: number;
+}
+
+export function useConvertPartialLeave() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: ConvertPartialPayload) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.CONVERT_PARTIAL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result?.message ?? 'Failed to submit conversion request');
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-conversions'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Comp-Off Request
+// ---------------------------------------------------------------------------
+
+export interface CompOffRequestPayload {
+  comp_off_date: string;
+  half_day?: 1;
+  session?: 1 | 2;
+  from_session?: 1 | 2;
+  to_session?: 1 | 2;
+  note: string;
+}
+
+export function useSaveCompOffRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: CompOffRequestPayload) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.COMP_OFF_REQUEST, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result?.message ?? 'Failed to submit comp-off request');
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Leave Policies
+// ---------------------------------------------------------------------------
+
+export interface LeavePolicyItem {
+  id: number;
+  title: string;
+  leave_type_id: number;
+  content: string;
+}
+
+export interface LeavePoliciesResponse {
+  year: number;
+  policies: LeavePolicyItem[];
+}
+
+export function useLeavePolicies(year?: number) {
+  return useQuery<LeavePoliciesResponse>({
+    queryKey: ['leave-policies', year],
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const url = year ? `${API_ENDPOINTS.LEAVE.POLICIES}?year=${year}` : API_ENDPOINTS.LEAVE.POLICIES;
+      const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error('Failed to fetch leave policies');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as LeavePoliciesResponse;
+    },
+    staleTime: 1000 * 60 * 10,
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Leave Details (balance history + leave policy by leave type)
+// ---------------------------------------------------------------------------
+
+export interface LeaveBalanceHistoryRow {
+  transaction_date: string;
+  transaction_date_iso: string;
+  change: number;
+  balance: number;
+  reason: string;
+}
+
+export interface LeaveBalanceHistoryResponse {
+  leave_id: number;
+  year: number;
+  rows: LeaveBalanceHistoryRow[];
+}
+
+export function useLeaveBalanceHistory(leaveId?: number, year?: number, enabled = true) {
+  return useQuery<LeaveBalanceHistoryResponse>({
+    queryKey: ['leave-balance-history', leaveId, year],
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const qs = new URLSearchParams();
+      if (leaveId) qs.set('leave_id', String(leaveId));
+      if (year) qs.set('year', String(year));
+      const response = await fetch(`${API_ENDPOINTS.LEAVE.BALANCE_HISTORY}?${qs.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch leave balance history');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as LeaveBalanceHistoryResponse;
+    },
+    enabled: Boolean(leaveId) && enabled,
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+export interface LeaveTypePolicyResponse {
+  leave_id: number;
+  year: number;
+  policy: LeavePolicyItem | null;
+}
+
+export function useLeaveTypePolicy(leaveId?: number, year?: number, enabled = true) {
+  return useQuery<LeaveTypePolicyResponse>({
+    queryKey: ['leave-type-policy', leaveId, year],
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const qs = new URLSearchParams();
+      if (leaveId) qs.set('leave_id', String(leaveId));
+      if (year) qs.set('year', String(year));
+      const response = await fetch(`${API_ENDPOINTS.LEAVE.LEAVE_POLICY}?${qs.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch leave policy');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as LeaveTypePolicyResponse;
+    },
+    enabled: Boolean(leaveId) && enabled,
+    staleTime: 1000 * 60,
+    retry: 1,
+  });
+}

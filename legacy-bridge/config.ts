@@ -21,7 +21,7 @@ export const LEGACY_CONFIG = {
         'timesheet',
         'admin',
         'pms',
-        'leave',
+        // 'leave',
         // 'myprofile',
         // 'org',
         'act-teams',

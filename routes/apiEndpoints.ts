@@ -51,5 +51,23 @@ export const API_ENDPOINTS = {
   MEPERFORMANCEREVIEWS: {
     GET_REVIEWS: `${API_BASE}/api/meperformance/reviews`,
     GET_REVIEW_VIEW: `${API_BASE}/api/meperformance/reviews/view`,
-  }
+  },
+
+  LEAVE: {
+    BOOTSTRAP:      `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/bootstrap`,
+    BALANCES:       `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/balances`,
+    PARTIAL_DAY:    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/partial-day`,
+    HISTORY:        `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/history`,
+    CONVERSIONS:    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/conversions`,
+    COMP_OFFS:      `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/comp-offs`,
+    LEAVE_TYPES:    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/leave-types`,
+    BLOCKED_DATES:  `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/blocked-dates`,
+    REQUEST:        `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/request`,
+    CONVERSION_OPTIONS: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/conversion-options`,
+    CONVERT_PARTIAL: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/convert-partial`,
+    COMP_OFF_REQUEST: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/comp-off-request`,
+    POLICIES: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/policies`,
+    BALANCE_HISTORY: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/balance-history`,
+    LEAVE_POLICY: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/leave-policy`,
+  },
 } as const;

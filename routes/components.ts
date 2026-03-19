@@ -25,6 +25,9 @@ const NiftyPerformanceKpis = dynamic(() => import('@/themes/nifty/components/vie
 const NiftyPerformanceReviews = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviews'));
 const NiftyPerformanceReviewView = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviewView'));
 
+const NiftyLeaveDashboard = dynamic(() => import('@/themes/nifty/components/view/leave/LeaveDashboard'));
+const NiftyLeavePolicyPage = dynamic(() => import('@/themes/nifty/components/view/leave/LeavePolicyPage'));
+const NiftyLeaveDetailsPage = dynamic(() => import('@/themes/nifty/components/view/leave/LeaveDetailsPage'));
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
     Dashboard: NiftyDashboard,
@@ -51,4 +54,7 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     PerformanceKpis: NiftyPerformanceKpis,
     PerformanceReviews: NiftyPerformanceReviews,
     PerformanceReviewView: NiftyPerformanceReviewView,
+    LeaveDashboard: NiftyLeaveDashboard,
+    LeavePolicyPage: NiftyLeavePolicyPage,
+    LeaveDetailsPage: NiftyLeaveDetailsPage,
 };

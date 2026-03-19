@@ -152,6 +152,36 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/leave/me/index',
+        name: 'Leave Summary',
+        componentKey: 'LeaveDashboard',
+        layout: 'main',
+        metadata: {
+            title: 'Leave Summary | PMS',
+            description: 'View and manage your leave requests and balances.',
+        },
+    },
+    {
+        path: '/leave/me/policies',
+        name: 'Leave Policy Explanation',
+        componentKey: 'LeavePolicyPage',
+        layout: 'main',
+        metadata: {
+            title: 'Leave Policy Explanation | PMS',
+            description: 'View leave policy details with Next.js themed UI.',
+        },
+    },
+    {
+        path: '/leave/me/details',
+        name: 'Leave Details',
+        componentKey: 'LeaveDetailsPage',
+        layout: 'main',
+        metadata: {
+            title: 'Leave Details | PMS',
+            description: 'View leave balance history and policy details.',
+        },
+    },
+    {
         path: '/ewf/default/index',
         name: 'EWF Dashboard',
         componentKey: 'EwfDashboard',
