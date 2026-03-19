@@ -47,5 +47,11 @@ export const BACKEND_API_ENDPOINTS = {
   ATTENDANCE_ORG: {
     ATTENDANCE_ORG_EMP_LIST: `/v1/attendance-org/attendance-org-employee-list`,
     ATTENDANCE_ORG_EMP_DETAIL: `/v1/attendance-org/attendance-org-employee-detail`,
+  },
+
+  MEPERFORMANCE: {
+    REVIEWS_LIST: `/v1/me-performance/me-reviews-list`,
+    REVIEWS_LIST_VIEW: `/v1/me-performance/me-reviews-list/view`,
   }
+
 } as const;
