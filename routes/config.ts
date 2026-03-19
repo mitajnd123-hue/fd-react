@@ -22,6 +22,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/forgot-password',
+        name: 'Forgot Password',
+        componentKey: 'ForgotPassword',
+        layout: 'auth',
+        metadata: {
+            title: 'Forgot Password | Nifty Admin Template',
+            description: 'Request password reset assistance.',
+        },
+    },
+    {
+        path: '/reset-password',
+        name: 'Reset Password',
+        componentKey: 'ResetPassword',
+        layout: 'auth',
+        metadata: {
+            title: 'Reset Password | Nifty Admin Template',
+            description: 'Set your new password.',
+        },
+    },
+    {
         path: '/agtables',
         name: 'AgGrid Tables',
         componentKey: 'AgTables',
@@ -182,6 +202,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/lock-screen',
+        name: 'Lock Screen',
+        componentKey: 'LockScreen',
+        layout: 'auth',
+        metadata: {
+            title: 'Lock Screen | Nifty Admin Template',
+            description: 'Lock screen page.',
+        },
+    },
+    {
+        path: '/my-profile/change-lock-pin',
+        name: 'Change Lock PIN',
+        componentKey: 'ChangeLockPin',
+        layout: 'main',
+        metadata: {
+            title: 'Change Lock PIN | Nifty Admin Template',
+            description: 'Change your account lock PIN.',
+        },
+    },
+    {
         path: '/me/performance/kpis',
         name: 'Performance KPIs',
         componentKey: 'PerformanceKpis',
@@ -214,19 +254,17 @@ export const routes: RouteConfig[] = [
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {
-    // Normalize path (ensure it starts with / and handle trailing slashes if necessary)
-    const normalizedPath = path === '' ? '/' : path;
-    return routes.find((route) => {
-        if (route.path === normalizedPath) {
-            return true;
-        }
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    let normalizedPath = path === '' ? '/' : path;
 
-        if (!route.path.includes('[')) {
-            return false;
-        }
+    if (basePath && normalizedPath.startsWith(basePath)) {
+        normalizedPath = normalizedPath.slice(basePath.length) || '/';
+    }
 
-        const pattern = route.path.replace(/\[[^/]+\]/g, '[^/]+');
-        const routeRegex = new RegExp(`^${pattern}$`);
-        return routeRegex.test(normalizedPath);
-    });
-};
+    if (normalizedPath.length > 1 && normalizedPath.endsWith('/')) {
+        normalizedPath = normalizedPath.slice(0, -1);
+    }
+
+    return routes.find((route) => route.path === normalizedPath);
+        
+ };

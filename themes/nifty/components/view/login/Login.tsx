@@ -8,6 +8,7 @@ import Card from '../../ui-element/Card';
 import Checkbox from '../../ui-element/Checkbox';
 import FormGroup from '../../ui-element/FormGroup';
 import BallSpinLoading from '../../common/BallSpinLoading';
+import { Link } from '@/i18n/navigation';
 export default function Login() {
     const { register, handleSubmit, errors, loginError, t, isLoading } = useLoginForm();
 
@@ -86,13 +87,12 @@ export default function Login() {
                         </div>
                     </form>
                     <div className="d-flex justify-content-between gap-md-5 mt-4">
-                        <a
-                            href="#"
+                        <Link
+                            href="/forgot-password"
                             className="link-offset-2 link-underline-dotted"
-                            onClick={(e) => e.preventDefault()}
                         >
                             {t('login.forgotPassword')}
-                        </a>
+                        </Link>
                         <a
                             href="#"
                             className="link-offset-2 link-underline-dotted"

@@ -13,11 +13,21 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const basePath = req.nextUrl.basePath || "";
   const envBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-  const loginPath = `${basePath}/login`;
-  const appRootPath = basePath || "/";
-  const basePathWithSlash = basePath ? `${basePath}/` : "/";
+  const effectiveBasePath = basePath || envBasePath || "";
+  const normalizedPath =
+    !basePath && envBasePath && pathname.startsWith(envBasePath)
+      ? pathname.slice(envBasePath.length) || "/"
+      : pathname;
+
+  const loginPath = `${effectiveBasePath}/login`;
+  const appRootPath = effectiveBasePath || "/";
+  const basePathWithSlash = effectiveBasePath ? `${effectiveBasePath}/` : "/";
   const plainLoginPath = "/login";
-  const fullPath = `${basePath}${pathname}` || pathname;
+  const plainForgotPasswordPath = "/forgot-password";
+  const plainResetPasswordPath = "/reset-password";
+  const forgotPasswordPath = `${effectiveBasePath}/forgot-password`;
+  const resetPasswordPath = `${effectiveBasePath}/reset-password`;
+  const fullPath = `${effectiveBasePath}${normalizedPath}` || normalizedPath;
 
   const authToken = req.cookies.get("authToken")?.value;
   const accessToken = req.cookies.get("access_token")?.value;
@@ -40,41 +50,54 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const isAuthPage = pathname === loginPath || pathname === plainLoginPath;
+  const isAuthPage =
+    pathname === loginPath ||
+    pathname === plainLoginPath ||
+    pathname === forgotPasswordPath ||
+    pathname === plainForgotPasswordPath ||
+    pathname === resetPasswordPath ||
+    pathname === plainResetPasswordPath ||
+    normalizedPath === plainLoginPath ||
+    normalizedPath === plainForgotPasswordPath ||
+    normalizedPath === plainResetPasswordPath;
+  const isLoginPage =
+    pathname === loginPath ||
+    pathname === plainLoginPath ||
+    normalizedPath === plainLoginPath;
   const isAuthenticated = authToken === "true" && Boolean(accessToken);
   const hasIncomingSwitchToken = Boolean(switchToken);
 
   if (!isAuthenticated) {
     if (hasIncomingSwitchToken && !isAuthPage) {
       const response = intlMiddleware(req);
-      response.headers.set('x-pathname', pathname);
+      response.headers.set('x-pathname', normalizedPath);
       return response;
     }
 
     if (fullPath === '/app' || fullPath === '/app/') {
       return NextResponse.redirect(new URL(loginPath, req.url));
     }
-    if ((pathname === "/" || pathname === basePath || pathname === basePathWithSlash) && pathname !== loginPath) {
+    if ((normalizedPath === "/" || normalizedPath === effectiveBasePath || normalizedPath === basePathWithSlash) && normalizedPath !== plainLoginPath) {
       return NextResponse.redirect(new URL(loginPath, req.url));
     }
-    if (!isAuthPage && pathname !== "/favicon.ico") {
+    if (!isAuthPage && normalizedPath !== "/favicon.ico") {
       return NextResponse.redirect(new URL(loginPath, req.url));
     }
   }
 
-  if (isAuthenticated && isAuthPage) {
+  if (isAuthenticated && isLoginPage) {
     return NextResponse.redirect(new URL(appRootPath, req.url));
   }
 
   // Switch bridge: centralized Next.js -> Yii failover routing.
-  if (isYiiLegacyPath(pathname)) {
-    const destination = buildYiiUrl(pathname, req.nextUrl.search);
+  if (isYiiLegacyPath(normalizedPath)) {
+    const destination = buildYiiUrl(normalizedPath, req.nextUrl.search);
     return NextResponse.redirect(new URL(destination));
   }
 
   const response = intlMiddleware(req);
 
-  response.headers.set("x-pathname", pathname);
+  response.headers.set("x-pathname", normalizedPath);
 
   if (isAuthenticated && !isAuthPage) {
     response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");

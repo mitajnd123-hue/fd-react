@@ -25,6 +25,7 @@ function sanitizeUser(user: User): User {
     id: user.id,
     username: user.username,
     email: user.email,
+    has_lock_pin: user.has_lock_pin,
     emp_number: user.emp_number,
     role: user.role,
     employee: user.employee,

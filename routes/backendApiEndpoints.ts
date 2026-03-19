@@ -10,12 +10,17 @@ export const BACKEND_API_ENDPOINTS = {
     LOGIN: `/v1/auth/login`,
     LOGOUT: `/v1/auth/logout`,
     REFRESH: `/v1/auth/refresh`,
+    FORGOT_PASSWORD: `/v1/user/forgot-password`,
+    VERIFY_RESET_TOKEN: `/v1/user/verify-reset-token`,
+    RESET_PASSWORD: `/v1/user/reset-password`,
     CHANGE_PASSWORD: `/v1/user/change-password`,
+    CHANGE_LOCK_PIN: `/v1/user/change-lock-pin`,
   },
 
   USER: {
     UPDATE_PHOTO: `/v1/user/update-photo`,
     USER_PROFILE: `/v1/user/me`,
+    VERIFY_LOCK_PIN: `/v1/user/verify-lock-pin`,
   },
 
   DASHBOARD: {
