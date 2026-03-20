@@ -212,6 +212,16 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/forgot-lock-pin',
+        name: 'Forgot Lock PIN',
+        componentKey: 'ForgotLockPin',
+        layout: 'auth',
+        metadata: {
+            title: 'Forgot Lock PIN | Nifty Admin Template',
+            description: 'Forgot lock PIN page.',
+        },
+    },
+    {
         path: '/my-profile/change-lock-pin',
         name: 'Change Lock PIN',
         componentKey: 'ChangeLockPin',
@@ -359,6 +369,16 @@ export const routes: RouteConfig[] = [
         metadata: {
             title: 'Add Auction Players | Nifty Admin Template',
             description: 'Assign UNSOLD players to a selected team.',
+        },
+    },
+    {
+        path: '/encrypt-decrypt-tool',
+        name: 'Encrypt / Decrypt Tool',
+        componentKey: 'EncryptDecryptTool',
+        layout: 'auth',
+        metadata: {
+            title: 'Encrypt / Decrypt Tool | Nifty Admin Template',
+            description: 'Test AES encryption and decryption of payloads.',
         },
     },
 ];
