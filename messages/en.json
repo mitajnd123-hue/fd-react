@@ -125,7 +125,13 @@
         "forgotPassword": "Forgot password ?",
         "backToLogin": "Back to login",
         "createAccount": "Create a new account",
-        "invalidCredentials": "Invalid username or password. Please try again."
+        "invalidCredentials": "Invalid username or password. Please try again.",
+        "forgotLockPin": "Forgot Lock PIN",
+        "forgotLockPinTitle": "Forgot Lock PIN",
+        "forgotLockPinSubtitle": "Enter your username to continue",
+        "newPin": "New PIN",
+        "confirmPin": "Confirm PIN",
+        "changeLockPin": "Change Lock PIN"
     },
     "form": {
         "email": "Email",
@@ -147,6 +153,7 @@
         "newPassword": "New Password",
         "retypePassword": "ReType Password",
         "changeLockPinTitle": "Change Lock PIN",
+        "currentPin": "Current PIN",
         "newPin": "New PIN",
         "confirmPin": "Confirm PIN"
     },

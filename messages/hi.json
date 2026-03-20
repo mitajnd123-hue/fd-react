@@ -125,7 +125,13 @@
         "forgotPassword": "पासवर्ड भूल गए?",
         "backToLogin": "लॉगिन पर वापस जाएं",
         "createAccount": "नया खाता बनाएं",
-        "invalidCredentials": "अमान्य उपयोगकर्ता नाम या पासवर्ड। कृपया पुनः प्रयास करें।"
+        "invalidCredentials": "अमान्य उपयोगकर्ता नाम या पासवर्ड। कृपया पुनः प्रयास करें।",
+        "forgotLockPin": "लॉक पिन भूल गए?",
+        "forgotLockPinTitle": "लॉक पिन भूल गए?",
+        "forgotLockPinSubtitle": "अपना उपयोगकर्ता नाम दर्ज करें ताकि आप जारी रख सकें",
+        "newPin": "नया पिन",
+        "confirmPin": "पिन की पुष्टि करें",
+        "changeLockPin": "लॉक पिन बदलें"
     },
     "form": {
         "email": "ईमेल",
@@ -147,6 +153,7 @@
         "newPassword": "नया पासवर्ड",
         "retypePassword": "पासवर्ड पुनः टाइप करें",
         "changeLockPinTitle": "लॉक पिन बदलें",
+        "currentPin": "वर्तमान पिन",
         "newPin": "नया पिन",
         "confirmPin": "पिन की पुष्टि करें"
     },

@@ -25,9 +25,11 @@ export function proxy(req: NextRequest) {
   const plainLoginPath = "/login";
   const plainForgotPasswordPath = "/forgot-password";
   const plainResetPasswordPath = "/reset-password";
+  const plainForgotLockPinPath = "/forgot-lock-pin";
   const plainEncryptDecryptToolPath = "/encrypt-decrypt-tool";
   const forgotPasswordPath = `${effectiveBasePath}/forgot-password`;
   const resetPasswordPath = `${effectiveBasePath}/reset-password`;
+  const forgotLockPinPath = `${effectiveBasePath}/forgot-lock-pin`;
   const encryptDecryptToolPath = `${effectiveBasePath}/encrypt-decrypt-tool`;
   const fullPath = `${effectiveBasePath}${normalizedPath}` || normalizedPath;
 
@@ -59,11 +61,14 @@ export function proxy(req: NextRequest) {
     pathname === plainForgotPasswordPath ||
     pathname === resetPasswordPath ||
     pathname === plainResetPasswordPath ||
+    pathname === forgotLockPinPath ||
+    pathname === plainForgotLockPinPath ||
     pathname === encryptDecryptToolPath ||
     pathname === plainEncryptDecryptToolPath ||
     normalizedPath === plainLoginPath ||
     normalizedPath === plainForgotPasswordPath ||
     normalizedPath === plainResetPasswordPath ||
+    normalizedPath === plainForgotLockPinPath ||
     normalizedPath === plainEncryptDecryptToolPath;
   const isLoginPage =
     pathname === loginPath ||

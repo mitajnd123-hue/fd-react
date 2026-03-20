@@ -125,7 +125,13 @@
         "forgotPassword": "¿Olvidó su contraseña?",
         "backToLogin": "Volver al inicio de sesión",
         "createAccount": "Crear una nueva cuenta",
-        "invalidCredentials": "Nombre de usuario o contraseña no válidos. Por favor, inténtelo de nuevo."
+        "invalidCredentials": "Nombre de usuario o contraseña no válidos. Por favor, inténtelo de nuevo.",
+        "forgotLockPin": "¿Olvidó su PIN de bloqueo?",
+        "forgotLockPinTitle": "¿Olvidó su PIN de bloqueo?",
+        "forgotLockPinSubtitle": "Ingrese su nombre de usuario para continuar",
+        "newPin": "Nuevo PIN",
+        "confirmPin": "Confirmar PIN",
+        "changeLockPin": "Cambiar PIN de bloqueo"
     },
     "form": {
         "email": "Correo electrónico",
@@ -147,6 +153,7 @@
         "newPassword": "Nueva contraseña",
         "retypePassword": "Reescribir contraseña",
         "changeLockPinTitle": "Cambiar PIN de Bloqueo",
+        "currentPin": "PIN actual",
         "newPin": "Nuevo PIN",
         "confirmPin": "Confirmar PIN"
     },

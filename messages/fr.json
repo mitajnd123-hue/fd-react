@@ -123,7 +123,13 @@
         "forgotPassword": "Mot de passe oublié ?",
         "backToLogin": "Retour à la connexion",
         "createAccount": "Créer un nouveau compte",
-        "invalidCredentials": "Nom d'utilisateur ou mot de passe invalide. Veuillez réessayer."
+        "invalidCredentials": "Nom d'utilisateur ou mot de passe invalide. Veuillez réessayer.",
+        "forgotLockPin": "Mot de passe de verrouillage oublié ?",
+        "forgotLockPinTitle": "Mot de passe de verrouillage oublié ?",
+        "forgotLockPinSubtitle": "Entrez votre nom d'utilisateur pour continuer",
+        "newPin": "Nouveau PIN",
+        "confirmPin": "Confirmer le PIN",
+        "changeLockPin": "Changer le PIN de verrouillage"
     },
     "form": {
         "email": "E-mail",
@@ -145,6 +151,7 @@
         "newPassword": "Nouveau mot de passe",
         "retypePassword": "Retaper le mot de passe",
         "changeLockPinTitle": "Changer le PIN de verrouillage",
+        "currentPin": "PIN actuel",
         "newPin": "Nouveau PIN",
         "confirmPin": "Confirmer le PIN"
     },

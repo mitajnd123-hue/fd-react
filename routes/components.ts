@@ -23,6 +23,7 @@ const NiftyAttendance = dynamic(() => import('@/themes/nifty/components/view/att
 const NiftyAttendanceCustomPunchInOut = dynamic(() => import('@/themes/nifty/components/view/attendance/common/AttendanceCustomPunchInOut'));
 const NiftyLockScreen = dynamic(() => import('@/themes/nifty/components/view/lock-screen/LockScreen'));
 const NiftyChangeLockPin = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangeLockPin'));
+const NiftyForgotLockPin = dynamic(() => import('@/themes/nifty/components/view/login/ForgotLockPin'));
 const NiftyPerformanceKpis = dynamic(() => import('@/themes/nifty/components/view/me/performance/kpis/PerformanceKpis'));
 const NiftyPerformanceReviews = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviews'));
 const NiftyPerformanceReviewView = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviewView'));
@@ -46,6 +47,7 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     Login: NiftyLogin,
     ForgotPassword: NiftyForgotPassword,
     ResetPassword: NiftyResetPassword,
+    ForgotLockPin: NiftyForgotLockPin,
     AgTables: NiftyAgTables,
     EmployeeAgTables: NiftyEmployeeAgTables,
     EmployeeTanStackTables: NiftyEmployeeTanStackTables,

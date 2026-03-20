@@ -212,6 +212,16 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/forgot-lock-pin',
+        name: 'Forgot Lock PIN',
+        componentKey: 'ForgotLockPin',
+        layout: 'auth',
+        metadata: {
+            title: 'Forgot Lock PIN | Nifty Admin Template',
+            description: 'Forgot lock PIN page.',
+        },
+    },
+    {
         path: '/my-profile/change-lock-pin',
         name: 'Change Lock PIN',
         componentKey: 'ChangeLockPin',
