@@ -59,6 +59,7 @@ export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
 
 //Change lock PIN Form validation..
 export const changeLockPinSchema = z.object({
+    currentPin: lockPinSchema,
     newPin: lockPinSchema,
     confirmPin: lockPinSchema
 }).refine((data) => data.newPin === data.confirmPin, {
@@ -67,5 +68,28 @@ export const changeLockPinSchema = z.object({
 });
  
 export type ChangeLockPinFormData = z.infer<typeof changeLockPinSchema>;
+
+//New lock PIN Form validation..
+export const newLockPinSchema = z.object({
+    currentPin: lockPinSchema,
+    newPin: lockPinSchema,
+    confirmPin: lockPinSchema
+}).refine((data) => data.newPin === data.confirmPin, {
+    message: "Confirm PIN must match the new PIN.",
+    path: ["confirmPin"],
+});
+ 
+export type NewLockPinFormData = z.infer<typeof newLockPinSchema>;
+
+//Forgot lock PIN Form validation..
+export const forgotLockPinSchema = z.object({
+    newPin: lockPinSchema,
+    confirmPin: lockPinSchema
+}).refine((data) => data.newPin === data.confirmPin, {
+    message: "Confirm PIN must match the new PIN.",
+    path: ["confirmPin"],
+});
+ 
+export type ForgotLockPinFormData = z.infer<typeof forgotLockPinSchema>;
 
 export type BlockStyledFormData = z.infer<typeof blockStyledFormSchema>;

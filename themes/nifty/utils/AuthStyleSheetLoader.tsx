@@ -9,7 +9,7 @@ const AUTH_STYLE_LINKS = [
     "https://fonts.gstatic.com",
     "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&family=Ubuntu:wght@400;500;700&display=swap",
     `${ASSET_BASE}/css/bootstrap.min.css`,
-    `${ASSET_BASE}/css/nifty.min.css`,
+    `${ASSET_BASE}/css/nifty.css`,
     `${ASSET_BASE}/css/demo-purpose/demo-settings.min.css`,
     `${ASSET_BASE}/vendors/loader.css/loader.min.css`,
     `${ASSET_BASE}/vendors/awesome-notifications/style.css`,
@@ -17,8 +17,10 @@ const AUTH_STYLE_LINKS = [
 
 export default function AuthStyleSheetLoader() {
     useEffect(() => {
+        // Check all existing link hrefs (not just auth-tagged ones) to avoid
+        // loading nifty.css twice when StyleSheetLoader already added it.
         const existing = new Set(
-            Array.from(document.head.querySelectorAll('link[data-theme-style="nifty-auth"]')).map((el) =>
+            Array.from(document.head.querySelectorAll('link')).map((el) =>
                 el.getAttribute("href")
             )
         );

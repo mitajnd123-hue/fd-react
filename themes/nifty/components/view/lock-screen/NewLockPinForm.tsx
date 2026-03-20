@@ -1,7 +1,7 @@
 'use client';
 
-import Input from '../../ui-element/Input';
 import { useNewLockPin } from '@/hooks/useNewLockPin';
+import CustomPinInput, { pinInputStyleBoxed } from '../../ui-element/CustomPinInput';
 
 interface NewLockPinFormProps {
   onSuccess?: () => void;
@@ -15,32 +15,25 @@ export default function NewLockPinForm({ onSuccess }: NewLockPinFormProps) {
     isSubmittingLockPin,
     setNewPin,
     setConfirmPin,
-    handleSetLockPin,
+    handleSubmit,
   } = useNewLockPin({ onSuccess });
 
   return (
-    <>
+    <form onSubmit={handleSubmit}>
       <div className="mb-3">
-        <p className="mb-3">Please set your Lock PIN to continue.</p>
-        <Input
-          type="password"
-          className="form-control"
-          placeholder="New PIN"
+        <CustomPinInput
           value={newPin}
-          onChange={(event) => setNewPin(event.target.value)}
-          inputMode="numeric"
-          autoComplete="new-password"
+          label="New PIN"
+          onChange={setNewPin}
+          inputStyle={pinInputStyleBoxed}
         />
       </div>
       <div className="mb-3">
-        <Input
-          type="password"
-          className="form-control"
-          placeholder="Confirm PIN"
+        <CustomPinInput
           value={confirmPin}
-          onChange={(event) => setConfirmPin(event.target.value)}
-          inputMode="numeric"
-          autoComplete="new-password"
+          label="Confirm PIN"
+          onChange={setConfirmPin}
+          inputStyle={pinInputStyleBoxed}
         />
       </div>
       {lockPinError && (
@@ -50,14 +43,13 @@ export default function NewLockPinForm({ onSuccess }: NewLockPinFormProps) {
       )}
       <div className="d-grid mt-4">
         <button
-          type="button"
+          type="submit"
           className="btn btn-primary"
-          onClick={handleSetLockPin}
           disabled={isSubmittingLockPin}
         >
           {isSubmittingLockPin ? 'Setting PIN...' : 'Set PIN'}
         </button>
       </div>
-    </>
+    </form>
   );
 }

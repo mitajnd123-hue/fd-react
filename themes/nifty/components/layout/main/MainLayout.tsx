@@ -16,7 +16,7 @@ import { PageHeaderProvider, usePageHeader } from '@/themes/nifty/context/PageHe
 import Breadcrumbs from '../../common/Breadcrumbs';
 import { usePreferences } from '@/hooks/usePreferences';
 import ConfirmDialogLockPin from '../../ui-element/ConfirmDialogLockPin';
-import NewLockPinForm from '../../view/login/NewLockPinForm';
+import NewLockPinForm from '../../view/lock-screen/NewLockPinForm';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { hasPendingNewLockPinPrompt } from '@/utils/auth';
 
@@ -97,7 +97,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     }, [user]);
 
     const handleLockPinDialogClose = () => {
-        // Intentionally do nothing to enforce lock PIN setup.
+        setShowLockPinDialog(false);
     };
 
     return (
@@ -143,6 +143,8 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
             >
                 <NewLockPinForm onSuccess={() => setShowLockPinDialog(false)} />
             </ConfirmDialogLockPin>
+
+         
         </>
     );
 }
