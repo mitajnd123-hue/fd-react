@@ -7,11 +7,11 @@ import { useTranslations } from 'next-intl';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { useEffect } from 'react';
-import { usePreferences } from '@/hooks/usePreferences';
+import { usePreferences } from '@/hooks/preferences/usePreferences';
 import { decryptPayload } from '@/utils/decryptPayload';
 import { debug } from 'console';
 import { getParsedUser } from '@/utils/getParsedUser';
-import { useLogout } from '@/hooks/useLogout';
+import { useLogout } from '@/hooks/auth/logout/useLogout';
 import { lockSession } from '@/utils/auth';
 
 function LoadingTrigger() {

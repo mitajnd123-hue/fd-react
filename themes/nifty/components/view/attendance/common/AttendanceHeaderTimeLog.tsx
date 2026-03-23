@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAttendanceHeaderTimeLog } from "@/hooks/useAttendanceHeaderTimeLog";
-import { mapAttendanceTimeCards } from "@/hooks/useAttendance";
+import { useAttendanceHeaderTimeLog } from "@/hooks/attendance/useAttendanceHeaderTimeLog";
+import { mapAttendanceTimeCards } from "@/hooks/attendance/useAttendance";
 import AttendanceCard from "../../../ui-element/AttendanceCard";
 
 export default function AttendanceHeaderTimeLog({

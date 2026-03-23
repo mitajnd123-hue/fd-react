@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
-import { useLogout } from '@/hooks/useLogout';
+import { useLogout } from '@/hooks/auth/logout/useLogout';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { getParsedUser } from '@/utils/getParsedUser';
 import { lockSession } from '@/utils/auth';

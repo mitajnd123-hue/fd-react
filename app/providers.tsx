@@ -5,7 +5,7 @@ import { useEffect, ReactNode, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
-import { useIdleLogout } from '@/hooks/useIdleLogout';
+import { useIdleLogout } from '@/hooks/auth/logout/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
 import { hasActiveClientSession, isSessionLocked, SESSION_LOCK_EVENT_NAME } from '@/utils/auth';
 import LockScreen from '@/themes/nifty/components/view/lock-screen/LockScreen';

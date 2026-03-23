@@ -7,7 +7,7 @@ import Button from '../../ui-element/Button';
 import FormGroup from '../../ui-element/FormGroup';
 import BallSpinLoading from '../../common/BallSpinLoading';
 import { Link } from '@/i18n/navigation';
-import { useForgotPassword } from '@/hooks/useForgotPassword';
+import { useForgotPassword } from '@/hooks/auth/password/useForgotPassword';
 
 export default function ForgotPassword() {
   const { register, handleSubmit, errors, submitError, t, isLoading } = useForgotPassword();

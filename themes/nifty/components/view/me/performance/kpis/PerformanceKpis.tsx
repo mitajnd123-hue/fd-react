@@ -9,7 +9,7 @@ import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { useTranslations } from 'next-intl';
 import { columns, PerformanceKpis } from './columns';
-import { useMePerformance } from '@/hooks/useMePerformance';
+import { useMePerformance } from '@/hooks/me-performance/useMePerformance';
 import { useCurrentUser } from '@/stores/useUserStore';
 import QueryProvider from '@/app/providers/QueryProvider';
 

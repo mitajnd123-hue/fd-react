@@ -5,7 +5,7 @@ import CustomPinInput, { pinInputStyleBoxed } from '../../ui-element/CustomPinIn
 import Button from '../../ui-element/Button';
 import BallSpinLoading from '../../common/BallSpinLoading';
 import type { FormEvent } from 'react';
-import { useForgotLockPin } from '@/hooks/useForgotLockPin';
+import { useForgotLockPin } from '@/hooks/auth/lock-pin/useForgotLockPin';
 
 export default function ForgotLockPin() {
   const {

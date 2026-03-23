@@ -1,6 +1,6 @@
 'use client';
 
-import { useLockScreen } from '@/hooks/useLockScreen';
+import { useLockScreen } from '@/hooks/auth/lock-pin/useLockScreen';
 import Card from '../../ui-element/Card';
 import { Link } from '@/i18n/navigation';
 import Button from '../../ui-element/Button';

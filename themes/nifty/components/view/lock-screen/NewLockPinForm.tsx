@@ -1,6 +1,6 @@
 'use client';
 
-import { useNewLockPin } from '@/hooks/useNewLockPin';
+import { useNewLockPin } from '@/hooks/auth/lock-pin/useNewLockPin';
 import CustomPinInput, { pinInputStyleBoxed } from '../../ui-element/CustomPinInput';
 
 interface NewLockPinFormProps {

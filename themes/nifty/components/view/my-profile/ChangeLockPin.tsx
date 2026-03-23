@@ -7,7 +7,7 @@ import Card from '../../ui-element/Card';
 import FormGroup from '../../ui-element/FormGroup';
 import Input from '../../ui-element/Input';
 import Button from '../../ui-element/Button';
-import { useChangeLockPin } from '@/hooks/useChangeLockPin';
+import { useChangeLockPin } from '@/hooks/auth/lock-pin/useChangeLockPin';
 import { useTranslations } from 'next-intl';
 
 export default function ChangeLockPin() {   

@@ -7,7 +7,7 @@ import Button from '../../ui-element/Button';
 import FormGroup from '../../ui-element/FormGroup';
 import BallSpinLoading from '../../common/BallSpinLoading';
 import { Link } from '@/i18n/navigation';
-import { useResetPassword } from '@/hooks/useResetPassword';
+import { useResetPassword } from '@/hooks/auth/password/useResetPassword';
 
 export default function ResetPassword() {
   const {

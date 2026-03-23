@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { useLoginForm } from '@/hooks/useLogin';
+import { useLoginForm } from '@/hooks/auth/login/useLogin';
 import Button from '../../ui-element/Button';
 import Input from '../../ui-element/Input';
 import Card from '../../ui-element/Card';

@@ -10,7 +10,7 @@ import Card from '@/themes/nifty/components/ui-element/Card';
 import Button from '@/themes/nifty/components/ui-element/Button';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import QueryProvider from '@/app/providers/QueryProvider';
-import { useMePerformanceReviewDetail } from '@/hooks/useMePerformanceReviews';
+import { useMePerformanceReviewDetail } from '@/hooks/me-performance/useMePerformanceReviews';
 
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
