@@ -1,11 +1,10 @@
-import React, { JSX } from "react";
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import { useTranslations } from "next-intl";
 import { useAttendanceCustomPunchForm } from "@/hooks/useAttendance";
 
-export default function AttendanceCustomPunchInOut(): JSX.Element {
+export default function AttendanceCustomPunchInOut() {
     const t = useTranslations();
-    const { punchType, date, time, message, isPending, todayDate, isPunchInNext, nextActionTitle, nextActionHint, setDate, setTime,
+    const { punchType, date, time, meridiem, message, isPending, todayDate, isPunchInNext, nextActionTitle, nextActionHint, setDate, setTime,
         handleSubmit,
     } = useAttendanceCustomPunchForm();
     
@@ -61,12 +60,15 @@ export default function AttendanceCustomPunchInOut(): JSX.Element {
 
                             <div className="col-lg-3 col-md-6">
                                 <label className="form-label">Time</label>
-                                <input
-                                    type="time"
-                                    className="form-control"
-                                    value={time}
-                                    onChange={(e) => setTime(e.target.value)}
-                                />
+                                <div className="input-group">
+                                    <input
+                                        type="time"
+                                        className="form-control"
+                                        value={time}
+                                        onChange={(e) => setTime(e.target.value)}
+                                    />
+                                    {meridiem ? <span className="input-group-text">{meridiem}</span> : null}
+                                </div>
                             </div>
 
                             <div className="col-lg-3 col-md-6 d-grid">

@@ -150,21 +150,21 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                                                 </span>
 
                                                 <div className="d-flex align-items-center flex-wrap attn-metricsGroup">
-                                                    {row.effective && row.effective !== "-" && (
-                                                        <span
-                                                            className="badge rounded-pill text-white attn-metricBadge attn-effectiveBadge"
-                                                        >
-                                                            <i className="pli-time-clock me-1" />
-                                                            Effective: {row.effective}
-                                                        </span>
-                                                    )}
-
                                                     {row.gross && row.gross !== "-" && (
                                                         <span
                                                             className="badge rounded-pill text-white attn-metricBadge attn-grossBadge"
                                                         >
                                                             <i className="pli-time-clock me-1" />
                                                             Gross: {row.gross}
+                                                        </span>
+                                                    )}
+
+                                                    {row.effective && row.effective !== "-" && (
+                                                        <span
+                                                            className="badge rounded-pill text-white attn-metricBadge attn-effectiveBadge"
+                                                        >
+                                                            <i className="pli-time-clock me-1" />
+                                                            Effective: {row.effective}
                                                         </span>
                                                     )}
 

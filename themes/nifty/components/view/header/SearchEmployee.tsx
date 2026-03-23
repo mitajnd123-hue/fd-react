@@ -13,10 +13,10 @@ export default function SearchEmployee() {
 
     return (
         <>
-            <div className="dropdown">
+            <div className="dropdown attn-searchDropdown">
                 <button
                     type="button"
-                    className="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-lg border border-primary-subtle hover-shadow"
+                    className="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-lg border border-primary-subtle hover-shadow attn-searchTrigger"
                     data-bs-toggle="dropdown"
                     aria-expanded={isOpen}
                     onClick={() => setIsOpen((previous) => !previous)}

@@ -1,11 +1,11 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery } from "@tanstack/react-query";
-import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 
-const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.FETCH_ORG_EMPLOYEE_LIST;
+const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEES;
 const FETCH_ORG_EMPLOYEE_DETAIL = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEE_DETAIL;
 
 export interface Employee {
@@ -27,6 +27,7 @@ export interface EmployeeDetailViewModel {
     displayDepartment: string;
     displayReportingManager: string;
     displayProfilePhoto: string;
+    displayManagerPhoto: string;
     profileInitials: string;
 }
 
@@ -140,6 +141,19 @@ export const getAvatarColor = (name: string): string => {
     return colors[charCode % colors.length];
 };
 
+const unwrapDataEnvelope = (input: unknown): unknown => {
+    // Handles nested wrappers like { data: { data: <encrypted|string|object> } }
+    // from proxy/apiResponse helpers without assuming a single payload shape.
+    let cursor: unknown = input;
+    for (let i = 0; i < 4; i += 1) {
+        if (!cursor || typeof cursor !== "object") return cursor;
+        const record = cursor as Record<string, unknown>;
+        if (!("data" in record)) return cursor;
+        cursor = record.data;
+    }
+    return cursor;
+};
+
 export const useAttendanceOrg = () => {
     return useQuery<AttendanceOrgListData>({
         queryKey: ["attendance-org-employee-list"],
@@ -154,8 +168,8 @@ export const useAttendanceOrg = () => {
             }
 
             const result = await response.json();
-            const encryptedOrRaw = result?.data?.data ?? result?.data ?? result;
-            const rawData = decryptIfEnabled(encryptedOrRaw as unknown);
+            const rawPayload = unwrapDataEnvelope(result);
+            const rawData = decryptIfEnabled(rawPayload as unknown);
 
             const rawDataObj =
                 rawData && typeof rawData === "object"
@@ -219,42 +233,27 @@ export const useAttendanceOrg = () => {
 export const mapEmployeeDetailToViewModel = (
     employeeDetail: EmployeeDetailData | undefined,
     employeeName: string,
-    employeeId: string
 ): EmployeeDetailViewModel => {
-    const displayName = employeeName;
-    const displayId = employeeDetail?.employee_id ? String(employeeDetail.employee_id) : employeeId;
+    const detailObj = employeeDetail as Record<string, unknown> | undefined;
+    const wrapped = detailObj?.employeeDetails;
+    const detail: EmployeeDetailData | undefined = Array.isArray(wrapped)
+        ? (wrapped[0] as EmployeeDetailData) ?? employeeDetail
+        : wrapped && typeof wrapped === "object"
+            ? (wrapped as EmployeeDetailData)
+            : employeeDetail;
 
-    const jobTitleCode = employeeDetail?.jobTitleCode as Record<string, unknown> | undefined;
-    const displayDesignation =
-        jobTitleCode?.job_title
-            ? String(jobTitleCode.job_title)
-            : employeeDetail?.emp_title_code
-                ? String(employeeDetail.emp_title_code)
-                : "N/A";
+    const firstName = String(detail?.emp_firstname ?? "").trim();
+    const lastName = String(detail?.emp_lastname ?? "").trim();
+    const displayName = employeeName || [firstName, lastName].filter(Boolean).join(" ") || "N/A";
+    const displayId = detail?.employee_id ? String(detail.employee_id) : "N/A";
+    const displayDesignation = detail?.job_title ? String(detail.job_title) : "N/A";
+    const displayEmail = detail?.emp_work_email ? String(detail.emp_work_email) : "N/A";
+    const displayLocation = detail?.emp_city_code ? String(detail.emp_city_code) : "N/A";
+    const displayStatus = detail?.punch_status ? String(detail.punch_status) : "N/A";
+    const displayDepartment = detail?.work_station ? String(detail.work_station) : "N/A";
+    const displayReportingManager = detail?.manager_name ? String(detail.manager_name) : "N/A";
 
-    const displayEmail = employeeDetail?.emp_work_email ? String(employeeDetail.emp_work_email) : "N/A";
-    const displayLocation = employeeDetail?.city_code ? String(employeeDetail.city_code) : "N/A";
-    const displayStatus = employeeDetail?.status ? String(employeeDetail.status) : "N/A";
-
-    const workStation = employeeDetail?.workStation as Record<string, unknown> | undefined;
-    const displayDepartment =
-        workStation?.name
-            ? String(workStation.name)
-            : employeeDetail?.work_station
-                ? String(employeeDetail.work_station)
-                : employeeDetail?.emp_department
-                    ? String(employeeDetail.emp_department)
-                    : employeeDetail?.department
-                        ? String(employeeDetail.department)
-                        : "N/A";
-
-    const manager = employeeDetail?.manager as Record<string, unknown> | undefined;
-    const managerFirstName = manager?.emp_firstname ? String(manager.emp_firstname).trim() : "";
-    const managerLastName = manager?.emp_lastname ? String(manager.emp_lastname).trim() : "";
-    const displayReportingManager = [managerFirstName, managerLastName].filter(Boolean).join(" ") || "N/A";
-
-    const rawProfilePhoto = String(employeeDetail?.profile_picture ?? "").trim();
-
+    const rawProfilePhoto = String(detail?.profile_picture ?? "").trim();
     const displayProfilePhoto =
         rawProfilePhoto &&
             (rawProfilePhoto.startsWith("data:image") ||
@@ -262,8 +261,16 @@ export const mapEmployeeDetailToViewModel = (
                 rawProfilePhoto.startsWith("https://"))
             ? rawProfilePhoto
             : "";
-
+    const rawManagerPhoto = String(detail?.manager_profile_picture ?? "").trim();
+    const displayManagerPhoto =
+        rawManagerPhoto &&
+            (rawManagerPhoto.startsWith("data:image") ||
+                rawManagerPhoto.startsWith("http://") ||
+                rawManagerPhoto.startsWith("https://"))
+            ? rawManagerPhoto
+            : "";
     const profileInitials = getInitials(displayName) || "U";
+
     return {
         displayName,
         displayId,
@@ -275,6 +282,7 @@ export const mapEmployeeDetailToViewModel = (
         displayDepartment,
         displayReportingManager,
         displayProfilePhoto,
+        displayManagerPhoto,
         profileInitials,
     };
 };
@@ -295,10 +303,12 @@ export const useEmployeeDetail = (employeeNumber: string | null, month?: string)
             const response = await fetch(FETCH_ORG_EMPLOYEE_DETAIL, {
                 method: "POST",
                 ...getHeader(),
-                body: JSON.stringify({
-                    empId: employeeNumber,
-                    month: normalizedMonth,
-                }),
+                body: (() => {
+                    const encryptionEnabled = isEncryptionEnabled();
+                    const raw = { empId: employeeNumber, month: normalizedMonth };
+                    const encrypted = encryptIfEnabled(raw);
+                    return JSON.stringify(encryptionEnabled ? { payload: encrypted } : raw);
+                })(),
             });
 
             if (!response.ok) {
@@ -308,25 +318,18 @@ export const useEmployeeDetail = (employeeNumber: string | null, month?: string)
 
             const result = await response.json();
 
-            // Keep full payload from data because manager/work logs are siblings of employee.
             const payload = decryptIfEnabled(
                 (result?.data?.data ?? result?.data ?? result) as unknown
             ) as Record<string, any>;
 
-            const employee = (payload?.employee ?? payload) as Record<string, any>;
-
-            // Flatten employee fields for existing UI bindings and keep manager accessible.
+            // API returns data.employeeDetails as the employee record (with attendanceSummary inside it)
+            const employeeRecord = (payload?.employeeDetails ?? payload?.employee ?? payload) as Record<string, any>;
             return {
-                ...employee,
-                manager: payload?.manager ?? employee?.manager,
-                attendanceSummary: payload?.attendanceSummary ?? payload?.attendance_summary,
-                // daySummary: payload?.daySummary,
-                attendanceLogs: payload?.attendanceLogs,
-                // decoratedLogs: payload?.decoratedLogs,
-                status: payload?.status ?? employee?.status,
+                ...employeeRecord,
             } as EmployeeDetailData;
         },
         enabled: !!employeeNumber,
+        placeholderData: (previousData) => previousData,
         staleTime: 1000 * 30,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,

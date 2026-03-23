@@ -26,10 +26,11 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
         displayDepartment,
         displayReportingManager,
         displayProfilePhoto,
+        displayManagerPhoto,
         profileInitials,
     } = React.useMemo(
-        () => mapEmployeeDetailToViewModel(employeeDetail, employeeName, employeeId),
-        [employeeDetail, employeeName, employeeId]
+        () => mapEmployeeDetailToViewModel(employeeDetail, employeeName),
+        [employeeDetail, employeeName]
     );
 
     const [isImageBroken, setIsImageBroken] = React.useState(false);
@@ -69,7 +70,7 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                         </div>
                     )}
                     {!isLoading && !error && (
-                        <div className="card-body py-3">
+                        <div className="card-body py-3 attn-userDetailBody">
                             <div className="row align-items-center g-3">
                                 <div className="col-12 col-md order-1">
                                     <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -99,12 +100,18 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                                 </div>
                                 <div className="col-12 col-md order-2">
                                     <div className="mb-3">
-                                        <div className="text-muted small">Business Unit</div>
+                                        <div className="d-flex align-items-center gap-2 fs-6 fs-md-5">
+                                            <i className="pli-credit-card"></i>
+                                            <div className="text-muted small">Business Unit</div>
+                                        </div>
                                         <div className="fw-semibold fs-6 fs-md-5">{displayBusinessUnit}</div>
                                     </div>
 
                                     <div className="mb-3">
-                                        <div className="text-muted small">Department</div>
+                                        <div className="d-flex align-items-center gap-2 fs-6 fs-md-5">
+                                            <i className="pli-project"></i>
+                                            <div className="text-muted small">Department</div>
+                                        </div>
                                         <div className="fw-semibold fs-6 fs-md-5">{displayDepartment}</div>
                                     </div>
 
@@ -112,6 +119,27 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                                         <div className="text-muted small">Reporting Manager</div>
                                         <div className="d-flex align-items-center gap-2">
                                             <div className="fw-semibold fs-6 fs-md-5">{displayReportingManager}</div>
+                                            {displayManagerPhoto && !isImageBroken ? (
+                                                <img
+                                                    src={displayManagerPhoto}
+                                                    alt={displayReportingManager || "Manager"}
+                                                    className="rounded-circle attn-userDetailManagerPhoto"
+                                                    onError={handleImageError}
+                                                />
+                                            ) : (
+                                                <div
+                                                    className="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white attn-userDetailManagerFallback"
+                                                    title={displayReportingManager || "Manager"}
+                                                >
+                                                    {displayReportingManager
+                                                        .split(" ")
+                                                        .filter(Boolean)
+                                                        .slice(0, 2)
+                                                        .map((word) => word[0]?.toUpperCase())
+                                                        .join("")}
+                                                </div>
+                                            )}
+
                                         </div>
                                     </div>
                                 </div>
@@ -120,19 +148,13 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                                         <img
                                             src={displayProfilePhoto}
                                             alt={displayName || "User"}
-                                            className="rounded"
-                                            style={{ width: "100%", maxWidth: 200, height: "auto", objectFit: "cover" }}
+                                            className="hv-oc img-xl rounded-circle border attn-userDetailProfilePhoto"
+                                            loading="lazy"
                                             onError={handleImageError}
                                         />
                                     ) : (
                                         <div
-                                            className="rounded d-inline-flex align-items-center justify-content-center fw-bold text-white"
-                                            style={{
-                                                width: 200,
-                                                height: 200,
-                                                background: "linear-gradient(135deg, #2f4f8f 0%, #4976c6 100%)",
-                                                fontSize: "2.25rem",
-                                            }}
+                                            className="hv-oc img-xl rounded-circle border d-inline-flex align-items-center justify-content-center fw-bold text-white attn-userDetailProfileFallback"
                                             aria-label={displayName || "User"}
                                             title={displayName || "User"}
                                         >

@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
 const ATTENDANCE_API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
@@ -123,8 +124,8 @@ const SUMMARY_FIELD_KEYS: ReadonlyArray<SummaryMetricConfig> = [
 
 const TIMELOG_FIELD_KEYS: ReadonlyArray<TimeMetricConfig> = [
     { key: "grossHours", label: "Gross Hours", icon: "pli-timer", tone: "success" },
-    { key: "breakHours", label: "Break Hours", icon: "pli-pause", tone: "warning" },
     { key: "effectiveHours", label: "Effective Hours", icon: "pli-clock", tone: "info" },
+    { key: "breakHours", label: "Break Hours", icon: "pli-pause", tone: "warning" },
     { key: "remainingHours", label: "Remaining Hours", icon: "pli-receipt-4", tone: "secondary" },
 ];
 
@@ -143,26 +144,40 @@ export const getAttendanceHeaderTabs = (canViewEmployeeDropdown: boolean): Atten
     ];
 };
 
-export const getDefaultAttendanceHeaderTab = (tabs: AttendanceHeaderTab[]): AttendanceHeaderTab["key"] => {
+export const getDefaultAttendanceHeaderTab = (
+    tabs: AttendanceHeaderTab[],
+    canViewEmployeeDropdown: boolean,
+    hasSelectedEmployee: boolean
+): AttendanceHeaderTab["key"] => {
+    if (canViewEmployeeDropdown && hasSelectedEmployee) {
+        return tabs.find((tab) => tab.key === "logs")?.key ?? tabs[0]?.key ?? "summary";
+    }
+
+    if (canViewEmployeeDropdown) {
+        return tabs.find((tab) => tab.key === "summary")?.key ?? tabs[0]?.key ?? "summary";
+    }
+
     return tabs.find((tab) => tab.key === "attendance")?.key ?? tabs[0]?.key ?? "summary";
 };
 
 export const useAttendanceHeaderSummaryTabs = (
     canViewEmployeeDropdown: boolean,
+    hasSelectedEmployee: boolean,
     onTabChange?: (tab: string) => void
 ) => {
     const tabs = useMemo(
         () => getAttendanceHeaderTabs(canViewEmployeeDropdown),
         [canViewEmployeeDropdown]
     );
-    const defaultTab = useMemo(() => getDefaultAttendanceHeaderTab(tabs), [tabs]);
+    const defaultTab = useMemo(
+        () => getDefaultAttendanceHeaderTab(tabs, canViewEmployeeDropdown, hasSelectedEmployee),
+        [tabs, canViewEmployeeDropdown, hasSelectedEmployee]
+    );
     const [activeTab, setActiveTab] = useState<AttendanceHeaderTab["key"]>(defaultTab);
 
     useEffect(() => {
         setActiveTab(defaultTab);
-        if (defaultTab !== "summary") {
-            onTabChange?.(defaultTab);
-        }
+        onTabChange?.(defaultTab);
     }, [defaultTab, onTabChange]);
 
     const handleTabClick = (tabKey: AttendanceHeaderTab["key"]) => {
@@ -230,6 +245,15 @@ export const toInputTime = (dateTime?: string): string | null => {
     const d = new Date(dateTime.replace(' ', 'T'));
     if (Number.isNaN(d.getTime())) return null;
     return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+const getMeridiemFromTime = (time24: string): "" | "AM" | "PM" => {
+    const match = time24.match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return "";
+
+    const hours = Number(match[1]);
+    if (!Number.isFinite(hours) || hours < 0 || hours > 23) return "";
+    return hours >= 12 ? "PM" : "AM";
 };
 
 // Restore form state from localStorage or return defaults.
@@ -540,21 +564,26 @@ export const useAttendance = (month?: string, enabled: boolean = true) => {
         queryKey: ["attendance-summary", normalizedMonth],
         enabled,
         queryFn: async () => {
+            const encryptionEnabled = isEncryptionEnabled();
+            const raw = month ? { month: normalizedMonth } : {};
+            const encryptedPayload = encryptIfEnabled(raw);
+            const requestBody = encryptionEnabled ? { payload: encryptedPayload } : raw;
             const response = await fetch(`${ATTENDANCE_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
-                body: JSON.stringify({ month: normalizedMonth }),
+                body: JSON.stringify(requestBody),
             });
             if (!response.ok) {
                 throw new Error(`Failed to fetch attendance summary: ${response.statusText}`);
             }
             const json = await response.json();
-            return json.data || json;
+            return decryptIfEnabled(json.data) ?? json;
         },
-        staleTime: 0,
-        refetchOnMount: "always",
+        placeholderData: (previousData: any) => previousData,
+        staleTime: 1000 * 30,
+        refetchOnMount: false,
         refetchOnWindowFocus: false,
-        refetchOnReconnect: "always",
+        refetchOnReconnect: false,
     });
 };
 
@@ -575,11 +604,12 @@ export const useResolvedAttendanceData = (params: {
 
     const attendanceData = useMemo(() => {
         if (isEmployeeView) {
-            return isEmployeeDetailLoading ? undefined : employeeAttendanceSummary;
+            // Keep previous/available summary visible while loading next month.
+            return employeeAttendanceSummary;
         }
 
         return data;
-    }, [data, employeeAttendanceSummary, isEmployeeDetailLoading, isEmployeeView]);
+    }, [data, employeeAttendanceSummary, isEmployeeView]);
 
     return {
         attendanceData,
@@ -591,16 +621,20 @@ export const useAttendanceLogDetails = (date?: string | null) => {
         queryKey: ["attendance-log-details", date],
         queryFn: async () => {
             if (!date) return null;
+            const encryptionEnabled = isEncryptionEnabled();
+            const raw = { date };
+            const encryptedPayload = encryptIfEnabled(raw);
+            const requestBody = encryptionEnabled ? { payload: encryptedPayload } : raw;
             const response = await fetch(`${LOG_DETAILS_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
-                body: JSON.stringify({ date }),
+                body: JSON.stringify(requestBody),
             });
             if (!response.ok) {
                 throw new Error(`Failed to fetch log details: ${response.statusText}`);
             }
             const json = await response.json();
-            return json.data || json;
+            return decryptIfEnabled(json.data) ?? json;
         },
         enabled: !!date,
         staleTime: 1000 * 60 * 5,
@@ -616,10 +650,13 @@ export type CustomPunchPayload = {
 export const useAttendanceCustomPunch = () => {
     return useMutation<any, Error, CustomPunchPayload>({
         mutationFn: async (payload) => {
+            const encryptionEnabled = isEncryptionEnabled();
+            const encryptedPayload = encryptIfEnabled(payload);
+            const requestBody = encryptionEnabled ? { payload: encryptedPayload } : payload;
             const response = await fetch(`${CUSTOM_PUNCH_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
-                body: JSON.stringify(payload),
+                body: JSON.stringify(requestBody),
             });
 
             const json = await response.json().catch(() => ({}));
@@ -627,7 +664,7 @@ export const useAttendanceCustomPunch = () => {
                 throw new Error(json?.message || "Failed to process custom punch in/out");
             }
 
-            return json?.data || json;
+            return decryptIfEnabled(json?.data) ?? json;
         },
     });
 };
@@ -657,6 +694,8 @@ export const useAttendanceCustomPunchForm = () => {
         if (typeof window === "undefined") return;
         localStorage.setItem(CUSTOM_PUNCH_FORM_STORAGE_KEY, JSON.stringify({ date, time }));
     }, [date, time]);
+
+    const meridiem = useMemo(() => getMeridiemFromTime(time), [time]);
 
     const isPunchInNext = punchType === "in";
     const nextActionTitle = isPunchInNext ? "Next Action: Punch In" : "Next Action: Punch Out";
@@ -694,6 +733,7 @@ export const useAttendanceCustomPunchForm = () => {
         punchType,
         date,
         time,
+        meridiem,
         message,
         isPending: customPunchMutation.isPending,
         todayDate,
@@ -720,7 +760,11 @@ export const useAttendanceTab = () => {
 
 // Hook for managing month selection and attendance data display
 export const useAttendanceMonthSelection = () => {
-    const [selectedMonth, setSelectedMonth] = useState<string | undefined>(undefined);
+    const [selectedMonth, setSelectedMonth] = useState<string | undefined>(() => {
+        // Initialize to current month (YYYY-MM format)
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    });
 
     return {
         selectedMonth,
@@ -741,12 +785,18 @@ export const useAttendanceLogTable = (params: {
 
     // Sync activeMonth when selectedMonth prop changes or when tabs load for first time
     useEffect(() => {
-        if (selectedMonth) {
-            setActiveMonth(selectedMonth);
-        } else if (!activeMonth && computedTabs.length > 0) {
+        const hasSelectedMonth = !!selectedMonth && computedTabs.some((tab) => tab.value === selectedMonth);
+
+        if (hasSelectedMonth && selectedMonth !== activeMonth) {
+            setActiveMonth(selectedMonth as string);
+            return;
+        }
+
+        const hasActiveInTabs = !!activeMonth && computedTabs.some((tab) => tab.value === activeMonth);
+        if (!hasActiveInTabs && computedTabs.length > 0) {
             setActiveMonth(computedTabs[0].value);
         }
-    }, [selectedMonth, computedTabs]);
+    }, [selectedMonth, computedTabs, activeMonth]);
 
     const monthTitle = useMemo(() => {
         const found = computedTabs.find((tab) => tab.value === activeMonth);
@@ -885,6 +935,9 @@ export const useAttendanceLogTable = (params: {
     }, [popoverAnchor, popoverRowId, rows]);
 
     const onSelectMonth = (monthYear: string) => {
+        if (!monthYear || monthYear === activeMonth) {
+            return;
+        }
         setActiveMonth(monthYear);
         onMonthChange?.(monthYear);
     };

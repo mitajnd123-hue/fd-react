@@ -52,8 +52,8 @@ export const BACKEND_API_ENDPOINTS = {
   },
 
   ATTENDANCE_ORG: {
-    ATTENDANCE_ORG_EMP_LIST: `/v1/attendance-org/attendance-org-employee-list`,
-    ATTENDANCE_ORG_EMP_DETAIL: `/v1/attendance-org/attendance-org-employee-detail`,
+    EMPLOYEES: `/v1/attendance-org/employees`,
+    EMPLOYEE_DETAIL: `/v1/attendance-org/employee/detail`,
   },
 
   MEPERFORMANCE: {

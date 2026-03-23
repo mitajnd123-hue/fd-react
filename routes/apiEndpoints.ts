@@ -70,8 +70,10 @@ export const API_ENDPOINTS = {
   },
 
   ATTENDANCE_ORG: { 
-    FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance-org/attendance-org-employee-list`,
-    EMPLOYEE_DETAIL: `${API_BASE}/api/attendance-org/attendance-org-employee-detail`,
+    EMPLOYEES: `${API_BASE}/api/attendance/org/employees`,
+    EMPLOYEE_DETAIL: `${API_BASE}/api/attendance/org/employees/detail`,
+    // Backward-compatible aliases
+    FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance/org/employees`,
   },
 
 } as const;
