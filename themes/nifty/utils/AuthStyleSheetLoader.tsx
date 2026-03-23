@@ -7,8 +7,10 @@ import { getAuthStyleLinks } from "@/themes/utils/authStyleLinks";
 
 export default function AuthStyleSheetLoader() {
     useEffect(() => {
+        // Check all existing link hrefs (not just auth-tagged ones) to avoid
+        // loading nifty.css twice when StyleSheetLoader already added it.
         const existing = new Set(
-            Array.from(document.head.querySelectorAll('link[data-theme-style="nifty-auth"]')).map((el) =>
+            Array.from(document.head.querySelectorAll('link')).map((el) =>
                 el.getAttribute("href")
             )
         );

@@ -5,6 +5,7 @@ import { isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 export interface ChangeLockPinRequestBody {
+  currentPin: string;
   newPin: string;
   confirmPin: string;
   payload?: string;
@@ -63,6 +64,7 @@ export async function POST(request: NextRequest) {
       encryptionEnabled
         ? { payload: body.payload }
         : {
+            CurrentPin: body.currentPin, 
             newPin: body.newPin,
             confirmPin: body.confirmPin,
           },
