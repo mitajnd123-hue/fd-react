@@ -26,6 +26,7 @@ function LoadingTrigger() {
 
 export default function UserProfile() {
   const t = useTranslations();
+  const lockShortcutHint = 'Press Ctrl+Shift+L to lock';
   const user = useCurrentUser();
   const parsedUser = getParsedUser(user);
   const { handleLogout } = useLogout();
@@ -116,7 +117,7 @@ export default function UserProfile() {
               <i className="pli-gear fs-5 me-2" />
               <span className="ms-1">{t('header.settings')}</span>
             </Link> */}
-            <Link href="#" onClick={handleLockScreen} className="nav-link">
+            <Link href="#" onClick={handleLockScreen} title={lockShortcutHint} className="nav-link">
               <i className="pli-computer-secure fs-5 me-2" />
               <span className="ms-1">{t('header.lockScreen')}</span>
             </Link>

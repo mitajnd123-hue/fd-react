@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
-import { hasActiveClientSession, isSessionLocked, SESSION_LOCK_EVENT_NAME } from '@/utils/auth';
+import { hasActiveClientSession, isSessionLocked, lockSession, SESSION_LOCK_EVENT_NAME } from '@/utils/auth';
 import LockScreen from '@/themes/nifty/components/view/lock-screen/LockScreen';
 
 // Create a client
@@ -33,6 +33,28 @@ export function Providers({ children }: { children: ReactNode }) {
     normalizedPath === '/lock-screen';
   
   useIdleLogout();
+
+  useEffect(() => {
+    const handleLockShortcut = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || !event.shiftKey || event.code !== 'KeyL') {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (isAuthPage || isSessionLocked()) {
+        return;
+      }
+
+      const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      lockSession(undefined, fullPath);
+    };
+
+    window.addEventListener('keydown', handleLockShortcut);
+    return () => {
+      window.removeEventListener('keydown', handleLockShortcut);
+    };
+  }, [isAuthPage]);
   
   // Initialize user from localStorage once on app start
   useEffect(() => {
