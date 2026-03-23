@@ -41,6 +41,7 @@
         "browseGallery": "Browse Gallery",
         "settings": "Settings",
         "preference": "Preference",
+        "encryptDecryptTool": "Encrypt / Decrypt Tool",
         "demo": "Demo",
         "demo1": "Demo 1",
         "charts": "Charts"
@@ -124,7 +125,13 @@
         "forgotPassword": "Forgot password ?",
         "backToLogin": "Back to login",
         "createAccount": "Create a new account",
-        "invalidCredentials": "Invalid username or password. Please try again."
+        "invalidCredentials": "Invalid username or password. Please try again.",
+        "forgotLockPin": "Forgot Lock PIN",
+        "forgotLockPinTitle": "Forgot Lock PIN",
+        "forgotLockPinSubtitle": "Enter your username to continue",
+        "newPin": "New PIN",
+        "confirmPin": "Confirm PIN",
+        "changeLockPin": "Change Lock PIN"
     },
     "form": {
         "email": "Email",
@@ -146,6 +153,7 @@
         "newPassword": "New Password",
         "retypePassword": "ReType Password",
         "changeLockPinTitle": "Change Lock PIN",
+        "currentPin": "Current PIN",
         "newPin": "New PIN",
         "confirmPin": "Confirm PIN"
     },
@@ -184,7 +192,8 @@
             "ewf": "EWF",
             "helpdesk": "Helpdesk",
             "aps": "APS",
-            "timesheet": "Timesheet"
+            "timesheet": "Timesheet",
+            "punch-in-out": "Punch In/Out"
         },
         "my-team": {
             "title": "My Team",

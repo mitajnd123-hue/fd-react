@@ -56,6 +56,7 @@ export function useAutoLogin() {
     normalizedPath === '/login' ||
     normalizedPath === '/forgot-password' ||
     normalizedPath === '/reset-password' ||
+    normalizedPath === '/encrypt-decrypt-tool' ||
     normalizedPath === '/lock-screen';
 
   const [isProcessing, setIsProcessing] = useState(Boolean(token && !isExcludedAuthPath));

@@ -41,7 +41,9 @@ export default function DynamicPage() {
         normalizedPath === '/login' ||
         normalizedPath === '/forgot-password' ||
         normalizedPath === '/reset-password' ||
-        normalizedPath === '/lock-screen';
+        normalizedPath === '/encrypt-decrypt-tool' ||
+        normalizedPath === '/lock-screen' ||
+        normalizedPath === '/forgot-lock-pin';
     const isUserAuthenticated = isHydrated ? isAuthenticated() : false;
 
     useEffect(() => {

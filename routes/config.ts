@@ -212,6 +212,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/attendance',
+        name: 'Attendance',
+        componentKey: 'Attendance',
+        layout: 'main',
+        metadata: {
+            title: 'Attendance | Nifty Admin Template',
+            description: 'View and manage attendance records.',
+        },
+    },
+    {
+        path: '/attendance/custom-punch-in-out',
+        name: 'Custom Punch In/Out',
+        componentKey: 'AttendanceCustomPunchInOut',
+        layout: 'main',
+        metadata: {
+            title: 'Custom Punch In/Out | Nifty Admin Template',
+            description: 'View and manage custom punch in/out records.',
+        },
+    },
+    {
         path: '/lock-screen',
         name: 'Lock Screen',
         componentKey: 'LockScreen',
@@ -219,6 +239,16 @@ export const routes: RouteConfig[] = [
         metadata: {
             title: 'Lock Screen | Nifty Admin Template',
             description: 'Lock screen page.',
+        },
+    },
+    {
+        path: '/forgot-lock-pin',
+        name: 'Forgot Lock PIN',
+        componentKey: 'ForgotLockPin',
+        layout: 'auth',
+        metadata: {
+            title: 'Forgot Lock PIN | Nifty Admin Template',
+            description: 'Forgot lock PIN page.',
         },
     },
     {
@@ -259,6 +289,126 @@ export const routes: RouteConfig[] = [
         metadata: {
             title: 'Performance Review Detail | Nifty Admin Template',
             description: 'View performance review detail.',
+        },
+    },
+    {
+        path: '/act-year-team',
+        name: 'Activity Year Teams',
+        componentKey: 'ActYearTeamList',
+        layout: 'main',
+        metadata: {
+            title: 'Activity Year Teams | Nifty Admin Template',
+            description: 'Static Activity Year Team page.',
+        },
+    },
+    {
+        path: '/act-year-team/edit',
+        name: 'Edit Activity Year Team',
+        componentKey: 'ActYearTeamEdit',
+        layout: 'main',
+        metadata: {
+            title: 'Edit Activity Year Team | Nifty Admin Template',
+            description: 'Edit Activity Year Team page.',
+        },
+    },
+    {
+        path: '/act-year-team/players',
+        name: 'Activity Year Team Players',
+        componentKey: 'ActYearTeamPlayers',
+        layout: 'main',
+        metadata: {
+            title: 'Activity Year Team Players | Nifty Admin Template',
+            description: 'View players of an Activity Year Team.',
+        },
+    },
+    {
+        path: '/act-category',
+        name: 'Auction Categories',
+        componentKey: 'AuctionCategoryTable',
+        layout: 'main',
+        metadata: {
+            title: 'Auction Categories | Nifty Admin Template',
+            description: 'View auction category setup and bidding slabs.',
+        },
+    },
+    {
+        path: '/act-category/view',
+        name: 'View Auction Category',
+        componentKey: 'AuctionCategoryView',
+        layout: 'main',
+        metadata: {
+            title: 'View Auction Category | Nifty Admin Template',
+            description: 'View details of selected auction category.',
+        },
+    },
+    {
+        path: '/act-category/update',
+        name: 'Update Auction Category',
+        componentKey: 'AuctionCategoryUpdate',
+        layout: 'main',
+        metadata: {
+            title: 'Update Auction Category | Nifty Admin Template',
+            description: 'Update selected auction category details.',
+        },
+    },
+    {
+        path: '/act-category/create',
+        name: 'Create Auction Category',
+        componentKey: 'AuctionCategoryCreate',
+        layout: 'main',
+        metadata: {
+            title: 'Create Auction Category | Nifty Admin Template',
+            description: 'Create a new auction category with year and auction mapping.',
+        },
+    },
+    {
+        path: '/auction/players',
+        name: 'Auction Players',
+        componentKey: 'AuctionPlayersList',
+        layout: 'main',
+        metadata: {
+            title: 'Auction Players | Nifty Admin Template',
+            description: 'List players assigned in teams with team and player-name filters.',
+        },
+    },
+    {
+        path: '/auction/config',
+        name: 'Auction Configuration',
+        componentKey: 'AuctionConfigurationList',
+        layout: 'main',
+        metadata: {
+            title: 'Auction Configuration | Nifty Admin Template',
+            description: 'Auction configuration list and limits.',
+        },
+    },
+    {
+        path: '/auction/config/edit',
+        name: 'Edit Auction Configuration',
+        componentKey: 'AuctionConfigurationEdit',
+        layout: 'main',
+        metadata: {
+            title: 'Edit Auction Configuration | Nifty Admin Template',
+            description: 'Edit auction configuration values.',
+        },
+    },
+    {
+        path: '/auction/players/add',
+        name: 'Add Auction Players',
+        componentKey: 'AddAuctionPlayers',
+        layout: 'main',
+        metadata: {
+            title: 'Add Auction Players | Nifty Admin Template',
+            description: 'Assign UNSOLD players to a selected team.',
+        },
+    },
+    {
+        path: '/encrypt-decrypt-tool',
+        name: 'Encrypt / Decrypt Tool',
+        componentKey: 'EncryptDecryptTool',
+        layout: 'auth',
+        metadata: {
+            title: 'Encrypt / Decrypt Tool | Nifty Admin Template',
+            description: 'Test AES encryption and decryption of payloads.',
         },
     },
 ];

@@ -1,0 +1,281 @@
+.attn-timelineTitle {
+  font-size: 16px;
+}
+
+.attn-monthInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.attn-monthTitle {
+  font-size: 18px;
+}
+
+.attn-summaryBadge {
+  font-size: 11px;
+  padding: 5px 10px;
+}
+
+.attn-holidayButton {
+  font-size: 11px;
+  padding: 5px 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.attn-monthTabButton {
+  font-size: 13px;
+}
+
+.attn-emptyStateText {
+  font-size: 16px;
+}
+
+.attn-statusDot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+}
+
+.attn-rowContent {
+  min-width: 0;
+  gap: 12px;
+}
+
+.attn-dateLabel {
+  font-size: 15px;
+  min-width: 180px;
+  flex: 0 0 180px;
+}
+
+.attn-statusBadge {
+  font-size: 12px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  min-width: 110px;
+  flex: 0 0 110px;
+  text-align: center;
+}
+
+.attn-metricsGroup {
+  gap: 12px;
+}
+
+.attn-metricBadge {
+  padding: 6px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.attn-effectiveBadge {
+  background-color: #3b5998;
+}
+
+.attn-grossBadge {
+  background-color: #6f42c1;
+}
+
+.attn-hintBadge {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.attn-hintFullDay {
+  background-color: #4f46e5;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+}
+
+.attn-hintAbsent {
+  background-color: #dc3545;
+}
+
+.attn-hintHoliday {
+  background-color: #0dcaf0;
+}
+
+.attn-hintPaidLeave {
+  background-color: #0d6efd;
+}
+
+.attn-hintDefault {
+  background-color: #6c757d;
+}
+
+.attn-viewLogsButton {
+  flex-shrink: 0;
+}
+
+@keyframes attnModalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.attn-modalPosition {
+  z-index: 4000;
+  padding: 10px;
+  animation: attnModalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.attn-modalCard {
+  width: 360px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.attn-modalHeader {
+  backdrop-filter: blur(5px);
+}
+
+.attn-clockIconWrap {
+  width: 32px;
+  height: 32px;
+}
+
+.attn-feedTitle {
+  font-size: 15px;
+}
+
+.attn-feedSubTitle {
+  font-size: 10px;
+}
+
+.attn-closeButton {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.attn-closeIcon {
+  line-height: 1;
+}
+
+.attn-emptyIcon {
+  font-size: 40px;
+}
+
+.attn-columnHeader {
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.attn-serialCol {
+  width: 28px;
+}
+
+.attn-customScroll {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.attn-customScroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.attn-customScroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.attn-customScroll::-webkit-scrollbar-thumb {
+  background: #dee2e6;
+  border-radius: 10px;
+}
+
+.attn-modalCard .attn-customScroll .attn-logItem:hover {
+  background: #fcfcfc;
+}
+
+.attn-badgeSession {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f9fa;
+  color: #adb5bd;
+  border: 1px solid #eef0f2;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.attn-timelineDot {
+  width: 8px;
+  height: 8px;
+}
+
+.attn-inDot {
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.1);
+}
+
+.attn-outDotExit {
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.attn-outDotOngoing {
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+}
+
+.attn-timeText {
+  font-size: 13px;
+}
+
+.attn-stateLabel {
+  font-size: 8px;
+  letter-spacing: 0.5px;
+}
+
+.attn-footerSessionBadge {
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+.attn-footerMetaText {
+  font-size: 10px;
+}
+
+.attn-searchButtonLabel {
+  max-width: 160px;
+}
+
+.attn-searchDropdownMenu {
+  width: 320px;
+  max-height: 450px;
+  overflow-y: auto;
+}
+
+.attn-searchCountBadge {
+  width: 24px;
+  height: 24px;
+}
+
+.attn-searchItemDefault {
+  background-color: transparent;
+}
+
+.attn-searchItemAlternate {
+  background-color: rgba(0, 0, 0, 0.01);
+}
+
+.attn-searchItemSelected {
+  background-color: rgba(13, 110, 253, 0.08);
+}
+
+.attn-searchAvatar {
+  width: 40px;
+  height: 40px;
+  font-size: 0.85rem;
+}

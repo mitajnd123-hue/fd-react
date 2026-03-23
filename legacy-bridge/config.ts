@@ -12,8 +12,8 @@ export const LEGACY_CONFIG = {
 
     // List of modules that should be proxied to the legacy backend
     modules: [
-        'attendance',
-        //'performance',
+        'performance',
+        // 'attendance',
         'site',
         'ewf',
         'helpdesk',
@@ -26,10 +26,10 @@ export const LEGACY_CONFIG = {
         // 'org',
         'act-teams',
         'activity-year',
-        'auction',
-        'act-year-team',
+        // 'auction',
+        // 'act-year-team',
         'act-team-player',
-        'act-category',
+        // 'act-category',
     ],
 
     // // Whether the failover mechanism is active
@@ -39,5 +39,6 @@ export const LEGACY_CONFIG = {
     migratedPaths: [
         '/ewf/default/index',
         '/ewf/employee/index',
+        '/encrypt-decrypt-tool',
     ],
 };

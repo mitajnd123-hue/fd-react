@@ -20,7 +20,10 @@ export default function UserMenu() {
 
     const handleLockScreen = (e: React.MouseEvent) => {
         e.preventDefault();
-        lockSession(parsedUser?.username);
+        const currentPath = typeof window !== 'undefined'
+            ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+            : '/';
+        lockSession(parsedUser?.username, currentPath);
     };
 
     return (

@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { useUserStore } from '@/stores/useUserStore';
 import { consumeNewLockPinPrompt, getAccessToken } from '@/utils/auth';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { notification_alert } from '@/utils/notifications';
 
 interface UseNewLockPinOptions {
   onSuccess?: () => void;
@@ -56,7 +58,7 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
         ? { payload: encryptedPayload }
         : encryptedPayload;
 
-      const response = await fetch(API_ENDPOINTS.AUTH.CHANGE_LOCK_PIN, {
+      const response = await fetch(API_ENDPOINTS.AUTH.NEW_LOCK_PIN, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -80,6 +82,7 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
         return;
       }
 
+      notification_alert('success', result?.message || 'Lock PIN set successfully', 'Success');
       consumeNewLockPinPrompt();
       updateUser({ has_lock_pin: true });
       setNewPin('');
@@ -93,6 +96,11 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
     }
   };
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void handleSetLockPin();
+  };
+
   return {
     newPin,
     confirmPin,
@@ -100,6 +108,7 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
     isSubmittingLockPin,
     setNewPin,
     setConfirmPin,
+    handleSubmit,
     handleSetLockPin,
   };
 }
