@@ -66,7 +66,6 @@ const AuctionConfigurationList: React.FC = () => {
             columnDefs={columnDefs as ColDef[]}
             defaultColDef={defaultColDef}
             isLoading={isLoading}
-            height={600}
             className="ag-theme-quartz auction-config-grid"
             gridProps={{
               pagination: false,

@@ -3,7 +3,7 @@
 import React from 'react';
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import { AgTableGrid, ensureAgGridSetup } from '@/themes/nifty/components/common/ag-grid';
+import { AgTableGrid, AgTablePagination, AgTableToolbar, ensureAgGridSetup } from '@/themes/nifty/components/common/ag-grid';
 import {
     useEwfEmployeeTable,
     type OptInRow,
@@ -15,14 +15,25 @@ ensureAgGridSetup();
 export default function EwfEmployeeAgTable() {
     const {
         activeTab,
-        setActiveTab,
+        onTabChange,
+        pageSize,
+        onPageSizeChange,
+        safeCurrentPage,
+        totalPages,
+        totalRecords,
+        onBtnPrev,
+        onBtnNext,
+        onBtnGoToPage,
+        pagedOptInRows,
+        pagedOptOutRows,
+        gridProps,
         optInRows,
         optOutRows,
+        optInColumnDefs,
+        optOutColumnDefs,
         totalOptInContribution,
         totalFundProfit,
         currencyFormatter,
-        optInColumnDefs,
-        optOutColumnDefs,
         defaultColDef,
     } = useEwfEmployeeTable();
 
@@ -51,7 +62,7 @@ export default function EwfEmployeeAgTable() {
                             <button
                                 type="button"
                                 className={`nav-link ${activeTab === 'optIn' ? 'active' : ''}`}
-                                onClick={() => setActiveTab('optIn')}
+                                onClick={() => onTabChange('optIn')}
                             >
                                 OPT-IN ({optInRows.length})
                             </button>
@@ -60,43 +71,56 @@ export default function EwfEmployeeAgTable() {
                             <button
                                 type="button"
                                 className={`nav-link ${activeTab === 'optOut' ? 'active' : ''}`}
-                                onClick={() => setActiveTab('optOut')}
+                                onClick={() => onTabChange('optOut')}
                             >
                                 OPT-OUT ({optOutRows.length})
                             </button>
                         </li>
+                        
                     </ul>
+
+                    <AgTableToolbar
+                        pageSize={pageSize}
+                        pageSizeLabel="Page Size"
+                        onPageSizeChange={onPageSizeChange}
+                        
+                    />
 
                     <div>
                         {activeTab === 'optIn' ? (
                             <AgTableGrid<OptInRow>
-                                rowData={optInRows}
+                                rowData={pagedOptInRows}
                                 columnDefs={optInColumnDefs}
                                 defaultColDef={defaultColDef}
-                                height={560}
                                 className="ag-theme-quartz"
-                                gridProps={{
-                                    pagination: true,
-                                    paginationPageSize: 10,
-                                    suppressCellFocus: true,
-                                    animateRows: true,
-                                }}
+                                gridProps={gridProps}
                             />
                         ) : (
                             <AgTableGrid<OptOutRow>
-                                rowData={optOutRows}
+                                rowData={pagedOptOutRows}
                                 columnDefs={optOutColumnDefs}
                                 defaultColDef={defaultColDef}
-                                height={560}
                                 className="ag-theme-quartz"
-                                gridProps={{
-                                    pagination: true,
-                                    paginationPageSize: 10,
-                                    suppressCellFocus: true,
-                                    animateRows: true,
-                                }}
+                                gridProps={gridProps}
                             />
                         )}
+
+                        <AgTablePagination
+                            currentPage={safeCurrentPage}
+                            totalPages={totalPages}
+                            totalRecords={totalRecords}
+                            pageSize={pageSize}
+                            labels={{
+                                totalRecords: 'Total Records',
+                                showing: 'Showing',
+                                to: 'to',
+                                previous: 'Previous',
+                                next: 'Next',
+                            }}
+                            onPrev={onBtnPrev}
+                            onNext={onBtnNext}
+                            onGoToPage={onBtnGoToPage}
+                        />
                     </div>
                 </div>
             </Card>

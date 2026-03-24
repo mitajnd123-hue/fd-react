@@ -30,9 +30,15 @@ const AgTableGrid = <TData,>({
   className = 'ag-theme-quartz',
   gridProps,
 }: AgTableGridProps<TData>) => {
+  const shouldUseFixedHeight = rowData.length >= 10;
+
   return (
     <div
-      style={{ height, width: '100%', position: 'relative' }}
+      style={{
+        height: shouldUseFixedHeight ? height : 'auto',
+        width: '100%',
+        position: 'relative',
+      }}
       className={className}
     >
       {isLoading && (
@@ -59,6 +65,7 @@ const AgTableGrid = <TData,>({
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
         {...gridProps}
+        domLayout={shouldUseFixedHeight ? gridProps?.domLayout : 'autoHeight'}
       />
     </div>
   );

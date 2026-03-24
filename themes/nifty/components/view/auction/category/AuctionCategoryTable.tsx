@@ -90,7 +90,6 @@ const AgTablesContent: React.FC = () => {
                         columnDefs={columnDefs}
                         defaultColDef={defaultColDef}
                         isLoading={isListLoading}
-                        height={540}
                         className="ag-theme-quartz auction-config-grid"
                         gridProps={{
                             onGridReady: fitColumns,

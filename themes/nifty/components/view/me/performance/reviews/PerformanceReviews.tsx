@@ -102,7 +102,6 @@ const AgTablesContent: React.FC = () => {
                                     rowData={agTableData}
                                     columnDefs={columnDefs}
                                     defaultColDef={defaultColDef}
-                                    height="100%"
                                     className="ag-theme-quartz"
                                     gridProps={{
                                         pagination: false,

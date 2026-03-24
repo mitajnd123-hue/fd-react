@@ -138,7 +138,6 @@ const ReviewDetailsContent: React.FC = () => {
                                     rowData={rowData}
                                     columnDefs={columnDefs}
                                     defaultColDef={defaultColDef}
-                                    height="100%"
                                     className="ag-theme-quartz"
                                     gridProps={{
                                         pagination: false,

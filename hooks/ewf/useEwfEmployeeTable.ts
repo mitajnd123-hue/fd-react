@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { ColDef, ICellRendererParams, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
 
 export type OptInRow = {
@@ -48,8 +48,8 @@ const optInRows: OptInRow[] = [
 
 const optOutRows: OptOutRow[] = [
   { id: 101, empNumber: 'NU0892', employee: 'Nidhi Parmar', month: '2025-07-01', totalContribution: 16500, refundContribution: 15800, refundPercent: 95.76, retainedAmount: 700, optOutDate: '2025-08-12', optOutStatus: 'APPROVED' },
-  { id: 102, empNumber: 'NU0910', employee: 'Parth Desai', month: '2025-08-01', totalContribution: 22000, refundContribution: 20900, refundPercent: 95.00, retainedAmount: 1100, optOutDate: '2025-09-04', optOutStatus: 'PENDING' },
-  { id: 103, empNumber: 'NU0944', employee: 'Sneha Rana', month: '2025-09-01', totalContribution: 18500, refundContribution: 17700, refundPercent: 95.68, retainedAmount: 800, optOutDate: '2025-10-09', optOutStatus: 'APPROVED' },
+  // { id: 102, empNumber: 'NU0910', employee: 'Parth Desai', month: '2025-08-01', totalContribution: 22000, refundContribution: 20900, refundPercent: 95.00, retainedAmount: 1100, optOutDate: '2025-09-04', optOutStatus: 'PENDING' },
+  // { id: 103, empNumber: 'NU0944', employee: 'Sneha Rana', month: '2025-09-01', totalContribution: 18500, refundContribution: 17700, refundPercent: 95.68, retainedAmount: 800, optOutDate: '2025-10-09', optOutStatus: 'APPROVED' },
 ];
 
 const formatMonth = (value: string) => {
@@ -60,6 +60,8 @@ const formatMonth = (value: string) => {
 
 export const useEwfEmployeeTable = () => {
   const [activeTab, setActiveTab] = useState<'optIn' | 'optOut'>('optIn');
+  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const totalOptInContribution = useMemo(
     () => optInRows.filter((row) => row.status === 'APPROVED').reduce((sum, row) => sum + row.totalContribution, 0),
@@ -178,9 +180,69 @@ export const useEwfEmployeeTable = () => {
     []
   );
 
+  const isOptInActive = activeTab === 'optIn';
+  const totalRecords = isOptInActive ? optInRows.length : optOutRows.length;
+  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const pageStart = (safeCurrentPage - 1) * pageSize;
+
+  const pagedOptInRows = useMemo(
+    () => optInRows.slice(pageStart, pageStart + pageSize),
+    [pageStart, pageSize]
+  );
+
+  const pagedOptOutRows = useMemo(
+    () => optOutRows.slice(pageStart, pageStart + pageSize),
+    [pageStart, pageSize]
+  );
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const onTabChange = (tab: 'optIn' | 'optOut') => {
+    setCurrentPage(1);
+    setActiveTab(tab);
+  };
+
+  const onPageSizeChange = (nextPageSize: number) => {
+    setCurrentPage(1);
+    setPageSize(nextPageSize);
+  };
+
+  const onBtnPrev = () => setCurrentPage((prev) => Math.max(1, prev - 1));
+  const onBtnNext = () => setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+  const onBtnGoToPage = (page: number) => setCurrentPage(page);
+
+  const gridProps = useMemo(
+    () => ({
+      pagination: false,
+      suppressCellFocus: false,
+      enableCellTextSelection: true,
+      animateRows: true,
+      suppressPaginationPanel: true,
+      loading: false,
+      suppressNoRowsOverlay: true,
+    }),
+    []
+  );
+
   return {
     activeTab,
-    setActiveTab,
+    onTabChange,
+    pageSize,
+    onPageSizeChange,
+    safeCurrentPage,
+    totalPages,
+    totalRecords,
+    onBtnPrev,
+    onBtnNext,
+    onBtnGoToPage,
+    pagedOptInRows,
+    pagedOptOutRows,
+    gridProps,
     optInRows,
     optOutRows,
     totalOptInContribution,
