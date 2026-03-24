@@ -5,6 +5,7 @@ import Card from '../../ui-element/Card';
 import { Link } from '@/i18n/navigation';
 import Button from '../../ui-element/Button';
 import CustomPinInput, { pinInputStyleUnderline } from '../../ui-element/CustomPinInput';
+import InlineErrorAlert from '../../common/InlineErrorAlert';
 
 interface LockScreenProps {
 	onUnlocked?: () => void;
@@ -36,11 +37,7 @@ export default function LockScreen({ onUnlocked }: LockScreenProps) {
 							<p>{displayRole}</p>
 						</div>
 
-						{unlockError && (
-							<div className="alert alert-danger mt-3 py-2 text-center" role="alert">
-								{unlockError}
-							</div>
-						)}
+						<InlineErrorAlert message={unlockError} />
 
 						<form className="mt-4" onSubmit={handleSubmit}>
 							<div className="mb-3">

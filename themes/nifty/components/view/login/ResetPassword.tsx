@@ -6,6 +6,7 @@ import Input from '../../ui-element/Input';
 import Button from '../../ui-element/Button';
 import FormGroup from '../../ui-element/FormGroup';
 import BallSpinLoading from '../../common/BallSpinLoading';
+import InlineErrorAlert from '../../common/InlineErrorAlert';
 import { Link } from '@/i18n/navigation';
 import { useResetPassword } from '@/hooks/auth/password/useResetPassword';
 
@@ -52,17 +53,9 @@ export default function ResetPassword() {
             <p>{t('login.resetPasswordSubtitle')}</p>
           </div>
 
-          {!isTokenVerified && tokenError && (
-            <div className="alert alert-danger mt-3 py-2 text-center" role="alert">
-              {tokenError}
-            </div>
-          )}
+          {!isTokenVerified && <InlineErrorAlert message={tokenError} />}
 
-          {isTokenVerified && submitError && (
-            <div className="alert alert-danger mt-3 py-2 text-center" role="alert">
-              {submitError}
-            </div>
-          )}
+          {isTokenVerified && <InlineErrorAlert message={submitError} />}
 
           {isTokenVerified && (
             <form className="mt-4" onSubmit={handleSubmit}>

@@ -2,6 +2,7 @@
 
 import { useNewLockPin } from '@/hooks/auth/lock-pin/useNewLockPin';
 import CustomPinInput, { pinInputStyleBoxed } from '../../ui-element/CustomPinInput';
+import InlineErrorAlert from '../../common/InlineErrorAlert';
 
 interface NewLockPinFormProps {
   onSuccess?: () => void;
@@ -36,11 +37,7 @@ export default function NewLockPinForm({ onSuccess }: NewLockPinFormProps) {
           inputStyle={pinInputStyleBoxed}
         />
       </div>
-      {lockPinError && (
-        <div className="alert alert-danger py-2" role="alert">
-          {lockPinError}
-        </div>
-      )}
+      <InlineErrorAlert message={lockPinError} className="alert alert-danger py-2" />
       <div className="d-grid mt-4">
         <button
           type="submit"
