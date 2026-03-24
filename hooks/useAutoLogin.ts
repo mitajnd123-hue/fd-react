@@ -112,17 +112,6 @@ export function useAutoLogin() {
         return;
       }
 
-      const replayKey = `${USED_TOKEN_PREFIX}${token}`;
-      try {
-        if (sessionStorage.getItem(replayKey)) {
-          redirectToLogin();
-          return;
-        }
-        sessionStorage.setItem(replayKey, String(Date.now()));
-      } catch {
-        // If sessionStorage is unavailable, continue with token validation flow.
-      }
-
       if (!payload.access_token) {
         redirectToLogin();
         return;

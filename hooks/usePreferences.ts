@@ -7,6 +7,7 @@ import { decryptIfEnabled, encryptIfEnabled } from "@/utils/enAndDecUtils";
 import { useEffect, useRef } from "react";
 import { useLoading } from "@/themes/nifty/context/LoadingContext";
 import { useRouter } from "next/navigation";
+import { getAccessToken } from "@/utils/auth";
 
 export interface UserPreferences {
     id?: number;
@@ -50,7 +51,7 @@ export interface HeaderModeOption {
 const API_PATH = API_ENDPOINTS.PREFERENCES.INDEX;
 
 const getHeaders = () => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+    const token = getAccessToken() || '';
     return {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`

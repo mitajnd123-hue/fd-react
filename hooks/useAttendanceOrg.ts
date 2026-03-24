@@ -4,6 +4,7 @@ import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
+import { getAccessToken } from "@/utils/auth";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.FETCH_ORG_EMPLOYEE_LIST;
 const FETCH_ORG_EMPLOYEE_DETAIL = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEE_DETAIL;
@@ -40,7 +41,7 @@ export interface UserDetailTab {
 }
 
 const getHeader = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+    const token = getAccessToken();
     return {
         headers: {
             "Content-Type": "application/json",

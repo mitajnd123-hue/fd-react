@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { getAccessToken } from "@/utils/auth";
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
 const ATTENDANCE_API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
@@ -526,7 +527,7 @@ const normalizeMonth = (month?: string) => {
 };
 
 const getHeaders = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
+    const token = getAccessToken() || "";
     return {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
