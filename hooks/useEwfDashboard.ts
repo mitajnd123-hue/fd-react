@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import { getAccessToken } from '@/utils/auth';
 
 export interface EwfTrendRow {
   month: string;
@@ -24,7 +25,7 @@ export const useEwfDashboard = () => {
   return useQuery({
     queryKey: ['ewf-dashboard'],
     queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const token = getAccessToken() || '';
       const response = await fetch(API_ENDPOINTS.EWF.DASHBOARD, {
         headers: {
           Authorization: `Bearer ${token}`,

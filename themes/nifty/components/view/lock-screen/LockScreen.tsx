@@ -46,7 +46,7 @@ export default function LockScreen({ onUnlocked }: LockScreenProps) {
 							<div className="mb-3">
 								<CustomPinInput
 									value={pin}
-									label='Enter Pin'
+									label='Enter Pin (Press Ctrl+Shift+L to lock)'
 									onChange={handlePinChange}
 									inputStyle={pinInputStyleUnderline}
 									length={PIN_LENGTH}

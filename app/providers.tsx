@@ -7,7 +7,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
-import { hasActiveClientSession, isSessionLocked, SESSION_LOCK_EVENT_NAME } from '@/utils/auth';
+import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { notification_alert } from '@/utils/notifications';
+import {
+  AUTH_STATE_CHANGED_EVENT_NAME,
+  clearAuth,
+  consumeNewLockPinPrompt,
+  getAccessToken,
+  getJwtRemainingTimeMs,
+  hasActiveClientSession,
+  isLogoutInProgress,
+  isSessionLocked,
+  lockSession,
+  setLogoutInProgress,
+  unlockSession,
+  SESSION_LOCK_EVENT_NAME,
+} from '@/utils/auth';
 import LockScreen from '@/themes/nifty/components/view/lock-screen/LockScreen';
 
 // Create a client
@@ -17,7 +32,7 @@ const queryClient = new QueryClient();
 export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { initializeUser, clearUser } = useUserStore();
+  const { initializeUser, clearUser, user, isInitialized } = useUserStore();
   const [locked, setLocked] = useState(false);
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   const normalizedPath =
@@ -31,8 +46,67 @@ export function Providers({ children }: { children: ReactNode }) {
     normalizedPath === '/forgot-lock-pin' ||
     normalizedPath === '/encrypt-decrypt-tool' ||
     normalizedPath === '/lock-screen';
+
+  const getPositiveIntFromEnv = (value: string | undefined, fallback: number): number => {
+    const parsed = Number.parseInt(value ?? '', 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+  };
+
+  const authCheckIntervalMs = getPositiveIntFromEnv(
+    process.env.NEXT_PUBLIC_AUTH_CHECK_INTERVAL_MS,
+    1000,
+  );
+  const logoutRequestTimeoutMs = getPositiveIntFromEnv(
+    process.env.NEXT_PUBLIC_LOGOUT_REQUEST_TIMEOUT_MS,
+    2000,
+  );
+  const jwtExpiryBufferSeconds = getPositiveIntFromEnv(
+    process.env.NEXT_PUBLIC_JWT_EXPIRY_BUFFER_SECONDS,
+    5,
+  );
   
   useIdleLogout();
+
+  // Keep prompt pending for users who still need to set a lock PIN.
+  // Only clear after user state is initialized and lock PIN is already set.
+  useEffect(() => {
+    if (
+      isInitialized &&
+      hasActiveClientSession() &&
+      !isAuthPage &&
+      user?.has_lock_pin === true
+    ) {
+      consumeNewLockPinPrompt();
+    }
+  }, [isAuthPage, isInitialized, user?.has_lock_pin]);
+
+  useEffect(() => {
+    if (isAuthPage && isLogoutInProgress()) {
+      setLogoutInProgress(false);
+    }
+  }, [isAuthPage]);
+
+  useEffect(() => {
+    const handleLockShortcut = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || !event.shiftKey || event.code !== 'KeyL') {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (isAuthPage || isSessionLocked()) {
+        return;
+      }
+
+      const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      lockSession(undefined, fullPath);
+    };
+
+    window.addEventListener('keydown', handleLockShortcut);
+    return () => {
+      window.removeEventListener('keydown', handleLockShortcut);
+    };
+  }, [isAuthPage]);
   
   // Initialize user from localStorage once on app start
   useEffect(() => {
@@ -55,34 +129,112 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
   
   useEffect(() => {
+    // Declare these first so handleLogout can reference them
+    let isLoggingOut = false;
+    let expiryTimeoutId: number | null = null;
+
     const clearLocalAuth = () => {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('user');
+      clearAuth();
       sessionStorage.clear();
       clearUser(); // Also clear Zustand store
     };
 
-    const handleLogout = () => {
-      clearLocalAuth();
-      // Switch bridge: clear Yii-side auth cookies during cross-tab logout sync.
-      syncSwitchBridgeAuth(null);
-      document.cookie = 'authToken=; path=/; max-age=0';
-      document.cookie = 'access_token=; path=/; max-age=0';
-      document.cookie = 'refresh_token=; path=/; max-age=0';
-      document.cookie = 'userRole=; path=/; max-age=0';
-      if (!isAuthPage) {
-        router.replace('/login');
-        router.refresh();
+    const clearExpiryTimeout = () => {
+      if (expiryTimeoutId !== null) {
+        window.clearTimeout(expiryTimeoutId);
+        expiryTimeoutId = null;
+      }
+    };
+
+    const handleLogout = async () => {
+      // Guard: if logout is already in progress, ignore all subsequent calls
+      if (isLoggingOut) return;
+      isLoggingOut = true;
+      setLogoutInProgress(true);
+      let logoutMessage = 'Logged out successfully';
+
+      // Stop all timers immediately so nothing else fires during async logout
+      clearExpiryTimeout();
+
+      try {
+        // Unlock session first if it's locked (ensures login page displays cleanly)
+        if (isSessionLocked()) {
+          unlockSession();
+          setLocked(false);
+        }
+
+        // Get the access token before clearing auth
+        const token = getAccessToken();
+
+        // Call logout endpoint to revoke token on backend (with timeout)
+        if (token) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), logoutRequestTimeoutMs);
+          try {
+            const response = await fetch(API_ENDPOINTS.AUTH.LOGOUT, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+              },
+              credentials: 'include',
+              signal: controller.signal,
+              body: JSON.stringify({ access_token: token }),
+            });
+            const data = await response.json().catch(() => ({} as Record<string, unknown>));
+            if (typeof data.message === 'string' && data.message.trim().length > 0) {
+              logoutMessage = data.message;
+            }
+          } catch {
+            // Logout request failed or timed out — proceed with local cleanup
+          } finally {
+            clearTimeout(timeoutId);
+          }
+        }
+      } catch {
+        // Unexpected error — still proceed with local cleanup
+      } finally {
+        // Always clear local auth regardless of API response
+        clearLocalAuth();
+        syncSwitchBridgeAuth(null);
+        document.cookie = 'userRole=; path=/; max-age=0';
+        if (!isAuthPage) {
+          notification_alert('success', logoutMessage);
+          router.replace('/login');
+        }
       }
     };
 
     const validateActiveSession = () => {
-      if (isAuthPage) return;
+      // Skip if on auth page or logout already running
+      if (isAuthPage || isLoggingOut) return;
 
       if (!hasActiveClientSession()) {
-        handleLogout();
+        void handleLogout();
       }
+    };
+
+    const scheduleExpiryCheck = () => {
+      clearExpiryTimeout();
+
+      // Skip if on auth page or logout already running
+      if (isAuthPage || isLoggingOut) return;
+
+      const remainingTime = getJwtRemainingTimeMs(getAccessToken(), jwtExpiryBufferSeconds);
+      if (remainingTime === null) {
+        validateActiveSession();
+        return;
+      }
+
+      if (remainingTime <= 0) {
+        void handleLogout();
+        return;
+      }
+
+      expiryTimeoutId = window.setTimeout(() => {
+        validateActiveSession();
+        scheduleExpiryCheck();
+      }, remainingTime);
     };
 
     const onStorage = (event: StorageEvent) => {
@@ -93,41 +245,61 @@ export function Providers({ children }: { children: ReactNode }) {
         event.key === 'user'
       ) {
         validateActiveSession();
+        scheduleExpiryCheck();
       }
 
       if (event.key === 'logout') {
-        handleLogout();
+        void handleLogout();
       }
     };
 
     const onFocus = () => {
       validateActiveSession();
+      scheduleExpiryCheck();
+    };
+
+    const onAuthStateChanged = () => {
+      validateActiveSession();
+      scheduleExpiryCheck();
     };
 
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         validateActiveSession();
+        scheduleExpiryCheck();
       }
     };
 
     validateActiveSession();
+    scheduleExpiryCheck();
 
-    const intervalId = window.setInterval(validateActiveSession, 1500);
+    const checkInterval = authCheckIntervalMs;
+    const intervalId = window.setInterval(validateActiveSession, checkInterval);
     window.addEventListener('storage', onStorage);
     window.addEventListener('focus', onFocus);
+    window.addEventListener(AUTH_STATE_CHANGED_EVENT_NAME, onAuthStateChanged);
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      clearExpiryTimeout();
       window.clearInterval(intervalId);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener(AUTH_STATE_CHANGED_EVENT_NAME, onAuthStateChanged);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [clearUser, isAuthPage, router]);
+  }, [
+    authCheckIntervalMs,
+    clearUser,
+    isAuthPage,
+    jwtExpiryBufferSeconds,
+    logoutRequestTimeoutMs,
+    router,
+  ]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
+      {!locked && children}
       {locked && !isAuthPage && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100"

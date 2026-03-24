@@ -8,6 +8,7 @@ import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { notification_alert } from '@/utils/notifications';
+import { getAccessToken } from '@/utils/auth';
 
 export type ProfileMainTab = 'about' | 'profile' | 'job';
 export type ProfileSubTab = 'summary' | 'timeline' | 'jobDetails' | 'previousJobExperience';
@@ -181,9 +182,7 @@ export function useUserProfile() {
   };
 
   const updateProfilePhoto = async (photo: File) => {
-    const token = typeof window !== 'undefined'
-      ? localStorage.getItem('access_token')
-      : null;
+    const token = getAccessToken();
 
     const headers: Record<string, string> = {};
 

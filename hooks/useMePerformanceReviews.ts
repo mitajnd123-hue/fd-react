@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PerformanceReviews } from "@/themes/nifty/components/view/me/performance/reviews/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 
 const toNumber = (value: unknown) => {
   const numericValue = Number(value);
@@ -133,7 +134,7 @@ export const useMePerformanceReviews = (
     queryKey: ["me-performance-reviews", page, pageSize, sortField, sortOrder, filters],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
 
         const requestBody: Record<string, string | number> = {
           page,
@@ -212,7 +213,7 @@ export const useMePerformanceReviewById = (id: number) => {
   return useQuery({
     queryKey: ["me-performance-review", id],
     queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const token = getAccessToken() || '';
       const response = await fetch(API_ENDPOINTS.MEPERFORMANCEREVIEWS.GET_REVIEWS, {
         method: 'POST',
         headers: {
@@ -243,7 +244,7 @@ export const useMePerformanceReviewDetail = (reviewId: number, enabled: boolean 
     queryKey: ["me-performance-review-detail", reviewId],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
 
         const response = await fetch(API_ENDPOINTS.MEPERFORMANCEREVIEWS.GET_REVIEW_VIEW, {
           method: 'POST',

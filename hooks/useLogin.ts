@@ -130,12 +130,5 @@ export function applyAuthenticatedSession({
   const decryptedUser = user ? decryptIfEnabled<User>(user as User) : null;
   setUser(decryptedUser);
 
-  // Force host cookies so proxy checks work even if COOKIE_DOMAIN is misconfigured.
-  document.cookie = `access_token=${encodeURIComponent(accessToken)}; path=/; SameSite=Lax`;
-  document.cookie = `authToken=true; path=/; SameSite=Lax`;
-  if (refreshToken) {
-    document.cookie = `refresh_token=${encodeURIComponent(refreshToken)}; path=/; SameSite=Lax`;
-  }
-
   syncAuthCookies();
 }

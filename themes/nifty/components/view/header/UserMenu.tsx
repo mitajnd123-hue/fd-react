@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 
 export default function UserMenu() {
     const t = useTranslations();
+    const lockShortcutHint = 'Press Ctrl+Shift+L to lock';
     const { handleLogout } = useLogout();
     const user = useCurrentUser();
     const parsedUser = getParsedUser(user);
@@ -64,7 +65,7 @@ export default function UserMenu() {
                         <i className="pli-type-pass fs-5 me-2"></i>
                         <span>Change Lock PIN</span>
                     </Link>
-                    <Link href="#" onClick={handleLockScreen} className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center">
+                    <Link href="#" onClick={handleLockScreen} title={lockShortcutHint} className="list-group-item list-group-item-action px-3 py-2 d-flex align-items-center">
                         <i className="pli-computer-secure fs-5 me-2"></i>
                         <span>{t('header.lockScreen')}</span>
                     </Link>

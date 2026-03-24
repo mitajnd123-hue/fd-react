@@ -7,7 +7,7 @@ import { componentMap } from '@/routes/components';
 import { getThemeComponents } from '@/themes';
 import ErrorPage from '@/themes/nifty/components/view/error-page/error';
 import { isYiiLegacyPath, redirectToYii } from '@/legacy-bridge';
-import { isAuthenticated } from '@/utils/auth';
+import { isAuthenticated, isLogoutInProgress } from '@/utils/auth';
 import { useAutoLogin } from '@/hooks/useAutoLogin';
 
 
@@ -49,7 +49,7 @@ export default function DynamicPage() {
     useEffect(() => {
         if (!isHydrated) return;
         if (isProcessingAutoLogin) return;
-        if (!isAuthRoute && !isUserAuthenticated) {
+        if (!isAuthRoute && !isUserAuthenticated && !isLogoutInProgress()) {
             router.replace('/login');
         }
     }, [isAuthRoute, isHydrated, isProcessingAutoLogin, isUserAuthenticated, router]);

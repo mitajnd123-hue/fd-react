@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PerformanceKpis } from "@/themes/nifty/components/view/me/performance/kpis/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 
 const normalizeKpiPayload = (payload: any) => {
   const source = payload?.data && !Array.isArray(payload?.data) ? payload.data : payload;
@@ -27,7 +28,7 @@ export const useMePerformance = (
     queryKey: ["me-performance-kpis", page, pageSize, sortField, sortOrder, filters],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
 
         const requestBody: Record<string, string | number> = {
           page,
@@ -105,7 +106,7 @@ export const useMePerformanceKpiById = (id: number) => {
   return useQuery({
     queryKey: ["me-performance-kpi", id],
     queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const token = getAccessToken() || '';
       
       const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_KPIS, {
         method: 'POST',

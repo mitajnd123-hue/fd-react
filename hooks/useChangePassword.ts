@@ -6,6 +6,7 @@ import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { getAccessToken } from '@/utils/auth';
 
 export function useChangePassword() {
 
@@ -28,7 +29,7 @@ export function useChangePassword() {
     });
 
     const getHeaders = () => {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
         return {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
