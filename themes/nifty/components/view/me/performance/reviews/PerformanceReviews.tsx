@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { AgGridReact } from 'ag-grid-react';
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '@/themes/nifty/components/ui-element/Card';
@@ -10,8 +11,9 @@ import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { useTranslations } from 'next-intl';
 import { columns } from './columns';
 import { useMePerformanceReviews } from '@/hooks/useMePerformanceReviews';
-import { useCurrentUser } from '@/stores/useUserStore';
 import QueryProvider from '@/app/providers/QueryProvider';
+import PerformanceTabs from '@/themes/nifty/components/view/me/performance/common/PerformanceTabs';
+import { usePerformanceReviewStore } from '@/stores/usePerformanceReviewStore';
 
 // AG Grid Styles
 import "ag-grid-community/styles/ag-grid.css";
@@ -20,33 +22,46 @@ import "ag-grid-community/styles/ag-theme-quartz.css";
 // Register AG-Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
 
+const ViewActionCell: React.FC<{ params: any }> = ({ params }) => {
+    const router = useRouter();
+    const setContext = usePerformanceReviewStore((state) => state.setContext);
+    const status = String(params?.data?.status ?? '').trim().toUpperCase();
+    const reviewId = params?.data?.review_id ?? params?.data?.id ?? '';
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    const numericReviewId = Number(reviewId);
+    const href = `${basePath}/me/performance/reviews/views`;
+    const isPublished = status === 'PUBLISHED';
+    const canOpen = isPublished && Number.isFinite(numericReviewId) && numericReviewId > 0;
+
+    const handleClick = (e: React.MouseEvent) => {
+        e.preventDefault();
+        if (canOpen) {
+            setContext({ reviewId: numericReviewId });
+            router.push(href);
+        }
+    };
+
+    if (canOpen) {
+        return (
+            <button className="btn btn-primary btn-sm mb-1" onClick={handleClick}>View</button>
+        );
+    }
+
+    return (
+        <button className="btn btn-primary btn-sm disabled mb-1" disabled aria-disabled="true">View</button>
+    );
+};
+
 const AgTablesContent: React.FC = () => {
     const t = useTranslations();
     const [currentPage, setCurrentPage] = useState<number>(1);
-    const [pageSize, setPageSize] = useState<number>(100);
-    const currentUser = useCurrentUser();
-
-    const jobTitle = useMemo(() => {
-        const employee = currentUser?.employee as any;
-        //const primaryJobTitle = employee?.employee_id;
-        const primaryJobTitle = employee?.emp_number;
-        return String(primaryJobTitle || '').trim();
-    }, [currentUser]);
-
-    const filters = useMemo<Record<string, string>>(() => {
-        const requestFilters: Record<string, string> = {};
-        if (jobTitle) {
-            requestFilters.job_title = jobTitle;
-        }
-        return requestFilters;
-    }, [jobTitle]);
+    const [pageSize, setPageSize] = useState<number>(10);
 
     const { data, isLoading: dataLoading, error: dataError } = useMePerformanceReviews(
         currentPage,
         pageSize,
         undefined,
-        undefined,
-        filters
+        undefined
     );
     const allData = data?.reviews || [];
     const totalRecords = data?.totalCount || 0;
@@ -56,6 +71,8 @@ const AgTablesContent: React.FC = () => {
     const agTableData = useMemo(() => {
         return allData;
     }, [allData]);
+    const showNoRecordsMessage = !dataLoading && !dataError && agTableData.length === 0;
+    const emptyStateMessage = data?.message || 'No performance reviews found.';
 
     const gridRef = useRef<any>(null);
 
@@ -73,66 +90,12 @@ const AgTablesContent: React.FC = () => {
     }, [fitColumnsToWidth]);
 
     const numberFormatter = new Intl.NumberFormat('en-US');
-    const reviewMonthFormatter = new Intl.DateTimeFormat('en-US', {
-        month: 'long',
-        year: 'numeric'
-    });
-    const csvDateStamp = new Date().toISOString().slice(0, 10);
 
     const resetFilters = useCallback(() => {
         if (gridRef.current?.api) {
             gridRef.current.api.setFilterModel(null);
         }
     }, []);
-
-    const onBtnExport = useCallback(() => {
-        if (gridRef.current?.api) {
-            const columnKeys = (gridRef.current.api.getAllGridColumns?.() || [])
-                .map((column: any) => column.getColId())
-                .filter((colId: string) => colId !== 'actions');
-
-            gridRef.current.api.exportDataAsCsv({
-                fileName: `performance_my_reviews_${csvDateStamp}.csv`,
-                columnKeys,
-                processCellCallback: (params: any) => {
-                    if (params.column?.getColId?.() === 'review_date') {
-                        const rawValue = String(params.value ?? '').trim();
-                        if (!rawValue) {
-                            return '';
-                        }
-
-                        let dateValue: Date | null = null;
-
-                        // Support dd/mm/yyyy explicitly (example: 01/02/2026 -> February 2026).
-                        const ddMmYyyy = rawValue.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-                        if (ddMmYyyy) {
-                            const day = Number(ddMmYyyy[1]);
-                            const month = Number(ddMmYyyy[2]);
-                            const year = Number(ddMmYyyy[3]);
-                            dateValue = new Date(year, month - 1, day);
-                        }
-
-                        if (!dateValue) {
-                            // Support YYYY-MM by assuming the first day of the month.
-                            const normalized = /^\d{4}-\d{2}$/.test(rawValue) ? `${rawValue}-01` : rawValue;
-                            const parsed = new Date(normalized);
-                            if (!Number.isNaN(parsed.getTime())) {
-                                dateValue = parsed;
-                            }
-                        }
-
-                        if (!dateValue || Number.isNaN(dateValue.getTime())) {
-                            return rawValue;
-                        }
-
-                        return reviewMonthFormatter.format(dateValue);
-                    }
-
-                    return params.value ?? '';
-                }
-            });
-        }
-    }, [csvDateStamp, reviewMonthFormatter]);
 
     const onFilterChanged = useCallback(() => {
         // Handle filter changes
@@ -247,21 +210,7 @@ const AgTablesContent: React.FC = () => {
                 sortable: false,
                 filter: false,
                 cellRenderer: (params: any) => {
-                    const status = String(params?.data?.status ?? '').trim().toUpperCase();
-                    const reviewId = params?.data?.review_id ?? params?.data?.id ?? '';
-                    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-                    const href = `${basePath}/me/performance/reviews/views/${encodeURIComponent(String(reviewId))}`;
-                    const isPublished = status === 'PUBLISHED';
-
-                    if (isPublished) {
-                        return (
-                            <a href={href} className="btn btn-primary btn-sm mb-1">View</a>
-                        );
-                    }
-
-                    return (
-                        <a href="#" className="btn btn-primary btn-sm disabled mb-1" aria-disabled="true" onClick={(event) => event.preventDefault()}>View</a>
-                    );
+                    return <ViewActionCell params={params} />;
                 }
             };
         }
@@ -281,14 +230,16 @@ const AgTablesContent: React.FC = () => {
     return (
         <>
             <PageHeader
-                title={'My Performance Reviews'}
+                title={'My Reviews'}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: t('followBack.me.title'), url: '/me/performance/reviews' },
-                    { label: t('followBack.me.performance'), url: '/me/performance/reviews' },
-                    { label: 'My Performance Reviews', url: '/me/performance/reviews' },
+                    { label: t('followBack.me.title'), url: '/me/performance/dashboard' },
+                    { label: t('followBack.me.performance'), url: '/me/performance/dashboard' },
+                    { label: 'My Reviews', url: '/me/performance/reviews' },
                 ]}
             />
+
+            <PerformanceTabs activeTab="reviews" />
 
             <Card>
                 <div className="card-body">
@@ -308,21 +259,9 @@ const AgTablesContent: React.FC = () => {
                                     <option value={10}>10</option>
                                     <option value={25}>25</option>
                                     <option value={50}>50</option>
-                                    <option value={100}>100</option>
-                                    <option value={500}>500</option>
-                                    <option value={1000}>1000</option>
                                 </select>
                             </div>
                             <div className="d-flex align-items-center gap-2">
-                                <Button
-                                    className="btn-success btn-sm d-flex align-items-center gap-1"
-                                    onClick={onBtnExport}
-                                    title={t('table.export')}
-                                    disabled={dataLoading || !!dataError || !hasRecords}
-                                >
-                                    <i className="pli-file-csv icon-lg"></i>
-                                    <span className="d-none d-md-inline">{t('table.export')}</span>
-                                </Button>
                                 <Button
                                     className="btn-danger btn-sm d-flex align-items-center"
                                     onClick={resetFilters}
@@ -336,9 +275,17 @@ const AgTablesContent: React.FC = () => {
                         </div>
 
                         {/* ==== TABLE AREA ==== */}
-                        <div style={{ height: 600, width: '100%', position: 'relative' }}
+                        <div style={{
+                            width: '100%',
+                            position: 'relative',
+                            minHeight: dataLoading || !!dataError
+                                    ? 220
+                                    : showNoRecordsMessage
+                                        ? 'auto'
+                                        : undefined
+                        }}
                             className="ag-theme-quartz">
-                            {(dataLoading || dataError) && (
+                            {(dataLoading || dataError || showNoRecordsMessage) && (
                                 <div
                                     style={{
                                         position: 'absolute',
@@ -356,6 +303,10 @@ const AgTablesContent: React.FC = () => {
                                         <div style={{ color: '#dc3545', fontWeight: 500, textAlign: 'center' }}>
                                             {dataError?.message || 'Failed to load data'}
                                         </div>
+                                    ) : showNoRecordsMessage ? (
+                                        <div style={{ color: '#6c757d', fontWeight: 500, textAlign: 'center' }}>
+                                            {emptyStateMessage}
+                                        </div>
                                     ) : (
                                         <BallSpinLoading />
                                     )}
@@ -365,6 +316,7 @@ const AgTablesContent: React.FC = () => {
                                 <AgGridReact
                                     ref={gridRef}
                                     theme="legacy"
+                                    domLayout="autoHeight"
                                     rowData={agTableData}
                                     columnDefs={columnDefs as any}
                                     defaultColDef={defaultColDef}

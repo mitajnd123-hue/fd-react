@@ -12,6 +12,7 @@ import { columns, PerformanceKpis } from './columns';
 import { useMePerformance } from '@/hooks/useMePerformance';
 import { useCurrentUser } from '@/stores/useUserStore';
 import QueryProvider from '@/app/providers/QueryProvider';
+import PerformanceTabs from '@/themes/nifty/components/view/me/performance/common/PerformanceTabs';
 
 // AG Grid Styles
 import "ag-grid-community/styles/ag-grid.css";
@@ -41,6 +42,7 @@ const AgTablesContent: React.FC = () => {
         return allData;
     }, [allData]);
     const showNoRecordsMessage = !dataLoading && !dataError && agTableData.length === 0;
+    const emptyStateMessage = data?.message || 'No KPI records found.';
 
     const gridRef = useRef<any>(null);
 
@@ -58,21 +60,12 @@ const AgTablesContent: React.FC = () => {
     }, [fitColumnsToWidth]);
 
     const numberFormatter = new Intl.NumberFormat('en-US');
-    const csvDateStamp = new Date().toISOString().slice(0, 10);
 
     const resetFilters = useCallback(() => {
         if (gridRef.current?.api) {
             gridRef.current.api.setFilterModel(null);
         }
     }, []);
-
-    const onBtnExport = useCallback(() => {
-        if (gridRef.current?.api) {
-            gridRef.current.api.exportDataAsCsv({
-                fileName: `performance_my_kpis_${csvDateStamp}.csv`,
-            });
-        }
-    }, [csvDateStamp]);
 
     const onFilterChanged = useCallback(() => {
         // Handle filter changes
@@ -167,11 +160,13 @@ const AgTablesContent: React.FC = () => {
                 title={t('followBack.me.myKpis')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: t('followBack.me.title'), url: '/me/performance/kpis' },
-                    { label: t('followBack.me.performance'), url: '/me/performance/kpis' },
+                    { label: t('followBack.me.title'), url: '/me/performance/dashboard' },
+                    { label: t('followBack.me.performance'), url: '/me/performance/dashboard' },
                     { label: t('followBack.me.myKpis'), url: '/me/performance/kpis' },
                 ]}
             />
+
+            <PerformanceTabs activeTab="kpis" />
 
             <Card>
                 <div className="card-body">
@@ -198,15 +193,6 @@ const AgTablesContent: React.FC = () => {
                             </div>
                             <div className="d-flex align-items-center gap-2">
                                 <Button
-                                    className="btn-success btn-sm d-flex align-items-center gap-1"
-                                    onClick={onBtnExport}
-                                    title={t('table.export')}
-                                    disabled={dataLoading || !!dataError || !hasRecords}
-                                >
-                                    <i className="pli-file-csv icon-lg"></i>
-                                    <span className="d-none d-md-inline">{t('table.export')}</span>
-                                </Button>
-                                <Button
                                     className="btn-danger btn-sm d-flex align-items-center"
                                     onClick={resetFilters}
                                     title={t('table.resetFilters')}
@@ -219,9 +205,17 @@ const AgTablesContent: React.FC = () => {
                         </div>
 
                         {/* ==== TABLE AREA ==== */}
-                        <div style={{ height: 600, width: '100%', position: 'relative' }}
+                        <div style={{
+                            width: '100%',
+                            position: 'relative',
+                            minHeight: dataLoading || !!dataError
+                                    ? 220
+                                    : showNoRecordsMessage
+                                        ? 'auto'
+                                        : undefined
+                        }}
                             className="ag-theme-quartz">
-                            {(dataLoading || dataError) && (
+                            {(dataLoading || dataError || showNoRecordsMessage) && (
                                 <div
                                     style={{
                                         position: 'absolute',
@@ -238,6 +232,10 @@ const AgTablesContent: React.FC = () => {
                                         <div style={{ color: '#dc3545', fontWeight: 500, textAlign: 'center' }}>
                                             {dataError?.message || 'Failed to load data'}
                                         </div>
+                                    ) : showNoRecordsMessage ? (
+                                        <div style={{ color: '#6c757d', fontWeight: 500, textAlign: 'center' }}>
+                                            {emptyStateMessage}
+                                        </div>
                                     ) : (
                                         <BallSpinLoading />
                                     )}
@@ -247,6 +245,7 @@ const AgTablesContent: React.FC = () => {
                                 <AgGridReact
                                     ref={gridRef}
                                     theme="legacy"
+                                    domLayout="autoHeight"
                                     rowData={agTableData}
                                     columnDefs={columnDefs as any}
                                     defaultColDef={defaultColDef}
@@ -264,12 +263,6 @@ const AgTablesContent: React.FC = () => {
                                 />
 
                             </div>
-
-                            {showNoRecordsMessage && (
-                                <div className="text-center text-muted py-4">
-                                    No KPI records found.
-                                </div>
-                            )}
 
                             {/* ==== CUSTOM PAGINATION ==== */}
                             <nav className="mt-5" aria-label="Table navigation">
