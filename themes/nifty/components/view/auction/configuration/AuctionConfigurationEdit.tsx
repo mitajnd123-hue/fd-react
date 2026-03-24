@@ -14,7 +14,7 @@ const STATUS_OPTIONS = ['ACTIVE', 'INACTIVE'] as const;
 const CURRENT_STATUS_OPTIONS = ['START', 'STOP', 'CLOSED'] as const;
 
 const AuctionConfigurationEdit: React.FC = () => {
-  const { isLoading, isSaving, form, canSubmit, setField, setNumberField, onCancel, onSave, getValidationErrors } = useAuctionConfigurationEdit();
+  const { isLoading, isSaving, form, setField, setNumberField, touchField, onCancel, onSave, getValidationErrors } = useAuctionConfigurationEdit();
 
   if (isLoading || !form) {
     return (
@@ -35,28 +35,55 @@ const AuctionConfigurationEdit: React.FC = () => {
         ]}
       />
 
-      <Card>
+      <Card className='mt-1'>
         <div className="card-body">
           <div className="row g-3">
             <div className="col-md-6">
               <label className="form-label">Name *</label>
-              <Input className="form-control" value={form.name} onChange={(e) => setField('name', e.target.value)} isInvalid={!!getValidationErrors?.name} />
+              <Input
+                className="form-control"
+                value={form.name}
+                onChange={(e) => setField('name', e.target.value)}
+                onBlur={() => touchField('name')}
+                isInvalid={!!getValidationErrors?.name}
+              />
               {getValidationErrors?.name && <div className="text-danger small mt-1">{getValidationErrors.name}</div>}
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Point Per Team</label>
-              <Input className="form-control" value={form.point_per_team ?? ''} onChange={(e) => setNumberField('point_per_team', e.target.value)} />
+              <label className="form-label">Point Per Team *</label>
+              <Input
+                className="form-control"
+                value={form.point_per_team ?? ''}
+                onChange={(e) => setNumberField('point_per_team', e.target.value)}
+                onBlur={() => touchField('point_per_team')}
+                isInvalid={!!getValidationErrors?.point_per_team}
+              />
+              {getValidationErrors?.point_per_team && <div className="text-danger small mt-1">{getValidationErrors.point_per_team}</div>}
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Min Bid</label>
-              <Input className="form-control" value={form.min_bid ?? ''} onChange={(e) => setNumberField('min_bid', e.target.value)} />
+              <label className="form-label">Min Bid *</label>
+              <Input
+                className="form-control"
+                value={form.min_bid ?? ''}
+                onChange={(e) => setNumberField('min_bid', e.target.value)}
+                onBlur={() => touchField('min_bid')}
+                isInvalid={!!getValidationErrors?.min_bid}
+              />
+              {getValidationErrors?.min_bid && <div className="text-danger small mt-1">{getValidationErrors.min_bid}</div>}
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Bid Increase By</label>
-              <Input className="form-control" value={form.bid_increase_by ?? ''} onChange={(e) => setNumberField('bid_increase_by', e.target.value)} />
+              <label className="form-label">Bid Increase By *</label>
+              <Input
+                className="form-control"
+                value={form.bid_increase_by ?? ''}
+                onChange={(e) => setNumberField('bid_increase_by', e.target.value)}
+                onBlur={() => touchField('bid_increase_by')}
+                isInvalid={!!getValidationErrors?.bid_increase_by}
+              />
+              {getValidationErrors?.bid_increase_by && <div className="text-danger small mt-1">{getValidationErrors.bid_increase_by}</div>}
             </div>
 
             <div className="col-md-3">
@@ -81,7 +108,13 @@ const AuctionConfigurationEdit: React.FC = () => {
 
             <div className="col-md-3">
               <label className="form-label">Status *</label>
-              <Select className="form-select" value={form.status} onChange={(e) => setField('status', e.target.value)} isInvalid={!!getValidationErrors?.status}>
+              <Select
+                className="form-select"
+                value={form.status}
+                onChange={(e) => setField('status', e.target.value)}
+                onBlur={() => touchField('status')}
+                isInvalid={!!getValidationErrors?.status}
+              >
                 {STATUS_OPTIONS.map((option) => (
                   <option key={option} value={option}>
                     {option}
@@ -107,7 +140,7 @@ const AuctionConfigurationEdit: React.FC = () => {
             <Button className="btn btn-outline-secondary" onClick={onCancel}>
               Cancel
             </Button>
-            <Button className="btn btn-primary" onClick={onSave} disabled={!canSubmit || isSaving}>
+            <Button className="btn btn-primary" onClick={onSave} disabled={isSaving}>
               {isSaving ? 'Saving...' : 'Save Changes'}
             </Button>
           </div>

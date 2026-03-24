@@ -31,6 +31,8 @@ export function useAuctionConfigurationEdit() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [form, setForm] = useState<AuctionConfigurationItem | null>(null);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [touchedFields, setTouchedFields] = useState<Partial<Record<keyof AuctionConfigurationItem, boolean>>>({});
 
   useEffect(() => {
     // If not yet initialized, read from localStorage and re-run.
@@ -82,6 +84,9 @@ export function useAuctionConfigurationEdit() {
     if (!form) return false;
     if (!form.name?.trim()) return false;
     if (!form.year?.trim()) return false;
+    if (form.point_per_team === null) return false;
+    if (form.min_bid === null) return false;
+    if (form.bid_increase_by === null) return false;
     if (!form.status?.trim()) return false;
     return true;
   }, [form]);
@@ -90,9 +95,35 @@ export function useAuctionConfigurationEdit() {
     const errors: Record<string, string> = {};
     if (!form?.name?.trim()) errors.name = 'Name cannot be blank.';
     if (!form?.year?.trim()) errors.year = 'Year cannot be blank.';
+    if (form?.point_per_team === null) errors.point_per_team = 'Point Per Team cannot be blank.';
+    if (form?.min_bid === null) errors.min_bid = 'Min Bid cannot be blank.';
+    if (form?.bid_increase_by === null) errors.bid_increase_by = 'Bid Increase By cannot be blank.';
     if (!form?.status?.trim()) errors.status = 'Status cannot be blank.';
     return errors;
   }, [form]);
+
+  const visibleValidationErrors = useMemo(() => {
+    if (submitAttempted) {
+      return validationErrors;
+    }
+
+    const visible: Record<string, string> = {};
+    const guardedFields: Array<keyof AuctionConfigurationItem> = [
+      'name',
+      'point_per_team',
+      'min_bid',
+      'bid_increase_by',
+      'status',
+    ];
+
+    guardedFields.forEach((field) => {
+      if (touchedFields[field] && validationErrors[field]) {
+        visible[field] = validationErrors[field];
+      }
+    });
+
+    return visible;
+  }, [submitAttempted, touchedFields, validationErrors]);
 
   const setField = useCallback(<K extends keyof AuctionConfigurationItem>(field: K, value: AuctionConfigurationItem[K]) => {
     setForm((prev) => (prev ? { ...prev, [field]: value } : prev));
@@ -105,6 +136,10 @@ export function useAuctionConfigurationEdit() {
     [setField]
   );
 
+  const touchField = useCallback((field: keyof AuctionConfigurationItem) => {
+    setTouchedFields((prev) => ({ ...prev, [field]: true }));
+  }, []);
+
   const onCancel = useCallback(() => {
     isLeavingRef.current = true;
     clearContext();
@@ -112,6 +147,8 @@ export function useAuctionConfigurationEdit() {
   }, [clearContext, router]);
 
   const onSave = useCallback(async () => {
+    setSubmitAttempted(true);
+
     if (!form || !canSubmit) {
       const firstError = Object.values(validationErrors)[0] || 'Please fill required fields';
       notification_alert('danger', firstError);
@@ -138,9 +175,10 @@ export function useAuctionConfigurationEdit() {
     form,
     canSubmit,
     validationErrors,
-    getValidationErrors: validationErrors,
+    getValidationErrors: visibleValidationErrors,
     setField,
     setNumberField,
+    touchField,
     onCancel,
     onSave,
   };

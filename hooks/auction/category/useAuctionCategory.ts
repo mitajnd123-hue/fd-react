@@ -197,6 +197,8 @@ export function useAuctionCategory({
     min_bid: '',
     increment: '',
   });
+  const [touchedRequiredFields, setTouchedRequiredFields] = useState<Partial<Record<keyof CategoryForm, boolean>>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
 
   const lastErrorRef = useRef('');   // Prevents duplicate error toasts
 
@@ -347,6 +349,25 @@ export function useAuctionCategory({
     return errors;
   }, [form]);
 
+  const visibleValidationErrors = useMemo(() => {
+    if (submitAttempted) {
+      return validationErrors;
+    }
+
+    const visible: Record<string, string> = {};
+    if (touchedRequiredFields.category_name && validationErrors.category_name) {
+      visible.category_name = validationErrors.category_name;
+    }
+    if (touchedRequiredFields.auction_id && validationErrors.auction_id) {
+      visible.auction_id = validationErrors.auction_id;
+    }
+    if (touchedRequiredFields.year && validationErrors.year) {
+      visible.year = validationErrors.year;
+    }
+
+    return visible;
+  }, [submitAttempted, touchedRequiredFields, validationErrors]);
+
   const canSubmit = useMemo(() => {
     if (!form.category_name.trim() || !form.auction_id.trim() || !form.year.trim()) return false;
 
@@ -368,8 +389,24 @@ export function useAuctionCategory({
     setForm(prev => ({ ...prev, [field]: value }));
   };
 
-  const submitCreate = () => createMutation.mutateAsync(form);
-  const submitUpdate = () => updateMutation.mutateAsync(form);
+  const touchField = (field: keyof CategoryForm) => {
+    setTouchedRequiredFields((prev) => ({ ...prev, [field]: true }));
+  };
+
+  const submitWithValidation = async (submitFn: (formData: CategoryForm) => Promise<any>) => {
+    setSubmitAttempted(true);
+
+    if (!canSubmit) {
+      const firstError = Object.values(validationErrors)[0] || 'Please fill required fields.';
+      notification_alert('danger', firstError);
+      throw new Error(firstError);
+    }
+
+    return submitFn(form);
+  };
+
+  const submitCreate = () => submitWithValidation(createMutation.mutateAsync);
+  const submitUpdate = () => submitWithValidation(updateMutation.mutateAsync);
 
   // ==================== RETURN ====================
   return {
@@ -389,9 +426,10 @@ export function useAuctionCategory({
 
     form,
     setFormField,
+    touchField,
     canSubmit,
     validationErrors,
-    getValidationErrors: validationErrors,
+    getValidationErrors: visibleValidationErrors,
 
     submitCreate,
     submitUpdate,

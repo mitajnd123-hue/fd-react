@@ -8,11 +8,12 @@ interface GeneralInfoFormProps {
   years: Array<{ year_code: string; year: string }>;
   auctions: Array<{ id: number | string; name: string }>;
   setFormField: (field: keyof CategoryForm, value: any) => void;
+  touchField?: (field: keyof CategoryForm) => void;
   disabled?: boolean;
   errors?: Record<string, string>;
 }
 
-const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({ form, years, auctions, setFormField, disabled, errors = {} }) => (
+const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({ form, years, auctions, setFormField, touchField, disabled, errors = {} }) => (
   <div className="card-body px-4 pb-4">
     <div className="row g-3">
       <div className="col-12">
@@ -21,6 +22,7 @@ const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({ form, years, auctions
           type="text"
           value={form.category_name}
           onChange={(e) => setFormField('category_name', e.target.value)}
+          onBlur={() => touchField?.('category_name')}
           disabled={disabled}
           isInvalid={!!errors?.category_name}
         />
@@ -31,6 +33,7 @@ const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({ form, years, auctions
         <Select
           value={form.auction_id}
           onChange={(e) => setFormField('auction_id', e.target.value)}
+          onBlur={() => touchField?.('auction_id')}
           disabled={disabled}
           isInvalid={!!errors?.auction_id}
         >
@@ -46,6 +49,7 @@ const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({ form, years, auctions
         <Select
           value={form.year}
           onChange={(e) => setFormField('year', e.target.value)}
+          onBlur={() => touchField?.('year')}
           disabled={disabled}
           isInvalid={!!errors?.year}
         >

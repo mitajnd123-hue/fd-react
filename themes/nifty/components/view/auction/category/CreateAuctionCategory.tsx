@@ -19,6 +19,7 @@ const CreateAuctionCategory: React.FC = () => {
     form,
     canSubmit,
     setFormField,
+    touchField,
     getValidationErrors,
     submitCreate,
     goList,
@@ -33,7 +34,7 @@ const CreateAuctionCategory: React.FC = () => {
   }
 
   return (
-    <div className="container-lg pb-5">
+    <>
       <PageHeader
         title="Create Auction Category"
         breadcrumbs={[
@@ -43,7 +44,7 @@ const CreateAuctionCategory: React.FC = () => {
         ]}
       />
 
-      <div className="row g-4 pb-0 px-0 px-md-5 mt-1">
+      <div className="row g-4 pb-0 px-0 mt-1">
         {/* LEFT COLUMN: Configuration Forms */}
         <div className="col-lg-8">
           <div className="d-flex flex-column gap-4">
@@ -60,7 +61,14 @@ const CreateAuctionCategory: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <GeneralInfoForm form={form} years={years} auctions={auctions} setFormField={setFormField} errors={getValidationErrors} />
+                <GeneralInfoForm
+                  form={form}
+                  years={years}
+                  auctions={auctions}
+                  setFormField={setFormField}
+                  touchField={touchField}
+                  errors={getValidationErrors}
+                />
               </Card>
 
             {/* SECTION: Bidding Rules */}
@@ -97,7 +105,7 @@ const CreateAuctionCategory: React.FC = () => {
           </Card>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
