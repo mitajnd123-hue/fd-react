@@ -12,6 +12,7 @@ export function useChangeLockPin() {
     const { showLoading, hideLoading } = useLoading();
 
     const defaultValues: FormData = {
+        currentPin: '',
         newPin: '',
         confirmPin: '',
     };
@@ -37,6 +38,7 @@ export function useChangeLockPin() {
     const onSubmit = async (data: FormData) => {
         showLoading();
         const encryptedPayload = encryptIfEnabled({ 
+            currentPin: data.currentPin,
             newPin: data.newPin,
             confirmPin: data.confirmPin,
         });
@@ -75,9 +77,15 @@ export function useChangeLockPin() {
         }
     };
 
+    const handleNumericPasswordInput = (event: React.FormEvent<HTMLInputElement>) => {
+        const input = event.currentTarget;
+        input.value = input.value.replace(/\D/g, '');
+    };
+
     return {
         register,
         handleSubmit: handleSubmit(onSubmit),
         errors,
+        handleNumericPasswordInput,
     };
 }

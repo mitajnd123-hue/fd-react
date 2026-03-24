@@ -3,6 +3,7 @@
 import Brand from "./Brand";
 import SearchBox from "./SearchBox";
 import HeaderActions from "./HeaderActions";
+import SearchEmployee from "./SearchEmployee";
 
 export default function Header() {
   return (
@@ -22,7 +23,9 @@ export default function Header() {
             </button>
 
             <div className="vr mx-1 d-none d-md-block"></div>
-
+            <div className="me-2">
+              <SearchEmployee />
+            </div>
             <SearchBox />
           </div>
 

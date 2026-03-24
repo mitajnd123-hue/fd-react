@@ -65,7 +65,7 @@ export default function ConfirmDialogLockPin({
                 >
                     <div className="modal-content">
                         <div className="modal-header">
-                            <h5 className="modal-title">{title}</h5>
+                            <h3 className="modal-title">{title}</h3>
                             <button type="button" className="btn-close" aria-label="Close" onClick={onClose}></button>
                         </div>
 

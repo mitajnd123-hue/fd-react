@@ -64,7 +64,7 @@ export default function NavigationItem() {
           label: t('followBack.me.title'),
           icon: "pli-male",
           subItems: [
-            { label: t('followBack.me.attendance'), path: "/attendance/me/index" },
+            { label: t('followBack.me.attendance'), path: "/attendance" },
             { label: t('followBack.me.leave'), path: "/leave/me/index" },
             {
               label: t('followBack.me.performance'),
@@ -77,7 +77,7 @@ export default function NavigationItem() {
             { label: t('followBack.me.helpdesk'), path: "/helpdesk/me/summary" },
             { label: t('followBack.me.timesheet'), path: "/pms/me/timesheet-index" },
             { label: t('followBack.me.aps'), path: "/aps/me/index" },
-
+            { label: t('followBack.me.timesheet'), path: "/timesheet/me/index" },
           ]
         },
       ]
@@ -205,10 +205,10 @@ export default function NavigationItem() {
           visible: visibility?.auction,
           subItems: [
             { label: t('followBack.auction.dashboard'), path: "/auction/dashboard", visible: hasPermission('/auction/dashboard') },
-            { label: t('followBack.auction.teams'), path: "/act-year-team/index", visible: hasRole('SUPERADMIN') && hasPermission('/act-year-team/index') },
-            { label: t('followBack.auction.category'), path: "/act-category/index", visible: hasRole('SUPERADMIN') && hasPermission('/act-category/index') },
+            { label: t('followBack.auction.teams'), path: "/act-year-team", visible: hasRole('SUPERADMIN') && hasPermission('/act-year-team/index') },
+            { label: t('followBack.auction.category'), path: "/act-category", visible: hasRole('SUPERADMIN') && hasPermission('/act-category/index') },
             { label: t('followBack.auction.players'), path: "/auction/players", visible: hasRole('SUPERADMIN') && hasPermission('/auction/players') },
-            { label: t('followBack.auction.configuration'), path: "/auction/index", visible: hasRole('SUPERADMIN') && hasPermission('/auction/index') },
+            { label: t('followBack.auction.configuration'), path: "/auction/config", visible: hasRole('SUPERADMIN') && hasPermission('/auction/index') },
 
           ]
         },
