@@ -189,10 +189,12 @@
             "performance": "प्रदर्शन",
             "myKpis": "मेरे KPI",
             "myReviews": "मेरी समीक्षाएं",
+            "dashboard": "डैशबोर्ड",
             "ewf": "EWF",
             "helpdesk": "हेल्पडेस्क",
             "aps": "APS",
-            "timesheet": "टाइमशीट"
+            "timesheet": "टाइमशीट",
+            "score": "स्कोर"
         },
         "my-team": {
             "title": "मेरी टीम",

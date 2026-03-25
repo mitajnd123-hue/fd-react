@@ -187,10 +187,12 @@
             "performance": "Performance",
             "myKpis": "Mes KPI",
             "myReviews": "Mes Évaluations",
+            "dashboard": "Tableau de bord",
             "ewf": "EWF",
             "helpdesk": "Service d'assistance",
             "aps": "APS",
-            "timesheet": "Feuille de temps"
+            "timesheet": "Feuille de temps",
+            "score": "Score"
         },
         "my-team": {
             "title": "Mon équipe",
