@@ -11,6 +11,8 @@ import Button from '@/themes/nifty/components/ui-element/Button';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import QueryProvider from '@/app/providers/QueryProvider';
 import { useMePerformanceReviewDetail } from '@/hooks/useMePerformanceReviews';
+import PerformanceTabs from '@/themes/nifty/components/view/me/performance/common/PerformanceTabs';
+import { usePerformanceReviewStore } from '@/stores/usePerformanceReviewStore';
 
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-quartz.css';
@@ -24,19 +26,45 @@ const ReviewDetailsContent: React.FC = () => {
     const gridRef = useRef<any>(null);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(10);
+    const context = usePerformanceReviewStore((state) => state.context);
+    const isInitialized = usePerformanceReviewStore((state) => state.isInitialized);
+    const initializeContext = usePerformanceReviewStore((state) => state.initializeContext);
+    const setContext = usePerformanceReviewStore((state) => state.setContext);
 
-    const reviewId = useMemo(() => {
+    const reviewIdFromPath = useMemo(() => {
         const segments = pathname.split('/').filter(Boolean);
         const lastSegment = segments[segments.length - 1] || '';
+        if (lastSegment === 'views') {
+            return 0;
+        }
         const numericId = Number(lastSegment);
         return Number.isFinite(numericId) ? numericId : 0;
     }, [pathname]);
 
-    const { data, isLoading, error } = useMePerformanceReviewDetail(reviewId);
+    const reviewId = reviewIdFromPath > 0 ? reviewIdFromPath : context?.reviewId ?? 0;
+
+    useEffect(() => {
+        if (!isInitialized) {
+            initializeContext();
+        }
+    }, [initializeContext, isInitialized]);
+
+    useEffect(() => {
+        if (isInitialized && reviewIdFromPath > 0 && context?.reviewId !== reviewIdFromPath) {
+            setContext({ reviewId: reviewIdFromPath });
+        }
+    }, [context?.reviewId, isInitialized, reviewIdFromPath, setContext]);
+
+    useEffect(() => {
+        if (isInitialized && reviewId <= 0) {
+            router.replace('/me/performance/reviews');
+        }
+    }, [isInitialized, reviewId, router]);
+
+    const { data, isLoading, error } = useMePerformanceReviewDetail(reviewId, isInitialized && reviewId > 0);
 
     const overallScore = (data?.total_actual_score ?? 0);
     const numberFormatter = new Intl.NumberFormat('en-US');
-    const csvDateStamp = new Date().toISOString().slice(0, 10);
 
     const allRowData = useMemo(() => data?.points || [], [data?.points]);
     const totalRecords = allRowData.length;
@@ -86,14 +114,6 @@ const ReviewDetailsContent: React.FC = () => {
             }, 0);
         }
     }, [fitColumnsToWidth]);
-
-    const onBtnExport = useCallback(() => {
-        if (gridRef.current?.api) {
-            gridRef.current.api.exportDataAsCsv({
-                fileName: `performance_review_points_${reviewId}_${csvDateStamp}.csv`
-            });
-        }
-    }, [csvDateStamp, reviewId]);
 
     const onBtnPrev = () => {
         if (currentPage > 1) {
@@ -173,21 +193,26 @@ const ReviewDetailsContent: React.FC = () => {
     return (
         <>
             <PageHeader
-                title="Performance Review"
-                heading={
-                    <div className="d-flex align-items-center justify-content-between w-100 flex-wrap gap-2">
-                        <h1 className="page-title mb-0 fs-2">Performance Review {(data?.review_date ? ' - ' + data.review_date : '')}</h1>
-                        <Button className="btn-primary btn-sm" onClick={() => router.push('/me/performance/reviews')}><i className="pli-arrow-left me-1"></i> Back</Button>
+                heading={(
+                    <div className="d-flex justify-content-between align-items-center">
+                        <h1 className="page-title mb-0 fs-2">
+                            {`My Review Details${data?.review_date ? ' - ' + data.review_date : ''}`}
+                        </h1>
+                        <Button className="btn-primary btn-sm" onClick={() => router.push('/me/performance/reviews')}>
+                            <i className="pli-arrow-left me-1"></i> Back
+                        </Button>
                     </div>
-                }
+                )}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: t('followBack.me.title'), url: '/me/performance/reviews' },
-                    { label: t('followBack.me.performance'), url: '/me/performance/reviews' },
+                    { label: t('followBack.me.title'), url: '/me/performance/dashboard' },
+                    { label: t('followBack.me.performance'), url: '/me/performance/dashboard' },
                     { label: t('followBack.me.myReviews'), url: '/me/performance/reviews' },
-                    { label: 'Performance Review', url: pathname },
+                    { label: 'My Review Details', url: '/me/performance/reviews/views' },
                 ]}
             />
+
+            <PerformanceTabs activeTab="reviews" />
 
             <>
                 <Card>
@@ -265,15 +290,6 @@ const ReviewDetailsContent: React.FC = () => {
                                         </select>
                                     </div>
                                     <div className="d-flex align-items-center gap-2">
-                                        <Button
-                                            className="btn-success btn-sm d-flex align-items-center gap-1"
-                                            onClick={onBtnExport}
-                                            title={t('table.export')}
-                                            disabled={isLoading || !!error || !hasRecords}
-                                        >
-                                            <i className="pli-file-csv icon-lg"></i>
-                                            <span className="d-none d-md-inline">{t('table.export')}</span>
-                                        </Button>
                                         <Button
                                             className="btn-danger btn-sm d-flex align-items-center"
                                             onClick={resetFilters}

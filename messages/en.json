@@ -189,11 +189,13 @@
             "performance": "Performance",
             "myKpis": "My KPIs",
             "myReviews": "My Reviews",
+            "dashboard": "Dashboard",
             "ewf": "EWF",
             "helpdesk": "Helpdesk",
             "aps": "APS",
             "timesheet": "Timesheet",
-            "punch-in-out": "Punch In/Out"
+            "punch-in-out": "Punch In/Out",
+            "score": "Score"
         },
         "my-team": {
             "title": "My Team",

@@ -3,12 +3,26 @@ import { PerformanceKpis } from "@/themes/nifty/components/view/me/performance/k
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 
+const isNoDataMessage = (value: unknown): boolean => {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return normalized === 'data not found' || normalized === 'no data found';
+};
+
 const normalizeKpiPayload = (payload: any) => {
   const source = payload?.data && !Array.isArray(payload?.data) ? payload.data : payload;
   const kpis = (source?.data || source?.kpis || source?.employees || []) as PerformanceKpis[];
   const totalCount = Number(source?.total_count ?? source?.totalCount ?? kpis.length ?? 0);
+  const message =
+    source?.message ||
+    payload?.message ||
+    payload?.error ||
+    '';
 
-  return { kpis, totalCount };
+  return { kpis, totalCount, message };
 };
 
 /**
@@ -63,6 +77,16 @@ export const useMePerformance = (
             result?.error ||
             (Array.isArray(result?.errors) && result.errors.length > 0 ? String(result.errors[0]) : undefined) ||
             "Failed to fetch Me Performance KPI data";
+
+          if (response.status === 404 || isNoDataMessage(apiMessage)) {
+            return {
+              kpis: [],
+              employees: [],
+              totalCount: 0,
+              message: typeof apiMessage === 'string' ? apiMessage : 'No KPI records found.',
+            };
+          }
+
           throw new Error(apiMessage);
         }
 
@@ -76,6 +100,16 @@ export const useMePerformance = (
             payload?.error ||
             result?.error ||
             "Failed to fetch Me Performance KPI data";
+
+          if (isNoDataMessage(message)) {
+            return {
+              kpis: [],
+              employees: [],
+              totalCount: 0,
+              message,
+            };
+          }
+
           throw new Error(message);
         }
 
@@ -83,6 +117,7 @@ export const useMePerformance = (
         return {
           ...normalized,
           employees: normalized.kpis,
+          message: normalized.message,
         };
       } catch (error) {
         console.error("Error fetching Me Performance KPI list:", error);
@@ -129,6 +164,70 @@ export const useMePerformanceKpiById = (id: number) => {
     },
     enabled: !!id,
     staleTime: 1000 * 60 * 5,
+  });
+};
+
+/**
+ * Hook to fetch me performance dashboard data (actionMeDashboard)
+ */
+export const useMePerformanceDashboard = (enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ["me-performance-dashboard"],
+    queryFn: async () => {
+      try {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+
+        const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_DASHBOARD, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({}),
+        });
+
+        let result: any = null;
+        try {
+          result = await response.json();
+        } catch {
+          result = null;
+        }
+
+        if (!response.ok) {
+          const apiMessage =
+            result?.message ||
+            result?.error ||
+            (Array.isArray(result?.errors) && result.errors.length > 0 ? String(result.errors[0]) : undefined) ||
+            "Failed to fetch Me Performance dashboard data";
+          throw new Error(apiMessage);
+        }
+
+        const decrypted = decryptIfEnabled(result?.data);
+        const payload = (decrypted && typeof decrypted === 'object') ? decrypted : result;
+
+        if (payload?.success === false || result?.success === false) {
+          const errors = payload?.errors || result?.errors;
+          const message =
+            (Array.isArray(errors) && errors.length > 0 && String(errors[0])) ||
+            payload?.error ||
+            result?.error ||
+            "Failed to fetch Me Performance dashboard data";
+          throw new Error(message);
+        }
+
+        return {
+          ...(payload || {}),
+          message: payload?.message || result?.message || '',
+        };
+      } catch (error) {
+        console.error("Error fetching Me Performance dashboard:", error);
+        throw error;
+      }
+    },
+    staleTime: 1000 * 60,
+    retry: 1,
+    throwOnError: false,
+    enabled,
   });
 };
 

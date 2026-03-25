@@ -262,12 +262,22 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/me/performance/dashboard',
+        name: 'Performance Dashboard',
+        componentKey: 'PerformanceDashboard',
+        layout: 'main',
+        metadata: {
+            title: 'My Performance Dashboard | Nifty Admin Template',
+            description: 'View me performance dashboard summary and chart insights.',
+        },
+    },
+    {
         path: '/me/performance/kpis',
         name: 'Performance KPIs',
         componentKey: 'PerformanceKpis',
         layout: 'main',
         metadata: {
-            title: 'Performance KPIs | Nifty Admin Template',
+            title: 'My KPIs | Nifty Admin Template',
             description: 'View and manage performance KPIs.',
         },
     },
@@ -277,17 +287,17 @@ export const routes: RouteConfig[] = [
         componentKey: 'PerformanceReviews',
         layout: 'main',
         metadata: {
-            title: 'Performance Reviews | Nifty Admin Template',
+            title: 'My Reviews | Nifty Admin Template',
             description: 'View and manage performance reviews.',
         },
     },
     {
-        path: '/me/performance/reviews/views/[reviewId]',
-        name: 'Performance Review Detail',
+        path: '/me/performance/reviews/views',
+        name: 'My Performance Review Detail',
         componentKey: 'PerformanceReviewView',
         layout: 'main',
         metadata: {
-            title: 'Performance Review Detail | Nifty Admin Template',
+            title: 'My Review Details | Nifty Admin Template',
             description: 'View performance review detail.',
         },
     },
