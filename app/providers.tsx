@@ -299,7 +299,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {!locked && children}
+      {(!locked || isAuthPage) && children}
       {locked && !isAuthPage && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100"
