@@ -51,7 +51,7 @@ export default function ActivityYearTeamEditView() {
                     { label: "Edit Leadership Roles", active: true },
                 ]}
             />
-            <Card className={`border-0 shadow-sm rounded-4 mb-4 atc-${team.toLowerCase()}`}>
+            <Card className={`border-0 shadow-sm rounded-4 mb-4 mt-1 atc-${team.toLowerCase()}`}>
                 <div className="row g-0">
 
                     {/* Header */}
@@ -63,7 +63,7 @@ export default function ActivityYearTeamEditView() {
                     </div>
 
                     {/* Responsive Content Area */}
-                    <div className="d-flex flex-column flex-lg-row">
+                    <div className="d-flex flex-column">
 
                         {/* Selectors */}
                         <div className="row g-0 p-3 flex-grow-1">
@@ -106,17 +106,17 @@ export default function ActivityYearTeamEditView() {
                         </div>
 
                         {/* Footer */}
-                        <div className="px-3 py-2 d-flex justify-content-end align-items-center">
+                        <div className="px-4 pb-3 d-flex justify-content-end align-items-center">
                             <div className="d-flex align-items-center gap-3">
                                 <Button
-                                    className="btn btn-secondary btn-sm rounded-2 fw-bold"
+                                    className="btn btn-outline-secondary"
                                     onClick={navigateToTeamList}
                                     disabled={isSaving}
                                 >
                                     Back
                                 </Button>
                                 <Button
-                                    className="btn btn-primary btn-sm px-3 fw-bold rounded-2"
+                                    className="btn btn-primary"
                                     onClick={saveLeadership}
                                     disabled={isSaving || isLoading}
                                 >

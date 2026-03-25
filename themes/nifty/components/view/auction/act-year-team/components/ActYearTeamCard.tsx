@@ -4,8 +4,10 @@ import Card from "@/themes/nifty/components/ui-element/Card";
 import Button from "@/themes/nifty/components/ui-element/Button";
 import ConfirmDialog from "@/themes/nifty/components/ui-element/ConfirmDialog";
 import Image from "next/image";
+import { formatYearLabel } from "@/hooks/auction/act-year-team/useActivityTeamListView";
 
 export interface ActivityYearTeamCardData {
+    total_points: number;
     id: number | string;
     year: string;
     team: string;
@@ -42,7 +44,7 @@ export default function ActivityYearTeamCard({
 }: ActivityYearTeamCardProps) {
 
     return (
-        <Card className={`border-0 shadow-lg transition-all hover-lift rounded-4 overflow-hidden atc-${team.team.toLowerCase()} atc-gradient-light atc-act  `}>
+        <Card className={`border-0 shadow-sm transition-all hover-lift rounded-4 overflow-hidden atc-${team.team.toLowerCase()} atc-gradient-light atc-act  `}>
 
             {/* Header */}
             <div className="card-header border-0 p-4 pb-5 position-relative shadow-sm atc-card-dark">
@@ -77,7 +79,12 @@ export default function ActivityYearTeamCard({
 
                 {/* Stats */}
                 <div className="mt-4 p-3 rounded-4 bg-light bg-opacity-50 border mx-2 shadow-sm">
-                    <div className="row g-0">
+                    {/* <div className="text-uppercase fw-bold small">Points</div>
+                    <div className="fw-bold h6 mb-0 text-success">{team.total_points}</div> */}
+                    <h6 className="pb-2 fw-bold border-bottom">
+                        Score : {team.total_points}
+                    </h6>
+                    <div className="row g-0 mt-2">
                         <div className="col text-center border-end text-black small">
                             <div className="fw-bold h6 mb-0 text-success">{team.wins}</div>
                             <div className="text-uppercase fw-bold small">Wins</div>

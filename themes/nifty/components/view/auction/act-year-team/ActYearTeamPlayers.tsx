@@ -53,7 +53,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
                     { label: "Activity Year Team Players", active: true },
                 ]}
             />
-            <Card className={`min-vh-100 py-3 py-lg-4 bg-body-tertiary bg-opacity-50 rounded-5 rounded-sm-2 shadow-sm atc-${team.toLowerCase()}`}>
+            <Card className={`min-vh-100 py-3 py-lg-4 bg-light bg-opacity-75 rounded-5 rounded-sm-2 shadow-sm atc-${team.toLowerCase()}`}>
                 <div className="container">
                     <div className="row g-4">
                         <aside className="col-12 col-lg-4 p-1 px-3 px-md-4 px-lg-5">

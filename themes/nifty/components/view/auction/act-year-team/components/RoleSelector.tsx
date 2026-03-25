@@ -17,7 +17,7 @@ interface RoleSelectorProps {
 
 export default function RoleSelector({ label, color, options, value, onChange, classes }: RoleSelectorProps) {
   return (
-    <Card className="col-12 col-md-6 col-xl-4 gx-3 mt-2 mb-2 shadow-none">
+    <Card className="col-12 col-md-6 col-xl-4 gx-3 mt-2 mb-2 shadow-none bg-transparent">
       <div className={`p-2 hover-shadow transition shadow-sm ${classes} border-start border-2 border-${color} rounded-3`}>
         <div className="d-flex align-items-center mb-2 px-2">
           <span className={`text-uppercase small fw-bolder text-${color}`}>

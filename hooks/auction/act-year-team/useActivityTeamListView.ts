@@ -16,6 +16,7 @@ export interface TeamCardData {
   wins: number;
   losses: number;
   ties: number;
+  total_points: number;
 }
 
 type YearFilter = string;
@@ -55,6 +56,7 @@ function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
     wins: Number(row.wins ?? 0),
     losses: Number(row.losses ?? 0),
     ties: Number(row.ties ?? 0),
+    total_points: Number(row.total_points ?? 0),
   };
 }
 

@@ -20,7 +20,7 @@ export default function TeamBudgetCard({
       <div className="card-body p-0">
         <div className="bg-opacity-50 p-3 text-center atc-card-dark">
           <small className="text-uppercase fw-bold d-block mb-1">Budget Status</small>
-          <h2 className="fw-bold mb-0">#{formatAmount(available)}</h2>
+          <h2 className="fw-bold mb-0 atc-card-dark">#{formatAmount(available)}</h2>
           <small>Available</small>
         </div>
 

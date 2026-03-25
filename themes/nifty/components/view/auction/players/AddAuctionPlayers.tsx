@@ -83,7 +83,7 @@ const AddAuctionPlayers: React.FC = () => {
                             <label className="form-label">
                                 Selected Players
                                 {selectedEmpNumbersCount > 0 && (
-                                    <span className="badge bg-success ms-2">{selectedEmpNumbersCount}</span>
+                                    <span className="badge bg-primary ms-2">{selectedEmpNumbersCount}</span>
                                 )}
                             </label>
                             <div className="border rounded-3 p-2 d-flex flex-wrap gap-2 bg-light bg-opacity-50" >
@@ -95,8 +95,7 @@ const AddAuctionPlayers: React.FC = () => {
                                     selectedPlayers.map((p: any) => (
                                         <span
                                             key={p.emp_number}
-                                            className="badge rounded-pill d-inline-flex align-items-center gap-1 px-2 py-1 bg-success text-white"
-                                            // style={{ fontSize: '0.8rem', background: 'var(--bs-success)', color: '#fff' }}
+                                            className="badge rounded-pill d-inline-flex align-items-center gap-1 px-2 py-1 bg-primary text-white"
                                         >
                                             {p.name}
                                             <button
@@ -154,7 +153,7 @@ const AddAuctionPlayers: React.FC = () => {
                         </Button>
                         <Button
                             type="button"
-                            className="btn btn-success"
+                            className="btn btn-primary"
                             onClick={submit}
                             disabled={!selectedCategory || selectedEmpNumbersCount === 0 || isAssigning}
                         >

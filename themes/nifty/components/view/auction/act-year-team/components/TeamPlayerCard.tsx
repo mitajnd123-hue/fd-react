@@ -47,7 +47,7 @@ export default function TeamPlayerCard({
                                 <p className="fw-bold mb-0 text-body-emphasis">#{formatAmount(points)}</p>
                             </div>
                             <span className="d-inline-flex align-items-center justify-content-center rounded-circle p-1 lh-1 flex-shrink-0 bg-secondary-subtle">
-                                <span className="d-inline-block rounded-circle p-1 lh-1 bg-secondary" />
+                                <span className="d-inline-block rounded-circle p-1 lh-1 bg-success" />
                             </span>
                         </div>
                     </div>

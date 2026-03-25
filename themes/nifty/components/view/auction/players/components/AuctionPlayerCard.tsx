@@ -2,19 +2,19 @@ import Card from '@/themes/nifty/components/ui-element/Card';
 import React, { useState } from 'react';
 
 const MEDAL_MAP: Record<string, { className: string; icon: string }> = {
-    captain: { className: 'badge bg-warning bg-opacity-25 shadow-md border text-dark fs-3', icon: '👑' },
-    platinum: { className: 'badge bg-secondary bg-opacity-25 shadow-md border fs-3', icon: '💎' },
-    gold: { className: 'badge bg-warning bg-opacity-25 shadow-md border text-dark fs-3', icon: '🥇' },
-    silver: { className: 'badge bg-light bg-opacity-25 shadow-md border text-dark fs-3', icon: '🥈' },
-    bronze: { className: 'badge bg-danger bg-opacity-25 shadow-md border fs-3', icon: '🥉' },
-    'grade a': { className: 'badge bg-primary bg-opacity-25 shadow-md border fs-3', icon: '⭐' },
-    a: { className: 'badge bg-primary bg-opacity-25 shadow-md border fs-3', icon: '⭐' },
-    'grade b': { className: 'badge bg-info bg-opacity-25 shadow-md border text-dark fs-3', icon: '⭐' },
-    b: { className: 'badge bg-info bg-opacity-25 shadow-md border text-dark fs-3', icon: '⭐' },
-    'grade c': { className: 'badge bg-success bg-opacity-25 shadow-md border fs-3', icon: '⭐' },
-    c: { className: 'badge bg-success bg-opacity-25 shadow-md border fs-3', icon: '⭐' },
-    'grade d': { className: 'badge bg-dark bg-opacity-25 shadow-md border fs-3', icon: '⭐' },
-    d: { className: 'badge bg-dark bg-opacity-25 shadow-md border fs-3', icon: '⭐' },
+    captain: { className: 'badge bg-warning bg-opacity-25 shadow-md border text-dark fs-4', icon: '👑' },
+    platinum: { className: 'badge bg-secondary bg-opacity-25 shadow-md border fs-4', icon: '💎' },
+    gold: { className: 'badge bg-warning bg-opacity-25 shadow-md border text-dark fs-4', icon: '🥇' },
+    silver: { className: 'badge bg-light bg-opacity-25 shadow-md border text-dark fs-4', icon: '🥈' },
+    bronze: { className: 'badge bg-danger bg-opacity-25 shadow-md border fs-4', icon: '🥉' },
+    'grade a': { className: 'badge bg-primary bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
+    a: { className: 'badge bg-primary bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
+    'grade b': { className: 'badge bg-info bg-opacity-25 shadow-md border text-dark fs-4', icon: '⭐' },
+    b: { className: 'badge bg-info bg-opacity-25 shadow-md border text-dark fs-4', icon: '⭐' },
+    'grade c': { className: 'badge bg-success bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
+    c: { className: 'badge bg-success bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
+    'grade d': { className: 'badge bg-dark bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
+    d: { className: 'badge bg-dark bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
 };
 
 const getCategoryMedal = (categoryName: string): React.ReactNode => {
