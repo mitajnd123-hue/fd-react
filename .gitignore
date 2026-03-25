@@ -77,3 +77,6 @@ temp/
 # Misc
 .turbo
 *.pem
+
+# Uploaded files
+public/uploads/employees/
