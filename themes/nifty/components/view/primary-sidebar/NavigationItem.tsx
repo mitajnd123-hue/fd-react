@@ -66,13 +66,7 @@ export default function NavigationItem() {
           subItems: [
             { label: t('followBack.me.attendance'), path: "/attendance" },
             { label: t('followBack.me.leave'), path: "/leave/me/index" },
-            {
-              label: t('followBack.me.performance'),
-              subItems: [
-                { label: t('followBack.me.myReviews'), path: "/me/performance/reviews" },
-                { label: t('followBack.me.myKpis'), path: "/me/performance/kpis" },
-              ]
-            },
+            { label: t('followBack.me.performance'), path: "/me/performance/dashboard" },
             { label: t('followBack.me.ewf'), path: "/ewf/my/index" },
             { label: t('followBack.me.helpdesk'), path: "/helpdesk/me/summary" },
             { label: t('followBack.me.timesheet'), path: "/pms/me/timesheet-index" },

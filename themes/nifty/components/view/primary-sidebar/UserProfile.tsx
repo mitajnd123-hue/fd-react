@@ -36,7 +36,7 @@ export default function UserProfile() {
             : '/';
           lockSession(parsedUser?.username, currentPath);
   };
-    
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   // Display user info if available, otherwise show defaults
   // const displayName = user
   //   ? (user.employee?.full_name ||
@@ -52,9 +52,11 @@ export default function UserProfile() {
         : parsedUser.username)
     )
   : "Guest User";
-
-  const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
-    ? parsedUser.employee.profile_picture
+  // const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
+  //   ? parsedUser.employee.profile_picture
+  //   : `${ASSET_BASE}/img/profile-photos/4.png`;
+  const profileImage = parsedUser?.employee?.profile_picture
+    ? parsedUser?.employee?.profile_picture
     : `${ASSET_BASE}/img/profile-photos/4.png`;
 
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
