@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { useLoginForm } from '@/hooks/useLogin';
+import { useLoginForm } from '@/hooks/auth/login/useLogin';
 import Button from '../../ui-element/Button';
 import Input from '../../ui-element/Input';
 import Card from '../../ui-element/Card';
 import Checkbox from '../../ui-element/Checkbox';
 import FormGroup from '../../ui-element/FormGroup';
 import BallSpinLoading from '../../common/BallSpinLoading';
+import InlineErrorAlert from '../../common/InlineErrorAlert';
 import { Link } from '@/i18n/navigation';
 export default function Login() {
     const { register, handleSubmit, errors, loginError, t, isLoading } = useLoginForm();
@@ -48,11 +49,7 @@ export default function Login() {
                         <p>{t('login.subtitle')}</p>
                     </div>
 
-                    {loginError && (
-                        <div className="alert alert-danger mt-3 py-2 text-center" role="alert">
-                            {loginError}
-                        </div>
-                    )}
+                    <InlineErrorAlert message={loginError} />
 
                     <form className="mt-4" onSubmit={handleSubmit}>
                         <FormGroup className="mb-3" error={errors.username?.message}>

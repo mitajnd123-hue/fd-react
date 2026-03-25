@@ -4,7 +4,7 @@ import NavItem from "./NavItem";
 import { useTranslations } from "next-intl";
 
 import { isYiiLegacyPath } from "@/legacy-bridge";
-import { useNavigation } from "@/hooks/useNavigation";
+import { useNavigation } from "@/hooks/navigation/useNavigation";
 
 interface SubItem {
   label: string;

@@ -5,7 +5,7 @@ import { useEffect, ReactNode, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
-import { useIdleLogout } from '@/hooks/useIdleLogout';
+import { useIdleLogout } from '@/hooks/auth/logout/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';

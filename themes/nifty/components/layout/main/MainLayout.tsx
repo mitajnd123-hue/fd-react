@@ -14,7 +14,7 @@ import { LoadingProvider, useLoading } from '@/themes/nifty/context/LoadingConte
 import LoadingScreen from '../../common/LoadingScreen';
 import { PageHeaderProvider, usePageHeader } from '@/themes/nifty/context/PageHeaderContext';
 import Breadcrumbs from '../../common/Breadcrumbs';
-import { usePreferences } from '@/hooks/usePreferences';
+import { usePreferences } from '@/hooks/preferences/usePreferences';
 import ConfirmDialogLockPin from '../../ui-element/ConfirmDialogLockPin';
 import NewLockPinForm from '../../view/lock-screen/NewLockPinForm';
 import { useCurrentUser } from '@/stores/useUserStore';

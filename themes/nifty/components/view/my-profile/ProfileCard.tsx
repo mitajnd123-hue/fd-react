@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import ProfileAvatar from "./ProfileAvatar";
-import type { ProfileCardData } from '@/hooks/useUserProfile';
+import type { ProfileCardData } from '@/hooks/profile/useUserProfile';
 
 interface ProfileCardProps {
     employeeData: ProfileCardData;

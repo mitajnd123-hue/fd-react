@@ -4,8 +4,9 @@ import Card from '../../ui-element/Card';
 import CustomPinInput, { pinInputStyleBoxed } from '../../ui-element/CustomPinInput';
 import Button from '../../ui-element/Button';
 import BallSpinLoading from '../../common/BallSpinLoading';
+import InlineErrorAlert from '../../common/InlineErrorAlert';
 import type { FormEvent } from 'react';
-import { useForgotLockPin } from '@/hooks/useForgotLockPin';
+import { useForgotLockPin } from '@/hooks/auth/lock-pin/useForgotLockPin';
 
 export default function ForgotLockPin() {
   const {
@@ -52,11 +53,7 @@ export default function ForgotLockPin() {
             <p>{t('login.forgotLockPinSubtitle')}</p>
           </div>
 
-          {submitError && (
-            <div className="alert alert-danger mt-3 py-2 text-center" role="alert">
-              {submitError}
-            </div>
-          )}
+          <InlineErrorAlert message={submitError} />
 
           <form className="mt-4" onSubmit={onSubmit}>
             <div className="mb-3">

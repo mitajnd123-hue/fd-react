@@ -8,7 +8,7 @@ import { getThemeComponents } from '@/themes';
 import ErrorPage from '@/themes/nifty/components/view/error-page/error';
 import { isYiiLegacyPath, redirectToYii } from '@/legacy-bridge';
 import { isAuthenticated, isLogoutInProgress } from '@/utils/auth';
-import { useAutoLogin } from '@/hooks/useAutoLogin';
+import { useAutoLogin } from '@/hooks/auth/login/useAutoLogin';
 
 
 const {

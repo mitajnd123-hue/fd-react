@@ -1,6 +1,6 @@
 import React from "react";
-import { mapEmployeeDetailToViewModel, type EmployeeDetailData } from "@/hooks/useAttendanceOrg";
-import { USER_DETAIL_TABS } from "@/hooks/useAttendanceOrg";
+import { mapEmployeeDetailToViewModel, type EmployeeDetailData } from "@/hooks/attendance/useAttendanceOrg";
+import { USER_DETAIL_TABS } from "@/hooks/attendance/useAttendanceOrg";
 
 interface UserDetailProps {
     activeTab: string;

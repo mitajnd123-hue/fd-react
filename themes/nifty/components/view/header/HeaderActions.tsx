@@ -6,7 +6,7 @@ import UserMenu from "./UserMenu";
 import ColorMode from "./ColorMode";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Button from "../../ui-element/Button";
-import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/usePreferences';
+import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/preferences/usePreferences';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';

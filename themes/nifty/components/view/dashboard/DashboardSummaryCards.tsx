@@ -1,4 +1,4 @@
-import type { DashboardSummaryCardsProps } from "@/hooks/useDashboard";
+import type { DashboardSummaryCardsProps } from "@/hooks/dashboard/useDashboard";
 
 export default function DashboardSummaryCards({ stats, cards }: DashboardSummaryCardsProps) {
     return (
