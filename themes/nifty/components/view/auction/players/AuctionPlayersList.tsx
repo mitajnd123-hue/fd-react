@@ -1,6 +1,5 @@
 'use client';
 
-
 import React from 'react';
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
@@ -8,14 +7,16 @@ import Button from '@/themes/nifty/components/ui-element/Button';
 import Select from '@/themes/nifty/components/ui-element/Select';
 import Input from '@/themes/nifty/components/ui-element/Input';
 import FormGroup from '@/themes/nifty/components/ui-element/FormGroup';
-import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import AuctionPlayerCard from './components/AuctionPlayerCard';
-import { useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
+import AuctionPlayerCardSkeleton from './components/AuctionPlayerCardSkeleton';
+import { AuctionYearOption, useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
+
+const INITIAL_SKELETON_COUNT = 9;
+const FETCH_MORE_SKELETON_COUNT = 15;
 
 const AuctionPlayersList: React.FC = () => {
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
     const {
-        year,
         effectiveYear,
         setYear,
         categoryId,
@@ -29,13 +30,21 @@ const AuctionPlayersList: React.FC = () => {
         isLoading,
         hasNextPage,
         isFetchingMore,
-        fetchNextPage,
         goToAddPage,
         sentinelRef,
         initialLoadDone,
         manualLoadMore,
         handleManualLoadMore,
     } = useAuctionPlayers('list');
+
+    const hasKnownTotalCount = typeof totalCount === 'number' && totalCount > 0;
+    const renderSkeletonCards = (count: number, keyPrefix: string) => (
+        <div className="row g-3">
+            {Array.from({ length: count }).map((_, index) => (
+                <AuctionPlayerCardSkeleton key={`${keyPrefix}-${index}`} />
+            ))}
+        </div>
+    );
 
     return (
         <>
@@ -52,7 +61,11 @@ const AuctionPlayersList: React.FC = () => {
                     <div className="mb-3">
                         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 gap-md-4">
                             <div className="text-muted mb-2 mb-md-0">
-                                Showing <b>{teamPlayers.length}</b> of <b>{totalCount}</b> players
+                                {hasKnownTotalCount ? (
+                                    <>Showing <b>{teamPlayers.length}</b> of <b>{totalCount}</b> players</>
+                                ) : (
+                                    <>Showing <b>{teamPlayers.length}</b>{hasNextPage ? '+' : ''} players</>
+                                )}
                             </div>
                             <form className="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto" role="search" onSubmit={e => e.preventDefault()}>
                                 <FormGroup className="mb-0" id="auction-year">
@@ -66,7 +79,7 @@ const AuctionPlayersList: React.FC = () => {
                                         }}
                                         options={
                                             (years && years.length > 0)
-                                                ? years.map((y: { year_code?: string; year?: string }) => ({
+                                                ? years.map((y: AuctionYearOption) => ({
                                                     label: y.year || y.year_code || '',
                                                     value: y.year_code || y.year || ''
                                                 }))
@@ -100,7 +113,7 @@ const AuctionPlayersList: React.FC = () => {
                                         autoComplete="off"
                                     />
                                 </FormGroup>
-                                <Button className="btn btn-success btn px-3" type="button" onClick={goToAddPage} style={{ whiteSpace: 'nowrap' }}>
+                                <Button className="btn btn-primary btn px-3" type="button" onClick={goToAddPage} style={{ whiteSpace: 'nowrap' }}>
                                     <i className="pli-plus me-1" /> Add Players
                                 </Button>
                             </form>
@@ -109,9 +122,7 @@ const AuctionPlayersList: React.FC = () => {
 
                     <div className="position-relative">
                         {isLoading ? (
-                            <div className="d-flex justify-content-center align-items-center py-5">
-                                <BallSpinLoading />
-                            </div>
+                            renderSkeletonCards(INITIAL_SKELETON_COUNT, 'initial-skeleton')
                         ) : (
                             <>
                                 <div className="row g-3">
@@ -125,8 +136,7 @@ const AuctionPlayersList: React.FC = () => {
                                         teamPlayers.map((player) => (
                                             <AuctionPlayerCard
                                                 key={player.id}
-                                                id={player.id}
-                                                name={player.full_name || player.name}
+                                                name={player.full_name ?? ''}
                                                 empNumber={player.emp_number}
                                                 categoryName={player.category_name}
                                                 profilePicture={player.profile_picture}
@@ -138,9 +148,9 @@ const AuctionPlayersList: React.FC = () => {
 
                                 {/* Show Load More button after first 9, then switch to infinite scroll */}
                                 {!manualLoadMore && initialLoadDone && hasNextPage && (
-                                    <div className="d-flex justify-content-center py-3">
+                                    <div className="d-flex justify-content-center pt-3">
                                         <Button className="btn btn-primary px-4" onClick={handleManualLoadMore} disabled={isFetchingMore}>
-                                            {isFetchingMore ? <BallSpinLoading /> : 'Load More'}
+                                            {isFetchingMore ? 'Loading...' : 'Load More'}
                                         </Button>
                                     </div>
                                 )}
@@ -149,14 +159,14 @@ const AuctionPlayersList: React.FC = () => {
                                 {manualLoadMore && <div ref={sentinelRef} className="py-1" />}
 
                                 {isFetchingMore && (
-                                    <div className="d-flex justify-content-center py-3">
-                                        <BallSpinLoading />
+                                    <div className="pt-3">
+                                        {renderSkeletonCards(FETCH_MORE_SKELETON_COUNT, 'fetch-more-skeleton')}
                                     </div>
                                 )}
 
                                 {!hasNextPage && teamPlayers.length > 0 && (
                                     <p className="text-center text-muted small mt-3 mb-0">
-                                        All {totalCount} players loaded
+                                        All {hasKnownTotalCount ? totalCount : teamPlayers.length} players loaded
                                     </p>
                                 )}
                             </>

@@ -26,7 +26,7 @@ const AddAuctionPlayers: React.FC = () => {
         addPlayer,
         removePlayer,
         submit,
-        selectedEmpNumbersCount,
+        selectedEmployeeIdsCount,
     } = useAuctionPlayers('add');
 
     return (
@@ -82,28 +82,28 @@ const AddAuctionPlayers: React.FC = () => {
                         <div className="col-12">
                             <label className="form-label">
                                 Selected Players
-                                {selectedEmpNumbersCount > 0 && (
-                                    <span className="badge bg-primary ms-2">{selectedEmpNumbersCount}</span>
+                                {selectedEmployeeIdsCount > 0 && (
+                                    <span className="badge bg-primary ms-2">{selectedEmployeeIdsCount}</span>
                                 )}
                             </label>
                             <div className="border rounded-3 p-2 d-flex flex-wrap gap-2 bg-light bg-opacity-50" >
-                                {selectedEmpNumbersCount === 0 ? (
+                                {selectedEmployeeIdsCount === 0 ? (
                                     <span className="text-muted small align-self-center ps-1">
                                         Click players below to add them here
                                     </span>
                                 ) : (
                                     selectedPlayers.map((p: any) => (
                                         <span
-                                            key={p.emp_number}
+                                            key={p.employee_id}
                                             className="badge rounded-pill d-inline-flex align-items-center gap-1 px-2 py-1 bg-primary text-white"
                                         >
-                                            {p.name}
+                                            {p.full_name}
                                             <button
                                                 type="button"
                                                 className="btn-close btn-close-white ms-1"
                                                 style={{ fontSize: '0.55rem' }}
                                                 aria-label="Remove"
-                                                onClick={() => removePlayer(Number(p.emp_number))}
+                                                onClick={() => removePlayer(String(p.employee_id))}
                                             />
                                         </span>
                                     ))
@@ -131,13 +131,13 @@ const AddAuctionPlayers: React.FC = () => {
                                     <ul className="list-group list-group-flush">
                                         {availablePlayers.map((p: any) => (
                                             <li
-                                                key={p.emp_number}
+                                                key={p.employee_id}
                                                 className="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
                                                 style={{ cursor: 'pointer' }}
-                                                onClick={() => addPlayer(Number(p.emp_number), p.name)}
+                                                onClick={() => addPlayer(String(p.employee_id), p.full_name)}
                                             >
-                                                <span>{p.name}</span>
-                                                <span className="text-muted small">#{p.emp_number}</span>
+                                                <span>{p.full_name}</span>
+                                                <span className="text-muted small">#{p.employee_id}</span>
                                             </li>
                                         ))}
                                     </ul>
@@ -155,11 +155,11 @@ const AddAuctionPlayers: React.FC = () => {
                             type="button"
                             className="btn btn-primary"
                             onClick={submit}
-                            disabled={!selectedCategory || selectedEmpNumbersCount === 0 || isAssigning}
+                            disabled={!selectedCategory || selectedEmployeeIdsCount === 0 || isAssigning}
                         >
                             {isAssigning
                                 ? 'Saving...'
-                                : `Add ${selectedEmpNumbersCount > 0 ? selectedEmpNumbersCount + ' ' : ''}Players`}
+                                : `Add ${selectedEmployeeIdsCount > 0 ? selectedEmployeeIdsCount + ' ' : ''}Players`}
                         </Button>
                     </div>
                 </div>

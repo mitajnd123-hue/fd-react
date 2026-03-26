@@ -17,18 +17,18 @@ export interface AuctionTeamPlayerItem {
   id: number;
   full_name?: string;
   emp_number: number | null;
-  name: string;
+  employee_id?: string | null;
+  profile_picture?: string | null;
   category_name: string;
-  profile_picture: string | null;
 }
 
 export interface AuctionUnsoldPlayerItem {
   id: number;
   emp_number: number | null;
-  name: string;
+  employee_id?: string | null;
+  full_name?: string;
   category_name: string;
   status: string;
-  profile_picture: string | null;
 }
 
 
@@ -50,10 +50,11 @@ type ListData = {
   years?: AuctionYearOption[];
   teams: AuctionTeamOption[];
   categories?: AuctionCategoryOption[];
-  total_count: number;
+  total_count?: number | null;
   page?: number;
   pageSize?: number;
   total_pages?: number;
+  has_more?: boolean;
   items: AuctionTeamPlayerItem[] | AuctionUnsoldPlayerItem[];
 };
 
@@ -62,7 +63,7 @@ type CreatePlayersData = {
   year: string;
   category_id: number;
   created_count: number;
-  created_items: Array<{ emp_number: number }>;
+  created_items: Array<{ emp_number: number; employee_id?: string | null }>;
 };
 
 type BackendResponse<T> = {
@@ -158,15 +159,13 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   // Custom paging logic
   const [initialLoadDone, setInitialLoadDone] = useState(false);
   const [manualLoadMore, setManualLoadMore] = useState(false);
-  // pageSize: 9 for first load, 15 for next, then always 15
-  // Use a ref to lock the first pageSize to 9 for the first fetch only
-  const firstLoadRef = useRef(true);
-  const pageSize = firstLoadRef.current ? 9 : 15;
+  // Keep page size stable across pages to avoid skipping records in page-based APIs.
+  const pageSize = 9;
 
   // Add page state
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedEmpNumbers, setSelectedEmpNumbers] = useState<number[]>([]);
-  const [selectedPlayerMap, setSelectedPlayerMap] = useState<Record<number, { emp_number: number; name: string }>>({});
+  const [selectedEmployeeIds, setSelectedEmployeeIds] = useState<string[]>([]);
+  const [selectedPlayerMap, setSelectedPlayerMap] = useState<Record<string, { employee_id: string; full_name: string }>>({});
 
   // Infinite scroll sentinel for list page
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -181,7 +180,6 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
 
   useEffect(() => {
     if (mode !== 'list') return;
-    firstLoadRef.current = true;
     setInitialLoadDone(false);
     setManualLoadMore(false);
   }, [mode, year, categoryId, debouncedPlayerName]);
@@ -192,26 +190,21 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     enabled: mode === 'list',
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
-      // Use 9 for first page, 15 for subsequent
-      let effectivePageSize = 15;
-      if (pageParam === 1 && firstLoadRef.current) {
-        effectivePageSize = 9;
-      }
       const result = await callAuctionPlayersApi({
         mode: 'team',
         year: year || undefined,
         category_id: categoryId || undefined,
         player_name: debouncedPlayerName || undefined,
         page: pageParam as number,
-        pageSize: effectivePageSize,
+        pageSize,
       });
-      // After first fetch, always use 15
-      if (pageParam === 1 && firstLoadRef.current) {
-        firstLoadRef.current = false;
-      }
       return result as ListData;
     },
     getNextPageParam: (lastPage) => {
+      if (typeof lastPage.has_more === 'boolean') {
+        return lastPage.has_more ? (lastPage.page ?? 1) + 1 : undefined;
+      }
+
       const p = lastPage.page ?? 1;
       const tp = lastPage.total_pages ?? 1;
       return p < tp ? p + 1 : undefined;
@@ -241,12 +234,12 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     retry: 1,
   });
 
-  const assignPlayersMutation = useMutation<CreatePlayersData, Error, { category_id: number; emp_numbers: number[] }>({
+  const assignPlayersMutation = useMutation<CreatePlayersData, Error, { category_id: number; employee_ids: string[] }>({
     mutationFn: async (payload) => {
       const result = await callAuctionPlayersApi({
         year: year || undefined,
         category_id: payload.category_id,
-        emp_numbers: payload.emp_numbers,
+        employee_ids: payload.employee_ids,
       });
       return result as CreatePlayersData;
     },
@@ -304,7 +297,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
 
   const totalCount = mode === 'add'
     ? (addQuery.data?.total_count || 0)
-    : (listQuery.data?.pages[0]?.total_count || 0);
+    : (listQuery.data?.pages[0]?.total_count ?? null);
 
   const isLoading = mode === 'add'
     ? addQuery.isLoading || addQuery.isFetching
@@ -316,40 +309,40 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   // Add page logic
   const availablePlayers = useMemo(
     () => unsoldPlayers.filter(
-      (p) => p.emp_number !== null && !selectedEmpNumbers.includes(Number(p.emp_number)),
+      (p) => p.employee_id !== null && p.employee_id !== undefined && !selectedEmployeeIds.includes(String(p.employee_id)),
     ),
-    [unsoldPlayers, selectedEmpNumbers],
+    [unsoldPlayers, selectedEmployeeIds],
   );
 
   const selectedPlayers = useMemo(
-    () => selectedEmpNumbers.map((num) => selectedPlayerMap[num]).filter(Boolean),
-    [selectedEmpNumbers, selectedPlayerMap]
+    () => selectedEmployeeIds.map((id) => selectedPlayerMap[id]).filter(Boolean),
+    [selectedEmployeeIds, selectedPlayerMap]
   );
 
-  const addPlayer = useCallback((empNumber: number, playerNameText: string) => {
-    setSelectedEmpNumbers((prev) => (prev.includes(empNumber) ? prev : [...prev, empNumber]));
+  const addPlayer = useCallback((employeeId: string, playerNameText: string) => {
+    setSelectedEmployeeIds((prev) => (prev.includes(employeeId) ? prev : [...prev, employeeId]));
     setSelectedPlayerMap((prev) => ({
       ...prev,
-      [empNumber]: { emp_number: empNumber, name: playerNameText },
+      [employeeId]: { employee_id: employeeId, full_name: playerNameText },
     }));
   }, []);
 
-  const removePlayer = useCallback((empNumber: number) => {
-    setSelectedEmpNumbers((prev) => prev.filter((n) => n !== empNumber));
+  const removePlayer = useCallback((employeeId: string) => {
+    setSelectedEmployeeIds((prev) => prev.filter((id) => id !== employeeId));
     setSelectedPlayerMap((prev) => {
       const next = { ...prev };
-      delete next[empNumber];
+      delete next[employeeId];
       return next;
     });
   }, []);
 
   const submit = async () => {
-    if (!selectedCategory || selectedEmpNumbers.length === 0) return;
+    if (!selectedCategory || selectedEmployeeIds.length === 0) return;
     await assignPlayersMutation.mutateAsync({
       category_id: Number(selectedCategory),
-      emp_numbers: selectedEmpNumbers,
+      employee_ids: selectedEmployeeIds,
     });
-    setSelectedEmpNumbers([]);
+    setSelectedEmployeeIds([]);
     setSelectedPlayerMap({});
   };
 
@@ -358,7 +351,9 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     (entries: IntersectionObserverEntry[]) => {
       // Only trigger infinite scroll after manual load more is done
       if (!initialLoadDone || !manualLoadMore) return;
-      if (entries[0].isIntersecting && listQuery.hasNextPage && !listQuery.isFetchingNextPage) {
+      const entry = entries[0];
+
+      if (entry.isIntersecting && listQuery.hasNextPage && !listQuery.isFetchingNextPage) {
         void listQuery.fetchNextPage();
       }
     },
@@ -421,7 +416,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     addPlayer,
     removePlayer,
     submit,
-    selectedEmpNumbersCount: selectedEmpNumbers.length,
+    selectedEmployeeIdsCount: selectedEmployeeIds.length,
     isAssigning: assignPlayersMutation.isPending,
   };
 }

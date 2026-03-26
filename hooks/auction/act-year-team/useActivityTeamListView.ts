@@ -48,7 +48,8 @@ function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
       row.lead ??
         row.lead_name ??
         (row as { captain_name?: string }).captain_name ??
-        (row as { captain_emp_id?: string }).captain_emp_id ??
+        (row as { captain_employee_id?: string }).captain_employee_id ??
+        (row as { captain_emp_number?: number | string }).captain_emp_number ??
         "N/A"
     ),
     avatarSrc,

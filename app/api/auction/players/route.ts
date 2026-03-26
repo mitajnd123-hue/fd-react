@@ -22,8 +22,8 @@ type AuctionPlayersRequestBody = {
   page?: number | string;
   pageSize?: number | string;
   auction_id?: number | string;
-  emp_numbers?: Array<number | string>;
-  emp_number?: number | string | Array<number | string>;
+  employee_ids?: Array<number | string>;
+  employee_id?: number | string | Array<number | string>;
 };
 
 const getToken = (request: NextRequest): string | null => {
@@ -151,9 +151,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
     }
 
-    const rawEmpNumbers = input.emp_numbers ?? input.emp_number;
+    const rawEmployeeIds = input.employee_ids ?? input.employee_id;
     const categoryId = String(input.category_id ?? '').trim();
-    const hasCreateIntent = rawEmpNumbers !== undefined && (
+    const hasCreateIntent = rawEmployeeIds !== undefined && (
       !!toTrimmedString(input.team) || !!categoryId
     );
 
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
             category_id: categoryId,
             year: normalizeYearForBackend(toTrimmedString(input.year)),
             auction_id: toTrimmedString(input.auction_id),
-            emp_numbers: Array.isArray(rawEmpNumbers) ? rawEmpNumbers : [rawEmpNumbers],
+            employee_ids: Array.isArray(rawEmployeeIds) ? rawEmployeeIds : [rawEmployeeIds],
           };
 
       const backendResponse = await httpClient.post<BackendApiResponse>(BACKEND_API_ENDPOINTS.AUCTION.CREATE_PLAYERS, payload, { token });
