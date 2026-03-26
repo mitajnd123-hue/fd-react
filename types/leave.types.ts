@@ -140,4 +140,24 @@ export interface LeaveBootstrapData {
   monthlyStats: Omit<MonthlyStatsData, 'success'>;
   consumedTypes: Omit<ConsumedTypesData, 'success'>;
   balances: Omit<LeaveBalancesData, 'success'>;
+  leaveTypes: { data: LeaveType[]; year: number };
+  blockedDates: LeaveBlockedDate[];
+}
+
+// --------------- Leave type (form dropdown) ---------------
+
+export interface LeaveType {
+  id: number;
+  name: string;
+  available: number | null;
+  availableText: string;
+  isUnpaid: boolean;
+}
+
+// --------------- Blocked dates (datepicker) ---------------
+
+export interface LeaveBlockedDate {
+  date: string;
+  name: string;
+  status: string;
 }

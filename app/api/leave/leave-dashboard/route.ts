@@ -13,12 +13,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
     }
 
-    const backendResponse = await httpClient.get<{ status: string; data: unknown }>(BACKEND_API_ENDPOINTS.LEAVE.BLOCKED_DATES, {
-      token,
-    });
+    const year = request.nextUrl.searchParams.get('year');
+    const endpoint = year
+      ? `${BACKEND_API_ENDPOINTS.LEAVE.LEAVE_DASHBOARD}?year=${year}`
+      : BACKEND_API_ENDPOINTS.LEAVE.LEAVE_DASHBOARD;
+
+    const backendResponse = await httpClient.get<{ status: string; data: unknown }>(endpoint, { token });
 
     return NextResponse.json(
-      successResponse(encryptIfEnabled(backendResponse.data), 'Blocked dates fetched successfully'),
+      successResponse(encryptIfEnabled(backendResponse.data), 'Leave dashboard data fetched successfully'),
       { status: 200 },
     );
   } catch (error) {
@@ -27,6 +30,6 @@ export async function GET(request: NextRequest) {
         status: error.statusCode || 500,
       });
     }
-    return NextResponse.json(errorResponse('Failed to fetch blocked dates', 500), { status: 500 });
+    return NextResponse.json(errorResponse('Failed to fetch leave dashboard data', 500), { status: 500 });
   }
 }

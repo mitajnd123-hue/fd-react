@@ -1,9 +1,15 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+﻿import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import type {
   LeaveBootstrapData,
+  LeaveType,
+  LeaveBlockedDate,
 } from '@/types/leave.types';
+
+export type { LeaveType };
+// Re-export canonical name used by consumers
+export type BlockedDate = LeaveBlockedDate;
 
 export const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -124,12 +130,12 @@ async function fetchLeave<T>(url: string, year?: number): Promise<T> {
 
 /**
  * Fetches aggregated leave dashboard payload in a single API call.
- * Corresponds to GET /api/leave/bootstrap
+ * Corresponds to GET /api/leave/leave-dashboard
  */
 export function useLeaveBootstrap(year?: number) {
   return useQuery<LeaveBootstrapData>({
-    queryKey: ['leave-bootstrap', year],
-    queryFn: () => fetchLeave<LeaveBootstrapData>(API_ENDPOINTS.LEAVE.BOOTSTRAP, year),
+    queryKey: ['leave-dashboard', year],
+    queryFn: () => fetchLeave<LeaveBootstrapData>(API_ENDPOINTS.LEAVE.LEAVE_DASHBOARD, year),
     staleTime: 1000 * 60,
     retry: 1,
   });
@@ -181,7 +187,7 @@ export function useSavePartialDay() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
     },
   });
 }
@@ -212,26 +218,12 @@ async function fetchLeaveTable<T>(url: string, params: Record<string, unknown>):
 // Leave Types
 // ---------------------------------------------------------------------------
 
-export interface LeaveType {
-  id: number;
-  name: string;
-  available: number | null;
-  availableText: string;
-  isUnpaid: boolean;
-}
-
 export function useLeaveTypes(year?: number) {
-  return useQuery<{ data: LeaveType[]; year: number }>({
-    queryKey: ['leave-types', year],
-    queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
-      const url = year ? `${API_ENDPOINTS.LEAVE.LEAVE_TYPES}?year=${year}` : API_ENDPOINTS.LEAVE.LEAVE_TYPES;
-      const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      if (!response.ok) return parseApiError(response, 'Failed to fetch leave types');
-      const result = await response.json();
-      return decryptIfEnabled(result.data) as { data: LeaveType[]; year: number };
-    },
-    staleTime: 1000 * 60 * 5,
+  return useQuery<LeaveBootstrapData, Error, { data: LeaveType[]; year: number }>({
+    queryKey: ['leave-dashboard', year],
+    queryFn: () => fetchLeave<LeaveBootstrapData>(API_ENDPOINTS.LEAVE.LEAVE_DASHBOARD, year),
+    select: (data) => data.leaveTypes,
+    staleTime: 1000 * 60,
     retry: 1,
   });
 }
@@ -240,24 +232,11 @@ export function useLeaveTypes(year?: number) {
 // Blocked Dates
 // ---------------------------------------------------------------------------
 
-export interface BlockedDate {
-  date: string;
-  name: string;
-  status: string;
-}
-
-export function useBlockedDates() {
-  return useQuery<BlockedDate[]>({
-    queryKey: ['leave-blocked-dates'],
-    queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
-      const response = await fetch(API_ENDPOINTS.LEAVE.BLOCKED_DATES, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) return parseApiError(response, 'Failed to fetch blocked dates');
-      const result = await response.json();
-      return decryptIfEnabled(result.data) as BlockedDate[];
-    },
+export function useBlockedDates(year?: number) {
+  return useQuery<LeaveBootstrapData, Error, BlockedDate[]>({
+    queryKey: ['leave-dashboard', year],
+    queryFn: () => fetchLeave<LeaveBootstrapData>(API_ENDPOINTS.LEAVE.LEAVE_DASHBOARD, year),
+    select: (data) => data.blockedDates,
     staleTime: 1000 * 60 * 30,
     retry: 1,
   });
@@ -299,7 +278,7 @@ export function useSaveLeaveRequest() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['leave-history'] });
     },
   });
@@ -504,7 +483,7 @@ export function useConvertPartialLeave() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
       queryClient.invalidateQueries({ queryKey: ['leave-conversions'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
     },
   });
 }
@@ -542,7 +521,7 @@ export function useSaveCompOffRequest() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
       queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
     },
   });
 }
@@ -704,7 +683,7 @@ export function useCancelLeave() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-history'] });
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
     },
   });
 }
@@ -738,8 +717,9 @@ export function useUpdateLeave() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-history'] });
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['leave-view-detail'] });
     },
   });
 }
+

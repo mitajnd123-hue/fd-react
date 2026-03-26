@@ -30,7 +30,7 @@ export default function RequestLeaveDrawer({ open, onClose, year }: { open: bool
   const [success, setSuccess] = useState(false);
 
   const { data: leaveTypesData } = useLeaveTypes(year);
-  const { data: blockedDates } = useBlockedDates();
+  const { data: blockedDates } = useBlockedDates(year);
   const mutation = useSaveLeaveRequest();
 
   const leaveTypes: LeaveType[] = leaveTypesData?.data ?? [];
