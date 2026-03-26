@@ -50,6 +50,7 @@ export const API_ENDPOINTS = {
   },
 
   MEPERFORMANCE: {
+    GET_DASHBOARD: `${API_BASE}/api/meperformance/dashboard`,
     GET_KPIS: `${API_BASE}/api/meperformance/kpis`,
   },
 

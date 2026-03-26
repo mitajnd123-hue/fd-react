@@ -61,6 +61,8 @@ export const BACKEND_API_ENDPOINTS = {
   },
 
   MEPERFORMANCE: {
+    DASHBOARD: `/v1/me-performance/me-dashboard`,
+    KPIS_LIST: `/v1/me-performance/me-kpis-list`,
     REVIEWS_LIST: `/v1/me-performance/me-reviews-list`,
     REVIEWS_LIST_VIEW: `/v1/me-performance/me-reviews-list/view`,
   },

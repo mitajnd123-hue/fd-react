@@ -8,6 +8,7 @@ import {
     createInternalClickHandler,
     getLegacyAutoLoginHref,
     getStorageAuthTokens,
+    isNavPathActive,
     normalizeNavPath,
 } from "./navHelpers";
 
@@ -42,8 +43,8 @@ export default function NavSubmenulist({ items, currentPath }: NavSubmenulistPro
             {items.map((item, index) => {
                 const normalizedItemPath = normalizeNavPath(item.path);
                 const hasNestedSubItems = item.subItems && item.subItems.length > 0;
-                const isSubActive = item.subItems?.some(sub => sub.path && normalizeNavPath(sub.path) === currentPath);
-                const isActive = currentPath === normalizedItemPath || isSubActive;
+                const isSubActive = item.subItems?.some(sub => isNavPathActive(sub.path, currentPath));
+                const isActive = isNavPathActive(normalizedItemPath, currentPath) || isSubActive;
 
                 return (
                     <li key={index} className={`nav-item ${hasNestedSubItems ? 'has-sub' : ''}`}>
@@ -67,7 +68,7 @@ export default function NavSubmenulist({ items, currentPath }: NavSubmenulistPro
                         ) : item.isExternal ? (
                             <Link
                                 href={normalizedItemPath ? getLegacyAutoLoginHref(normalizedItemPath, user, accessToken, refreshToken) : '#'}
-                                className={`nav-link ${currentPath === normalizedItemPath ? 'active' : ''} ${item.badge ? 'd-flex align-items-center' : ''} ${item.disabled ? 'disabled' : ''}`}
+                                    className={`nav-link ${isNavPathActive(normalizedItemPath, currentPath) ? 'active' : ''} ${item.badge ? 'd-flex align-items-center' : ''} ${item.disabled ? 'disabled' : ''}`}
                                 tabIndex={item.disabled ? -1 : undefined}
                                 aria-disabled={item.disabled ? 'true' : undefined}
                             >
@@ -80,7 +81,7 @@ export default function NavSubmenulist({ items, currentPath }: NavSubmenulistPro
                             <Link
                                 href={normalizedItemPath}
                                 onClickCapture={normalizedItemPath ? handleInternalClick(normalizedItemPath) : undefined}
-                                className={`nav-link ${currentPath === normalizedItemPath ? 'active' : ''} ${item.badge ? 'd-flex align-items-center' : ''} ${item.disabled ? 'disabled' : ''}`}
+                                className={`nav-link ${isNavPathActive(normalizedItemPath, currentPath) ? 'active' : ''} ${item.badge ? 'd-flex align-items-center' : ''} ${item.disabled ? 'disabled' : ''}`}
                                 tabIndex={item.disabled ? -1 : undefined}
                                 aria-disabled={item.disabled ? 'true' : undefined}
                             >

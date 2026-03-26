@@ -13,6 +13,24 @@ export function normalizeNavPath(path?: string): string {
     return normalized;
 }
 
+export function isNavPathActive(path: string | undefined, currentPath: string): boolean {
+    const normalized = normalizeNavPath(path);
+    if (!normalized) {
+        return false;
+    }
+
+    if (normalized === currentPath) {
+        return true;
+    }
+
+    // Keep Me > Performance selected for all performance pages.
+    if (normalized === "/me/performance/dashboard" && currentPath.startsWith("/me/performance/")) {
+        return true;
+    }
+
+    return false;
+}
+
 export function getStorageAuthTokens() {
     if (typeof window === "undefined") {
         return {

@@ -28,6 +28,7 @@ const NiftyPerformanceKpis = dynamic(() => import('@/themes/nifty/components/vie
 const NiftyPerformanceReviews = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviews'));
 const NiftyPerformanceReviewView = dynamic(() => import('@/themes/nifty/components/view/me/performance/reviews/PerformanceReviewView'));
 const NiftyEncryptDecryptTool = dynamic(() => import('@/themes/nifty/components/view/EncryptDecryptTool'));
+const NiftyPerformanceDashboard = dynamic(() => import('@/themes/nifty/components/view/me/performance/dashboard/PerformanceDashboard'));
 
 const NiftyActYearTeamList = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamList"));
 const NiftyActYearTeamEdit = dynamic(() => import("@/themes/nifty/components/view/auction/act-year-team/ActYearTeamEdit"));
@@ -73,6 +74,7 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     PerformanceReviewView: NiftyPerformanceReviewView,
     EwfMyIndex: NiftyEwfMyIndex,
     EwfMyLoan: NiftyEwfMyLoan,
+    PerformanceDashboard: NiftyPerformanceDashboard,
     ActYearTeamList: NiftyActYearTeamList,
     ActYearTeamEdit: NiftyActYearTeamEdit,
     ActYearTeamPlayers: NiftyActYearTeamPlayers,
