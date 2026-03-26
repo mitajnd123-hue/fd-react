@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { encryptIfEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 export async function PUT(request: NextRequest) {
@@ -21,7 +22,7 @@ export async function PUT(request: NextRequest) {
     );
 
     return NextResponse.json(
-      successResponse(backendResponse.data ?? {}, 'Leave request updated successfully'),
+      successResponse(encryptIfEnabled(backendResponse.data ?? {}), 'Leave request updated successfully'),
       { status: 200 },
     );
   } catch (error) {

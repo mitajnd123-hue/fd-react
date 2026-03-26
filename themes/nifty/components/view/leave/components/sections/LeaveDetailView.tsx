@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import type { LeaveViewDetail } from '@/hooks/useLeave';
 
 const STATUS_COLOR: Record<string, string> = {
@@ -13,7 +14,7 @@ const STATUS_COLOR: Record<string, string> = {
 const DEFAULT_AVATAR = '/themes/vexel/assets/images/no-user-male.png';
 
 function fmt(d: string | null | undefined): string {
-  if (!d) return 'N/A';
+  if (!d) return '—';
   try {
     return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   } catch {
@@ -22,16 +23,17 @@ function fmt(d: string | null | undefined): string {
 }
 
 export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
+  const t = useTranslations();
   const { employee, leave, status, approval_chain, latest_comment, latest_comment_by } = data;
 
   const displayDate =
     leave.from_date === leave.to_date
       ? fmt(leave.from_date)
-      : `${fmt(leave.from_date)} to ${fmt(leave.to_date)}`;
+      : `${fmt(leave.from_date)} – ${fmt(leave.to_date)}`;
 
   const displayLength = leave.has_partial
-    ? `${Math.round(leave.total_hours)} Hour(s)`
-    : `${Number.isInteger(leave.total_days) ? leave.total_days : leave.total_days.toFixed(1)} Day(s)`;
+    ? t('leave.hoursCount', { count: Math.round(leave.total_hours) })
+    : t('leave.daysCount', { count: Number.isInteger(leave.total_days) ? leave.total_days : leave.total_days.toFixed(1) });
 
   return (
     <div className="p-1">
@@ -52,33 +54,33 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
 
       <div className="row g-3">
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-building me-1" />Department</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-building me-1" />{t('leave.department')}</p>
           <p className="fw-semibold mb-0">{employee.department}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-geo-alt me-1" />Location</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-geo-alt me-1" />{t('leave.location')}</p>
           <p className="fw-semibold mb-0">{employee.location}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-tags me-1" />Leave Type</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-tags me-1" />{t('leave.leaveType')}</p>
           <p className="fw-semibold mb-0">{leave.leave_type}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />Requested On</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />{t('leave.requestedOn')}</p>
           <p className="fw-semibold mb-0">{fmt(leave.requested_on)}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />Leave Dates</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />{t('leave.leaveDates')}</p>
           <p className="fw-semibold mb-0">{displayDate}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-clock me-1" />Length</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-clock me-1" />{t('leave.length')}</p>
           <p className="fw-semibold mb-0">{displayLength}</p>
         </div>
 
         {leave.details.length > 0 && (
           <div className="col-12">
-            <p className="mb-1 text-muted small"><i className="bi bi-file-earmark-text me-1" />Leave Details</p>
+            <p className="mb-1 text-muted small"><i className="bi bi-file-earmark-text me-1" />{t('leave.leaveDetails')}</p>
             <div className="d-flex overflow-auto mt-1 border rounded-3 p-2 bg-light-subtle" style={{ scrollbarWidth: 'thin' }}>
               {leave.details.map((d, i) => (
                 <small key={i} className="badge bg-body-tertiary text-dark me-2 flex-shrink-0">
@@ -91,7 +93,7 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
 
         <div className="col-12">
           <hr />
-          <p className="mb-1 text-muted small"><i className="bi bi-info-circle me-2" />Status</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-info-circle me-2" />{t('leave.status')}</p>
           {approval_chain.length > 0 ? (
             <div className="d-flex flex-column flex-md-row align-items-center justify-content-start flex-wrap">
               {approval_chain.map((step, idx) => {
@@ -130,7 +132,7 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
                               day: '2-digit', month: 'short', year: 'numeric',
                               hour: '2-digit', minute: '2-digit',
                             })
-                          : 'Awaiting Action'}
+                          : t('leave.awaitingAction')}
                       </small>
                     </div>
                     {idx < approval_chain.length - 1 && (
@@ -150,13 +152,13 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
 
         <div className="col-12">
           <hr />
-          <p className="mb-1 text-muted small"><i className="bi bi-card-text me-1" />Leave Reason</p>
-          <p className="fw-semibold">{leave.leave_reason || 'N/A'}</p>
+          <p className="mb-1 text-muted small"><i className="bi bi-card-text me-1" />{t('leave.leaveReason')}</p>
+          <p className="fw-semibold">{leave.leave_reason || t('leave.notAvailable')}</p>
         </div>
 
         {latest_comment && (
           <div className="col-12">
-            <p className="mb-1 text-muted small"><i className="bi bi-chat-left-text me-1" />Note</p>
+            <p className="mb-1 text-muted small"><i className="bi bi-chat-left-text me-1" />{t('leave.note')}</p>
             <p className="fw-semibold mb-0">{latest_comment}</p>
             {latest_comment_by && <small className="text-muted">— {latest_comment_by}</small>}
           </div>

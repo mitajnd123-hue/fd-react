@@ -208,7 +208,7 @@ export default function EditLeaveForm({ leaveId, initialData, leaveTypes, onSucc
         <button type="submit" className="btn btn-primary" style={ACTION_BTN_STYLE} disabled={isPending}>
           {isPending
             ? <><span className="spinner-border spinner-border-sm me-2" />{t('leave.submitting')}</>
-            : 'Update Leave Request'}
+            : t('leave.editLeaveRequest')}
         </button>
       </div>
     </form>
