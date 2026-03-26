@@ -65,21 +65,21 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
 
     // This keeps every AG Grid instance in sync with the current app theme 
     // Run this whenever theme changes or when route content updates.
-    const syncAgGridTheme = (mode: string) => {
-        const useDark = mode === 'dark';
-        const agThemeElements = document.querySelectorAll<HTMLElement>('.ag-theme-quartz, .ag-theme-quartz-dark');
+    // const syncAgGridTheme = (mode: string) => {
+    //     const useDark = mode === 'dark';
+    //     const agThemeElements = document.querySelectorAll<HTMLElement>('.ag-theme-quartz, .ag-theme-quartz-dark');
 
-        agThemeElements.forEach((element) => {
-            if (useDark) {
-                element.classList.remove('ag-theme-quartz');
-                element.classList.add('ag-theme-quartz-dark');
-                return;
-            }
+    //     agThemeElements.forEach((element) => {
+    //         if (useDark) {
+    //             element.classList.remove('ag-theme-quartz');
+    //             element.classList.add('ag-theme-quartz-dark');
+    //             return;
+    //         }
 
-            element.classList.remove('ag-theme-quartz-dark');
-            element.classList.add('ag-theme-quartz');
-        });
-    };
+    //         element.classList.remove('ag-theme-quartz-dark');
+    //         element.classList.add('ag-theme-quartz');
+    //     });
+    // };
 
     useEffect(() => {
 
@@ -105,7 +105,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
         document.documentElement.style.fontSize = `${fontSize}px`;
 
         // Ensure AG Grid theme matches the selected color mode.
-        syncAgGridTheme(colorMode);
+        // syncAgGridTheme(colorMode);
 
         const timer = setTimeout(() => setIsVisible(true), 50);
         return () => clearTimeout(timer);
@@ -125,13 +125,13 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
 
     // Re-run AG Grid sync after route changes.
     // Some tables mount after navigation, so this guarantees correct class assignment.
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            syncAgGridTheme(colorMode);
-        }, 0);
+    // useEffect(() => {
+    //     const timer = window.setTimeout(() => {
+    //         syncAgGridTheme(colorMode);
+    //     }, 0);
 
-        return () => window.clearTimeout(timer);
-    }, [pathname, colorMode]);
+    //     return () => window.clearTimeout(timer);
+    // }, [pathname, colorMode]);
 
     return (
         <>

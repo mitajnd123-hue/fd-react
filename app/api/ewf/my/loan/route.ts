@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ewfGet, ewfPost, withEwfAuth } from '../../_shared/backendClient';
 import { errorResponse } from '@/utils/apiResponseHelpers';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 /**
  * GET - Fetch EWF loan data for current user
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
 
     return withEwfAuth(
         request,
-        async (token) => ewfGet(`/v1/ewf/my/loan?tab=${encodeURIComponent(tab)}`, token),
+        async (token) => ewfGet(`${BACKEND_API_ENDPOINTS.EWF.MY_LOAN}?tab=${encodeURIComponent(tab)}`, token),
         'Failed to fetch loan data',
         200
     );
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     return withEwfAuth(
         request,
-        async (token) => ewfPost('/v1/ewf/my/loan-request', token, body),
+        async (token) => ewfPost(BACKEND_API_ENDPOINTS.EWF.MY_LOAN_REQUEST, token, body),
         'Failed to create loan request',
         201,
         { normalizeErrorStatusTo200: true }

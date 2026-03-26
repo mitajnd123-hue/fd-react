@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { ewfGet, withEwfAuth } from '../../_shared/backendClient';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 /**
  * GET - Fetch EWF dashboard data for current user
@@ -7,7 +8,7 @@ import { ewfGet, withEwfAuth } from '../../_shared/backendClient';
 export async function GET(request: NextRequest) {
     return withEwfAuth(
         request,
-        async (token) => ewfGet('/v1/ewf/my/index', token),
+        async (token) => ewfGet(BACKEND_API_ENDPOINTS.EWF.MY_INDEX, token),
         'Failed to fetch EWF data',
         200
     );

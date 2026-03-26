@@ -189,7 +189,7 @@ export default function EwfMyIndex() {
                   <div className="card-body p-4">
                     <div className="d-flex align-items-center justify-content-between">
                       <div>
-                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.fund")} ${t("ewf.profit")}`}</div>
+                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.profit")}`}</div>
                         <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(profitShare)}</div>
                         <div className="small text-body-emphasis mb-0">
                           <span
