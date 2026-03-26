@@ -3,7 +3,6 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import type {
   LeaveBootstrapData,
-  LeaveBalancesData,
 } from '@/types/leave.types';
 
 export const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -136,31 +135,6 @@ export function useLeaveBootstrap(year?: number) {
   });
 }
 
-/**
- * Fetches per-type leave balance data for balance cards.
- * Corresponds to GET /api/leave/balances
- */
-export function useLeaveBalances(year?: number) {
-  return useQuery<LeaveBalancesData>({
-    queryKey: ['leave-balances', year],
-    queryFn: async () => {
-      const token =
-        typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
-      const url = year
-        ? `${API_ENDPOINTS.LEAVE.BALANCES}?year=${year}`
-        : API_ENDPOINTS.LEAVE.BALANCES;
-      const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) return parseApiError(response, 'Failed to fetch leave balances');
-      const result = await response.json();
-      return decryptIfEnabled(result.data) as LeaveBalancesData;
-    },
-    staleTime: 1000 * 60,
-    retry: 1,
-  });
-}
-
 export interface PartialDayPayload {
   from_date: string;
   partial_type: 'late' | 'early' | 'intervening';
@@ -207,7 +181,7 @@ export function useSavePartialDay() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
     },
   });
 }
@@ -325,7 +299,7 @@ export function useSaveLeaveRequest() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
       queryClient.invalidateQueries({ queryKey: ['leave-history'] });
     },
   });
@@ -530,7 +504,7 @@ export function useConvertPartialLeave() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
       queryClient.invalidateQueries({ queryKey: ['leave-conversions'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
     },
   });
 }
@@ -568,7 +542,7 @@ export function useSaveCompOffRequest() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
       queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
     },
   });
 }
@@ -668,5 +642,104 @@ export function useLeaveTypePolicy(leaveId?: number, year?: number, enabled = tr
     enabled: Boolean(leaveId) && enabled,
     staleTime: 1000 * 60,
     retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Leave View Detail / Cancel / Update (used by LeaveHistorySection)
+// ---------------------------------------------------------------------------
+
+export interface LeaveViewDetail {
+  employee: { name: string; job_title: string; department: string; location: string; profile_pic: string | null };
+  leave: {
+    id: number; leave_type_id: number; leave_type: string; from_date: string; to_date: string;
+    requested_on: string; leave_reason: string; total_days: number; total_hours: number;
+    has_partial: boolean; duration_type: number; length_hours: number;
+    details: Array<{ date: string; duration_label: string; length_days: number; length_hours: number }>;
+  };
+  status: { code: number; label: string; badge_class: string };
+  approval_chain: Array<{ name: string; role: string; status: string; acted_at: string | null; picture_blob: string | null; epic_type: string | null }>;
+  latest_comment: string | null;
+  latest_comment_by: string | null;
+}
+
+export function useLeaveViewDetail(leaveId: number | null) {
+  return useQuery<LeaveViewDetail>({
+    queryKey: ['leave-view-detail', leaveId],
+    queryFn: async () => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(`${API_ENDPOINTS.LEAVE.VIEW_DETAIL}?id=${leaveId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return parseApiError(response, 'Failed to fetch leave details');
+      const result = await response.json();
+      return decryptIfEnabled(result.data) as LeaveViewDetail;
+    },
+    enabled: leaveId !== null && leaveId > 0,
+    staleTime: 0,
+    retry: 1,
+  });
+}
+
+export interface CancelLeavePayload {
+  leave_id: number;
+  comment?: string;
+}
+
+export function useCancelLeave() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: CancelLeavePayload) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.CANCEL_LEAVE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.message ?? 'Failed to cancel leave request');
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-history'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+    },
+  });
+}
+
+export interface UpdateLeavePayload {
+  leave_id: number;
+  from_date: string;
+  to_date: string;
+  leave_type_id: number;
+  leave_reason: string;
+  duration_type: string;
+  per_day_data: string;
+  length_days: number;
+}
+
+export function useUpdateLeave() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: UpdateLeavePayload) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.UPDATE_LEAVE, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.message ?? 'Failed to update leave request');
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-history'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-bootstrap'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-view-detail'] });
+    },
   });
 }

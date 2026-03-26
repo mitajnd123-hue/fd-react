@@ -1,16 +1,23 @@
-'use client';
+﻿'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import { useLeaveHistory, useLeaveTypes, type LeaveType, type LeaveHistoryParams } from '@/hooks/useLeave';
-import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/useLeave';
+import {
+  useLeaveHistory, useLeaveTypes, useLeaveViewDetail,
+  type LeaveType, type LeaveHistoryParams,
+  AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS,
+} from '@/hooks/useLeave';
+import LeaveDetailView from './LeaveDetailView';
+import CancelLeaveForm from './CancelLeaveForm';
+import EditLeaveForm from './EditLeaveForm';
+
+const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;
+const OFFCANVAS_WIDTH = 420;
 
 export default function LeaveHistorySection({ year, onLoadingChange }: { year: number; onLoadingChange?: (loading: boolean) => void }) {
   const t = useTranslations();
-  const queryClient = useQueryClient();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const [search, setSearch] = useState('');
@@ -19,15 +26,15 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
   const [actionMode, setActionMode] = useState<'view' | 'edit' | 'cancel' | null>(null);
   const [actionLeaveId, setActionLeaveId] = useState<number | null>(null);
   const [actionTitle, setActionTitle] = useState('');
-  const [actionHtml, setActionHtml] = useState('');
-  const [actionLoading, setActionLoading] = useState(false);
-  const [actionSubmitting, setActionSubmitting] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const actionBodyRef = useRef<HTMLDivElement | null>(null);
   const isEditPanelOpen = actionMode === 'edit';
 
   const { data: leaveTypesData, isLoading: isLeaveTypesLoading } = useLeaveTypes(year);
   const leaveTypes: LeaveType[] = leaveTypesData?.data ?? [];
+
+  const needsDetail = actionMode === 'view' || actionMode === 'edit';
+  const { data: viewData, isLoading: detailLoading, isError: detailIsError } = useLeaveViewDetail(
+    needsDetail ? actionLeaveId : null,
+  );
 
   useEffect(() => {
     setPage(0);
@@ -58,146 +65,18 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
     setActionMode(null);
     setActionLeaveId(null);
     setActionTitle('');
-    setActionHtml('');
-    setActionLoading(false);
-    setActionSubmitting(false);
-    setActionError(null);
   };
 
-  const openHistoryAction = async (mode: 'view' | 'edit' | 'cancel', leaveId: number) => {
-    const urlMap = {
-      view: `/leave/leave-request/view?id=${leaveId}`,
-      edit: `/leave/leave-request/edit?id=${leaveId}`,
-      cancel: `/leave/leave-request/cancel?id=${leaveId}`,
-    } as const;
-
+  const openHistoryAction = (mode: 'view' | 'edit' | 'cancel', leaveId: number) => {
     const titleMap = {
       view: t('leave.leaveDetails'),
       edit: t('leave.editLeaveRequest'),
       cancel: t('leave.cancelLeave'),
     } as const;
-
     setActionMode(mode);
     setActionLeaveId(leaveId);
     setActionTitle(titleMap[mode]);
-    setActionHtml('');
-    setActionError(null);
-    setActionLoading(true);
-
-    try {
-      const response = await fetch(urlMap[mode], {
-        credentials: 'include',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(t('leave.unableToLoadForm', { mode }));
-      }
-
-      const html = await response.text();
-      setActionHtml(html || `<div class="text-muted">${t('leave.noContentAvailable')}</div>`);
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : t('leave.failedToLoadActionContent'));
-    } finally {
-      setActionLoading(false);
-    }
   };
-
-  useEffect(() => {
-    if (!actionMode || !actionBodyRef.current) return;
-
-    const root = actionBodyRef.current;
-    const forms = Array.from(root.querySelectorAll('form')) as HTMLFormElement[];
-    if (forms.length === 0) return;
-
-    const handlers: Array<{ form: HTMLFormElement; handler: (e: Event) => void }> = [];
-
-    forms.forEach((form) => {
-      const handler = async (event: Event) => {
-        event.preventDefault();
-
-        if (actionMode === 'cancel') {
-            const confirmed = window.confirm(t('leave.confirmCancelDelete'));
-          if (!confirmed) return;
-        }
-
-        setActionSubmitting(true);
-        setActionError(null);
-
-        try {
-          const method = (form.method || 'POST').toUpperCase();
-          const action = form.action || `/leave/leave-request/${actionMode}`;
-          const body = new FormData(form);
-
-          const response = await fetch(action, {
-            method,
-            body,
-            credentials: 'include',
-            headers: {
-              'X-Requested-With': 'XMLHttpRequest',
-            },
-          });
-
-          const contentType = response.headers.get('content-type') || '';
-          const isJson = contentType.includes('application/json');
-          const payload = isJson ? await response.json() : null;
-
-          if (!response.ok || (isJson && payload && payload.success === false)) {
-            const msg = payload?.message || t('leave.failedToProcessLeaveAction', { action: actionMode });
-            throw new Error(msg);
-          }
-
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: ['leave-history'] }),
-            queryClient.invalidateQueries({ queryKey: ['leave-summary'] }),
-            queryClient.invalidateQueries({ queryKey: ['leave-balances'] }),
-          ]);
-
-          closeActionModal();
-        } catch (error) {
-          setActionError(error instanceof Error ? error.message : t('leave.failedToSubmitAction'));
-        } finally {
-          setActionSubmitting(false);
-        }
-      };
-
-      form.addEventListener('submit', handler);
-      handlers.push({ form, handler });
-    });
-
-    return () => {
-      handlers.forEach(({ form, handler }) => form.removeEventListener('submit', handler));
-    };
-  }, [actionMode, actionHtml, queryClient]);
-
-  useEffect(() => {
-    if (!actionMode || !actionBodyRef.current) return;
-
-    const root = actionBodyRef.current;
-    const dismissSelector = [
-      '[data-bs-dismiss="modal"]',
-      '[data-bs-dismiss="offcanvas"]',
-      '.close',
-      '.btn-close',
-      '.close-policy-modal',
-    ].join(', ');
-
-    const handleDismissClick = (event: Event) => {
-      const target = event.target as HTMLElement | null;
-      if (!target) return;
-      const dismissEl = target.closest(dismissSelector);
-      if (!dismissEl) return;
-      event.preventDefault();
-      closeActionModal();
-    };
-
-    root.addEventListener('click', handleDismissClick);
-    return () => {
-      root.removeEventListener('click', handleDismissClick);
-    };
-  }, [actionMode, actionHtml]);
 
   const rowData = useMemo(() => rows.map((row, index) => ({ id: index + 1, ...row })), [rows]);
 
@@ -208,21 +87,21 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
         field: 'leave_date',
         flex: 1.4,
         minWidth: 200,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
+        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? 'â€”' }} />,
       },
       {
         headerName: t('leave.leaveType'),
         field: 'leave_type',
         flex: 1.2,
         minWidth: 180,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
+        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? 'â€”' }} />,
       },
       {
         headerName: t('leave.status'),
         field: 'status',
         flex: 1,
         minWidth: 150,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
+        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? 'â€”' }} />,
       },
       { headerName: t('leave.requestedBy'), field: 'requested_by', flex: 1.1, minWidth: 170 },
       { headerName: t('leave.appliedOn'), field: 'applied_on', flex: 1, minWidth: 140 },
@@ -252,40 +131,28 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
           };
         }) => {
           const meta = params.data?.action_meta;
-          if (!meta) return <span className="text-muted">—</span>;
-
-          const statusHtml = String(params.data?.status ?? '');
-          const isPendingRow = /pending/i.test(statusHtml);
-
+          if (!meta) return <span className="text-muted">â€”</span>;
+          const isPendingRow = /pending/i.test(String(params.data?.status ?? ''));
           return (
             <div className="d-flex flex-nowrap align-items-center gap-1">
               {meta.can_view && meta.view_url ? (
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-primary text-nowrap"
-                  style={{ padding: '0.2rem 0.45rem', lineHeight: 1.15 }}
-                  onClick={() => openHistoryAction('view', meta.id)}
-                >
+                <button type="button" className="btn btn-sm btn-outline-primary text-nowrap"
+                  style={ACTION_BTN_STYLE}
+                  onClick={() => openHistoryAction('view', meta.id)}>
                   {t('leave.viewRequest')}
                 </button>
               ) : null}
               {isPendingRow && meta.can_edit && meta.edit_url ? (
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary text-nowrap"
-                  style={{ padding: '0.2rem 0.45rem', lineHeight: 1.15 }}
-                  onClick={() => openHistoryAction('edit', meta.id)}
-                >
+                <button type="button" className="btn btn-sm btn-outline-secondary text-nowrap"
+                  style={ACTION_BTN_STYLE}
+                  onClick={() => openHistoryAction('edit', meta.id)}>
                   {t('leave.edit')}
                 </button>
               ) : null}
               {isPendingRow && meta.can_cancel ? (
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger text-nowrap"
-                  style={{ padding: '0.2rem 0.45rem', lineHeight: 1.15 }}
-                  onClick={() => openHistoryAction('cancel', meta.id)}
-                >
+                <button type="button" className="btn btn-sm btn-outline-danger text-nowrap"
+                  style={ACTION_BTN_STYLE}
+                  onClick={() => openHistoryAction('cancel', meta.id)}>
                   {t('leave.cancelDelete')}
                 </button>
               ) : null}
@@ -329,17 +196,9 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
               </ul>
             </div>
 
-            <input
-              type="text"
-              className="form-control form-control-sm"
-              style={{ maxWidth: 220 }}
-              placeholder={t('leave.searchPlaceholder')}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(0);
-              }}
-            />
+            <input type="text" className="form-control form-control-sm" style={{ maxWidth: 220 }}
+              placeholder={t('leave.searchPlaceholder')} value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
 
             <div className="dropdown">
               <button className="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
@@ -359,7 +218,8 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
 
             <div className="ms-auto d-flex align-items-center gap-2">
               <span className="text-muted small">{t('leave.show')}</span>
-              <select className="form-select form-select-sm" style={{ width: 80 }} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}>
+              <select className="form-select form-select-sm" style={{ width: 80 }} value={pageSize}
+                onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}>
                 {[5, 10, 25, 50].map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </div>
@@ -373,16 +233,9 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
             <div className="text-muted text-center py-4">{t('leave.noLeaveHistoryFound')}</div>
           ) : (
             <div className="ag-theme-quartz leave-ag-grid" style={{ width: '100%' }}>
-              <AgGridReact
-                theme="legacy"
-                rowData={rowData}
-                columnDefs={columnDefs as any}
-                defaultColDef={AG_DEFAULT_COL_DEF}
-                domLayout="autoHeight"
-                pagination={false}
-                animateRows={true}
-                suppressPaginationPanel={true}
-              />
+              <AgGridReact theme="legacy" rowData={rowData} columnDefs={columnDefs as any}
+                defaultColDef={AG_DEFAULT_COL_DEF} domLayout="autoHeight"
+                pagination={false} animateRows={true} suppressPaginationPanel={true} />
             </div>
           )}
 
@@ -399,80 +252,63 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
         </div>
       </Card>
 
-      {actionMode && !isEditPanelOpen ? (
+      {/* View / Cancel modal */}
+      {actionMode && !isEditPanelOpen && (
         <>
           <div className="modal-backdrop fade show" />
           <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true">
             <div className="modal-dialog modal-lg modal-dialog-centered" role="document">
               <div className="modal-content border-0 shadow-sm rounded-4">
                 <div className={`modal-header ${actionMode === 'cancel' ? 'bg-danger' : 'bg-info'} text-white rounded-top-4 border-bottom-0`}>
-                  <h5 className="modal-title d-flex align-items-center mb-0">{actionTitle}</h5>
-                  <button
-                    type="button"
-                    className="btn-close btn-close-white"
-                    aria-label="Close"
-                    onClick={closeActionModal}
-                    disabled={actionSubmitting}
-                  />
+                  <h5 className="modal-title mb-0">{actionTitle}</h5>
+                  <button type="button" className="btn-close btn-close-white" aria-label="Close" onClick={closeActionModal} />
                 </div>
                 <div className="modal-body px-4 py-3">
-                  {actionLoading ? (
+                  {actionMode === 'cancel' && actionLeaveId ? (
+                    <CancelLeaveForm leaveId={actionLeaveId} onSuccess={closeActionModal} onClose={closeActionModal} />
+                  ) : detailLoading ? (
                     <div className="text-center py-4 text-muted">{t('leave.loading')}</div>
-                  ) : actionError ? (
-                    <div className="alert alert-danger py-2 mb-0" role="alert">
-                      {actionError}
-                    </div>
-                  ) : (
-                    <div ref={actionBodyRef} dangerouslySetInnerHTML={{ __html: actionHtml }} />
-                  )}
+                  ) : detailIsError ? (
+                    <div className="alert alert-danger py-2 mb-0" role="alert">{t('leave.failedToLoadActionContent')}</div>
+                  ) : viewData && actionMode === 'view' ? (
+                    <LeaveDetailView data={viewData} />
+                  ) : null}
                 </div>
-                {actionSubmitting ? (
-                  <div className="modal-footer border-0 pt-0">
-                    <span className="text-muted small">{t('leave.submitting')}</span>
-                  </div>
-                ) : null}
               </div>
             </div>
           </div>
         </>
-      ) : null}
+      )}
 
-      {isEditPanelOpen ? (
+      {/* Edit offcanvas */}
+      {isEditPanelOpen && (
         <>
-          <div className="offcanvas-backdrop fade show" onClick={() => !actionSubmitting && closeActionModal()} />
-          <div
-            className="offcanvas offcanvas-end show"
-            tabIndex={-1}
-            style={{ visibility: 'visible', zIndex: 1045, width: 420 }}
-            aria-modal="true"
-            role="dialog"
-          >
+          <div className="offcanvas-backdrop fade show" onClick={closeActionModal} />
+          <div className="offcanvas offcanvas-end show" tabIndex={-1}
+            style={{ visibility: 'visible', zIndex: 1045, width: OFFCANVAS_WIDTH }} aria-modal="true" role="dialog">
             <div className="offcanvas-header border-bottom">
               <h5 className="offcanvas-title">{actionTitle || t('leave.editLeaveRequest')}</h5>
-              <button
-                type="button"
-                className="btn-close"
-                aria-label="Close"
-                onClick={closeActionModal}
-                disabled={actionSubmitting}
-              />
+              <button type="button" className="btn-close" aria-label="Close" onClick={closeActionModal} />
             </div>
             <div className="offcanvas-body">
-              {actionLoading ? (
+              {detailLoading ? (
                 <div className="text-center py-4 text-muted">{t('leave.loading')}</div>
-              ) : actionError ? (
-                <div className="alert alert-danger py-2 mb-0" role="alert">
-                  {actionError}
-                </div>
-              ) : (
-                <div ref={actionBodyRef} dangerouslySetInnerHTML={{ __html: actionHtml }} />
-              )}
-
-              {actionSubmitting ? <div className="text-muted small mt-2">{t('leave.submitting')}</div> : null}
+              ) : detailIsError ? (
+                <div className="alert alert-danger py-2 mb-0" role="alert">{t('leave.failedToLoadActionContent')}</div>
+              ) : viewData && actionLeaveId ? (
+                <EditLeaveForm
+                  leaveId={actionLeaveId}
+                  initialData={viewData}
+                  leaveTypes={leaveTypes}
+                  onSuccess={closeActionModal}
+                  onClose={closeActionModal}
+                />
+              ) : null}
             </div>
           </div>
         </>
-      ) : null}
+      )}
     </div>
   );
 }
+

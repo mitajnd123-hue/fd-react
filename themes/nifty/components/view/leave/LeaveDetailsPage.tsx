@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import {
-  useLeaveBalances,
+  useLeaveBootstrap,
   useLeaveBalanceHistory,
   useLeaveTypePolicy,
 } from '@/hooks/useLeave';
@@ -17,8 +17,8 @@ export default function LeaveDetailsPage() {
   const year = new Date().getFullYear();
   const queryLeaveId = Number(params.get('leaveId') ?? 0);
 
-  const { data: balancesData, isLoading: balancesLoading } = useLeaveBalances(year);
-  const leaveCards = balancesData?.data ?? [];
+  const { data: bootstrap, isLoading: balancesLoading } = useLeaveBootstrap(year);
+  const leaveCards = bootstrap?.balances?.data ?? [];
 
   const [selectedLeaveId, setSelectedLeaveId] = useState<number>(queryLeaveId || 0);
   const [activeTab, setActiveTab] = useState<'history' | 'policy'>('history');

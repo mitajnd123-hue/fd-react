@@ -77,7 +77,6 @@ export const API_ENDPOINTS = {
 
   LEAVE: {
     BOOTSTRAP:      `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/bootstrap`,
-    BALANCES:       `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/balances`,
     PARTIAL_DAY:    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/partial-day`,
     HISTORY:        `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/history`,
     CONVERSIONS:    `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/conversions`,
@@ -91,5 +90,8 @@ export const API_ENDPOINTS = {
     POLICIES: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/policies`,
     BALANCE_HISTORY: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/balance-history`,
     LEAVE_POLICY: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/leave-policy`,
+    VIEW_DETAIL: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/view-detail`,
+    CANCEL_LEAVE: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/cancel`,
+    UPDATE_LEAVE: `${process.env.NEXT_PUBLIC_BASE_PATH}/api/leave/update`,
   },
 } as const;

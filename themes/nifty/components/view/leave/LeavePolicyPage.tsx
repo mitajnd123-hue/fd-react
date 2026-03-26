@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { useLeavePolicies, useLeaveBalances } from '@/hooks/useLeave';
+import { useLeavePolicies, useLeaveBootstrap } from '@/hooks/useLeave';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
@@ -61,10 +61,10 @@ export default function LeavePolicyPage() {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '/app';
   const year = new Date().getFullYear();
   const { data, isLoading, isError } = useLeavePolicies(year);
-  const { data: balances } = useLeaveBalances(year);
+  const { data: bootstrap } = useLeaveBootstrap(year);
 
   const policies = data?.policies ?? [];
-  const cards = balances?.data ?? [];
+  const cards = bootstrap?.balances?.data ?? [];
   const [activeId, setActiveId] = useState<number | null>(null);
 
   useEffect(() => {

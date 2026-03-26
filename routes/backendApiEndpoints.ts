@@ -33,6 +33,26 @@ export const BACKEND_API_ENDPOINTS = {
     DASHBOARD: `/v1/ewf-dashboard`,
   },
 
+  LEAVE: {
+    BALANCE_HISTORY: `/v1/leave/balance-history`,
+    BLOCKED_DATES: `/v1/leave/blocked-dates`,
+    BOOTSTRAP: `/v1/leave/bootstrap`,
+    COMP_OFF_REQUEST: `/v1/leave/comp-off-request`,
+    COMP_OFFS: `/v1/leave/comp-offs`,
+    CONVERSION_OPTIONS: `/v1/leave/conversion-options`,
+    CONVERSIONS: `/v1/leave/conversions`,
+    CONVERT_PARTIAL: `/v1/leave/convert-partial`,
+    HISTORY: `/v1/leave/history`,
+    LEAVE_POLICY: `/v1/leave/leave-policy`,
+    LEAVE_TYPES: `/v1/leave/leave-types`,
+    PARTIAL_DAY: `/v1/leave/partial-day`,
+    POLICIES: `/v1/leave/policies`,
+    REQUEST: `/v1/leave/request`,
+    VIEW_DETAIL: `/v1/leave/view-detail`,
+    CANCEL_LEAVE: `/v1/leave/cancel`,
+    UPDATE_LEAVE: `/v1/leave/update`,
+  },
+
   PREFERENCES: {
     INDEX: `/v1/preferences`,
   },

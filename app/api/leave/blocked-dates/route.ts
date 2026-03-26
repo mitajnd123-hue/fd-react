@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
     }
 
-    const backendResponse = await httpClient.get<{ status: string; data: unknown }>('/v1/leave/blocked-dates', {
+    const backendResponse = await httpClient.get<{ status: string; data: unknown }>(BACKEND_API_ENDPOINTS.LEAVE.BLOCKED_DATES, {
       token,
     });
 

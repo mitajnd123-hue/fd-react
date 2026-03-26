@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     const backendResponse = await httpClient.post<{ status: string; data: unknown }>(
-      '/v1/leave/convert-partial-leave',
+      BACKEND_API_ENDPOINTS.LEAVE.CONVERT_PARTIAL,
       body,
       { token },
     );
