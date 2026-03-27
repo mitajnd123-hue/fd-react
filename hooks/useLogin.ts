@@ -10,7 +10,6 @@ import { useRouter } from '@/i18n/navigation';
 import { useUserStore } from '@/stores/useUserStore';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
-import { notification_alert } from '@/utils/notifications';
 import type { User } from '@/types/auth.types';
 
 
@@ -97,7 +96,6 @@ export async function handleLogin({
       });
 
       const successMessage = (response.data as { message?: string } | undefined)?.message || response.message || '';
-      notification_alert('success', successMessage);
 
       // Redirect to home/dashboard
       await router.push('/');

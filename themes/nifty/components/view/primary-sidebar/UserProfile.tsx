@@ -6,7 +6,7 @@ import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 import { useTranslations } from 'next-intl';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePreferences } from '@/hooks/usePreferences';
 import { decryptPayload } from '@/utils/decryptPayload';
 import { debug } from 'console';
@@ -55,9 +55,14 @@ export default function UserProfile() {
   // const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
   //   ? parsedUser.employee.profile_picture
   //   : `${ASSET_BASE}/img/profile-photos/4.png`;
-  const profileImage = parsedUser?.employee?.profile_picture
-    ? parsedUser?.employee?.profile_picture
-    : `${ASSET_BASE}/img/profile-photos/4.png`;
+  const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
+  const [imgSrc, setImgSrc] = useState<string>(
+    parsedUser?.employee?.profile_picture || fallbackImage
+  );
+
+  useEffect(() => {
+    setImgSrc(parsedUser?.employee?.profile_picture || fallbackImage);
+  }, [parsedUser?.employee?.profile_picture]);
 
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
   const displayEmail = parsedUser?.employee?.emp_work_email || parsedUser?.email || '';
@@ -76,10 +81,11 @@ export default function UserProfile() {
       <div className="mininav-toggle text-center py-2">
         <Image
           className="mainnav__avatar img-md rounded-circle hv-oc"
-          src={profileImage}
+          src={imgSrc}
           alt="Profile Picture"
           width={48}
           height={48}
+          onError={() => setImgSrc(fallbackImage)}
         />
       </div>
       <div className="mininav-content collapse d-mn-max">

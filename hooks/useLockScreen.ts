@@ -83,7 +83,6 @@ export function useLockScreen(onUnlocked?: () => void) {
         return;
       }
 
-      notification_alert('success', response.message || 'PIN verified successfully', 'Success');
       unlockSession();
 
       if (onUnlocked) {
