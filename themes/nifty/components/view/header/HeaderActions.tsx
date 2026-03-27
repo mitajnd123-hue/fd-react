@@ -19,7 +19,7 @@ export default function HeaderActions() {
   const queryClient = useQueryClient();
 
   const handleChange = (key: keyof UserPreferences, value: unknown) => {
-    showLoading();
+    showLoading('viewport');
     updateSinglePreference({ key, value }, {
       onSuccess: () => {
         // Invalidate and refetch preferences
@@ -28,13 +28,14 @@ export default function HeaderActions() {
         // Refresh Next.js components
         router.refresh();
 
-        setTimeout(() => hideLoading(), 800);
+        setTimeout(() => hideLoading('viewport'), 800);
       },
       onError: () => {
-        hideLoading();
+        hideLoading('viewport');
       }
     });
   }
+
 
   const currentFontSize = preferences?.font_size || 16;
 

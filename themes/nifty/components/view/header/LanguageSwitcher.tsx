@@ -20,18 +20,19 @@ export default function LanguageSwitcher() {
     const queryClient = useQueryClient();
 
     const handleChange = (key: keyof UserPreferences, value: unknown) => {
-        showLoading();
+        showLoading('viewport');
         updateSinglePreference({ key, value }, {
             onSuccess: () => {
                 queryClient.invalidateQueries({ queryKey: ['user-preferences'] });
                 router.refresh();
-                setTimeout(() => hideLoading(), 800);
+                setTimeout(() => hideLoading('viewport'), 800);
             },
             onError: () => {
-                hideLoading();
+                hideLoading('viewport');
             }
         });
     }
+
 
     // Sync language from backend preferences if it differs from current locale
     useEffect(() => {

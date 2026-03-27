@@ -25,11 +25,15 @@ import {
 } from '@/utils/auth';
 import LockScreen from '@/themes/nifty/components/view/lock-screen/LockScreen';
 
+import { LoadingProvider } from '@/themes/nifty/context/LoadingContext';
+import LoadingScreen from '@/themes/nifty/components/common/LoadingScreen';
+
 // Create a client
 const queryClient = new QueryClient();
 
 
 export function Providers({ children }: { children: ReactNode }) {
+
   const router = useRouter();
   const pathname = usePathname();
   const { initializeUser, clearUser, user, isInitialized } = useUserStore();
@@ -298,16 +302,20 @@ export function Providers({ children }: { children: ReactNode }) {
   ]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {(!locked || isAuthPage) && children}
-      {locked && !isAuthPage && (
-        <div
-          className="position-fixed top-0 start-0 w-100 h-100"
-          style={{ zIndex: 2000, backgroundColor: 'rgba(255,255,255,0.92)' }}
-        >
-          <LockScreen onUnlocked={() => setLocked(false)} />
-        </div>
-      )}
-    </QueryClientProvider>
+    <LoadingProvider>
+      <QueryClientProvider client={queryClient}>
+        <LoadingScreen scope="viewport" />
+        {(!locked || isAuthPage) && children}
+        {locked && !isAuthPage && (
+          <div
+            className="position-fixed top-0 start-0 w-100 h-100"
+            style={{ zIndex: 2000, backgroundColor: 'rgba(255,255,255,0.92)' }}
+          >
+            <LockScreen onUnlocked={() => setLocked(false)} />
+          </div>
+        )}
+      </QueryClientProvider>
+    </LoadingProvider>
   );
 }
+

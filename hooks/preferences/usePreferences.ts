@@ -126,21 +126,22 @@ const usePreferenceChangeHandler = () => {
     const queryClient = useQueryClient();
 
     const handlePreferenceChange = (key: keyof UserPreferences, value: unknown) => {
-        showLoading();
+        showLoading('viewport');
         updateSinglePreference(
             { key, value },
             {
                 onSuccess: () => {
                     queryClient.invalidateQueries({ queryKey: ["user-preferences"] });
                     router.refresh();
-                    setTimeout(() => hideLoading(), 800);
+                    setTimeout(() => hideLoading('viewport'), 800);
                 },
                 onError: () => {
-                    hideLoading();
+                    hideLoading('viewport');
                 }
             }
         );
     };
+
 
     return { handlePreferenceChange };
 };
