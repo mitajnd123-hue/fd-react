@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import ProfileAvatar from "./ProfileAvatar";
 import type { ProfileCardData } from '@/hooks/useUserProfile';
+import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 
 interface ProfileCardProps {
     employeeData: ProfileCardData;
@@ -15,6 +17,10 @@ interface ProfileCardProps {
 export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdating, photoPreviewSrc, onProfilePhotoChange }: ProfileCardProps) {
     const hasReportingManager = Boolean(
         employeeData.reportingManager?.name?.trim()
+    );
+    const fallbackManagerAvatar = `${ASSET_BASE}/img/profile-photos/2.png`;
+    const [managerAvatarSrc, setManagerAvatarSrc] = useState<string>(
+        employeeData.reportingManager?.avatar || fallbackManagerAvatar
     );
     return (
         <div className="card shadow-sm border-0 mb-4">
@@ -84,11 +90,12 @@ export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdat
                                     <div className="text-muted small mb-1">Reporting Manager</div>
                                     <div className="d-flex align-items-center gap-2">
                                         <Image
-                                            src={employeeData.reportingManager?.avatar || ""}
+                                            src={managerAvatarSrc}
                                             alt={employeeData.reportingManager?.name || ""}
                                             width={32}
                                             height={32}
                                             className="rounded-circle"
+                                            onError={() => setManagerAvatarSrc(fallbackManagerAvatar)}
                                         />
                                         <span className="fw-bold">{employeeData.reportingManager?.name}</span>
                                     </div>

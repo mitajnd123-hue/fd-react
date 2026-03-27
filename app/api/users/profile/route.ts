@@ -149,6 +149,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(errorResponse('Photo file is required', 400), { status: 400 });
     }
 
+    const maxSizeInBytes = 3 * 1024 * 1024;
+    if (photo.size > maxSizeInBytes) {
+      return NextResponse.json(
+        errorResponse('Image is above 3 MB', 400),
+        { status: 400 }
+      );
+    }
+
     // Validate MIME type
     const allowedMime = ['image/jpeg', 'image/jpg', 'image/png'];
     if (!allowedMime.includes(photo.type)) {
