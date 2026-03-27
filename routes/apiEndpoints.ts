@@ -53,7 +53,7 @@ export const API_ENDPOINTS = {
 
   MEPERFORMANCEREVIEWS: {
     GET_REVIEWS: `${API_BASE}/api/meperformance/reviews`,
-    GET_REVIEW_VIEW: `${API_BASE}/api/meperformance/reviews/view`,
+    POST_REVIEW_VIEW: `${API_BASE}/api/meperformance/reviews/view`,
   },
   AUCTION: {
     ACT_YEAR_TEAM: `${API_BASE}/api/auction/act-year-team`,
@@ -76,3 +76,5 @@ export const API_ENDPOINTS = {
   },
 
 } as const;
+
+
