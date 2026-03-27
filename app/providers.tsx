@@ -241,16 +241,10 @@ export function Providers({ children }: { children: ReactNode }) {
     };
 
     const onStorage = (event: StorageEvent) => {
-      if (
-        event.key === null ||
-        event.key === 'access_token' ||
-        event.key === 'refresh_token' ||
-        event.key === 'user'
-      ) {
-        validateActiveSession();
-        scheduleExpiryCheck();
-      }
-
+      // Only handle explicit logout signals from other tabs
+      // Token changes (access_token, refresh_token, user) from other tabs should NOT trigger validation
+      // because they might be legitimate auto-login or token rotation by another tab
+      // The AUTH_STATE_CHANGED_EVENT handler (same-tab origin) handles session validation
       if (event.key === 'logout') {
         void handleLogout();
       }
@@ -273,8 +267,16 @@ export function Providers({ children }: { children: ReactNode }) {
       }
     };
 
-    validateActiveSession();
-    scheduleExpiryCheck();
+    // Check if there's an incoming switch token - if so, skip initial validation
+    // because useAutoLogin hook will process it and set the session
+    const hasSwitchToken = typeof window !== 'undefined' && 
+      new URLSearchParams(window.location.search).has('token');
+
+    // Only validate immediately if not auto-logging in
+    if (!hasSwitchToken) {
+      validateActiveSession();
+      scheduleExpiryCheck();
+    }
 
     const checkInterval = authCheckIntervalMs;
     const intervalId = window.setInterval(validateActiveSession, checkInterval);
