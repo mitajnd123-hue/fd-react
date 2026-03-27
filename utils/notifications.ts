@@ -6,6 +6,10 @@
 export type NotificationType = 'success' | 'warning' | 'danger' | 'info';
 export type NotificationPosition = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center';
 
+const notificationDuration = process.env.NEXT_PUBLIC_NOTIFICATION_DURATION_MS
+  ? Number(process.env.NEXT_PUBLIC_NOTIFICATION_DURATION_MS)
+  : 10000;
+
 function getAWN(): any {
   if (typeof window === 'undefined') return null;
   return (window as any).AWN;
@@ -44,7 +48,7 @@ function createCloseButton(notification: any): void {
 }
 
 /**
- * Show notification with theme icon and close button (60 second duration)
+ * Show notification with theme icon and close button (configurable duration)
  */
 export function notification_alert(
   alert_style: NotificationType = 'success',
@@ -58,7 +62,7 @@ export function notification_alert(
   try {
     const notifier = new AWN({
       position,
-      durations: { global: 60000 }
+      durations: { global: notificationDuration }
     });
 
     let notification = null;
@@ -86,7 +90,7 @@ export function notification_alert(
 }
 
 /**
- * Show banner notification with container and theme icon
+ * Show banner notification with container and theme icon (configurable duration)
  */
 export function notification_banner(
   alert_style: NotificationType = 'success',
@@ -101,7 +105,7 @@ export function notification_banner(
     
     const notifier = new AWN({
       position: 'top-right' as NotificationPosition,
-      durations: { global: 60000 },
+      durations: { global: notificationDuration },
       container
     });
 
@@ -144,7 +148,7 @@ export function notification_bottom(
   try {
     const notifier = new AWN({
       position,
-      durations: { global: 60000 }
+      durations: { global: notificationDuration }
     });
 
     let notification = null;
