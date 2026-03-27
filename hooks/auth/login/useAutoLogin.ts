@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { decodeIncomingSwitchToken } from '@/legacy-bridge';
 import { useUserStore } from '@/stores/useUserStore';
 import type { User } from '@/types/auth.types';
-import { applyAuthenticatedSession } from '@/hooks/useLogin';
+import { applyAuthenticatedSession } from '@/hooks/auth/login/useLogin';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { setNewLockPinPromptPending } from '@/utils/auth';
@@ -110,17 +110,6 @@ export function useAutoLogin() {
       if (payload.timestamp > now + 5 || now - payload.timestamp > ttl) {
         redirectToLogin();
         return;
-      }
-
-      const replayKey = `${USED_TOKEN_PREFIX}${token}`;
-      try {
-        if (sessionStorage.getItem(replayKey)) {
-          redirectToLogin();
-          return;
-        }
-        sessionStorage.setItem(replayKey, String(Date.now()));
-      } catch {
-        // If sessionStorage is unavailable, continue with token validation flow.
       }
 
       if (!payload.access_token) {

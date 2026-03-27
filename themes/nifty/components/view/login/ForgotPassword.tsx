@@ -6,8 +6,9 @@ import Input from '../../ui-element/Input';
 import Button from '../../ui-element/Button';
 import FormGroup from '../../ui-element/FormGroup';
 import BallSpinLoading from '../../common/BallSpinLoading';
+import InlineErrorAlert from '../../common/InlineErrorAlert';
 import { Link } from '@/i18n/navigation';
-import { useForgotPassword } from '@/hooks/useForgotPassword';
+import { useForgotPassword } from '@/hooks/auth/password/useForgotPassword';
 
 export default function ForgotPassword() {
   const { register, handleSubmit, errors, submitError, t, isLoading } = useForgotPassword();
@@ -40,11 +41,7 @@ export default function ForgotPassword() {
             <p>{t('login.forgotPasswordSubtitle')}</p>
           </div>
 
-          {submitError && (
-            <div className="alert alert-danger mt-3 py-2 text-center" role="alert">
-              {submitError}
-            </div>
-          )}
+          <InlineErrorAlert message={submitError} />
 
           <form className="mt-4" onSubmit={handleSubmit}>
             <FormGroup className="mb-3" error={errors.username?.message}>

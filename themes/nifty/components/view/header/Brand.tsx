@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
-import { usePreferences } from "@/hooks/usePreferences";
+import { usePreferences } from "@/hooks/preferences/usePreferences";
 
 export default function Brand() {
   const { data: preferences } = usePreferences();

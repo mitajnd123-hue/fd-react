@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { getAccessToken } from '@/utils/auth';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 
 export interface ActivityYearTeamRow {
@@ -103,7 +104,7 @@ const ACTIVITY_QUERY_KEYS = {
 
 // Adds auth token for API calls.
 function getAuthHeaders() {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+  const token = getAccessToken() || '';
   return {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${token}`,

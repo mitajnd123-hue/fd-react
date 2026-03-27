@@ -1,4 +1,4 @@
-import type { ProfileEmploymentInfo } from '@/hooks/useUserProfile';
+import type { ProfileEmploymentInfo } from '@/hooks/profile/useUserProfile';
 
 interface EmploymentInfoProps {
     data: ProfileEmploymentInfo;

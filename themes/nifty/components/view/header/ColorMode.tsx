@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Button from "../../ui-element/Button";
-import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/usePreferences';
+import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/preferences/usePreferences';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -39,7 +39,7 @@ export default function ColorMode() {
   if (isLoading || !preferences) return null;
 
   const handleChange = (key: keyof UserPreferences, value: unknown) => {
-    showLoading();
+    showLoading('viewport');
     updateSinglePreference({ key, value }, {
       onSuccess: () => {
         // Invalidate and refetch preferences
@@ -48,13 +48,14 @@ export default function ColorMode() {
         // Refresh Next.js components
         router.refresh();
 
-        setTimeout(() => hideLoading(), 800);
+        setTimeout(() => hideLoading('viewport'), 800);
       },
       onError: () => {
-        hideLoading();
+        hideLoading('viewport');
       }
     });
   }
+
 
   const currentTheme = preferences?.color_mode || 'light';
 

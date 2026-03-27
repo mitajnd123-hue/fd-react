@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import ProfileAvatar from "./ProfileAvatar";
-import type { ProfileCardData } from '@/hooks/useUserProfile';
+import type { ProfileCardData } from '@/hooks/profile/useUserProfile';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 
 interface ProfileCardProps {

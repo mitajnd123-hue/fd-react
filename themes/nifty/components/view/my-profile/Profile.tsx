@@ -9,7 +9,7 @@ import ContactInfo from "./ContactInfo";
 import Timeline from "./Timeline";
 import OrganizationDetails from "./OrganizationDetails";
 import JobDetails from "./JobDetails";
-import { useUserProfile, type ProfileMainTab, type ProfileSubTab } from "@/hooks/useUserProfile";
+import { useUserProfile, type ProfileMainTab, type ProfileSubTab } from "@/hooks/profile/useUserProfile";
 
 export default function Profile() {
     const {

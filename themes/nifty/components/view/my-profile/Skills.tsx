@@ -1,4 +1,4 @@
-import type { ProfileEmployeeData } from '@/hooks/useUserProfile';
+import type { ProfileEmployeeData } from '@/hooks/profile/useUserProfile';
 
 interface SkillsProps {
     skills: ProfileEmployeeData['skills'];

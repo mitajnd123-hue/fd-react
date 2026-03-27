@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
@@ -124,10 +124,7 @@ const callAuctionConfigurationApi = async (payload: {
   return data;
 };
 
-export function useAuctionConfiguration(initialPageSize = 10) {
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(initialPageSize);
-
+export function useAuctionConfiguration(page: number, pageSize: number) {
   const listQuery = useQuery<AuctionConfigurationResponseData, Error>({
     queryKey: ['auction-configuration', page, pageSize],
     queryFn: () => callAuctionConfigurationApi({ page, pageSize }),
@@ -142,10 +139,6 @@ export function useAuctionConfiguration(initialPageSize = 10) {
   const totalCount = listQuery.data?.total_count || 0;
 
   return {
-    page,
-    setPage,
-    pageSize,
-    setPageSize,
     list,
     totalCount,
     isLoading: listQuery.isLoading || listQuery.isFetching,

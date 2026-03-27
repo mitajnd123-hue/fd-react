@@ -5,6 +5,7 @@ import NavItem from "./NavItem";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRouter } from '@/i18n/navigation';
+import { clearAuth } from '@/utils/auth';
 
 export default function LogoutNavigation() {
   const currentPath = usePathname();
@@ -24,10 +25,7 @@ export default function LogoutNavigation() {
     document.cookie = "access_token=; path=/; max-age=0";
     document.cookie = `access_token=; path=/; max-age=0${domain}`;
 
-    // Clear local storage
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
+    clearAuth();
     // Navigate using Next.js router for client-side transition
     router.push("/login");
   };

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PerformanceKpis } from "@/themes/nifty/components/view/me/performance/kpis/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 
 const isNoDataMessage = (value: unknown): boolean => {
   if (typeof value !== 'string') {
@@ -62,9 +63,21 @@ export const useMePerformance = (
     queryKey: ["me-performance-kpis", page, pageSize, sortField, sortOrder, filters],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
-        const params = buildKpiQueryParams(page, pageSize, sortField, sortOrder, filters);
-        const response = await fetch(`${API_ENDPOINTS.MEPERFORMANCE.GET_KPIS}?${params.toString()}`, {
+        const token = getAccessToken() || '';
+
+        const requestBody: Record<string, string | number> = {
+          page,
+          pageSize,
+        };
+
+        if (sortField) requestBody.sortField = sortField;
+        if (sortOrder) requestBody.sortOrder = sortOrder;
+
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value) requestBody[key] = value;
+        });
+
+        const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_KPIS, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,
@@ -147,9 +160,9 @@ export const useMePerformanceKpiById = (id: number) => {
   return useQuery({
     queryKey: ["me-performance-kpi", id],
     queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const token = getAccessToken() || '';
       const params = buildKpiQueryParams(1, 1000);
-      
+
       const response = await fetch(`${API_ENDPOINTS.MEPERFORMANCE.GET_KPIS}?${params.toString()}`, {
         method: 'GET',
         headers: {
@@ -181,7 +194,7 @@ export const useMePerformanceDashboard = (enabled: boolean = true) => {
     queryKey: ["me-performance-dashboard"],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
 
         const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_DASHBOARD, {
           method: 'GET',
