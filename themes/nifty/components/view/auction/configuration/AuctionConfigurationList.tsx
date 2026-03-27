@@ -22,7 +22,7 @@ const renderNumber = (value: number | null) => (value === null ? '-' : value);
 const AuctionConfigurationList: React.FC = () => {
   const router = useRouter();
   const { setContext } = useAuctionConfigurationStore();
-  const { page, setPage, pageSize, setPageSize, list, totalCount, isLoading, error } = useAuctionConfiguration(10);
+  const { page, setPage, pageSize, setPageSize, routes, list, totalCount, isLoading, error } = useAuctionConfiguration(10);
 
   const agTableData = useMemo(() => list, [list]);
 
@@ -33,9 +33,9 @@ const AuctionConfigurationList: React.FC = () => {
   const goToEdit = useCallback(
     (id: number) => {
       setContext({ auctionId: id });
-      router.push('/auction/config/edit');
+      router.push(routes.edit);
     },
-    [router, setContext]
+    [router, routes.edit, setContext]
   );
 
   const columnDefs = useMemo(

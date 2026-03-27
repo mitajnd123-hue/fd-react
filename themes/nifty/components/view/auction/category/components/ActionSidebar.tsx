@@ -1,16 +1,18 @@
 import React from 'react';
 import Button from '@/themes/nifty/components/ui-element/Button';
+import Link from 'next/link';
 
 interface ActionSidebarProps {
   mode: 'create' | 'update';
   isLoading: boolean;
   canSubmit: boolean;
   onSubmit: () => void;
-  onCancel: () => void;
+  cancelHref: string;
+  onCancelClick?: () => void;
   label?: string;
 }
 
-const ActionSidebar: React.FC<ActionSidebarProps> = ({ mode, isLoading, canSubmit, onSubmit, onCancel, label }) => (
+const ActionSidebar: React.FC<ActionSidebarProps> = ({ mode, isLoading, canSubmit, onSubmit, cancelHref, onCancelClick, label }) => (
   <div className="card-body p-4">
     <div className="mb-4 pb-3 border-bottom">
       <span className="text-muted extra-small text-uppercase fw-bold">{mode === 'create' ? 'Create Mode' : 'Editing Mode'}</span>
@@ -28,13 +30,14 @@ const ActionSidebar: React.FC<ActionSidebarProps> = ({ mode, isLoading, canSubmi
       )}
       {mode === 'create' ? 'Create' : 'Update Changes'}
     </Button>
-    <Button
+    <Link
       className="btn btn-outline-light text-muted w-100 py-2 rounded-3 border-0 fw-medium"
-      onClick={onCancel}
-      disabled={isLoading}
+      href={cancelHref}
+      onClick={onCancelClick}
+      aria-disabled={isLoading}
     >
       Cancel & Discard
-    </Button>
+    </Link>
   </div>
 );
 

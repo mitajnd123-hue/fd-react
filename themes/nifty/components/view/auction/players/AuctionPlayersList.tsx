@@ -10,6 +10,7 @@ import FormGroup from '@/themes/nifty/components/ui-element/FormGroup';
 import AuctionPlayerCard from './components/AuctionPlayerCard';
 import AuctionPlayerCardSkeleton from './components/AuctionPlayerCardSkeleton';
 import { AuctionYearOption, useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
+import Link from 'next/link';
 
 const INITIAL_SKELETON_COUNT = 9;
 const FETCH_MORE_SKELETON_COUNT = 15;
@@ -30,7 +31,7 @@ const AuctionPlayersList: React.FC = () => {
         isLoading,
         hasNextPage,
         isFetchingMore,
-        goToAddPage,
+        routes,
         sentinelRef,
         initialLoadDone,
         manualLoadMore,
@@ -113,9 +114,9 @@ const AuctionPlayersList: React.FC = () => {
                                         autoComplete="off"
                                     />
                                 </FormGroup>
-                                <Button className="btn btn-primary btn px-3" type="button" onClick={goToAddPage} style={{ whiteSpace: 'nowrap' }}>
+                                <Link className="btn btn-primary btn px-3" href={routes.add} style={{ whiteSpace: 'nowrap' }}>
                                     <i className="pli-plus me-1" /> Add Players
-                                </Button>
+                                </Link>
                             </form>
                         </div>
                     </div>

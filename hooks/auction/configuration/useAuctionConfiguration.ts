@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
 
 export interface AuctionConfigurationItem {
   id: number;
@@ -43,6 +44,11 @@ type SuccessResponse<T> = {
 };
 
 type ApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
+
+const AUCTION_CONFIGURATION_ROUTES = {
+  list: '/auction/config',
+  edit: '/auction/config/edit',
+} as const;
 
 // De-duplicate concurrent detail requests (helps with React Strict Mode remounts in dev).
 const configurationDetailInFlight = new Map<number, Promise<AuctionConfigurationItem>>();
@@ -125,8 +131,13 @@ const callAuctionConfigurationApi = async (payload: {
 };
 
 export function useAuctionConfiguration(initialPageSize = 10) {
+  const clearContext = useAuctionConfigurationStore((state) => state.clearContext);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);
+
+  useEffect(() => {
+    clearContext();
+  }, [clearContext]);
 
   const listQuery = useQuery<AuctionConfigurationResponseData, Error>({
     queryKey: ['auction-configuration', page, pageSize],
@@ -146,6 +157,7 @@ export function useAuctionConfiguration(initialPageSize = 10) {
     setPage,
     pageSize,
     setPageSize,
+    routes: AUCTION_CONFIGURATION_ROUTES,
     list,
     totalCount,
     isLoading: listQuery.isLoading || listQuery.isFetching,

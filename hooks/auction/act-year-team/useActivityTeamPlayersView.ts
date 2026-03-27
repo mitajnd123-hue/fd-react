@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useActivityTeamDetails } from "@/hooks/auction/act-year-team/useActivity";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
@@ -11,12 +11,18 @@ interface TeamPlayerViewRow {
   name: string;
   role: "CAPTAIN" | "VICE CAPTAIN" | "PLAYER";
   points: number;
+  active_status: string;
   profile_picture: string | null;
 }
 
+const ACTIVITY_TEAM_ROUTES = {
+  list: '/act-year-team',
+} as const;
+
 export function useActivityTeamPlayersView() {
   const router = useRouter();
-  const { context, isInitialized, initializeContext } = useActivityTeamStore();
+  const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();
+  const lastErrorRef = useRef("");
 
   useEffect(() => {
     if (isInitialized) return;
@@ -31,12 +37,19 @@ export function useActivityTeamPlayersView() {
   useEffect(() => {
     if (!isInitialized || team) return;
     notification_alert("warning", "Session expired or invalid page access. Please select a team again.");
-    router.replace('/act-year-team');
+    router.replace(ACTIVITY_TEAM_ROUTES.list);
   }, [isInitialized, team, router]);
 
   useEffect(() => {
-    if (!error) return;
+    if (!error) {
+      lastErrorRef.current = "";
+      return;
+    }
+
     const message = error instanceof Error ? error.message : "Failed to load team data";
+    if (message === lastErrorRef.current) return;
+
+    lastErrorRef.current = message;
     notification_alert("danger", message);
   }, [error]);
 
@@ -63,6 +76,7 @@ export function useActivityTeamPlayersView() {
           name: player.full_name,
           role,
           points: player.buy_points || 0,
+          active_status: (player.active_status || '').trim(),
           profile_picture: player.profile_picture,
         };
       })
@@ -79,11 +93,6 @@ export function useActivityTeamPlayersView() {
   const totalPlayers = data?.total_count || players.length;
   const mentorProfilePicture = (data?.selected_team_mentor as { profile_picture?: string } | undefined)?.profile_picture;
 
-  // Route navigation uses centralized paths (no hard-coded route strings).
-  const goBackToTeams = () => {
-    router.push('/act-year-team');
-  };
-
   return {
     team,
     year,
@@ -98,6 +107,7 @@ export function useActivityTeamPlayersView() {
     girls,
     totalPlayers,
     mentorProfilePicture,
-    goBackToTeams,
+    routes: ACTIVITY_TEAM_ROUTES,
+    clearContext,
   };
 }

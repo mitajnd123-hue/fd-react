@@ -78,6 +78,13 @@ type ProxySuccess<T> = {
 
 type HookMode = 'list' | 'view' | 'create' | 'update';
 
+const AUCTION_CATEGORY_ROUTES = {
+  list: '/act-category',
+  create: '/act-category/create',
+  view: '/act-category/view',
+  update: '/act-category/update',
+} as const;
+
 export type CategoryForm = {
   auction_id: string;
   year: string;
@@ -207,6 +214,11 @@ export function useAuctionCategory({
     if (!isInitialized) initializeContext();
   }, [isInitialized, initializeContext]);
 
+  useEffect(() => {
+    if (mode !== 'list') return;
+    useAuctionCategoryStore.getState().clearContext();
+  }, [mode]);
+
   // Redirect if trying to view/update without ID
   useEffect(() => {
     if (isInitialized && (mode === 'view' || mode === 'update') && !resolvedCategoryId) {
@@ -311,7 +323,6 @@ export function useAuctionCategory({
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['auction-category'] });
       notification_alert('success', result.message);
-      router.push('/act-category');
     },
     onError: (error: Error) => notification_alert('danger', error.message),
   });
@@ -407,6 +418,8 @@ export function useAuctionCategory({
 
   const submitCreate = () => submitWithValidation(createMutation.mutateAsync);
   const submitUpdate = () => submitWithValidation(updateMutation.mutateAsync);
+  const setCategoryContextById = (id: number) => setContext({ categoryId: id });
+  const clearCategoryContext = () => useAuctionCategoryStore.getState().clearContext();
 
   // ==================== RETURN ====================
   return {
@@ -441,9 +454,8 @@ export function useAuctionCategory({
     isUpdating: updateMutation.isPending,
 
     refreshList: () => listQuery.refetch(),
-    goList: () => router.push('/act-category'),
-    goView: (id: number) => { setContext({ categoryId: id }); router.push('/act-category/view'); },
-    goUpdate: (id: number) => { setContext({ categoryId: id }); router.push('/act-category/update'); },
-    goCreate: () => router.push('/act-category/create'),
+    routes: AUCTION_CATEGORY_ROUTES,
+    setCategoryContextById,
+    clearCategoryContext,
   };
 }

@@ -9,6 +9,7 @@ import Input from '@/themes/nifty/components/ui-element/Input';
 import FormGroup from '@/themes/nifty/components/ui-element/FormGroup';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import { useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
+import Link from 'next/link';
 
 const AddAuctionPlayers: React.FC = () => {
     const {
@@ -18,7 +19,7 @@ const AddAuctionPlayers: React.FC = () => {
         totalCount,
         isLoading,
         isAssigning,
-        goToListPage,
+        routes,
         selectedCategory,
         setSelectedCategory,
         availablePlayers,
@@ -35,7 +36,7 @@ const AddAuctionPlayers: React.FC = () => {
                 title="Add Auction Players"
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: 'Auction Players', url: '/auction/players' },
+                    { label: 'Auction Players', url: routes.list },
                     { label: 'Add Players', active: true },
                 ]}
             />
@@ -44,9 +45,9 @@ const AddAuctionPlayers: React.FC = () => {
                 <div className="card-body">
                     <div className="d-flex justify-content-between align-items-center mb-3">
                         <div className="text-muted small">Available: {totalCount} players</div>
-                        <Button type="button" className="btn btn-outline-secondary btn-sm" onClick={goToListPage}>
+                        <Link href={routes.list} className="btn btn-outline-secondary btn-sm">
                             Back to Players
-                        </Button>
+                        </Link>
                     </div>
 
 
@@ -148,9 +149,9 @@ const AddAuctionPlayers: React.FC = () => {
                     </div>
 
                     <div className="d-flex justify-content-end gap-2 mt-4">
-                        <Button type="button" className="btn btn-outline-secondary" onClick={goToListPage}>
+                        <Link href={routes.list} className="btn btn-outline-secondary">
                             Cancel
-                        </Button>
+                        </Link>
                         <Button
                             type="button"
                             className="btn btn-primary"

@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 
 export interface ActivityYearTeamRow {
@@ -32,6 +33,7 @@ export interface ActivityTeamPlayerOption {
   emp_number: number | null;
   full_name: string;
   buy_points: number | null;
+  active_status?: string | null;
   profile_picture: string | null;
 }
 
@@ -62,6 +64,15 @@ interface ApiResponse<T> {
   message?: string;
   errors?: Record<string, string[]>;
 }
+
+interface BackendResponse<T> {
+  code: number;
+  data: T;
+  message?: string;
+  errors?: Record<string, string[]>;
+}
+
+type MixedApiResponse<T> = ApiResponse<T> | BackendResponse<T> | T;
 
 export interface UpdateActivityTeamLeadershipPayload {
   team: string;
@@ -101,22 +112,59 @@ const ACTIVITY_QUERY_KEYS = {
   teamDetails: (team: string, year?: string, mode: 'edit' | 'view' = 'view') => ['activity', 'team-details', team.trim(), year || '', mode] as const,
 };
 
-// Adds auth token for API calls.
-function getAuthHeaders() {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
+// Extracts error message from response object
+function getErrorMsg(result: unknown, fallback: string): string {
+  if (!result || typeof result !== 'object') return fallback;
+  const obj = result as Partial<ApiResponse<unknown>> & Partial<BackendResponse<unknown>>;
+  return parseValidationErrors(obj.errors) || obj.message || fallback;
 }
 
-function getErrorMessage(result: ApiResponse<unknown> | null, fallback: string): string {
-  if (!result) return fallback;
-  const validationMessage = result.errors
-    ? Object.values(result.errors)[0]?.[0]
-    : null;
+// Extracts and decrypts data from mixed response formats
+function extractData<T>(result: MixedApiResponse<T>, fallback: string): T {
+  if (result && typeof result === 'object') {
+    const wrapped = result as Partial<ApiResponse<T> & BackendResponse<T>>;
+    const isSuccess = typeof wrapped.success === 'boolean' ? wrapped.success : wrapped.code === 200;
+    const hasData = wrapped.data !== undefined && wrapped.data !== null;
+    
+    if (!isSuccess || !hasData) {
+      throw new Error(getErrorMsg(wrapped, fallback));
+    }
+    return decryptIfEnabled(wrapped.data) as T;
+  }
+  return decryptIfEnabled(result) as T;
+}
 
-  return validationMessage || result.message || fallback;
+// Generic request handler with encryption, error handling, and decryption
+async function makeApiRequest<T>(
+  endpoint: string,
+  method: 'GET' | 'POST' | 'DELETE',
+  payload?: unknown,
+  mode?: 'edit' | 'view'
+): Promise<T> {
+  const encryptionEnabled = isEncryptionEnabled();
+  const obj = (typeof payload === 'object' && payload ? payload : {}) as Record<string, unknown>;
+  const final = mode ? { ...obj, mode } : obj;
+  const encrypted = encryptionEnabled ? encryptIfEnabled(final) : final;
+  
+  if (encryptionEnabled && typeof encrypted !== 'string') {
+    throw new Error('Encryption failed');
+  }
+
+  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+  const response = await fetch(endpoint, {
+    method,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: method !== 'GET' ? JSON.stringify(encryptionEnabled ? { payload: encrypted } : final) : undefined,
+    cache: 'no-store',
+  });
+
+  const result = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(getErrorMsg(result, `Request failed (${response.status})`));
+  return extractData<T>(result as MixedApiResponse<T>, 'Invalid response');
 }
 
 // Normalizes team rows from multiple backend response shapes.
@@ -158,160 +206,36 @@ function normalizeTeamDetails(data: unknown): ActivityTeamDetails {
 
 // Fetches teams list (optionally filtered by year).
 async function fetchActivityTeams(year?: string): Promise<ActivityTeamsListResponse> {
-  const encryptionEnabled = isEncryptionEnabled();
-  const payload = year ? { year } : {};
-  const encryptedPayload = encryptIfEnabled(payload);
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt activity teams payload');
-  }
-
-  const requestBody = encryptionEnabled
-    ? { payload: encryptedPayload }
-    : payload;
-
-  const response = await fetch(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
-    method: 'POST',
-    credentials: 'include',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(requestBody),
-    cache: 'no-store',
-  });
-
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    const text = await response.text();
-    throw new Error(`Expected JSON but got ${contentType || 'unknown'}: ${text.slice(0, 80)}`);
-  }
-
-  const result = (await response.json()) as ApiResponse<unknown>;
-  if (!response.ok || !result.success) {
-    throw new Error(getErrorMessage(result, `Failed to fetch activity teams (${response.status})`));
-  }
-
-  const decrypted = decryptIfEnabled(result.data);
+  const data = await makeApiRequest<unknown>(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, 'POST', year ? { year } : {});
   return {
-    years: normalizeYears(decrypted),
-    teams: normalizeRows(decrypted),
+    years: normalizeYears(data),
+    teams: normalizeRows(data),
   };
 }
 
 // Fetches single-team details used by edit and players screens.
-// mode: 'edit' returns minimal data (only emp_number + full_name), 'view' or undefined returns full data
 async function fetchActivityTeamDetails(team: string, year?: string, mode?: 'edit' | 'view'): Promise<ActivityTeamDetails> {
-  const encryptionEnabled = isEncryptionEnabled();
-  const requestPayload = {
-    team,
-    ...(year ? { year } : {}),
-    ...(mode ? { mode } : {}),
-  };
-  const encryptedPayload = encryptIfEnabled(requestPayload);
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt activity team details payload');
-  }
-
-  const requestBody = encryptionEnabled
-    ? { payload: encryptedPayload }
-    : requestPayload;
-
-  const response = await fetch(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
-    method: 'POST',
-    credentials: 'include',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(requestBody),
-    cache: 'no-store',
-  });
-
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    const text = await response.text();
-    throw new Error(`Expected JSON but got ${contentType || 'unknown'}: ${text.slice(0, 80)}`);
-  }
-
-  const result = (await response.json()) as ApiResponse<unknown>;
-  if (!response.ok || !result.success) {
-    throw new Error(getErrorMessage(result, `Failed to fetch activity team details (${response.status})`));
-  }
-
-  const decrypted = decryptIfEnabled(result.data);
-  const teamDetails = normalizeTeamDetails(decrypted);
-
-  if (teamDetails.success === false) {
-    throw new Error('Invalid activity team details payload');
-  }
-
-  return teamDetails;
+  const data = await makeApiRequest<unknown>(
+    API_ENDPOINTS.AUCTION.TEAM_PLAYERS, 
+    'POST', 
+    { team, ...(year ? { year } : {}) },
+    mode
+  );
+  const details = normalizeTeamDetails(data);
+  if (details.success === false) throw new Error('Invalid team details');
+  return details;
 }
 
 // Updates captain/vice-captain/mentor for a team.
-async function updateActivityTeamLeadership(payload: UpdateActivityTeamLeadershipPayload,): Promise<UpdateActivityTeamLeadershipResponse> {
-  const encryptionEnabled = isEncryptionEnabled();
-  const encryptedPayload = encryptIfEnabled(payload);
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt activity update payload');
-  }
-
-  const requestBody = encryptionEnabled
-    ? { payload: encryptedPayload }
-    : payload;
-
-  const response = await fetch(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
-    method: 'POST',
-    credentials: 'include',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(requestBody),
-  });
-
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    const text = await response.text();
-    throw new Error(`Expected JSON but got ${contentType || 'unknown'}: ${text.slice(0, 80)}`);
-  }
-
-  const result = (await response.json()) as ApiResponse<UpdateActivityTeamLeadershipResponse>;
-  if (!response.ok || !result.success) {
-    throw new Error(getErrorMessage(result, `Failed to update leadership (${response.status})`));
-  }
-
-  const decrypted = decryptIfEnabled(result.data);
-  return (decrypted ?? { success: true }) as UpdateActivityTeamLeadershipResponse;
+async function updateActivityTeamLeadership(payload: UpdateActivityTeamLeadershipPayload): Promise<UpdateActivityTeamLeadershipResponse> {
+  const data = await makeApiRequest<UpdateActivityTeamLeadershipResponse>(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, 'POST', payload);
+  return data ?? { success: true };
 }
 
-// Deletes one team record by id (preferred), with team/year as fallback.
+// Deletes team record by id (preferred), with team/year as fallback.
 async function deleteActivityTeam(payload: DeleteActivityTeamPayload): Promise<DeleteActivityTeamResponse> {
-  const encryptionEnabled = isEncryptionEnabled();
-  const encryptedPayload = encryptIfEnabled(payload);
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt activity team delete payload');
-  }
-
-  const requestBody = encryptionEnabled
-    ? { payload: encryptedPayload }
-    : payload;
-
-  const response = await fetch(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
-    method: 'DELETE',
-    credentials: 'include',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(requestBody),
-  });
-
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    const text = await response.text();
-    throw new Error(`Expected JSON but got ${contentType || 'unknown'}: ${text.slice(0, 80)}`);
-  }
-
-  const result = (await response.json()) as ApiResponse<DeleteActivityTeamResponse>;
-  if (!response.ok || !result.success) {
-    throw new Error(getErrorMessage(result, `Failed to delete team (${response.status})`));
-  }
-
-  const decrypted = decryptIfEnabled(result.data);
-  return (decrypted ?? { success: true }) as DeleteActivityTeamResponse;
+  const data = await makeApiRequest<DeleteActivityTeamResponse>(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, 'DELETE', payload);
+  return data ?? { success: true };
 }
 
 // Query hook for activity team listing.

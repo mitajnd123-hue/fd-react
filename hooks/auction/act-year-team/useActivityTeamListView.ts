@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type ActivityYearTeamRow, useActivityTeams, useDeleteActivityTeam } from "@/hooks/auction/act-year-team/useActivity";
 import { notification_alert } from "@/utils/notifications";
-import { useRouter } from "next/navigation";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
+import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 
 export interface TeamCardData {
   id: number | string;
@@ -21,6 +21,29 @@ export interface TeamCardData {
 
 type YearFilter = string;
 
+const ACTIVITY_TEAM_ROUTES = {
+  list: '/act-year-team',
+  players: '/act-year-team/players',
+  edit: '/act-year-team/edit',
+} as const;
+
+function resolveCaptainAvatar(profilePicture: string | undefined, fallbackIndex: number): string {
+  if (!profilePicture) {
+    return `${ASSET_BASE}/img/profile-photos/${fallbackIndex}.png`;
+  }
+
+  if (/^(data:|https?:\/\/)/i.test(profilePicture)) {
+    return profilePicture;
+  }
+
+  if (profilePicture.startsWith('/')) {
+    const backendUrl = (typeof process !== 'undefined' && process.env.BACKEND_URL || '').replace(/\/$/, '');
+    return backendUrl ? `${backendUrl}${profilePicture}` : profilePicture;
+  }
+
+  return profilePicture;
+}
+
 function normalizeYear(value?: string): YearFilter {
   const numeric = (value || "").replace(/[^0-9]/g, "");
   if (numeric.length === 6 || numeric.length === 4) return numeric;
@@ -35,10 +58,8 @@ export function formatYearLabel(yearCode: YearFilter): string {
 }
 
 function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
-  const rawPicture = row.captain_picture;
-  const avatarSrc = rawPicture?.startsWith("data:image")
-    ? rawPicture
-    : `./nifty/assets/img/profile-photos/${index + 1}.png`;
+  const avatarIndex = (index % 9) + 1;
+  const avatarSrc = resolveCaptainAvatar(row.captain_picture, avatarIndex);
 
   return {
     id: row.id ?? index + 1,
@@ -62,14 +83,18 @@ function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
 }
 
 export function useActivityTeamListView() {
-  const router = useRouter();
   const setContext = useActivityTeamStore((state) => state.setContext);
+  const clearContext = useActivityTeamStore((state) => state.clearContext);
   const [selectedYear, setSelectedYear] = useState<YearFilter>("");
   const [requestedYear, setRequestedYear] = useState<YearFilter>("");
   const [deleteModalTeamId, setDeleteModalTeamId] = useState<number | string | null>(null);
   const { data, isLoading, isError, error } = useActivityTeams(requestedYear || undefined);
   const deleteTeamMutation = useDeleteActivityTeam();
   const lastErrorRef = useRef<string>("");
+
+  useEffect(() => {
+    clearContext();
+  }, [clearContext]);
 
   const yearOptions = useMemo(() => {
     const yearsFromMaster = (data?.years || [])
@@ -130,17 +155,8 @@ export function useActivityTeamListView() {
     setRequestedYear(year);
   };
 
-  const navigateWithContext = (team: TeamCardData, path: string) => {
+  const setNavigationContext = (team: TeamCardData) => {
     setContext({ team: team.team, year: team.year });
-    router.push(path);
-  };
-
-  const goToPlayers = (team: TeamCardData) => {
-    navigateWithContext(team, '/act-year-team/players');
-  };
-
-  const goToEdit = (team: TeamCardData) => {
-    navigateWithContext(team, '/act-year-team/edit');
   };
 
   const openDeleteModal = (team: TeamCardData) => {
@@ -174,11 +190,11 @@ export function useActivityTeamListView() {
     onYearChange,
     yearOptions,
     teams,
+    routes: ACTIVITY_TEAM_ROUTES,
     isLoading,
     formatYearLabel,
     deleteTeam,
-    goToPlayers,
-    goToEdit,
+    setNavigationContext,
     openDeleteModal,
     closeDeleteModal,
     isDeleteModalOpen,

@@ -6,19 +6,21 @@ import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import Button from "@/themes/nifty/components/ui-element/Button";
 import ActivityYearTeamCard from "./components/ActYearTeamCard";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
 export default function ActivityYearTeamListView() {
     const t = useTranslations();
+    const router = useRouter();
     const {
         selectedYear,
         onYearChange,
         yearOptions,
         teams,
+        routes,
         isLoading,
         formatYearLabel,
         deleteTeam,
-        goToPlayers,
-        goToEdit,
+        setNavigationContext,
         openDeleteModal,
         closeDeleteModal,
         isDeleteModalOpen,
@@ -61,8 +63,14 @@ export default function ActivityYearTeamListView() {
                                     team={team}
                                     index={idx}
                                     showDeleteModal={isDeleteModalOpen(team)}
-                                    onPlayersClick={() => goToPlayers(team)}
-                                    onEditClick={() => goToEdit(team)}
+                                    onPlayersClick={() => { 
+                                        setNavigationContext(team);
+                                        router.push(routes.players);
+                                    }}
+                                    onEditClick={() => {
+                                        setNavigationContext(team);
+                                        router.push(routes.edit);
+                                    }}
                                     onOpenDelete={() => openDeleteModal(team)}
                                     onCloseDelete={closeDeleteModal}
                                     onConfirmDelete={() => deleteTeam(team)}

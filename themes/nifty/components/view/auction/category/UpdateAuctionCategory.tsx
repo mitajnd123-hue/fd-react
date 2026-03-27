@@ -23,7 +23,7 @@ const UpdateAuctionCategory: React.FC = () => {
     touchField,
     getValidationErrors,
     submitUpdate,
-    goList,
+    routes,
   } = useAuctionCategory({ mode: "update" });
 
   if (isDetailLoading) {
@@ -42,7 +42,7 @@ const UpdateAuctionCategory: React.FC = () => {
         title="Edit Auction Category"
         breadcrumbs={[
           { label: <i className="pli-home" />, url: "/" },
-          { label: "Auction Categories", url: "/act-category" },
+          { label: "Auction Categories", url: routes.list },
           { label: "Edit", active: true },
         ]}
       />
@@ -107,7 +107,7 @@ const UpdateAuctionCategory: React.FC = () => {
               isLoading={isUpdating}
               canSubmit={canSubmit}
               onSubmit={submitUpdate}
-              onCancel={goList}
+              cancelHref={routes.list}
               label={category?.category_name || 'New Category'}
             />
           </Card>

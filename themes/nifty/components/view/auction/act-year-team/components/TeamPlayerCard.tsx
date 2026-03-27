@@ -6,6 +6,7 @@ interface TeamPlayerCardProps {
     name: string;
     role: 'CAPTAIN' | 'VICE CAPTAIN' | 'PLAYER';
     points: number;
+    activeStatus: string;
     profilePicture: string | null;
     basePath: string;
     formatAmount: (value: number) => string;
@@ -16,10 +17,13 @@ export default function TeamPlayerCard({
     name,
     role,
     points,
+    activeStatus,
     profilePicture,
     basePath,
     formatAmount,
 }: TeamPlayerCardProps) {
+    const isActive = activeStatus.trim() === 'active';
+    
     return (
         <Card key={id} className="col-12 col-xl-6 bg-transparent shadow-none border-0">
             <div className="card border rounded-4 h-100 shadow-none">
@@ -47,7 +51,7 @@ export default function TeamPlayerCard({
                                 <p className="fw-bold mb-0 text-body-emphasis">#{formatAmount(points)}</p>
                             </div>
                             <span className="d-inline-flex align-items-center justify-content-center rounded-circle p-1 lh-1 flex-shrink-0 bg-secondary-subtle">
-                                <span className="d-inline-block rounded-circle p-1 lh-1 bg-success" />
+                                <span className={`d-inline-block rounded-circle p-1 lh-1 ${isActive ? 'bg-success' : 'bg-secondary'}`} />
                             </span>
                         </div>
                     </div>

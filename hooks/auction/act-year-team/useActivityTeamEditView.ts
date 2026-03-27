@@ -11,9 +11,13 @@ export interface SelectOption {
   value: string;
 }
 
+const ACTIVITY_TEAM_ROUTES = {
+  list: '/act-year-team',
+} as const;
+
 export function useActivityTeamEditView() {
   const router = useRouter();
-  const { context, isInitialized, initializeContext } = useActivityTeamStore();
+  const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();
   const lastErrorRef = useRef<string>("");
 
   useEffect(() => {
@@ -27,7 +31,7 @@ export function useActivityTeamEditView() {
   useEffect(() => {
     if (!isInitialized || team) return;
     notification_alert("warning", "Invalid page access. Please select a team again.");
-    router.replace('/act-year-team');
+    router.replace(ACTIVITY_TEAM_ROUTES.list);
   }, [isInitialized, team, router]);
 
   const { data, isLoading, isError, error } = useActivityTeamDetails(team, year || undefined, 'edit');
@@ -76,14 +80,11 @@ export function useActivityTeamEditView() {
   }, [data]);
 
   const updateTeamMutation = useUpdateActivityTeamLeadership();
-  const [isSaving, setIsSaving] = useState(false);
-
-  const navigateToTeamList = () => {
-    router.push('/act-year-team');
-  };
+  const isSaving = updateTeamMutation.isPending;
 
   const saveLeadership = async () => {
     if (!team) return;
+    if (isSaving) return;
 
     if (!captain) {
       notification_alert("danger", "Please select a captain");
@@ -96,7 +97,6 @@ export function useActivityTeamEditView() {
     }
 
     try {
-      setIsSaving(true);
       await updateTeamMutation.mutateAsync({
         team,
         year: year || undefined,
@@ -109,8 +109,6 @@ export function useActivityTeamEditView() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to update team leadership";
       notification_alert("danger", message);
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -127,6 +125,7 @@ export function useActivityTeamEditView() {
     setMentor,
     isSaving,
     saveLeadership,
-    navigateToTeamList,
+    routes: ACTIVITY_TEAM_ROUTES,
+    clearContext,
   };
 }

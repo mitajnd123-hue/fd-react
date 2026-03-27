@@ -12,6 +12,10 @@ import {
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
 import { notification_alert } from '@/utils/notifications';
 
+const AUCTION_CONFIGURATION_ROUTES = {
+  list: '/auction/config',
+} as const;
+
 const toNullableNumber = (value: string): number | null => {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -143,8 +147,7 @@ export function useAuctionConfigurationEdit() {
   const onCancel = useCallback(() => {
     isLeavingRef.current = true;
     clearContext();
-    router.push('/auction/config');
-  }, [clearContext, router]);
+  }, [clearContext]);
 
   const onSave = useCallback(async () => {
     setSubmitAttempted(true);
@@ -161,13 +164,14 @@ export function useAuctionConfigurationEdit() {
       queryClient.invalidateQueries({ queryKey: ['auction-configuration'] });
       isLeavingRef.current = true;
       clearContext();
-      router.push('/auction/config');
+      return true;
     } catch (error) {
       notification_alert('danger', error instanceof Error ? error.message : 'Failed to update configuration');
+      return false;
     } finally {
       setIsSaving(false);
     }
-  }, [form, canSubmit, validationErrors, clearContext, router]);
+  }, [form, canSubmit, validationErrors, clearContext]);
 
   return {
     isLoading,
@@ -181,5 +185,6 @@ export function useAuctionConfigurationEdit() {
     touchField,
     onCancel,
     onSave,
+    routes: AUCTION_CONFIGURATION_ROUTES,
   };
 }

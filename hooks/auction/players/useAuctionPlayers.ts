@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
@@ -81,6 +80,11 @@ type SuccessResponse<T> = {
 
 type MixedApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
 
+const AUCTION_PLAYER_ROUTES = {
+  list: '/auction/players',
+  add: '/auction/players/add',
+} as const;
+
 const extractCleanData = <T>(json: MixedApiResponse<T>): T => {
   const successWrapped = json as Partial<SuccessResponse<T>>;
   if (typeof successWrapped.success === 'boolean') {
@@ -146,7 +150,6 @@ const callAuctionPlayersApi = async (payload: unknown): Promise<ListData | Creat
 
 
 export function useAuctionPlayers(mode: 'list' | 'add') {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const lastErrorRef = useRef('');
 
@@ -303,9 +306,6 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     ? addQuery.isLoading || addQuery.isFetching
     : listQuery.isLoading;
 
-  const goToAddPage = () => router.push('/auction/players/add');
-  const goToListPage = () => router.push('/auction/players');
-
   // Add page logic
   const availablePlayers = useMemo(
     () => unsoldPlayers.filter(
@@ -400,8 +400,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     hasNextPage: listQuery.hasNextPage,
     isFetchingMore: listQuery.isFetchingNextPage,
     fetchNextPage: listQuery.fetchNextPage,
-    goToAddPage,
-    goToListPage,
+    routes: AUCTION_PLAYER_ROUTES,
     sentinelRef,
     // New for paging
     initialLoadDone,

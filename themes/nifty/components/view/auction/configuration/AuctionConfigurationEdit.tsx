@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
@@ -14,7 +16,15 @@ const STATUS_OPTIONS = ['ACTIVE', 'INACTIVE'] as const;
 const CURRENT_STATUS_OPTIONS = ['START', 'STOP', 'CLOSED'] as const;
 
 const AuctionConfigurationEdit: React.FC = () => {
-  const { isLoading, isSaving, form, setField, setNumberField, touchField, onCancel, onSave, getValidationErrors } = useAuctionConfigurationEdit();
+  const router = useRouter();
+  const { isLoading, isSaving, form, setField, setNumberField, touchField, onCancel, onSave, getValidationErrors, routes } = useAuctionConfigurationEdit();
+
+  const handleSave = async () => {
+    const shouldNavigate = await onSave();
+    if (shouldNavigate) {
+      router.push(routes.list);
+    }
+  };
 
   if (isLoading || !form) {
     return (
@@ -30,7 +40,7 @@ const AuctionConfigurationEdit: React.FC = () => {
         title="Edit Configuration"
         breadcrumbs={[
           { label: <i className="pli-home" />, url: '/' },
-          { label: 'Auction Configuration', url: '/auction/config' },
+          { label: 'Auction Configuration', url: routes.list },
           { label: 'Edit', active: true },
         ]}
       />
@@ -137,10 +147,10 @@ const AuctionConfigurationEdit: React.FC = () => {
           </div>
 
           <div className="d-flex justify-content-end gap-2 mt-4">
-            <Button className="btn btn-outline-secondary" onClick={onCancel}>
+            <Link className="btn btn-outline-secondary" href={routes.list} onClick={onCancel}>
               Cancel
-            </Button>
-            <Button className="btn btn-primary" onClick={onSave} disabled={isSaving}>
+            </Link>
+            <Button className="btn btn-primary" onClick={handleSave} disabled={isSaving}>
               {isSaving ? 'Saving...' : 'Save Changes'}
             </Button>
           </div>

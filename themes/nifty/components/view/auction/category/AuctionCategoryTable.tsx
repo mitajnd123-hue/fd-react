@@ -4,12 +4,12 @@ import React, { useMemo, useRef, useCallback, useEffect } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '@/themes/nifty/components/ui-element/Card';
-import Button from '@/themes/nifty/components/ui-element/Button';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { columns } from './columns';
 import { useAuctionCategory } from '@/hooks/auction/category/useAuctionCategory';
-import { usePreferences } from '@/hooks/usePreferences';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-quartz.css";
@@ -18,6 +18,7 @@ import "ag-grid-community/styles/ag-theme-quartz.css";
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 const AgTablesContent: React.FC = () => {
+    const router = useRouter();
     const {
         page,
         pageSize,
@@ -30,9 +31,8 @@ const AgTablesContent: React.FC = () => {
         totalCount,
         years,
         isListLoading,
-        goView,
-        goUpdate,
-        goCreate,
+        routes,
+        setCategoryContextById,
     } = useAuctionCategory({ mode: 'list' });
 
     const agTableData = useMemo(() => list, [list]);
@@ -74,12 +74,14 @@ const AgTablesContent: React.FC = () => {
 
         const handleViewClick = () => {
             if (!row?.id) return;
-            goView(Number(row.id));
+            setCategoryContextById(Number(row.id));
+            router.push(routes.view);
         };
 
         const handleUpdateClick = () => {
             if (!row?.id) return;
-            goUpdate(Number(row.id));
+            setCategoryContextById(Number(row.id));
+            router.push(routes.update);
         };
 
         return (
@@ -191,9 +193,9 @@ const AgTablesContent: React.FC = () => {
                                 <option value="100">Page Size: 100</option>
                             </select>
 
-                            <Button className="btn btn-success" style={{ whiteSpace: 'nowrap' }} type="button" onClick={goCreate}>
+                            <Link className="btn btn-primary" style={{ whiteSpace: 'nowrap' }} href={routes.create}>
                                 Create Category
-                            </Button>
+                            </Link>
                         </div>
                     </div>
 

@@ -7,6 +7,7 @@ import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import RoleSelector from './components/RoleSelector';
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 export default function ActivityYearTeamEditView() {
     const t = useTranslations();
@@ -23,19 +24,19 @@ export default function ActivityYearTeamEditView() {
         setMentor,
         isSaving,
         saveLeadership,
-        navigateToTeamList,
+        routes,
     } = useActivityTeamEditView();
 
     if (!team) {
         return (
             <Card className="border-0 shadow-sm rounded-3 mb-4 atc-red">
                 <div className="p-4 text-danger">Team context not found. Please go back and click Edit from the team card.</div>
-                <Button
+                <Link
+                    href={routes.list}
                     className="btn btn-link btn-sm text-body-secondary fw-bold p-0"
-                    onClick={navigateToTeamList}
                 >
                     Back
-                </Button>
+                </Link>
             </Card>
         );
     }
@@ -47,7 +48,7 @@ export default function ActivityYearTeamEditView() {
                 title="Edit Leadership Roles"
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: "Activity Year Team", url: '/act-year-team' },
+                    { label: "Activity Year Team", url: routes.list },
                     { label: "Edit Leadership Roles", active: true },
                 ]}
             />
@@ -108,13 +109,13 @@ export default function ActivityYearTeamEditView() {
                         {/* Footer */}
                         <div className="px-4 pb-3 d-flex justify-content-end align-items-center">
                             <div className="d-flex align-items-center gap-3">
-                                <Button
-                                    className="btn btn-outline-secondary"
-                                    onClick={navigateToTeamList}
-                                    disabled={isSaving}
+                                <Link
+                                    href={routes.list}
+                                    className={`btn btn-outline-secondary${isSaving ? ' disabled' : ''}`}
+                                    aria-disabled={isSaving}
                                 >
                                     Back
-                                </Button>
+                                </Link>
                                 <Button
                                     className="btn btn-primary"
                                     onClick={saveLeadership}

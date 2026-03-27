@@ -3,7 +3,6 @@
 import React from 'react';
 import { useActivityTeamPlayersView } from '@/hooks/auction/act-year-team/useActivityTeamPlayersView';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import Button from '@/themes/nifty/components/ui-element/Button';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import TeamBudgetCard from './components/TeamBudgetCard';
 import TeamStatsCard from './components/TeamStatsCard';
@@ -11,6 +10,7 @@ import TeamMentorCard from './components/TeamMentorCard';
 import TeamPlayerCard from './components/TeamPlayerCard';
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 
 const ActivityYearTeamPlayersView: React.FC = () => {
     const t = useTranslations();
@@ -29,7 +29,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
         girls,
         totalPlayers,
         mentorProfilePicture,
-        goBackToTeams,
+        routes,
     } = useActivityTeamPlayersView();
 
     const formatAmount = (v: number) => v.toLocaleString('en-IN');
@@ -49,7 +49,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
                 title="Activity Year Team Players"
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: "Activity Year Team", url: '/act-year-team' },
+                    { label: "Activity Year Team", url: routes.list },
                     { label: "Activity Year Team Players", active: true },
                 ]}
             />
@@ -87,13 +87,13 @@ const ActivityYearTeamPlayersView: React.FC = () => {
                             <div className="d-flex flex-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
                                 <h4 className="fw-bold mb-0">Active Players</h4>
 
-                                <Button
-                                    onClick={goBackToTeams}
+                                <Link
+                                    href={routes.list}
                                     className="btn btn-link btn-sm text-body-secondary fw-bold border-1 rounded-2 border-secondary d-inline-flex align-items-center gap-2 px-2 py-1"
                                 >
                                     <i className="psi-arrow-left text-body-emphasis"></i>
                                     <span className="text-body-emphasis">Back to Teams</span>
-                                </Button>
+                                </Link>
                             </div>
 
                             <div className="row g-3">
@@ -109,6 +109,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
                                             name={p.name}
                                             role={p.role}
                                             points={p.points}
+                                            activeStatus={p.active_status}
                                             profilePicture={p.profile_picture}
                                             basePath={basePath}
                                             formatAmount={formatAmount}

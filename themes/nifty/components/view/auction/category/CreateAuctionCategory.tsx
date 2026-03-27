@@ -9,8 +9,10 @@ import PlayersLimitsCard from './components/PlayersLimitsCard';
 import ActionSidebar from './components/ActionSidebar';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import { useAuctionCategory } from '@/hooks/auction/category/useAuctionCategory';
+import { useRouter } from 'next/navigation';
 
 const CreateAuctionCategory: React.FC = () => {
+  const router = useRouter();
   const {
     years,
     auctions,
@@ -22,8 +24,17 @@ const CreateAuctionCategory: React.FC = () => {
     touchField,
     getValidationErrors,
     submitCreate,
-    goList,
+    routes,
   } = useAuctionCategory({ mode: 'create' });
+
+  const handleCreate = async () => {
+    try {
+      await submitCreate();
+      router.push(routes.list);
+    } catch {
+      // Notification is already handled by hook mutation/validation.
+    }
+  };
 
   if (isDetailLoading) {
     return (
@@ -39,7 +50,7 @@ const CreateAuctionCategory: React.FC = () => {
         title="Create Auction Category"
         breadcrumbs={[
           { label: <i className="pli-home" />, url: '/' },
-          { label: 'Auction Categories', url: '/act-category' },
+          { label: 'Auction Categories', url: routes.list },
           { label: 'Create', active: true },
         ]}
       />
@@ -99,8 +110,8 @@ const CreateAuctionCategory: React.FC = () => {
               mode="create"
               isLoading={isCreating}
               canSubmit={canSubmit}
-              onSubmit={submitCreate}
-              onCancel={goList}
+              onSubmit={handleCreate}
+              cancelHref={routes.list}
             />
           </Card>
         </div>
