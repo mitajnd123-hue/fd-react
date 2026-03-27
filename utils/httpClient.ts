@@ -3,6 +3,7 @@
  */
 
 import { notification_alert } from './notifications';
+import { isSessionLocked } from './auth';
 
 const API_BASE_URL = process.env.API_URL;
 
@@ -29,6 +30,11 @@ async function request<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
+  // Block all API calls when session is locked for security
+  if (isSessionLocked()) {
+    throw new ApiError('Session is locked. Please unlock to continue.', 403);
+  }
+
   const { token, showNotification = true, ...fetchOptions } = options;
 
   const headers: Record<string, string> = {

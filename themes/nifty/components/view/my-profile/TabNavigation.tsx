@@ -1,4 +1,4 @@
-import type { ProfileMainTab, ProfileSubTab } from '@/hooks/useUserProfile';
+import type { ProfileMainTab, ProfileSubTab } from '@/hooks/profile/useUserProfile';
 
 interface TabNavigationProps {
     activeMainTab: ProfileMainTab;

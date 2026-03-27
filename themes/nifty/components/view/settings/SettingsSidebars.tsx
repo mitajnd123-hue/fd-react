@@ -1,6 +1,6 @@
 import React from 'react';
 import Checkbox from '../../ui-element/Checkbox';
-import { useSidebarPreferences } from '@/hooks/usePreferences';
+import { useSidebarPreferences } from '@/hooks/preferences/usePreferences';
 
 
 export default function SettingsSidebars() {

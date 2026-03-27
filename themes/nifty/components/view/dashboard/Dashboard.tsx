@@ -1,6 +1,6 @@
 
 "use client";
-import { useDashboard } from "@/hooks/useDashboard";
+import { useDashboard } from "@/hooks/dashboard/useDashboard";
 import { useLoading } from "@/themes/nifty/context/LoadingContext";
 import { useEffect } from "react";
 import PageHeader from "@/themes/nifty/components/common/PageHeader";

@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
       encryptionEnabled
         ? { payload: body.payload }
         : {
-            CurrentPin: body.currentPin, 
+            currentPin: body.currentPin, 
             newPin: body.newPin,
             confirmPin: body.confirmPin,
           },

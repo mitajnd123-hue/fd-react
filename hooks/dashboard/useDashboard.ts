@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -214,7 +215,7 @@ export const useDashboard = () => {
         queryKey: ["dashboard"],
         queryFn: async () => {
             try {
-                const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+                const token = getAccessToken() || '';
                 const res = await fetch(API_ENDPOINTS.DASHBOARD.HOME, {
                     headers: {
                         Authorization: `Bearer ${token}`,

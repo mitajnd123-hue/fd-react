@@ -1,5 +1,5 @@
 
-import type { ProfileJobDetails } from '@/hooks/useUserProfile';
+import type { ProfileJobDetails } from '@/hooks/profile/useUserProfile';
 
 interface JobDetailsProps {
     jobData: ProfileJobDetails;

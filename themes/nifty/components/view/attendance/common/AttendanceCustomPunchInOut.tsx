@@ -1,7 +1,7 @@
 import React, { JSX } from "react";
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import { useTranslations } from "next-intl";
-import { useAttendanceCustomPunchForm } from "@/hooks/useAttendance";
+import { useAttendanceCustomPunchForm } from "@/hooks/attendance/useAttendance";
 
 export default function AttendanceCustomPunchInOut(): JSX.Element {
     const t = useTranslations();

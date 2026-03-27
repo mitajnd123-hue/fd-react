@@ -4,6 +4,7 @@
 
 import { User } from '@/types/auth.types';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { getAccessToken } from '@/utils/auth';
 
 // User profile type
 export interface UserProfile extends User {
@@ -19,10 +20,7 @@ export interface UserProfile extends User {
  * Get current user profile (me)
  */
 export async function getCurrentUser(): Promise<UserProfile> {
-  // Get token from localStorage on client side
-  const token = typeof window !== 'undefined'
-    ? localStorage.getItem('access_token')
-    : null;
+  const token = getAccessToken();
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
