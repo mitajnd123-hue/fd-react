@@ -23,7 +23,7 @@ export const LEGACY_CONFIG = {
         'pms',
         'leave',
         // 'myprofile',
-        // 'org',
+        'org',
         'act-teams',
         'activity-year',
         // 'auction',
@@ -40,5 +40,7 @@ export const LEGACY_CONFIG = {
         '/ewf/default/index',
         '/ewf/employee/index',
         '/encrypt-decrypt-tool',
+        '/org/employee-ag-table',
+        '/org/employee-tanstack-table',
     ],
 };

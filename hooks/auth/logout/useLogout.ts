@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { clearAuth, getAccessToken } from '@/utils/auth';
 
 /**
  * Custom hook to encapsulate all logout logic
@@ -53,25 +54,20 @@ export async function handleLogout({
   clearUser: () => void;
 }) {
   const clearLocalAuth = () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
+    clearAuth();
     sessionStorage.clear();
     clearUser(); // Clear Zustand store
   };
 
   try {
-    // Get token from cookie
-    const token = document.cookie
-      .split('; ')
-      .find(row => row.startsWith('authToken='))
-      ?.split('=')[1];
+    // Use the JWT access token so backend can revoke it.
+    const token = getAccessToken() || '';
 
     // Call Yii2 logout endpoint to force logout from backend
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
     const redirectUrl = `${basePath}/login`;
     // Always clear local storage, session storage, and cookies regardless of API response
-    localStorage.clear();
+    localStorage.removeItem('user');
     sessionStorage.clear();
     clearUser();
     // Switch bridge: clear Yii-compatible cookies when local logout starts.
@@ -88,7 +84,7 @@ export async function handleLogout({
         },
         credentials: 'include',
         body: JSON.stringify({
-          access_token: token || '',
+          access_token: token,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -136,9 +132,6 @@ export async function handleLogout({
       clearLocalAuth();
       // Switch bridge: fallback cleanup to keep Yii and Next.js logout states aligned.
       syncSwitchBridgeAuth(null);
-      document.cookie = 'authToken=; path=/; max-age=0';
-      document.cookie = 'access_token=; path=/; max-age=0';
-      document.cookie = 'refresh_token=; path=/; max-age=0';
       document.cookie = 'userRole=; path=/; max-age=0';
       document.cookie = 'logout_signal=; path=/; max-age=0';
       try {

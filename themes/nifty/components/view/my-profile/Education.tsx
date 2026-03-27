@@ -1,4 +1,4 @@
-import type { ProfileEducationItem } from '@/hooks/useUserProfile';
+import type { ProfileEducationItem } from '@/hooks/profile/useUserProfile';
 
 interface EducationProps {
     education: ProfileEducationItem[];

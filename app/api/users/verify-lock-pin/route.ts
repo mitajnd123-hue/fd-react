@@ -49,15 +49,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const normalizedPin = !encryptionEnabled && typeof body.pin === 'string' && /^\d+$/.test(body.pin)
-      ? Number(body.pin)
-      : body.pin;
-
     const data = await httpClient.post<VerifyLockPinBackendResponse>(
       BACKEND_API_ENDPOINTS.USER.VERIFY_LOCK_PIN,
       encryptionEnabled
         ? { payload: body.payload }
-        : { pin: normalizedPin },
+        : { pin: body.pin },
       { token, showNotification: false },
     );
 

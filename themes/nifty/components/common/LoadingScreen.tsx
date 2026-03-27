@@ -2,20 +2,34 @@
 
 import { useLoading } from '../../context/LoadingContext';
 
-export default function LoadingScreen() {
-    const { isLoading } = useLoading();
+type LoadingScreenScope = 'viewport' | 'content';
 
-    if (!isLoading) return null;
+interface LoadingScreenProps {
+    scope?: LoadingScreenScope;
+}
+
+export default function LoadingScreen({ scope = 'viewport' }: LoadingScreenProps) {
+    const { isLoading, isViewportLoading } = useLoading();
+    const isContentScope = scope === 'content';
+    
+    // Only show content loading if viewport loading is NOT already active
+    // This prevents double loaders on top of each other
+    const isShowing = isContentScope 
+        ? (isLoading && !isViewportLoading) 
+        : isViewportLoading;
+
+    if (!isShowing) return null;
+
 
     return (
         <div
             className="loading-screen"
             style={{
-                position: 'fixed',
+                position: isContentScope ? 'absolute' : 'fixed',
                 top: 0,
                 left: 0,
-                width: '100vw',
-                height: '100vh',
+                width: isContentScope ? '100%' : '100vw',
+                height: isContentScope ? '100%' : '100vh',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -34,3 +48,4 @@ export default function LoadingScreen() {
         </div>
     );
 }
+

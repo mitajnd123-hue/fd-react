@@ -7,7 +7,7 @@ import Card from '../../ui-element/Card';
 import FormGroup from '../../ui-element/FormGroup';
 import Input from '../../ui-element/Input';
 import Button from '../../ui-element/Button';
-import { useChangePassword } from '@/hooks/useChangePassword';
+import { useChangePassword } from '@/hooks/auth/password/useChangePassword';
 import { useTranslations } from 'next-intl';
 
 export default function ChangePassword() {   

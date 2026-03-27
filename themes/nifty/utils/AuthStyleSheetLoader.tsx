@@ -3,17 +3,7 @@
 
 import { useEffect } from "react";
 import { ASSET_BASE } from "./assets";
-
-const AUTH_STYLE_LINKS = [
-    "https://fonts.googleapis.com",
-    "https://fonts.gstatic.com",
-    "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&family=Ubuntu:wght@400;500;700&display=swap",
-    `${ASSET_BASE}/css/bootstrap.min.css`,
-    `${ASSET_BASE}/css/nifty.css`,
-    `${ASSET_BASE}/css/demo-purpose/demo-settings.min.css`,
-    `${ASSET_BASE}/vendors/loader.css/loader.min.css`,
-    `${ASSET_BASE}/vendors/awesome-notifications/style.css`,
-];
+import { getAuthStyleLinks } from "@/themes/utils/authStyleLinks";
 
 export default function AuthStyleSheetLoader() {
     useEffect(() => {
@@ -25,7 +15,7 @@ export default function AuthStyleSheetLoader() {
             )
         );
 
-        const addLink = (href: string, rel: "stylesheet" | "preconnect", crossOrigin?: string) => {
+        const addLink = (href: string, rel: "stylesheet" | "preconnect", crossOrigin?: "anonymous") => {
             if (!href || existing.has(href)) return;
             const link = document.createElement("link");
             link.setAttribute("data-theme-style", "nifty-auth");
@@ -38,9 +28,9 @@ export default function AuthStyleSheetLoader() {
             existing.add(href);
         };
 
-        addLink(AUTH_STYLE_LINKS[0], "preconnect");
-        addLink(AUTH_STYLE_LINKS[1], "preconnect", "anonymous");
-        AUTH_STYLE_LINKS.slice(2).forEach((href) => addLink(href, "stylesheet"));
+        getAuthStyleLinks(ASSET_BASE).forEach((link) => {
+            addLink(link.href, link.rel, link.crossOrigin);
+        });
     }, []);
 
     return null;

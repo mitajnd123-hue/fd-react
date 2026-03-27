@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { locales, localeNames, localeFlags, type Locale } from '@/i18n/config';
-import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/usePreferences';
+import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/preferences/usePreferences';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { startTransition, useEffect } from 'react';
@@ -20,18 +20,19 @@ export default function LanguageSwitcher() {
     const queryClient = useQueryClient();
 
     const handleChange = (key: keyof UserPreferences, value: unknown) => {
-        showLoading();
+        showLoading('viewport');
         updateSinglePreference({ key, value }, {
             onSuccess: () => {
                 queryClient.invalidateQueries({ queryKey: ['user-preferences'] });
                 router.refresh();
-                setTimeout(() => hideLoading(), 800);
+                setTimeout(() => hideLoading('viewport'), 800);
             },
             onError: () => {
-                hideLoading();
+                hideLoading('viewport');
             }
         });
     }
+
 
     // Sync language from backend preferences if it differs from current locale
     useEffect(() => {

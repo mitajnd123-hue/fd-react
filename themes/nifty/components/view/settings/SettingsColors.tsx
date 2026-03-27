@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Button from '../../ui-element/Button';
 import Checkbox from '../../ui-element/Checkbox';
 import Alert from '../../ui-element/Alert';
-import { useColorPreferences } from '@/hooks/usePreferences';
+import { useColorPreferences } from '@/hooks/preferences/usePreferences';
 import ColorHeaderModeSelector from './ColorHeaderModeSelector';
 
 
