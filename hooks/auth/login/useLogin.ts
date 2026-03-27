@@ -10,7 +10,6 @@ import { useRouter } from '@/i18n/navigation';
 import { useUserStore } from '@/stores/useUserStore';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
-import { notification_alert } from '@/utils/notifications';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import type { User } from '@/types/auth.types';
 
@@ -25,7 +24,7 @@ export function useLoginForm() {
   const { setUser } = useUserStore();
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const {
     register,
     handleSubmit,
@@ -35,11 +34,11 @@ export function useLoginForm() {
   });
 
   const { setForceViewport } = useLoading();
-  
+
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
     setIsLoading(true);
-    
+
     const isSuccess = await handleLogin({
       ...data,
       setError: setLoginError,
@@ -105,7 +104,6 @@ export async function handleLogin({
       });
 
       const successMessage = (response.data as { message?: string } | undefined)?.message || response.message || '';
-      notification_alert('success', successMessage);
 
       // Redirect to home/dashboard
       await router.push('/');

@@ -10,15 +10,32 @@ import {
   useMePerformanceReviewDetail,
   type MePerformanceReviewPoint,
 } from '@/hooks/me-performance/useMePerformanceReviews';
+import { usePerformanceReviewStore } from '@/stores/usePerformanceReviewStore';
 import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
 
 export const usePerformanceReviewViewTable = (pathname: string) => {
+  const context = usePerformanceReviewStore((state) => state.context);
+  const initializeContext = usePerformanceReviewStore((state) => state.initializeContext);
+  const isInitialized = usePerformanceReviewStore((state) => state.isInitialized);
+
+  useEffect(() => {
+    if (!isInitialized) {
+      initializeContext();
+    }
+  }, [isInitialized, initializeContext]);
+
   const reviewId = useMemo(() => {
+    // 1. Prioritize reviewId from store context
+    if (context?.reviewId) {
+      return Number(context.reviewId);
+    }
+
+    // 2. Fallback to URL pathname segments
     const segments = pathname.split('/').filter(Boolean);
     const lastSegment = segments[segments.length - 1] || '';
     const numericId = Number(lastSegment);
     return Number.isFinite(numericId) ? numericId : 0;
-  }, [pathname]);
+  }, [context?.reviewId, pathname]);
 
   const { data, isLoading, error } = useMePerformanceReviewDetail(reviewId);
 

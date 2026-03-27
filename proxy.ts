@@ -69,6 +69,16 @@ export function proxy(req: NextRequest) {
   const forgotLockPinPath = `${effectiveBasePath}/forgot-lock-pin`;
   const encryptDecryptToolPath = `${effectiveBasePath}/encrypt-decrypt-tool`;
   const fullPath = `${effectiveBasePath}${normalizedPath}` || normalizedPath;
+  const isPublicAssetPath =
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/__nextjs_') ||
+    pathname.startsWith('/api') ||
+    pathname.startsWith('/nifty') ||
+    pathname.startsWith('/assets') ||
+    pathname.startsWith('/uploads') ||
+    normalizedPath.startsWith('/uploads') ||
+    (effectiveBasePath ? pathname.startsWith(`${effectiveBasePath}/uploads`) : false) ||
+    pathname === '/favicon.ico';
 
   const authToken = req.cookies.get("authToken")?.value;
   const accessToken = req.cookies.get("access_token")?.value;
@@ -80,14 +90,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/__nextjs_') ||
-    pathname.startsWith('/api') ||
-    pathname.startsWith('/nifty') ||
-    pathname.startsWith('/assets') ||
-    pathname === '/favicon.ico'
-  ) {
+  if (isPublicAssetPath) {
     return NextResponse.next();
   }
 

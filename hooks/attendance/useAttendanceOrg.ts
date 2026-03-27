@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 import { getAccessToken } from "@/utils/auth";
+import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.FETCH_ORG_EMPLOYEE_LIST;
 const FETCH_ORG_EMPLOYEE_DETAIL = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEE_DETAIL;
@@ -255,15 +256,18 @@ export const mapEmployeeDetailToViewModel = (
     const displayReportingManager = [managerFirstName, managerLastName].filter(Boolean).join(" ") || "N/A";
 
     const rawProfilePhoto = String(employeeDetail?.profile_picture ?? "").trim();
-
+    console.log('Raw profile photo:', employeeDetail);
+    // const displayProfilePhoto =
+    //     rawProfilePhoto &&
+    //         (rawProfilePhoto.startsWith("data:image") ||
+    //             rawProfilePhoto.startsWith("http://") ||
+    //             rawProfilePhoto.startsWith("https://"))
+    //         ? rawProfilePhoto
+    //         : "";
     const displayProfilePhoto =
-        rawProfilePhoto &&
-            (rawProfilePhoto.startsWith("data:image") ||
-                rawProfilePhoto.startsWith("http://") ||
-                rawProfilePhoto.startsWith("https://"))
-            ? rawProfilePhoto
-            : "";
+        rawProfilePhoto ? rawProfilePhoto : `${ASSET_BASE}/img/profile-photos/1.png`
 
+    console.log('displayProfilePhoto:', displayProfilePhoto);
     const profileInitials = getInitials(displayName) || "U";
     return {
         displayName,

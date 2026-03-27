@@ -7,7 +7,6 @@ import { useState } from 'react';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { notification_alert } from '@/utils/notifications';
 import { clearAuth, getAccessToken } from '@/utils/auth';
 
 /**
@@ -107,7 +106,6 @@ export async function handleLogout({
     }
 
     // Show success notification before redirecting
-    notification_alert('success', logoutMessage || 'Logged out successfully');
 
     // Prevent back button after logout - clear history and use replace
     try {

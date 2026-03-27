@@ -38,6 +38,7 @@ export const usePerformanceKpisTable = () => {
   const totalRecords = data?.totalCount || 0;
   const hasRecords = totalRecords > 0;
   const showNoRecordsMessage = !dataLoading && !dataError && agTableData.length === 0;
+  const emptyStateMessage = data?.message || 'No KPI records found.';
 
   const fitColumnsToWidth = useCallback(() => {
     if (gridRef.current?.api) {
@@ -116,6 +117,7 @@ export const usePerformanceKpisTable = () => {
     defaultColDef,
     totalRecords,
     hasRecords,
+    emptyStateMessage,
     dataLoading,
     dataError,
     showNoRecordsMessage,

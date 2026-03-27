@@ -17,9 +17,42 @@ const toNullableNumber = (value: unknown): number | null => {
   return Number.isFinite(numericValue) ? numericValue : null;
 };
 
+const toRecordArray = (value: unknown): Array<Record<string, unknown>> => {
+  if (Array.isArray(value)) {
+    return value as Array<Record<string, unknown>>;
+  }
+
+  return [];
+};
+
+const pickFirstRecordArray = (...values: unknown[]): Array<Record<string, unknown>> => {
+  for (const value of values) {
+    if (Array.isArray(value)) {
+      return value as Array<Record<string, unknown>>;
+    }
+  }
+
+  return [];
+};
+
+const isNoDataMessage = (value: unknown): boolean => {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return normalized === 'data not found' || normalized === 'no data found';
+};
+
 const normalizeReviewsPayload = (payload: any) => {
   const source = payload?.data && !Array.isArray(payload?.data) ? payload.data : payload;
-  const rawReviews = (source?.data || source?.reviews || source?.employees || []) as Array<Record<string, unknown>>;
+  const rawReviews = pickFirstRecordArray(
+    source?.data,
+    source?.reviews,
+    source?.employees,
+    source?.items,
+    source?.rows
+  );
   const reviews = rawReviews.map((review) => {
     const overallScore = toNullableNumber(
       review?.overall_score ??
@@ -40,8 +73,13 @@ const normalizeReviewsPayload = (payload: any) => {
     };
   }) as PerformanceReviews[];
   const totalCount = Number(source?.total_count ?? source?.totalCount ?? reviews.length ?? 0);
+  const message =
+    source?.message ||
+    payload?.message ||
+    payload?.error ||
+    '';
 
-  return { reviews, totalCount };
+  return { reviews, totalCount, message };
 };
 
 export interface MePerformanceReviewPoint {
@@ -63,6 +101,27 @@ export interface MePerformanceReviewDetail {
   present_days: number;
   points: MePerformanceReviewPoint[];
 }
+
+const buildReviewsQueryParams = (
+  page: number,
+  pageSize: number,
+  sortField?: string,
+  sortOrder?: 'asc' | 'desc',
+  filters: Record<string, string> = {}
+) => {
+  const params = new URLSearchParams();
+  params.set('page', String(page));
+  params.set('pageSize', String(pageSize));
+
+  if (sortField) params.set('sortField', sortField);
+  if (sortOrder) params.set('sortOrder', sortOrder);
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) params.set(key, value);
+  });
+
+  return params;
+};
 
 const normalizeReviewDetailPayload = (payload: any): MePerformanceReviewDetail => {
   const source = payload?.data && !Array.isArray(payload?.data) ? payload.data : payload;
@@ -130,31 +189,29 @@ export const useMePerformanceReviews = (
   filters: Record<string, string> = {},
   enabled: boolean = true
 ) => {
+  const safePage = Number.isFinite(Number(page)) ? Math.max(1, Math.trunc(Number(page))) : 1;
+  const safePageSizeRaw = Number.isFinite(Number(pageSize)) ? Math.trunc(Number(pageSize)) : 10;
+  const safePageSize = Math.min(50, Math.max(1, safePageSizeRaw));
+
   return useQuery({
-    queryKey: ["me-performance-reviews", page, pageSize, sortField, sortOrder, filters],
+    queryKey: ["me-performance-reviews", safePage, safePageSize, sortField, sortOrder, filters],
     queryFn: async () => {
       try {
         const token = getAccessToken() || '';
+        const reviewsEndpoint = API_ENDPOINTS?.MEPERFORMANCEREVIEWS?.GET_REVIEWS;
 
-        const requestBody: Record<string, string | number> = {
-          page,
-          pageSize,
-        };
+        if (!reviewsEndpoint) {
+          throw new Error('Me Performance Reviews endpoint is not configured');
+        }
 
-        if (sortField) requestBody.sortField = sortField;
-        if (sortOrder) requestBody.sortOrder = sortOrder;
+        const safeFilters = filters && typeof filters === 'object' ? filters : {};
+        const params = buildReviewsQueryParams(safePage, safePageSize, sortField, sortOrder, safeFilters);
 
-        Object.entries(filters).forEach(([key, value]) => {
-          if (value) requestBody[key] = value;
-        });
-
-        const response = await fetch(API_ENDPOINTS.MEPERFORMANCEREVIEWS.GET_REVIEWS, {
-          method: 'POST',
+        const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
+          method: 'GET',
           headers: {
-            'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(requestBody),
         });
 
         let result: any = null;
@@ -170,6 +227,15 @@ export const useMePerformanceReviews = (
             result?.error ||
             (Array.isArray(result?.errors) && result.errors.length > 0 ? String(result.errors[0]) : undefined) ||
             "Failed to fetch Me Performance Reviews data";
+
+          if (response.status === 404 || isNoDataMessage(apiMessage)) {
+            return {
+              reviews: [],
+              totalCount: 0,
+              message: typeof apiMessage === 'string' ? apiMessage : 'No performance reviews found.',
+            };
+          }
+
           throw new Error(apiMessage);
         }
 
@@ -183,6 +249,15 @@ export const useMePerformanceReviews = (
             payload?.error ||
             result?.error ||
             "Failed to fetch Me Performance Reviews data";
+
+          if (isNoDataMessage(message)) {
+            return {
+              reviews: [],
+              totalCount: 0,
+              message,
+            };
+          }
+
           throw new Error(message);
         }
 
@@ -190,6 +265,7 @@ export const useMePerformanceReviews = (
         return {
           ...normalized,
           reviews: normalized.reviews,
+          message: normalized.message,
         };
       } catch (error) {
         console.error("Error fetching Me Performance Reviews list:", error);
@@ -214,13 +290,19 @@ export const useMePerformanceReviewById = (id: number) => {
     queryKey: ["me-performance-review", id],
     queryFn: async () => {
       const token = getAccessToken() || '';
-      const response = await fetch(API_ENDPOINTS.MEPERFORMANCEREVIEWS.GET_REVIEWS, {
-        method: 'POST',
+      const reviewsEndpoint = API_ENDPOINTS?.MEPERFORMANCEREVIEWS?.GET_REVIEWS;
+
+      if (!reviewsEndpoint) {
+        throw new Error('Me Performance Reviews endpoint is not configured');
+      }
+
+      const params = buildReviewsQueryParams(1, 1000);
+
+      const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
+        method: 'GET',
         headers: {
-          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ page: 1, pageSize: 1000 }),
       });
 
       if (!response.ok) throw new Error("Failed to fetch Me Performance Reviews data");
@@ -245,12 +327,17 @@ export const useMePerformanceReviewDetail = (reviewId: number, enabled: boolean 
     queryFn: async () => {
       try {
         const token = getAccessToken() || '';
+        const reviewViewEndpoint = API_ENDPOINTS?.MEPERFORMANCEREVIEWS?.POST_REVIEW_VIEW;
 
-        const response = await fetch(API_ENDPOINTS.MEPERFORMANCEREVIEWS.GET_REVIEW_VIEW, {
+        if (!reviewViewEndpoint) {
+          throw new Error('Me Performance review detail endpoint is not configured');
+        }
+
+        const response = await fetch(reviewViewEndpoint, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
           },
           body: JSON.stringify({ rid: reviewId }),
         });
@@ -300,3 +387,5 @@ export const useMePerformanceReviewDetail = (reviewId: number, enabled: boolean 
 export const useMePerformanceKpiById = useMePerformanceReviewById;
 export const useEmployee = useMePerformanceReviews;
 export const useEmployeeById = useMePerformanceReviewById;
+
+

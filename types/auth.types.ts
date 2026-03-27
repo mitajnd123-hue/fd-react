@@ -27,6 +27,7 @@ export interface Employee {
   emp_zipcode: string;
   emp_gender: number;
   experience?: string;
+  epic_next_js_filename?: string;
 }
 
 

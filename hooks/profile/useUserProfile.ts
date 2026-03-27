@@ -255,17 +255,17 @@ export function useUserProfile() {
         : viewUser.username))
     : 'Guest User';
 
-  const profileImage = viewUser?.employee?.profile_picture?.startsWith('data:image')
-    ? viewUser.employee.profile_picture
+  const profileImage = viewUser?.employee?.profile_picture
+    ? `${viewUser?.employee?.profile_picture}`
     : `${ASSET_BASE}/img/profile-photos/1.png`;
 
   const reportingManager = viewUser?.reporting?.directManager;
-  const reportingManagerImage = reportingManager?.profile_picture?.startsWith('data:image')
+  const reportingManagerImage = reportingManager?.profile_picture
     ? reportingManager.profile_picture
     : `${ASSET_BASE}/img/profile-photos/2.png`;
 
   const managerOfManager = viewUser?.reporting?.indirectManager;
-  const managerOfManagerImage = managerOfManager?.profile_picture?.startsWith('data:image')
+  const managerOfManagerImage = managerOfManager?.profile_picture
     ? managerOfManager.profile_picture
     : `${ASSET_BASE}/img/profile-photos/2.png`;
 

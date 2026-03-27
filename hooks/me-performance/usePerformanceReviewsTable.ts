@@ -7,10 +7,51 @@ import type {
   ValueGetterParams,
 } from 'ag-grid-community';
 
+import { useRouter } from 'next/navigation';
+
+import { usePerformanceReviewStore } from '@/stores/usePerformanceReviewStore';
 import { useMePerformanceReviews } from '@/hooks/me-performance/useMePerformanceReviews';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
 import { columns, type PerformanceReviews } from '@/themes/nifty/components/view/me/performance/reviews/columns';
+
+const ViewActionCell = (params: ICellRendererParams<PerformanceReviews>) => {
+  const router = useRouter();
+  const setContext = usePerformanceReviewStore((state) => state.setContext);
+  const status = String(params.data?.status ?? '').trim().toUpperCase();
+  const reviewId = params.data?.review_id ?? params.data?.id ?? '';
+  // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  const numericReviewId = Number(reviewId);
+  const href = `/me/performance/reviews/views`;
+  const isPublished = status === 'PUBLISHED';
+  const canOpen = isPublished && Number.isFinite(numericReviewId) && numericReviewId > 0;
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (canOpen) {
+      setContext({ reviewId: numericReviewId });
+      router.push(href);
+    }
+  };
+
+  if (canOpen) {
+    return React.createElement(
+      'button',
+      { className: 'btn btn-primary btn-sm mb-1', onClick: handleClick },
+      'View'
+    );
+  }
+
+  return React.createElement(
+    'button',
+    {
+      className: 'btn btn-primary btn-sm disabled mb-1',
+      disabled: true,
+      'aria-disabled': 'true',
+    },
+    'View'
+  );
+};
 
 export const usePerformanceReviewsTable = () => {
   const currentUser = useCurrentUser();
@@ -61,6 +102,8 @@ export const usePerformanceReviewsTable = () => {
 
   const totalRecords = data?.totalCount || 0;
   const hasRecords = totalRecords > 0;
+  const showNoRecordsMessage = !dataLoading && !dataError && agTableData.length === 0;
+  const emptyStateMessage = data?.message || 'No performance reviews found.';
 
   const fitColumnsToWidth = useCallback(() => {
     if (gridRef.current?.api) {
@@ -168,28 +211,7 @@ export const usePerformanceReviewsTable = () => {
           suppressSizeToFit: true,
           sortable: false,
           filter: false,
-          cellRenderer: (params: ICellRendererParams<PerformanceReviews>) => {
-            const status = String(params.data?.status ?? '').trim().toUpperCase();
-            const reviewId = params.data?.review_id ?? params.data?.id ?? '';
-            const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-            const href = `${basePath}/me/performance/reviews/views/${encodeURIComponent(String(reviewId))}`;
-            const isPublished = status === 'PUBLISHED';
-
-            if (isPublished) {
-              return React.createElement('a', { href, className: 'btn btn-primary btn-sm mb-1' }, 'View');
-            }
-
-            return React.createElement(
-              'a',
-              {
-                href: '#',
-                className: 'btn btn-primary btn-sm disabled mb-1',
-                'aria-disabled': true,
-                onClick: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
-              },
-              'View'
-            );
-          },
+          cellRenderer: ViewActionCell,
         };
       }
 
@@ -221,6 +243,8 @@ export const usePerformanceReviewsTable = () => {
     defaultColDef,
     totalRecords,
     hasRecords,
+    showNoRecordsMessage,
+    emptyStateMessage,
     dataLoading,
     dataError,
     // onBtnExport,
