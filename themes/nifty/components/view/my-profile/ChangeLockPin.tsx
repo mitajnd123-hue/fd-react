@@ -41,6 +41,7 @@ export default function ChangeLockPin() {
                                         inputMode="numeric"
                                         pattern="[0-9]*"
                                         autoComplete="off"
+                                        maxLength={6}
                                         onInput={handleNumericPasswordInput}
                                         isInvalid={!!errors.currentPin}
                                         {...register('currentPin')}
@@ -54,6 +55,7 @@ export default function ChangeLockPin() {
                                         inputMode="numeric"
                                         pattern="[0-9]*"
                                         autoComplete="off"
+                                        maxLength={6}
                                         onInput={handleNumericPasswordInput}
                                         isInvalid={!!errors.newPin}
                                         {...register('newPin')}
@@ -67,6 +69,7 @@ export default function ChangeLockPin() {
                                         inputMode="numeric"
                                         pattern="[0-9]*"
                                         autoComplete="off"
+                                        maxLength={6}
                                         onInput={handleNumericPasswordInput}
                                         isInvalid={!!errors.confirmPin}
                                         {...register('confirmPin')}

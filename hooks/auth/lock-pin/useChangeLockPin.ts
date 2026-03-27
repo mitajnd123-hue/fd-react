@@ -17,7 +17,7 @@ export function useChangeLockPin() {
         newPin: '',
         confirmPin: '',
     };
-    
+
     const {
         register,
         handleSubmit,
@@ -26,6 +26,7 @@ export function useChangeLockPin() {
     } = useForm<FormData>({
         resolver: zodResolver(changeLockPinSchema),
         defaultValues,
+        mode: 'onChange',
     });
 
     const getHeaders = () => {
@@ -38,7 +39,7 @@ export function useChangeLockPin() {
 
     const onSubmit = async (data: FormData) => {
         showLoading();
-        const encryptedPayload = encryptIfEnabled({ 
+        const encryptedPayload = encryptIfEnabled({
             currentPin: data.currentPin,
             newPin: data.newPin,
             confirmPin: data.confirmPin,
@@ -80,7 +81,7 @@ export function useChangeLockPin() {
 
     const handleNumericPasswordInput = (event: React.FormEvent<HTMLInputElement>) => {
         const input = event.currentTarget;
-        input.value = input.value.replace(/\D/g, '');
+        input.value = input.value.replace(/\D/g, '').slice(0, 6);
     };
 
     return {
