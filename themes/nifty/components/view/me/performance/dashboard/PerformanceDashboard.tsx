@@ -7,7 +7,7 @@ import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import QueryProvider from '@/app/providers/QueryProvider';
-import { useMePerformanceDashboard } from '@/hooks/useMePerformance';
+import { useMePerformanceDashboard } from '@/hooks/me-performance/useMePerformance';
 import PerformanceTabs from '@/themes/nifty/components/view/me/performance/common/PerformanceTabs';
 import { buildBarOption, buildScorePieOption, clampScore, PerformanceBarPoint } from './chartOptions';
 

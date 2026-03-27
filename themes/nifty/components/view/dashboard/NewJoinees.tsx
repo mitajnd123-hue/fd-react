@@ -2,7 +2,7 @@
 
 import Card from "../../ui-element/Card";
 import Image from "next/image";
-import { resolveProfileImage } from "@/hooks/useDashboard";
+import { resolveProfileImage } from "@/hooks/dashboard/useDashboard";
 import { memo } from "react";
 import type { MouseEvent } from "react";
 

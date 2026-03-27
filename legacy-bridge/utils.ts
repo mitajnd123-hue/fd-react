@@ -33,9 +33,7 @@ export function syncLegacyAuth(accessToken: string | null): void {
     const expiry = '; max-age=31536000; path=/; SameSite=Lax';
 
     if (accessToken) {
-        // Set cookies for legacy backend access
-        // const setDomain = configDomain ? `; domain=${configDomain}` : '';
-        document.cookie = `access_token=${accessToken}${expiry}`;
+        // Do not persist JWTs in cookies. Keep only a non-sensitive auth marker.
         document.cookie = `authToken=true${expiry}`;
     } else {
         // Clear all session-related cookies aggressively

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PerformanceKpis } from "@/themes/nifty/components/view/me/performance/kpis/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 
 const isNoDataMessage = (value: unknown): boolean => {
   if (typeof value !== 'string') {
@@ -25,6 +26,27 @@ const normalizeKpiPayload = (payload: any) => {
   return { kpis, totalCount, message };
 };
 
+const buildKpiQueryParams = (
+  page: number,
+  pageSize: number,
+  sortField?: string,
+  sortOrder?: 'asc' | 'desc',
+  filters: Record<string, string> = {}
+) => {
+  const params = new URLSearchParams();
+  params.set('page', String(page));
+  params.set('pageSize', String(pageSize));
+
+  if (sortField) params.set('sortField', sortField);
+  if (sortOrder) params.set('sortOrder', sortOrder);
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) params.set(key, value);
+  });
+
+  return params;
+};
+
 /**
  * Hook to fetch all KPIs for the current user
  * Returns the full list for client-side filtering/pagination
@@ -41,7 +63,7 @@ export const useMePerformance = (
     queryKey: ["me-performance-kpis", page, pageSize, sortField, sortOrder, filters],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
 
         const requestBody: Record<string, string | number> = {
           page,
@@ -56,12 +78,10 @@ export const useMePerformance = (
         });
 
         const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_KPIS, {
-          method: 'POST',
+          method: 'GET',
           headers: {
-            'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(requestBody),
         });
 
         let result: any = null;
@@ -140,15 +160,14 @@ export const useMePerformanceKpiById = (id: number) => {
   return useQuery({
     queryKey: ["me-performance-kpi", id],
     queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
-      
-      const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_KPIS, {
-        method: 'POST',
+      const token = getAccessToken() || '';
+      const params = buildKpiQueryParams(1, 1000);
+
+      const response = await fetch(`${API_ENDPOINTS.MEPERFORMANCE.GET_KPIS}?${params.toString()}`, {
+        method: 'GET',
         headers: {
-          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ page: 1, pageSize: 1000 }),
       });
 
       if (!response.ok) throw new Error("Failed to fetch Me Performance KPI data");
@@ -175,15 +194,13 @@ export const useMePerformanceDashboard = (enabled: boolean = true) => {
     queryKey: ["me-performance-dashboard"],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
 
         const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_DASHBOARD, {
-          method: 'POST',
+          method: 'GET',
           headers: {
-            'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({}),
         });
 
         let result: any = null;

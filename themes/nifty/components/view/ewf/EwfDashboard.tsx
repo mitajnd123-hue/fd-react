@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import { useEwfDashboard } from '@/hooks/useEwfDashboard';
+import { useEwfDashboard } from '@/hooks/ewf/useEwfDashboard';
 
 const currencyFormatter = new Intl.NumberFormat('en-IN', {
     style: 'currency',

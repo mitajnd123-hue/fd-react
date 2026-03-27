@@ -9,13 +9,19 @@ interface BackendDashboardResponse {
   message?: string;
 }
 
+const getToken = (request: NextRequest): string | null => {
+  const authHeader = request.headers.get('authorization');
+  const bearer = authHeader?.replace('Bearer ', '').trim();
+  const cookieToken = request.cookies.get('access_token')?.value;
+  return bearer || cookieToken || null;
+};
+
 /**
- * POST - Fetch me performance dashboard data
+ * GET - Fetch me performance dashboard data
  */
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = getToken(request);
 
     if (!token) {
       return NextResponse.json(
@@ -24,16 +30,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let body: Record<string, unknown> = {};
-    try {
-      body = await request.json();
-    } catch {
-      body = {};
-    }
-
-    const backendResponse = await httpClient.post<BackendDashboardResponse | Record<string, unknown>>(
+    const backendResponse = await httpClient.get<BackendDashboardResponse | Record<string, unknown>>(
       BACKEND_API_ENDPOINTS.MEPERFORMANCE.DASHBOARD,
-      body,
       { token }
     );
 
