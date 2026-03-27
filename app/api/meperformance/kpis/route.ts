@@ -9,13 +9,19 @@ interface BackendKpiResponse {
   message?: string;
 }
 
+const getToken = (request: NextRequest): string | null => {
+  const authHeader = request.headers.get('authorization');
+  const bearer = authHeader?.replace('Bearer ', '').trim();
+  const cookieToken = request.cookies.get('access_token')?.value;
+  return bearer || cookieToken || null;
+};
+
 /**
- * POST - Fetch me performance KPI list
+ * GET - Fetch me performance KPI list
  */
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = getToken(request);
 
     if (!token) {
       return NextResponse.json(
@@ -24,11 +30,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const { searchParams } = new URL(request.url);
+    const params = new URLSearchParams();
 
-    const backendResponse = await httpClient.post<BackendKpiResponse | Record<string, unknown>>(
-      BACKEND_API_ENDPOINTS.MEPERFORMANCE.KPIS_LIST,
-      body,
+    searchParams.forEach((value, key) => {
+      const normalizedValue = value?.trim();
+      if (normalizedValue) {
+        params.set(key, normalizedValue);
+      }
+    });
+
+    const endpoint = params.toString()
+      ? `${BACKEND_API_ENDPOINTS.MEPERFORMANCE.KPIS_LIST}?${params.toString()}`
+      : BACKEND_API_ENDPOINTS.MEPERFORMANCE.KPIS_LIST;
+
+    const backendResponse = await httpClient.get<BackendKpiResponse | Record<string, unknown>>(
+      endpoint,
       { token }
     );
 

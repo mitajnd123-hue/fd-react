@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import { useState, useEffect } from 'react';
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 import { useLogout } from '@/hooks/useLogout';
 import { useCurrentUser } from '@/stores/useUserStore';
@@ -13,12 +14,17 @@ export default function UserMenu() {
     const { handleLogout } = useLogout();
     const user = useCurrentUser();
     const parsedUser = getParsedUser(user);
-    // const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
-    //     ? parsedUser.employee.profile_picture
-    //     : `${ASSET_BASE}/img/profile-photos/4.png`;
+    const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
     const profileImage = parsedUser?.employee?.profile_picture
         ? parsedUser.employee.profile_picture
-        : `${ASSET_BASE}/img/profile-photos/4.png`;
+        : fallbackImage;
+
+    const [imgSrc, setImgSrc] = useState<string>(profileImage);
+
+    useEffect(() => {
+        setImgSrc(profileImage);
+    }, [profileImage]);
+
     const userName = parsedUser?.employee?.full_name || parsedUser?.username || 'User';
 
     const handleLockScreen = (e: React.MouseEvent) => {
@@ -39,11 +45,12 @@ export default function UserMenu() {
             >
                 <img
                     className="rounded-circle"
-                    src={profileImage}
+                    src={imgSrc}
                     alt="Profile Picture"
                     width={25}
                     height={25}
                     style={{ objectFit: 'cover' }}
+                    onError={() => setImgSrc(fallbackImage)}
                 />
             </button>
 
