@@ -44,21 +44,38 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const { title, breadcrumbs, heading, isHideBreadcrumb } = usePageHeader();
     const [showLockPinDialog, setShowLockPinDialog] = useState(false);
     const user = useCurrentUser();
-    const { showLoading, hideLoading, isLoading } = useLoading();
-
+    const { showLoading, hideLoading, isLoading, setForceViewport, isAppInitialLoad, setAppInitialLoad } = useLoading();
 
     // Fetch user preferences on load
     const { data: preferences, isLoading: isPreferencesLoading } = usePreferences();
 
-    // Show viewport loading screen while preferences are loading initially
+
+    // Show viewport loading screen while preferences OR initial content are loading
     useEffect(() => {
-        if (isPreferencesLoading) {
+        const isCurrentlyLoading = isPreferencesLoading || (isAppInitialLoad && isLoading);
+        
+        if (isCurrentlyLoading) {
             showLoading('viewport');
         } else {
+            // Once initial load is done, release everything
+            if (isAppInitialLoad) {
+                const timer = setTimeout(() => {
+                    setAppInitialLoad(false);
+                    setForceViewport(false);
+                    hideLoading('viewport');
+                }, 800);
+                return () => clearTimeout(timer);
+            }
             hideLoading('viewport');
         }
-        return () => hideLoading('viewport');
-    }, [isPreferencesLoading, showLoading, hideLoading]);
+        
+        return () => {
+             hideLoading('viewport');
+        };
+    }, [isPreferencesLoading, isLoading, isAppInitialLoad, showLoading, hideLoading, setForceViewport, setAppInitialLoad]);
+
+
+
 
     const ColorHeaderMode = preferences?.color_header_mode || 'tm--primary-mn';
     const layoutType = preferences?.layout_type || 'fluid';

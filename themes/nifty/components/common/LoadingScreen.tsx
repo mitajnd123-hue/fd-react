@@ -11,9 +11,15 @@ interface LoadingScreenProps {
 export default function LoadingScreen({ scope = 'viewport' }: LoadingScreenProps) {
     const { isLoading, isViewportLoading } = useLoading();
     const isContentScope = scope === 'content';
-    const isShowing = isContentScope ? isLoading : isViewportLoading;
+    
+    // Only show content loading if viewport loading is NOT already active
+    // This prevents double loaders on top of each other
+    const isShowing = isContentScope 
+        ? (isLoading && !isViewportLoading) 
+        : isViewportLoading;
 
     if (!isShowing) return null;
+
 
     return (
         <div

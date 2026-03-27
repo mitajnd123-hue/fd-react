@@ -11,7 +11,9 @@ import { useUserStore } from '@/stores/useUserStore';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import type { User } from '@/types/auth.types';
+
 
 
 /**
@@ -32,6 +34,8 @@ export function useLoginForm() {
     resolver: zodResolver(loginSchema),
   });
 
+  const { setForceViewport } = useLoading();
+  
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
     setIsLoading(true);
@@ -43,10 +47,14 @@ export function useLoginForm() {
       router,
     });
 
-    if (!isSuccess) {
+    if (isSuccess) {
+      setForceViewport(true);
+    } else {
       setIsLoading(false);
     }
   };
+
+
 
   return {
     register,
