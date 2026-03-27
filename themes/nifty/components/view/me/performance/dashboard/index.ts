@@ -1,1 +1,1 @@
-export { useMePerformance } from "@/hooks/useMePerformance"
+export { useMePerformance } from "@/hooks/me-performance/useMePerformance";

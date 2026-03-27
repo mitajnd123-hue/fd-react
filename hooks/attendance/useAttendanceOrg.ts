@@ -190,14 +190,6 @@ export const useAttendanceOrg = () => {
                 rawData;
 
             const employeeList = toEmployeeList(listPayload);
-
-            if (employeeList.length === 0 && process.env.NODE_ENV !== "production") {
-                console.debug("[useAttendanceOrg] Empty employee list after parse", {
-                    result,
-                    rawData,
-                    listPayload,
-                });
-            }
             // Deduplicate by id (safer than name)
             const uniqueMap = new Map<string, Employee>();
             employeeList.forEach((emp) => {
@@ -256,18 +248,10 @@ export const mapEmployeeDetailToViewModel = (
     const displayReportingManager = [managerFirstName, managerLastName].filter(Boolean).join(" ") || "N/A";
 
     const rawProfilePhoto = String(employeeDetail?.profile_picture ?? "").trim();
-    console.log('Raw profile photo:', employeeDetail);
-    // const displayProfilePhoto =
-    //     rawProfilePhoto &&
-    //         (rawProfilePhoto.startsWith("data:image") ||
-    //             rawProfilePhoto.startsWith("http://") ||
-    //             rawProfilePhoto.startsWith("https://"))
-    //         ? rawProfilePhoto
-    //         : "";
+   
     const displayProfilePhoto =
         rawProfilePhoto ? rawProfilePhoto : `${ASSET_BASE}/img/profile-photos/1.png`
 
-    console.log('displayProfilePhoto:', displayProfilePhoto);
     const profileInitials = getInitials(displayName) || "U";
     return {
         displayName,

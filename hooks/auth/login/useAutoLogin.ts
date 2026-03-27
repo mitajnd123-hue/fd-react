@@ -10,9 +10,6 @@ import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { setNewLockPinPromptPending } from '@/utils/auth';
 
-// Prefix for per-tab replay protection so the same switch token is not processed twice.
-const USED_TOKEN_PREFIX = 'switch_login_used:';
-
 // Tight token lifetime reduces replay window for cross-platform switch links.
 function getTtlSeconds(): number {
   return 60;
@@ -39,6 +36,7 @@ function normalizeUser(payload: {
 }
 
 export function useAutoLogin() {
+  
   // console.log(API_ENDPOINTS.AUTH.SWITCH_LOGIN);
   // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   // console.log(`Auto-login switch endpoint: ${basePath}/api/users/profile`);
@@ -52,14 +50,15 @@ export function useAutoLogin() {
     basePath && pathname.startsWith(basePath)
       ? (pathname.slice(basePath.length) || '/')
       : pathname;
+  const isLoginPath = normalizedPath === '/login';
   const isExcludedAuthPath =
-    normalizedPath === '/login' ||
     normalizedPath === '/forgot-password' ||
     normalizedPath === '/reset-password' ||
     normalizedPath === '/encrypt-decrypt-tool' ||
     normalizedPath === '/lock-screen';
+  const shouldSkipAutoLogin = isExcludedAuthPath || (isLoginPath && !token);
 
-  const [isProcessing, setIsProcessing] = useState(Boolean(token && !isExcludedAuthPath));
+  const [isProcessing, setIsProcessing] = useState(Boolean(token && !shouldSkipAutoLogin));
 
   // Removes one-time switch token from URL after processing to avoid reuse/bookmark leaks.
   const cleanedPath = useMemo(() => {
@@ -86,7 +85,7 @@ export function useAutoLogin() {
     };
 
     const runAutoLogin = async () => {
-      if (isExcludedAuthPath) {
+      if (shouldSkipAutoLogin) {
         safeSetProcessing(false);
         return;
       }
@@ -165,7 +164,7 @@ export function useAutoLogin() {
     return () => {
       cancelled = true;
     };
-  }, [cleanedPath, isExcludedAuthPath, router, setUser, token]);
+  }, [cleanedPath, router, setUser, shouldSkipAutoLogin, token]);
 
   return { isProcessingAutoLogin: isProcessing };
 }
