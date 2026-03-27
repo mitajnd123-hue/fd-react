@@ -11,10 +11,12 @@ import LeaveBalancesSection from './components/sections/LeaveBalancesSection';
 import LeaveHistorySection from './components/sections/LeaveHistorySection';
 import LeaveConversionsSection from './components/sections/LeaveConversionsSection';
 import CompOffSection from './components/sections/CompOffSection';
+import WfhSection from './components/sections/WfhSection';
 import PartialLeaveDrawer from './components/drawers/PartialLeaveDrawer';
 import RequestLeaveDrawer from './components/drawers/RequestLeaveDrawer';
 import ConvertPartialLeaveDrawer from './components/drawers/ConvertPartialLeaveDrawer';
 import CompOffRequestDrawer from './components/drawers/CompOffRequestDrawer';
+import WfhRequestDrawer from './components/drawers/WfhRequestDrawer';
 import LeavePolicyDrawer from './components/drawers/LeavePolicyDrawer';
 
 import 'ag-grid-community/styles/ag-grid.css';
@@ -30,10 +32,12 @@ export default function LeaveDashboard() {
   const [showRequestLeave, setShowRequestLeave] = useState(false);
   const [showConvertDrawer, setShowConvertDrawer] = useState(false);
   const [showCompOffDrawer, setShowCompOffDrawer] = useState(false);
+  const [showWfhDrawer, setShowWfhDrawer] = useState(false);
   const [showPolicyDrawer, setShowPolicyDrawer] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [conversionsLoading, setConversionsLoading] = useState(true);
   const [compOffLoading, setCompOffLoading] = useState(true);
+  const [wfhLoading, setWfhLoading] = useState(true);
   const [pageReady, setPageReady] = useState(false);
 
   const { data: bootstrap, isLoading, isError } = useLeaveBootstrap(selectedYear);
@@ -52,8 +56,8 @@ export default function LeaveDashboard() {
   const joinedYear = summary?.joinedYear ?? currentCalYear;
 
   const allDataLoaded = useMemo(
-    () => !isLoading && !historyLoading && !conversionsLoading && !compOffLoading,
-    [isLoading, historyLoading, conversionsLoading, compOffLoading]
+    () => !isLoading && !historyLoading && !conversionsLoading && !compOffLoading && !wfhLoading,
+    [isLoading, historyLoading, conversionsLoading, compOffLoading, wfhLoading]
   );
 
   useEffect(() => {
@@ -105,6 +109,7 @@ export default function LeaveDashboard() {
           onConvertPartialLeave={() => setShowConvertDrawer(true)}
           onRequestCompOff={() => setShowCompOffDrawer(true)}
           onLeavePolicy={() => setShowPolicyDrawer(true)}
+          onWorkFromHome={() => setShowWfhDrawer(true)}
         />
       )}
 
@@ -118,6 +123,8 @@ export default function LeaveDashboard() {
 
       {showCompOffDrawer && <CompOffRequestDrawer open={showCompOffDrawer} onClose={() => setShowCompOffDrawer(false)} />}
 
+      {showWfhDrawer && <WfhRequestDrawer open={showWfhDrawer} onClose={() => setShowWfhDrawer(false)} />}
+
       {showPolicyDrawer && <LeavePolicyDrawer open={showPolicyDrawer} onClose={() => setShowPolicyDrawer(false)} year={selectedYear} />}
 
       <LeaveStatsSection weekly={weeklyStats} monthly={monthlyStats} consumed={consumedTypes} loading={isLoading} />
@@ -129,6 +136,8 @@ export default function LeaveDashboard() {
       <LeaveConversionsSection year={selectedYear} onLoadingChange={setConversionsLoading} />
 
       <CompOffSection year={selectedYear} onLoadingChange={setCompOffLoading} />
+
+      <WfhSection year={selectedYear} onLoadingChange={setWfhLoading} />
 
       {!pageReady && (
         <div

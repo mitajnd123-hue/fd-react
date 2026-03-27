@@ -10,12 +10,14 @@ export default function LeaveActionButtons({
   onConvertPartialLeave,
   onRequestCompOff,
   onLeavePolicy,
+  onWorkFromHome,
 }: {
   onPartialLeave: () => void;
   onRequestLeave: () => void;
   onConvertPartialLeave: () => void;
   onRequestCompOff: () => void;
   onLeavePolicy: () => void;
+  onWorkFromHome: () => void;
 }) {
   const t = useTranslations();
 
@@ -40,6 +42,11 @@ export default function LeaveActionButtons({
         <button type="button" className="btn btn-link text-start p-0 text-decoration-none" onClick={onRequestCompOff}>
           <i className="bi bi-briefcase me-2" />
           {t('leave.requestCompOffCredit')}
+        </button>
+
+        <button type="button" className="btn btn-link text-start p-0 text-decoration-none" onClick={onWorkFromHome}>
+          <i className="bi bi-house-door me-2" />
+          {t('leave.workFromHomeRequest')}
         </button>
 
         <button type="button" className="btn btn-link text-start p-0 text-decoration-none" onClick={onLeavePolicy}>

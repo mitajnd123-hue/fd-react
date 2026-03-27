@@ -409,6 +409,13 @@ export interface CompOffRow {
   reason: string;
   attendance_verified: string;
   rejection_reason: string;
+  // Raw fields for edit pre-fill
+  from_date_raw?: string;
+  to_date_raw?: string;
+  half_day?: number;
+  session?: number | null;
+  from_session?: number | null;
+  to_session?: number | null;
   action_meta?: {
     type: 'comp_off';
     id: number;
@@ -521,6 +528,160 @@ export function useSaveCompOffRequest() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
       queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Cancel Comp-Off
+// ---------------------------------------------------------------------------
+
+export function useCancelCompOff() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (compOffId: number) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.CANCEL_COMP_OFF, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id: compOffId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.message ?? 'Failed to cancel comp-off request');
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Cancel Conversion
+// ---------------------------------------------------------------------------
+
+export function useCancelConversion() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (conversionId: number) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.CANCEL_CONVERSION, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id: conversionId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.message ?? 'Failed to cancel conversion');
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-conversions'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Update Comp-Off (Edit)
+// ---------------------------------------------------------------------------
+
+export interface UpdateCompOffPayload {
+  id: number;
+  comp_off_date: string;
+  half_day?: 1;
+  session?: 1 | 2;
+  from_session?: 1 | 2;
+  to_session?: 1 | 2;
+  note: string;
+}
+
+export function useUpdateCompOff() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: UpdateCompOffPayload) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.UPDATE_COMP_OFF, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.message ?? 'Failed to update comp-off request');
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Work From Home Requests table
+// ---------------------------------------------------------------------------
+
+export interface WfhParams {
+  draw?: number;
+  start?: number;
+  length?: number;
+  year?: number;
+  status?: number[];
+  'search[value]'?: string;
+}
+
+export interface WfhRow {
+  requested_on: string;
+  wfh_start_date: string;
+  wfh_end_date: string;
+  reason: string;
+  status_label: string;
+  status_class: string;
+}
+
+export function useWfhRequests(params: WfhParams) {
+  return useQuery<DataTableResponse<WfhRow>>({
+    queryKey: ['leave-wfh-requests', params],
+    queryFn: () =>
+      fetchLeaveTable<DataTableResponse<WfhRow>>(API_ENDPOINTS.LEAVE.WFH_REQUESTS, params as Record<string, unknown>),
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// WFH Request submit
+// ---------------------------------------------------------------------------
+
+export interface WfhRequestPayload {
+  wfh_start_date: string;
+  wfh_end_date: string;
+  reason: string;
+}
+
+export function useSaveWfhRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: WfhRequestPayload) => {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const response = await fetch(API_ENDPOINTS.LEAVE.WFH_REQUEST, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result?.message ?? 'Failed to submit WFH request');
+      }
+      return result;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-wfh-requests'] });
       queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
     },
   });
@@ -642,19 +803,67 @@ export interface LeaveViewDetail {
   latest_comment_by: string | null;
 }
 
-export function useLeaveViewDetail(leaveId: number | null) {
-  return useQuery<LeaveViewDetail>({
-    queryKey: ['leave-view-detail', leaveId],
+// ---------------------------------------------------------------------------
+// Comp-Off detail view
+// ---------------------------------------------------------------------------
+export interface CompOffViewDetail {
+  employee: { name: string; job_title: string; department: string; location: string; profile_pic: string | null };
+  request_type: string;
+  date_range: string;
+  credit_days: string;
+  requested_on: string;
+  attendance_verified: boolean;
+  attendance_summary: string | null;
+  reason: string;
+  rejection_reason: string;
+  status: { code: number; label: string; badge_class: string };
+  action_taken_by: {
+    name: string; job_title: string; profile_pic: string | null;
+    acted_at: string | null; badge_class: string; status: string;
+  } | null;
+}
+
+// ---------------------------------------------------------------------------
+// Conversion detail view
+// ---------------------------------------------------------------------------
+export interface ConversionViewDetail {
+  employee: { name: string; job_title: string; profile_pic: string | null };
+  from_leave_type: string;
+  to_leave_type: string;
+  leave_used: number;
+  leave_credited: number;
+  requested_on: string;
+  note: string;
+  status: { code: number; label: string; badge_class: string };
+  action_taken_by: {
+    name: string; job_title: string; profile_pic: string | null;
+    acted_at: string | null; badge_class: string; status: string;
+  } | null;
+}
+
+// ---------------------------------------------------------------------------
+// Unified request-detail hook for all leave request types
+// Usage:
+//   useRequestViewDetail('leave', id)      → data: LeaveViewDetail
+//   useRequestViewDetail('comp_off', id)   → data: CompOffViewDetail
+//   useRequestViewDetail('conversion', id) → data: ConversionViewDetail
+// ---------------------------------------------------------------------------
+export function useRequestViewDetail(type: 'leave',      id: number | null): ReturnType<typeof useQuery<LeaveViewDetail>>;
+export function useRequestViewDetail(type: 'comp_off',   id: number | null): ReturnType<typeof useQuery<CompOffViewDetail>>;
+export function useRequestViewDetail(type: 'conversion', id: number | null): ReturnType<typeof useQuery<ConversionViewDetail>>;
+export function useRequestViewDetail(type: 'leave' | 'comp_off' | 'conversion', id: number | null) {
+  return useQuery({
+    queryKey: ['request-view-detail', type, id],
     queryFn: async () => {
       const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
-      const response = await fetch(`${API_ENDPOINTS.LEAVE.VIEW_DETAIL}?id=${leaveId}`, {
+      const res = await fetch(`${API_ENDPOINTS.LEAVE.REQUEST_DETAIL}?type=${type}&id=${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) return parseApiError(response, 'Failed to fetch leave details');
-      const result = await response.json();
-      return decryptIfEnabled(result.data) as LeaveViewDetail;
+      if (!res.ok) return parseApiError(res, 'Failed to fetch request details');
+      const result = await res.json();
+      return decryptIfEnabled(result.data);
     },
-    enabled: leaveId !== null && leaveId > 0,
+    enabled: id !== null && id > 0,
     staleTime: 0,
     retry: 1,
   });

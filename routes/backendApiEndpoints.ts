@@ -46,9 +46,14 @@ export const BACKEND_API_ENDPOINTS = {
     PARTIAL_DAY:        `/v1/leave/partial-day`,
     POLICIES:           `/v1/leave/policies`,
     REQUEST:            `/v1/leave/request`,
-    VIEW_DETAIL:        `/v1/leave/view-detail`,
     CANCEL_LEAVE:       `/v1/leave/cancel`,
     UPDATE_LEAVE:       `/v1/leave/update`,
+    WFH_REQUESTS:       `/v1/leave/wfh-requests`,
+    WFH_REQUEST:        `/v1/leave/wfh-request`,
+    CANCEL_COMP_OFF:    `/v1/leave/cancel-comp-off`,
+    CANCEL_CONVERSION:  `/v1/leave/cancel-conversion`,
+    UPDATE_COMP_OFF:    `/v1/leave/update-comp-off`,
+    REQUEST_DETAIL:     `/v1/leave/request-detail`,
   },
 
   PREFERENCES: {

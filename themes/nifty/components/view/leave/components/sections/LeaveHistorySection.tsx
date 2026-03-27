@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import {
-  useLeaveHistory, useLeaveTypes, useLeaveViewDetail,
+  useLeaveHistory, useLeaveTypes, useRequestViewDetail,
   type LeaveType, type LeaveHistoryParams,
   AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS,
 } from '@/hooks/useLeave';
@@ -32,7 +32,8 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
   const leaveTypes: LeaveType[] = leaveTypesData?.data ?? [];
 
   const needsDetail = actionMode === 'view' || actionMode === 'edit';
-  const { data: viewData, isLoading: detailLoading, isError: detailIsError } = useLeaveViewDetail(
+  const { data: viewData, isLoading: detailLoading, isError: detailIsError } = useRequestViewDetail(
+    'leave',
     needsDetail ? actionLeaveId : null,
   );
 

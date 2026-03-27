@@ -152,6 +152,7 @@ export default function PendingRequestsSection({
   onConvertPartialLeave,
   onRequestCompOff,
   onLeavePolicy,
+  onWorkFromHome,
 }: {
   pendingLeaves: PendingLeave[];
   pendingConversions: PendingConversion[];
@@ -166,6 +167,7 @@ export default function PendingRequestsSection({
   onConvertPartialLeave: () => void;
   onRequestCompOff: () => void;
   onLeavePolicy: () => void;
+  onWorkFromHome: () => void;
 }) {
   const t = useTranslations();
   const [page, setPage] = useState(0);
@@ -245,6 +247,7 @@ export default function PendingRequestsSection({
           onConvertPartialLeave={onConvertPartialLeave}
           onRequestCompOff={onRequestCompOff}
           onLeavePolicy={onLeavePolicy}
+          onWorkFromHome={onWorkFromHome}
         />
       </div>
     </div>

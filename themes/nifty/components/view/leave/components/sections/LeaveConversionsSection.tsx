@@ -1,17 +1,48 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
+import type { ColDef } from 'ag-grid-community';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import { useLeaveConversions, type LeaveConversionParams, nextAppUrl } from '@/hooks/useLeave';
+import { useLeaveConversions, useCancelConversion, useRequestViewDetail, type LeaveConversionParams, type LeaveConversionRow } from '@/hooks/useLeave';
 import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/useLeave';
+import ConversionDetailView from './ConversionDetailView';
+
+const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;
 
 export default function LeaveConversionsSection({ year, onLoadingChange }: { year: number; onLoadingChange?: (loading: boolean) => void }) {
   const t = useTranslations();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [statusFilter, setStatusFilter] = useState<number[]>([]);
+
+  // Modal state
+  type ActionMode = 'view' | 'cancel' | null;
+  const [actionMode, setActionMode] = useState<ActionMode>(null);
+  const [activeRow, setActiveRow] = useState<(LeaveConversionRow & { id: number }) | null>(null);
+  const [cancelError, setCancelError] = useState('');
+  const [cancelSuccess, setCancelSuccess] = useState(false);
+
+  const cancelMutation = useCancelConversion();
+
+  // Fetch rich view detail only when view modal is open
+  const viewDetailId = actionMode === 'view' && activeRow ? activeRow.action_meta?.id ?? null : null;
+  const { data: viewDetail, isLoading: viewDetailLoading } = useRequestViewDetail('conversion', viewDetailId);
+
+  const openAction = useCallback((mode: ActionMode, row: LeaveConversionRow & { id: number }) => {
+    setActionMode(mode);
+    setActiveRow(row);
+    setCancelError('');
+    setCancelSuccess(false);
+  }, []);
+
+  const closeAction = () => {
+    setActionMode(null);
+    setActiveRow(null);
+    setCancelError('');
+    setCancelSuccess(false);
+  };
 
   const params: LeaveConversionParams = {
     draw: 1,
@@ -33,7 +64,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
 
   const rowData = useMemo(() => rows.map((row, index) => ({ id: index + 1, ...row })), [rows]);
 
-  const columnDefs = useMemo(
+  const columnDefs = useMemo<ColDef<LeaveConversionRow & { id: number }>[]>(
     () => [
       { headerName: t('leave.requestedOn'), field: 'requested_date', flex: 1.1, minWidth: 160 },
       { headerName: t('leave.from'), field: 'from_leave_type_name', flex: 1, minWidth: 150 },
@@ -43,58 +74,48 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
       {
         headerName: t('leave.status'),
         field: 'status_label',
-        flex: 1,
+        flex: 0.9,
         minWidth: 130,
-        cellRenderer: (params: { data?: { status_class?: string; status_label?: string } }) => (
-          <span className={`badge ${params.data?.status_class ?? 'bg-secondary'}`}>{params.data?.status_label ?? 'Unknown'}</span>
+        cellRenderer: (p: { data?: LeaveConversionRow }) => (
+          <span className={`badge ${p.data?.status_class ?? 'bg-secondary'}`}>{p.data?.status_label ?? 'Unknown'}</span>
         ),
       },
       {
         headerName: t('leave.actions'),
         field: 'action_meta',
-        flex: 1,
-        minWidth: 180,
+        flex: 1.35,
+        minWidth: 250,
         sortable: false,
         filter: false,
         floatingFilter: false,
-        cellRenderer: (params: {
-          data?: {
-            action_meta?: {
-              can_view?: boolean;
-              can_edit?: boolean;
-              can_cancel?: boolean;
-              view_url?: string;
-              edit_url?: string | null;
-              cancel_url?: string | null;
-            };
-          };
-        }) => {
-          const meta = params.data?.action_meta;
-          if (!meta) return <span className="text-muted">—</span>;
-
+        cellStyle: { overflow: 'visible' },
+        cellRenderer: (p: { data?: LeaveConversionRow & { id: number } }) => {
+          const meta = p.data?.action_meta;
+          if (!meta || !p.data) return <span className="text-muted">&mdash;</span>;
+          const row = p.data;
+          const isPending = meta.status === 1;
           return (
-            <div className="d-flex gap-1 flex-wrap">
-              {meta.can_view && meta.view_url ? (
-                <a className="btn btn-sm btn-outline-primary" href={nextAppUrl(meta.view_url)}>
-                  {t('leave.view')}
-                </a>
-              ) : null}
-              {meta.can_edit && meta.edit_url ? (
-                <a className="btn btn-sm btn-outline-secondary" href={nextAppUrl(meta.edit_url)}>
-                  {t('leave.edit')}
-                </a>
-              ) : null}
-              {meta.can_cancel && meta.cancel_url ? (
-                <a className="btn btn-sm btn-outline-danger" href={nextAppUrl(meta.cancel_url)}>
+            <div className="d-flex flex-nowrap align-items-center gap-1">
+              {meta.can_view && (
+                <button type="button" className="btn btn-sm btn-outline-primary text-nowrap"
+                  style={ACTION_BTN_STYLE}
+                  onClick={() => openAction('view', row)}>
+                  {t('leave.viewRequest')}
+                </button>
+              )}
+              {isPending && meta.can_cancel && (
+                <button type="button" className="btn btn-sm btn-outline-danger text-nowrap"
+                  style={ACTION_BTN_STYLE}
+                  onClick={() => openAction('cancel', row)}>
                   {t('leave.cancel')}
-                </a>
-              ) : null}
+                </button>
+              )}
             </div>
           );
         },
       },
     ],
-    [t]
+    [t, openAction],
   );
 
   const toggleStatus = (val: number) => {
@@ -141,7 +162,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
               <AgGridReact
                 theme="legacy"
                 rowData={rowData}
-                columnDefs={columnDefs as any}
+                columnDefs={columnDefs}
                 defaultColDef={AG_DEFAULT_COL_DEF}
                 domLayout="autoHeight"
                 pagination={false}
@@ -163,6 +184,97 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
           </div>
         </div>
       </Card>
+
+      {/* ── View Modal ── */}
+      {actionMode === 'view' && activeRow && (
+        <>
+          <div className="modal-backdrop fade show" />
+          <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true">
+            <div className="modal-dialog modal-lg modal-dialog-centered">
+              <div className="modal-content border-0 shadow-sm rounded-4">
+                <div className="modal-header bg-info text-white rounded-top-4 border-bottom-0">
+                  <h5 className="modal-title mb-0">
+                    <i className="bi bi-arrow-left-right me-2" />
+                    {t('leave.conversionDetails')}
+                  </h5>
+                  <button type="button" className="btn-close btn-close-white" onClick={closeAction} />
+                </div>
+                <div className="modal-body px-3 py-3" style={{ maxHeight: '75vh', overflowY: 'auto' }}>
+                  {viewDetailLoading ? (
+                    <div className="text-center py-4"><span className="spinner-border text-info" /></div>
+                  ) : viewDetail ? (
+                    <ConversionDetailView data={viewDetail} />
+                  ) : (
+                    <div className="text-muted text-center py-4">{t('leave.failedToCancel')}</div>
+                  )}
+                </div>
+                <div className="modal-footer">
+                  <button type="button" className="btn btn-secondary" onClick={closeAction}>{t('leave.close')}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ── Cancel Confirm Modal ── */}
+      {actionMode === 'cancel' && activeRow && (
+        <>
+          <div className="modal-backdrop fade show" />
+          <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true">
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content border-0 shadow-sm rounded-4">
+                <div className="modal-header bg-danger text-white rounded-top-4 border-bottom-0">
+                  <h5 className="modal-title mb-0">
+                    <i className="bi bi-x-octagon me-2" />
+                    {t('leave.cancelConversionTitle')}
+                  </h5>
+                  <button type="button" className="btn-close btn-close-white" onClick={closeAction} />
+                </div>
+                <div className="modal-body px-4 py-3">
+                  {cancelSuccess ? (
+                    <div className="alert alert-success py-2">
+                      <i className="bi bi-check-circle me-1" />{t('leave.conversionCancelSuccess')}
+                    </div>
+                  ) : (
+                    <>
+                      {cancelError && <div className="alert alert-danger py-2 mb-3">{cancelError}</div>}
+                      <p>{t('leave.confirmCancelConversion')}</p>
+                      <div className="text-muted small">
+                        <span className="me-3"><strong>{t('leave.from')}:</strong> {activeRow.from_leave_type_name}</span>
+                        <span><strong>{t('leave.to')}:</strong> {activeRow.to_leave_type_name}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="modal-footer">
+                  <button type="button" className="btn btn-secondary" onClick={closeAction} disabled={cancelMutation.isPending}>
+                    {t('leave.noKeepIt')}
+                  </button>
+                  {!cancelSuccess && (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={cancelMutation.isPending}
+                      onClick={() => {
+                        setCancelError('');
+                        cancelMutation.mutate(activeRow.action_meta!.id, {
+                          onSuccess: () => { setCancelSuccess(true); setTimeout(closeAction, 1200); },
+                          onError: (err) => setCancelError(err instanceof Error ? err.message : t('leave.failedToCancel')),
+                        });
+                      }}
+                    >
+                      {cancelMutation.isPending
+                        ? <><span className="spinner-border spinner-border-sm me-2" />{t('leave.cancelling')}</>
+                        : <><i className="bi bi-x-octagon me-1" />{t('leave.yesCancelRequest')}</>}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
