@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import { Header } from '../../view/header';
 import StyleSheetLoader from '@/themes/nifty/utils/StyleSheetLoader';
 import { PrimarySidebar } from '../../view/primary-sidebar';
@@ -20,26 +19,6 @@ import NewLockPinForm from '../../view/lock-screen/NewLockPinForm';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { hasPendingNewLockPinPrompt } from '@/utils/auth';
 
-function RouteChangeLoadingTrigger() {
-    const pathname = usePathname();
-    const { showLoading, hideLoading } = useLoading();
-
-    useEffect(() => {
-        showLoading();
-
-        const timer = setTimeout(() => {
-            hideLoading();
-        }, 300);
-
-        return () => {
-            clearTimeout(timer);
-            hideLoading();
-        };
-    }, [pathname, showLoading, hideLoading]);
-
-    return null;
-}
-
 function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const { title, breadcrumbs, heading, isHideBreadcrumb } = usePageHeader();
     const [showLockPinDialog, setShowLockPinDialog] = useState(false);
@@ -50,29 +29,30 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const { data: preferences, isLoading: isPreferencesLoading } = usePreferences();
 
 
-    // Show viewport loading screen while preferences OR initial content are loading
+    // Show viewport loading screen while preferences are loading.
+    // Content-scope loading (route transitions) is intentionally excluded —
+    // it should not block the full viewport overlay.
     useEffect(() => {
-        const isCurrentlyLoading = isPreferencesLoading || (isAppInitialLoad && isLoading);
-        
-        if (isCurrentlyLoading) {
+        if (isPreferencesLoading) {
             showLoading('viewport');
         } else {
-            // Once initial load is done, release everything
+            // Release forced viewport state from login and initial-load flag together.
+            // 50ms allows layout classes (body attributes, CSS) to commit before revealing content.
             if (isAppInitialLoad) {
                 const timer = setTimeout(() => {
                     setAppInitialLoad(false);
                     setForceViewport(false);
                     hideLoading('viewport');
-                }, 800);
+                }, 50);
                 return () => clearTimeout(timer);
             }
             hideLoading('viewport');
         }
-        
+
         return () => {
-             hideLoading('viewport');
+            hideLoading('viewport');
         };
-    }, [isPreferencesLoading, isLoading, isAppInitialLoad, showLoading, hideLoading, setForceViewport, setAppInitialLoad]);
+    }, [isPreferencesLoading, isAppInitialLoad, showLoading, hideLoading, setForceViewport, setAppInitialLoad]);
 
 
 
@@ -138,7 +118,6 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                 <PrimarySidebar />
                 <section id="content" className="content" style={{ position: 'relative' }}>
                     <LoadingScreen scope="content" />
-                    <RouteChangeLoadingTrigger />
                     <div className="content__header content__boxed overlapping">
                         <div className="content__wrap">
                             {/* Breadcrumb Section */}

@@ -203,7 +203,6 @@ export function Providers({ children }: { children: ReactNode }) {
         syncSwitchBridgeAuth(null);
         document.cookie = 'userRole=; path=/; max-age=0';
         if (!isAuthPage) {
-          notification_alert('success', logoutMessage);
           router.replace('/login');
         }
       }
