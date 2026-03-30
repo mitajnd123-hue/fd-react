@@ -19,7 +19,7 @@ function LoadingTrigger() {
             hideLoading('viewport');
         };
 
-        const timer = setTimeout(releaseLoading, 1000);
+        const timer = setTimeout(releaseLoading, 300);
         return () => {
             clearTimeout(timer);
             releaseLoading();
@@ -64,4 +64,4 @@ export default function LoginLayout({ children }: { children: React.ReactNode })
         </>
 
     );
-}
+}

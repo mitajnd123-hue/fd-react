@@ -119,19 +119,22 @@ export function proxy(req: NextRequest) {
   const isAuthenticated = authToken === "true";
   const hasIncomingSwitchToken = Boolean(switchToken);
 
-  if (hasLegacyAccessTokenCookie && tokenExpired && !isAuthPage && !hasIncomingSwitchToken) {
+  // Switch bridge: Process incoming switch tokens FIRST, before any auth checks
+  // This ensures that a user switching from Yii to Next.js gets priority treatment
+  // regardless of whether they have stale auth cookies from a previous session
+  if (hasIncomingSwitchToken) {
+    const response = intlMiddleware(req);
+    response.headers.set('x-pathname', normalizedPath);
+    return response;
+  }
+
+  if (hasLegacyAccessTokenCookie && tokenExpired && !isAuthPage) {
     const response = NextResponse.redirect(new URL(loginPath, req.url));
     clearAuthCookies(response, effectiveBasePath || '/');
     return response;
   }
 
   if (!isAuthenticated) {
-    if (hasIncomingSwitchToken && !isAuthPage) {
-      const response = intlMiddleware(req);
-      response.headers.set('x-pathname', normalizedPath);
-      return response;
-    }
-
     if (fullPath === '/app' || fullPath === '/app/') {
       return NextResponse.redirect(new URL(loginPath, req.url));
     }
