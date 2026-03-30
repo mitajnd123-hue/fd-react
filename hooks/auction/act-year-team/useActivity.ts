@@ -206,7 +206,7 @@ function normalizeTeamDetails(data: unknown): ActivityTeamDetails {
 
 // Fetches teams list (optionally filtered by year).
 async function fetchActivityTeams(year?: string): Promise<ActivityTeamsListResponse> {
-  const data = await makeApiRequest<unknown>(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, 'POST', year ? { year } : {});
+  const data = await makeApiRequest<unknown>(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, 'POST', year?.trim() ? { year } : {},);
   return {
     years: normalizeYears(data),
     teams: normalizeRows(data),

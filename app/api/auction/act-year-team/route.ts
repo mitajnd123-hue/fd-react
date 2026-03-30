@@ -36,25 +36,6 @@ const handleApiError = (error: unknown, fallbackMessage: string) => {
 	return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
 };
 
-export async function GET(request: NextRequest) {
-	try {
-		const token = getToken(request);
-
-		if (!token) {
-			return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		}
-
-		const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM, { token });
-
-		return NextResponse.json(
-			successResponse(encryptIfEnabled(backendResponse.data), 'Activity year team fetched successfully'),
-			{ status: 200 }
-		);
-	} catch (error) {
-		return handleApiError(error, 'Failed to fetch activity year team');
-	}
-}
-
 export async function POST(request: NextRequest) {
 	try {
 		const token = getToken(request);
@@ -85,16 +66,15 @@ export async function POST(request: NextRequest) {
 			}
 		}
 
-		const backendParams = new URLSearchParams();
-		if (year) {
-			backendParams.set('year', year);
-		}
+		const backendPayload = encryptionEnabled
+			? { payload: body.payload as string }
+			: (year ? { year } : {});
 
-		const endpoint = backendParams.toString()
-			? `${BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM}?${backendParams.toString()}`
-			: BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM;
-
-		const backendResponse = await httpClient.get<BackendApiResponse>(endpoint, { token });
+		const backendResponse = await httpClient.post<BackendApiResponse>(
+			BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM,
+			backendPayload,
+			{ token }
+		);
 
 		return NextResponse.json(
 			successResponse(encryptIfEnabled(backendResponse.data), 'Activity year team fetched successfully'),

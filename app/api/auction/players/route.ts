@@ -98,46 +98,6 @@ const buildListParams = (input: AuctionPlayersRequestBody): URLSearchParams => {
   return params;
 };
 
-export async function GET(request: NextRequest) {
-  try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const params = new URLSearchParams();
-
-    const mode = toTrimmedString(searchParams.get('mode') || 'team').toLowerCase();
-    const year = normalizeYearForBackend(toTrimmedString(searchParams.get('year')));
-    const team = toTrimmedString(searchParams.get('team')).toUpperCase();
-    const categoryId = toOptionalPositiveIntString(searchParams.get('category_id'));
-    const playerName = toTrimmedString(searchParams.get('player_name'));
-    const auctionId = toTrimmedString(searchParams.get('auction_id'));
-    const page = toOptionalPositiveIntString(searchParams.get('page'));
-    const pageSize = toOptionalPositiveIntString(searchParams.get('pageSize'));
-
-    params.set('mode', mode === 'unsold' ? 'unsold' : mode === 'add' ? 'add' : 'team');
-    if (year) params.set('year', year);
-    if (team) params.set('team', team);
-    if (categoryId) params.set('category_id', categoryId);
-    if (playerName) params.set('player_name', playerName);
-    if (auctionId) params.set('auction_id', auctionId);
-    if (page) params.set('page', page);
-    if (pageSize) params.set('pageSize', pageSize);
-
-    const endpoint = params.toString() ? `${BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS}?${params.toString()}` : BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS;
-    const backendResponse = await httpClient.get<BackendApiResponse>(endpoint, { token });
-
-    return NextResponse.json(
-      successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction players fetched successfully'),
-      { status: 200 }
-    );
-  } catch (error) {
-    return handleApiError(error, 'Failed to fetch auction players');
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
     const token = getToken(request);
@@ -176,8 +136,21 @@ export async function POST(request: NextRequest) {
     }
 
     const params = buildListParams(input);
-    const backendResponse = await httpClient.get<BackendApiResponse>(
-      params.toString() ? `${BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS}?${params.toString()}` : BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS,
+    const backendPayload = isEncryptionEnabled() && body.payload
+      ? { payload: body.payload }
+      : {
+          mode: params.get('mode') || undefined,
+          year: params.get('year') || undefined,
+          team: params.get('team') || undefined,
+          category_id: params.get('category_id') || undefined,
+          player_name: params.get('player_name') || undefined,
+          auction_id: params.get('auction_id') || undefined,
+          page: params.get('page') || undefined,
+          pageSize: params.get('pageSize') || undefined,
+        };
+    const backendResponse = await httpClient.post<BackendApiResponse>(
+      BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS,
+      backendPayload,
       { token }
     );
 

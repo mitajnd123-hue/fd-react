@@ -49,17 +49,6 @@ const handleApiError = (error: unknown, fallbackMessage: string) => {
 	return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
 };
 
-export async function GET() {
-	try {
-		return NextResponse.json(
-			errorResponse('Method not allowed. Use POST for this endpoint.', 405),
-			{ status: 405 }
-		);
-	} catch (error) {
-		return handleApiError(error, 'Method not allowed');
-	}
-}
-
 export async function POST(request: NextRequest) {
 	try {
 		const token = getToken(request);
@@ -101,16 +90,19 @@ export async function POST(request: NextRequest) {
 		const isFetchRequest = !!team && (captainEmpNumber === undefined || captainEmpNumber === null || captainEmpNumber === '');
 
 		if (isFetchRequest) {
-			const backendParams = new URLSearchParams();
-			backendParams.set('team', team);
-			if (year) {
-				backendParams.set('year', year);
-			}
-			if (mode) {
-				backendParams.set('mode', mode);
-			}
+			const backendPayload = encryptionEnabled
+				? { payload: body.payload as string }
+				: {
+					team,
+					year: year || undefined,
+					mode: mode || undefined,
+				};
 
-			const backendResponse = await httpClient.get<BackendApiResponse>(`${BACKEND_API_ENDPOINTS.ACTIVITY.TEAM_PLAYERS}?${backendParams.toString()}`, { token });
+			const backendResponse = await httpClient.post<BackendApiResponse>(
+				BACKEND_API_ENDPOINTS.ACTIVITY.TEAM_PLAYERS,
+				backendPayload,
+				{ token }
+			);
 
 			return NextResponse.json(
 				successResponse(encryptIfEnabled(backendResponse.data), 'Team players fetched successfully'),

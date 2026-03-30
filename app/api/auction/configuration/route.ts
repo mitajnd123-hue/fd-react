@@ -103,35 +103,6 @@ const buildParams = (input: AuctionConfigurationRequestBody): URLSearchParams =>
   return params;
 };
 
-export async function GET(request: NextRequest) {
-  try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const params = buildParams({
-      id: searchParams.get('id') || undefined,
-      page: searchParams.get('page') || undefined,
-      pageSize: searchParams.get('pageSize') || undefined,
-    });
-
-    const isSingle = params.has('id');
-    const endpoint = isSingle
-      ? `${BACKEND_API_ENDPOINTS.AUCTION.GET_AUCTION}?${params.toString()}`
-      : (params.toString() ? `${BACKEND_API_ENDPOINTS.AUCTION.LIST_AUCTIONS}?${params.toString()}` : BACKEND_API_ENDPOINTS.AUCTION.LIST_AUCTIONS);
-
-    const backendResponse = await httpClient.get<BackendApiResponse>(endpoint, { token });
-    return NextResponse.json(
-      successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction configuration fetched successfully'),
-      { status: 200 }
-    );
-  } catch (error) {
-    return handleApiError(error, 'Failed to fetch auction configuration');
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
     const token = getToken(request);
@@ -148,11 +119,20 @@ export async function POST(request: NextRequest) {
 
     const params = buildParams(input);
     const isSingle = params.has('id');
-    const endpoint = isSingle
-      ? `${BACKEND_API_ENDPOINTS.AUCTION.GET_AUCTION}?${params.toString()}`
-      : (params.toString() ? `${BACKEND_API_ENDPOINTS.AUCTION.LIST_AUCTIONS}?${params.toString()}` : BACKEND_API_ENDPOINTS.AUCTION.LIST_AUCTIONS);
 
-    const backendResponse = await httpClient.get<BackendApiResponse>(endpoint, { token });
+    const backendPayload = isEncryptionEnabled() && body.payload
+      ? { payload: body.payload }
+      : {
+          id: params.get('id') || undefined,
+          page: params.get('page') || undefined,
+          pageSize: params.get('pageSize') || undefined,
+        };
+
+    const endpoint = isSingle
+      ? BACKEND_API_ENDPOINTS.AUCTION.GET_AUCTION
+      : BACKEND_API_ENDPOINTS.AUCTION.LIST_AUCTIONS;
+
+    const backendResponse = await httpClient.post<BackendApiResponse>(endpoint, backendPayload, { token });
     return NextResponse.json(
       successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction configuration fetched successfully'),
       { status: 200 }
