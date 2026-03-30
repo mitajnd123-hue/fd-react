@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { mapAttendanceSummaryCards } from '@/hooks/useAttendance';
+import { mapAttendanceSummaryCards } from '@/hooks/attendance/me/attendanceSummaryCards';
 import AttendanceCard from '../../../ui-element/AttendanceCard';
 
 interface Props {

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { type Employee } from "@/hooks/useAttendanceOrg";
+import { type Employee } from "@/hooks/attendance/org/useEmployeeList";
 
 interface AttendanceEmployeeState {
   /** The employee selected from the navbar Search Employee dropdown */

@@ -2,8 +2,9 @@
 
 import React from "react";
 import AttendanceLogModal from "./AttendanceLogModal";
-import { hasLogsForRow, rowStyle, statusMeta, getHintClassName, useAttendanceLogTable, type Row } from "@/hooks/useAttendance";
 import Link from "next/link";
+import { buildMonthTabs, computeStats, getHintClassName, hasLogsForRow, mapLogToRow, rowStyle, statusMeta, useAttendanceLogTable, type MonthItem, type MonthTab, type PunchEntry, type Row, type Status } from "@/hooks/attendance/me/useLogTable";
+
 
 type Props = {
     months?: Array<{
@@ -13,7 +14,7 @@ type Props = {
         month: string;
         year: string;
         monthName: string;
-    }>;
+    }> | MonthItem[];
     selectedMonth?: string | null;
     onMonthChange?: (monthYear: string) => void;
     summary?: any;

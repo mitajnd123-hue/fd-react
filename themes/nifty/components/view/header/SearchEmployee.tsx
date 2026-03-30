@@ -1,7 +1,7 @@
 
 "use client";
 
-import { getAvatarColor, getInitials, useAttendanceEmployeeSearch } from "@/hooks/useAttendanceOrg";
+import { getAvatarColor, getInitials, useAttendanceEmployeeSearch } from "@/hooks/attendance/org/useEmployeeList";
 
 export default function SearchEmployee() {
     const { query, setQuery, isOpen, setIsOpen, isLoading, isError, filteredEmployees, selectedEmployee, handleEmployeeSelect, buttonLabel, shouldHideDropdown,

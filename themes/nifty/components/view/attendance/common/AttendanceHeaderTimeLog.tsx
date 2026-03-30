@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { useAttendanceHeaderTimeLog } from "@/hooks/useAttendanceHeaderTimeLog";
-import { mapAttendanceTimeCards } from "@/hooks/useAttendance";
+import { useAttendanceTimerSummary } from "@/hooks/attendance/me/useAttendanceTimerSummary";
+import { mapAttendanceTimeCards } from "@/hooks/attendance/me/attendanceTimeCards";
 import AttendanceCard from "../../../ui-element/AttendanceCard";
 
 export default function AttendanceHeaderTimeLog({
@@ -12,7 +12,7 @@ export default function AttendanceHeaderTimeLog({
     data: any;
     selectedMonth?: string;
 }) {
-    const { liveSummary } = useAttendanceHeaderTimeLog(data, selectedMonth);
+    const { liveSummary } = useAttendanceTimerSummary(data, selectedMonth);
     const cards = useMemo(() => mapAttendanceTimeCards(liveSummary), [liveSummary]);
 
     return (

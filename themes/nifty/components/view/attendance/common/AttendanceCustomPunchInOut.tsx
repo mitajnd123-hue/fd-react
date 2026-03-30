@@ -1,13 +1,18 @@
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import { useTranslations } from "next-intl";
-import { useAttendanceCustomPunchForm } from "@/hooks/useAttendance";
+import {
+    getCurrentLocalDateTime, toInputTime, useAttendanceCustomPunch, useAttendanceCustomPunchForm, type CustomPunchFormState,
+    type CustomPunchPayload,
+} from "@/hooks/attendance/me/usePunchINOUT";
+
 
 export default function AttendanceCustomPunchInOut() {
     const t = useTranslations();
-    const { punchType, date, time, meridiem, message, isPending, todayDate, isPunchInNext, nextActionTitle, nextActionHint, setDate, setTime,
-        handleSubmit,
+    const {
+        punchType, date, time, amPm, message, isPending, todayDate, isPunchInNext, nextActionTitle, nextActionHint, setDate, setTime,
+        handleSubmit, isTimeValid, validationMessage
     } = useAttendanceCustomPunchForm();
-    
+
     return (
         <>
             <PageHeader
@@ -63,11 +68,13 @@ export default function AttendanceCustomPunchInOut() {
                                 <div className="input-group">
                                     <input
                                         type="time"
+                                        step="1"
                                         className="form-control"
                                         value={time}
                                         onChange={(e) => setTime(e.target.value)}
+                                        onBlur={(e) => setTime(e.target.value)}
                                     />
-                                    {meridiem ? <span className="input-group-text">{meridiem}</span> : null}
+                                    {amPm ? <span className="input-group-text">{amPm}</span> : null}
                                 </div>
                             </div>
 
@@ -77,12 +84,15 @@ export default function AttendanceCustomPunchInOut() {
                                     type="button"
                                     className={`btn ${isPunchInNext ? "btn-success" : "btn-danger"}`}
                                     onClick={handleSubmit}
-                                    disabled={isPending}
+                                    disabled={isPending || !isTimeValid}
                                 >
                                     {isPending ? "Saving..." : isPunchInNext ? "Punch In" : "Punch Out"}
                                 </button>
                             </div>
                         </div>
+                        {validationMessage ? (
+                            <div className="mt-3 small text-danger">{validationMessage}</div>
+                        ) : null}
                         {message ? <div className="mt-3 small">{message}</div> : null}
                     </form>
                 </div>

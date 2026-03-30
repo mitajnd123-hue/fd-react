@@ -46,7 +46,7 @@ export const BACKEND_API_ENDPOINTS = {
   },
 
   ATTENDANCE: {
-    ATTENDANCE: `/v1/attendance`,
+    ATTENDANCE: `/v1/attendance/attendance-summary`,
     LOG_DETAILS: `/v1/attendance/log-details`,
     CUSTOM_PUNCH_IN_OUT: `/v1/attendance/custom-punch-in-out`,
   },
