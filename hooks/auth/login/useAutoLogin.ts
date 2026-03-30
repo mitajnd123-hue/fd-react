@@ -10,14 +10,17 @@ import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { setNewLockPinPromptPending } from '@/utils/auth';
 
-// Token lifetime with grace period for network delays
-// Note: 60 second base TTL + 10 second grace period for redirect delays
+// Token lifetime with grace period for network delays.
+// Default is 5 minutes so pre-rendered Yii switch links do not expire before the user clicks.
+// Override via NEXT_PUBLIC_SWITCH_TOKEN_TTL_SECONDS (e.g. "120" for 2 minutes).
 function getTtlSeconds(): number {
-  return 60;
+  const env = process.env.NEXT_PUBLIC_SWITCH_TOKEN_TTL_SECONDS;
+  const parsed = env ? Number.parseInt(env, 10) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 300;
 }
 
 function getTtlGraceSeconds(): number {
-  return 10; // Allow 10 second grace period for redirect processing delays
+  return 30; // Grace period for clock skew and slow redirect chains
 }
 
 // Creates a minimal User object when switch token does not include full profile.

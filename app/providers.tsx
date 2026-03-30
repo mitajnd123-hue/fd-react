@@ -230,7 +230,10 @@ export function Providers({ children }: { children: ReactNode }) {
       // Skip if on auth page or logout already running
       if (isAuthPage || isLoggingOut) return;
 
-      if (hasIncomingSwitchToken()) return;
+      // Note: intentionally NOT skipping when a switch token is present.
+      // setAuthTokens has already stored the new tokens by the time AUTH_STATE_CHANGED fires,
+      // so getAccessToken() is valid here. We need the expiry timer to be set up for the
+      // switched-in session; without this the proactive expiry check is never scheduled.
 
       const remainingTime = getJwtRemainingTimeMs(getAccessToken(), jwtExpiryBufferSeconds);
       if (remainingTime === null) {
