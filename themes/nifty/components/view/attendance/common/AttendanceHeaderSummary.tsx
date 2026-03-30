@@ -1,7 +1,7 @@
 import {
     useAttendanceHeaderSummaryTabs,
-} from '@/hooks/useAttendance';
-import { useAttendanceOrg } from '@/hooks/useAttendanceOrg';
+} from '@/hooks/attendance/useAttendance';
+import { useAttendanceOrg } from '@/hooks/attendance/useAttendanceOrg';
 
 interface AttendanceHeaderSummaryProps {
     onTabChange?: (tab: string) => void;

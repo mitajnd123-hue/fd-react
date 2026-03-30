@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
+import { getAccessToken } from '@/utils/auth';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 
 export interface ActivityYearTeamRow {
@@ -150,7 +151,7 @@ async function makeApiRequest<T>(
     throw new Error('Encryption failed');
   }
 
-  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+  const token = getAccessToken() || '';
   const response = await fetch(endpoint, {
     method,
     credentials: 'include',

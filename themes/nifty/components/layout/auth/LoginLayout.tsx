@@ -10,16 +10,16 @@ import LoadingScreen from "../../common/LoadingScreen";
 function LoadingTrigger() {
     const { showLoading, hideLoading } = useLoading();
     useEffect(() => {
-        showLoading();
+        showLoading('viewport');
         let released = false;
 
         const releaseLoading = () => {
             if (released) return;
             released = true;
-            hideLoading();
+            hideLoading('viewport');
         };
 
-        const timer = setTimeout(releaseLoading, 1000);
+        const timer = setTimeout(releaseLoading, 300);
         return () => {
             clearTimeout(timer);
             releaseLoading();
@@ -27,6 +27,7 @@ function LoadingTrigger() {
     }, [showLoading, hideLoading]);
     return null;
 }
+
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {
     const [isVisible, setIsVisible] = useState(false);
@@ -45,7 +46,7 @@ export default function LoginLayout({ children }: { children: React.ReactNode })
     }, []);
 
     return (
-        <LoadingProvider>
+        <>
             <AuthStyleSheetLoader />
             <div
                 id="root"
@@ -59,9 +60,8 @@ export default function LoginLayout({ children }: { children: React.ReactNode })
 
             </div>
             <AuthScriptLoader />
-            <LoadingScreen />
             <LoadingTrigger />
-        </LoadingProvider>
+        </>
 
     );
 }

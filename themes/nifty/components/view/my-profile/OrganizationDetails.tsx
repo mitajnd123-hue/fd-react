@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Button from "../../ui-element/Button";
-import type { ProfileManagerInfo, ProfileOrganizationDetails } from '@/hooks/useUserProfile';
+import type { ProfileManagerInfo, ProfileOrganizationDetails } from '@/hooks/profile/useUserProfile';
 
 interface OrganizationDetailsProps {
     orgData: ProfileOrganizationDetails;

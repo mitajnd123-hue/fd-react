@@ -2,7 +2,7 @@
 
 import React from "react";
 import AttendanceLogModal from "./AttendanceLogModal";
-import { hasLogsForRow, rowStyle, statusMeta, getHintClassName, useAttendanceLogTable, type Row } from "@/hooks/useAttendance";
+import { hasLogsForRow, rowStyle, statusMeta, getHintClassName, useAttendanceLogTable, type Row } from "@/hooks/attendance/useAttendance";
 import Link from "next/link";
 
 type Props = {

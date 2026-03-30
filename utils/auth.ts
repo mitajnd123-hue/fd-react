@@ -11,7 +11,18 @@ const LOCKED_SESSION_KEY = 'session_locked';
 const LOCKED_USERNAME_KEY = 'locked_username';
 const LOCKED_REDIRECT_PATH_KEY = 'locked_redirect_path';
 const NEW_LOCK_PIN_PROMPT_KEY = 'new_lock_pin_prompt';
+const LOGOUT_IN_PROGRESS_KEY = 'logout_in_progress';
+const TOKEN_INTEGRITY_MARKER_KEY = 'auth_token_integrity_marker';
 const SESSION_LOCK_CHANGED_EVENT = 'session-lock-changed';
+const AUTH_STATE_CHANGED_EVENT = 'auth-state-changed';
+
+const SESSION_ACCESS_TOKEN_KEY = ACCESS_TOKEN_KEY;
+const SESSION_REFRESH_TOKEN_KEY = REFRESH_TOKEN_KEY;
+const LEGACY_TEMP_ACCESS_TOKEN_KEY = '__auth_access_token__';
+const LEGACY_TEMP_REFRESH_TOKEN_KEY = '__auth_refresh_token__';
+
+let runtimeAccessTokenSnapshot: string | null = null;
+let runtimeRefreshTokenSnapshot: string | null = null;
 
 /**
  * Check if code is running on client side
@@ -25,14 +36,166 @@ function emitSessionLockChanged(): void {
   window.dispatchEvent(new Event(SESSION_LOCK_CHANGED_EVENT));
 }
 
+function emitAuthStateChanged(): void {
+  if (!isClient()) return;
+  window.dispatchEvent(new Event(AUTH_STATE_CHANGED_EVENT));
+}
+
+function normalizeJwtToken(token: string): string {
+  const trimmed = token.trim();
+  return trimmed.startsWith('Bearer ') ? trimmed.slice(7) : trimmed;
+}
+
+function getStoredAccessTokenRaw(): string | null {
+  if (!isClient()) return null;
+  return localStorage.getItem(SESSION_ACCESS_TOKEN_KEY) ?? localStorage.getItem(LEGACY_TEMP_ACCESS_TOKEN_KEY);
+}
+
+function getStoredRefreshTokenRaw(): string | null {
+  if (!isClient()) return null;
+  return localStorage.getItem(SESSION_REFRESH_TOKEN_KEY) ?? localStorage.getItem(LEGACY_TEMP_REFRESH_TOKEN_KEY);
+}
+
+function computeTokenIntegrityMarker(accessToken: string, refreshToken: string | null): string {
+  const combined = `${accessToken}::${refreshToken ?? ''}`;
+  let hash = 2166136261;
+
+  for (let index = 0; index < combined.length; index += 1) {
+    hash ^= combined.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function setStoredTokenIntegrityMarker(accessToken: string, refreshToken: string | null): void {
+  if (!isClient()) return;
+  localStorage.setItem(TOKEN_INTEGRITY_MARKER_KEY, computeTokenIntegrityMarker(accessToken, refreshToken));
+}
+
+function isStoredTokenIntegrityValid(accessToken: string, refreshToken: string | null): boolean {
+  if (!isClient()) return false;
+
+  const currentMarker = computeTokenIntegrityMarker(accessToken, refreshToken);
+  const storedMarker = localStorage.getItem(TOKEN_INTEGRITY_MARKER_KEY);
+
+  // Backward compatibility for sessions created before marker rollout.
+  if (!storedMarker) {
+    setStoredTokenIntegrityMarker(accessToken, refreshToken);
+    return true;
+  }
+
+  return storedMarker === currentMarker;
+}
+
+function getIdentityFromJwtPayload(payload: Record<string, unknown>): string | null {
+  const identityKeys = ['sub', 'user_id', 'id', 'uid', 'employee_id', 'username', 'email'];
+
+  for (const key of identityKeys) {
+    const value = payload[key];
+    if (typeof value === 'string') {
+      const normalized = value.trim();
+      if (normalized.length > 0) {
+        return normalized;
+      }
+    }
+
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return String(value);
+    }
+  }
+
+  return null;
+}
+
+function areJwtIdentitiesCompatible(accessToken: string, refreshToken: string): boolean {
+  const accessPayload = decodeJwtPayload(normalizeJwtToken(accessToken));
+  const refreshPayload = decodeJwtPayload(normalizeJwtToken(refreshToken));
+  if (!accessPayload || !refreshPayload) {
+    return false;
+  }
+
+  const accessIdentity = getIdentityFromJwtPayload(accessPayload);
+  const refreshIdentity = getIdentityFromJwtPayload(refreshPayload);
+
+  // If either token has no standard identity claim, keep compatibility permissive.
+  if (!accessIdentity || !refreshIdentity) {
+    return true;
+  }
+
+  return accessIdentity === refreshIdentity;
+}
+
+function isStoredTokenSetValid(accessToken: string | null, refreshToken: string | null): boolean {
+  // Verify access token exists and is not expired
+  if (!accessToken || getJwtExpiryTime(accessToken) === null) {
+    return false;
+  }
+
+  // Check token integrity marker to prevent corruption
+  if (!isStoredTokenIntegrityValid(accessToken, refreshToken)) {
+    return false;
+  }
+
+  // If there's no refresh token, access token alone is sufficient
+  if (!refreshToken) {
+    return true;
+  }
+
+  // Verify refresh token is not expired
+  if (getJwtExpiryTime(refreshToken) === null) {
+    return false;
+  }
+
+  // Note: We do NOT check identity compatibility here
+  // because tokens can come from different origins (e.g., user switches via switch token)
+  // The backend validation of these tokens is the source of truth
+  return true;
+}
+
+function invalidateClientAuthSession(): void {
+  clearAuthTokens();
+  emitAuthStateChanged();
+}
+
 /**
  * Store authentication tokens
  */
 export function setAuthTokens(accessToken: string, refreshToken: string): void {
   if (!isClient()) return;
 
-  localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-  localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  const normalizedAccessToken = normalizeJwtToken(accessToken);
+  const normalizedRefreshToken = normalizeJwtToken(refreshToken);
+
+  const accessExp = getJwtExpiryTime(normalizedAccessToken);
+  const refreshExp = normalizedRefreshToken ? getJwtExpiryTime(normalizedRefreshToken) : null;
+  if (
+    accessExp === null ||
+    (normalizedRefreshToken && refreshExp === null) ||
+    (normalizedRefreshToken && !areJwtIdentitiesCompatible(normalizedAccessToken, normalizedRefreshToken))
+  ) {
+    invalidateClientAuthSession();
+    return;
+  }
+
+  runtimeAccessTokenSnapshot = normalizedAccessToken;
+  runtimeRefreshTokenSnapshot = normalizedRefreshToken;
+
+  localStorage.setItem(SESSION_ACCESS_TOKEN_KEY, normalizedAccessToken);
+  if (normalizedRefreshToken) {
+    localStorage.setItem(SESSION_REFRESH_TOKEN_KEY, normalizedRefreshToken);
+  } else {
+    localStorage.removeItem(SESSION_REFRESH_TOKEN_KEY);
+  }
+
+  // Remove temporary keys from earlier migration so only one token entry exists.
+  localStorage.removeItem(LEGACY_TEMP_ACCESS_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_TEMP_REFRESH_TOKEN_KEY);
+  setStoredTokenIntegrityMarker(normalizedAccessToken, normalizedRefreshToken || null);
+
+  // Keep only non-sensitive auth marker cookie for route guards.
+  document.cookie = 'authToken=true; path=/; SameSite=Lax';
+  emitAuthStateChanged();
 }
 
 /**
@@ -40,7 +203,42 @@ export function setAuthTokens(accessToken: string, refreshToken: string): void {
  */
 export function getAccessToken(): string | null {
   if (!isClient()) return null;
-  return localStorage.getItem(ACCESS_TOKEN_KEY);
+
+  const token = getStoredAccessTokenRaw();
+  if (!token) return null;
+
+  // Local storage is shared across tabs. When another tab rotates tokens or switches users,
+  // accept the new tokens if they're structurally valid.
+  if (runtimeAccessTokenSnapshot && token !== runtimeAccessTokenSnapshot) {
+    const refreshToken = getStoredRefreshTokenRaw();
+    // Validate structural validity: both tokens must have valid expiry
+    // Don't reject based on user ID mismatch - that's expected during user switches
+    const accessValid = token && getJwtExpiryTime(token) !== null;
+    const refreshValid = !refreshToken || getJwtExpiryTime(refreshToken) !== null;
+    
+    if (!accessValid || !refreshValid) {
+      // Tokens are structurally invalid, clear them
+      runtimeAccessTokenSnapshot = null;
+      runtimeRefreshTokenSnapshot = null;
+      return null;
+    }
+
+    // Update snapshots to match the new tokens from storage
+    // This handles both token rotation and user switches via auto-login
+    runtimeAccessTokenSnapshot = token;
+    runtimeRefreshTokenSnapshot = refreshToken;
+  }
+
+  if (!runtimeAccessTokenSnapshot) {
+    runtimeAccessTokenSnapshot = token;
+  }
+
+  if (getJwtExpiryTime(token) === null) {
+    runtimeAccessTokenSnapshot = null;
+    return null;
+  }
+
+  return token;
 }
 
 /**
@@ -48,7 +246,59 @@ export function getAccessToken(): string | null {
  */
 export function getRefreshToken(): string | null {
   if (!isClient()) return null;
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
+
+  const token = getStoredRefreshTokenRaw();
+
+  if (!token) return null;
+
+  if (runtimeRefreshTokenSnapshot && token !== runtimeRefreshTokenSnapshot) {
+    const accessToken = getStoredAccessTokenRaw();
+    // Validate structural validity: both tokens must have valid expiry
+    // Don't reject based on user ID mismatch - that's expected during user switches
+    const accessValid = accessToken && getJwtExpiryTime(accessToken) !== null;
+    const refreshValid = token && getJwtExpiryTime(token) !== null;
+    
+    if (!accessValid || !refreshValid) {
+      // Tokens are structurally invalid, clear them
+      runtimeAccessTokenSnapshot = null;
+      runtimeRefreshTokenSnapshot = null;
+      return null;
+    }
+
+    // Update snapshots to match the new tokens from storage
+    // This handles both token rotation and user switches via auto-login
+    runtimeRefreshTokenSnapshot = token;
+    runtimeAccessTokenSnapshot = accessToken;
+  }
+
+  if (!runtimeRefreshTokenSnapshot) {
+    runtimeRefreshTokenSnapshot = token;
+  }
+
+  if (getJwtExpiryTime(token) === null) {
+    runtimeRefreshTokenSnapshot = null;
+    return null;
+  }
+
+  return token;
+}
+
+export function clearAuthTokens(): void {
+  if (!isClient()) return;
+
+  runtimeAccessTokenSnapshot = null;
+  runtimeRefreshTokenSnapshot = null;
+
+  localStorage.removeItem(SESSION_ACCESS_TOKEN_KEY);
+  localStorage.removeItem(SESSION_REFRESH_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_TEMP_ACCESS_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_TEMP_REFRESH_TOKEN_KEY);
+  localStorage.removeItem(TOKEN_INTEGRITY_MARKER_KEY);
+
+  // Remove old token cookies from previous sessions.
+  document.cookie = `${ACCESS_TOKEN_KEY}=; path=/; max-age=0`;
+  document.cookie = `${REFRESH_TOKEN_KEY}=; path=/; max-age=0`;
+  document.cookie = 'authToken=; path=/; max-age=0';
 }
 
 /**
@@ -81,9 +331,9 @@ export function getUser<T = unknown>(): T | null {
 export function clearAuth(): void {
   if (!isClient()) return;
 
-  localStorage.removeItem(ACCESS_TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  clearAuthTokens();
   localStorage.removeItem(USER_KEY);
+  emitAuthStateChanged();
 }
 
 function getCookieValue(name: string): string | null {
@@ -98,20 +348,82 @@ function getCookieValue(name: string): string | null {
   return decodeURIComponent(cookie.slice(name.length + 1));
 }
 
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const paddedBase64 = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const decoded = atob(paddedBase64);
+    return JSON.parse(decoded) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function getPositiveIntFromEnv(value: string | undefined, fallback: number): number {
+  const parsed = Number.parseInt(value ?? '', 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function getJwtExpiryBufferSeconds(): number {
+  return getPositiveIntFromEnv(process.env.NEXT_PUBLIC_JWT_EXPIRY_BUFFER_SECONDS, 5);
+}
+
+export function getJwtExpiryTime(token: string | null | undefined): number | null {
+  if (!token) return null;
+
+  const normalizedToken = normalizeJwtToken(token);
+
+  const payload = decodeJwtPayload(normalizedToken);
+  if (!payload || typeof payload.exp !== 'number') {
+    return null;
+  }
+
+  return payload.exp;
+}
+
+export function getJwtRemainingTimeMs(token: string | null | undefined, bufferSeconds = 5): number | null {
+  const expiryTime = getJwtExpiryTime(token);
+  if (expiryTime === null) {
+    return null;
+  }
+
+  return (expiryTime - bufferSeconds) * 1000 - Date.now();
+}
+
+export function isJwtExpired(token: string | null | undefined): boolean {
+  const remainingTime = getJwtRemainingTimeMs(token, getJwtExpiryBufferSeconds());
+  if (remainingTime === null) {
+    return true;
+  }
+
+  return remainingTime <= 0;
+}
+
 export function hasStoredAuthSession(): boolean {
   if (!isClient()) return false;
 
-  const accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
-  const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+  const accessToken = getAccessToken();
+  const refreshToken = getRefreshToken();
   const user = localStorage.getItem(USER_KEY);
 
-  return Boolean(accessToken) && refreshToken !== null && user !== null;
+  if (!isStoredTokenSetValid(accessToken, refreshToken)) return false;
+
+  const hasValidRefreshToken = !refreshToken || !isJwtExpired(refreshToken);
+
+  return (
+    Boolean(accessToken) &&
+    !isJwtExpired(accessToken) &&
+    hasValidRefreshToken &&
+    user !== null
+  );
 }
 
 export function hasAuthCookies(): boolean {
   if (!isClient()) return false;
-
-  return getCookieValue('authToken') === 'true' && Boolean(getCookieValue('access_token'));
+  return getCookieValue('authToken') === 'true';
 }
 
 export function hasActiveClientSession(): boolean {
@@ -192,8 +504,25 @@ export function consumeNewLockPinPrompt(): boolean {
   return isPending;
 }
 
+export function setLogoutInProgress(isInProgress: boolean): void {
+  if (!isClient()) return;
+
+  if (isInProgress) {
+    sessionStorage.setItem(LOGOUT_IN_PROGRESS_KEY, 'true');
+    return;
+  }
+
+  sessionStorage.removeItem(LOGOUT_IN_PROGRESS_KEY);
+}
+
+export function isLogoutInProgress(): boolean {
+  if (!isClient()) return false;
+  return sessionStorage.getItem(LOGOUT_IN_PROGRESS_KEY) === 'true';
+}
+
 // overlay so reacts immediately to lock state changes without waiting for next render cycle of Providers
 export const SESSION_LOCK_EVENT_NAME = SESSION_LOCK_CHANGED_EVENT;
+export const AUTH_STATE_CHANGED_EVENT_NAME = AUTH_STATE_CHANGED_EVENT;
 
 export function syncAuthCookies(): void {
   if (!isClient()) return;

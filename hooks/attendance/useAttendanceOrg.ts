@@ -4,6 +4,7 @@ import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
+import { getAccessToken } from "@/utils/auth";
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.FETCH_ORG_EMPLOYEE_LIST;
@@ -41,7 +42,7 @@ export interface UserDetailTab {
 }
 
 const getHeader = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+    const token = getAccessToken();
     return {
         headers: {
             "Content-Type": "application/json",
@@ -189,14 +190,6 @@ export const useAttendanceOrg = () => {
                 rawData;
 
             const employeeList = toEmployeeList(listPayload);
-
-            if (employeeList.length === 0 && process.env.NODE_ENV !== "production") {
-                console.debug("[useAttendanceOrg] Empty employee list after parse", {
-                    result,
-                    rawData,
-                    listPayload,
-                });
-            }
             // Deduplicate by id (safer than name)
             const uniqueMap = new Map<string, Employee>();
             employeeList.forEach((emp) => {
@@ -255,18 +248,10 @@ export const mapEmployeeDetailToViewModel = (
     const displayReportingManager = [managerFirstName, managerLastName].filter(Boolean).join(" ") || "N/A";
 
     const rawProfilePhoto = String(employeeDetail?.profile_picture ?? "").trim();
-console.log('Raw profile photo:', employeeDetail);
-    // const displayProfilePhoto =
-    //     rawProfilePhoto &&
-    //         (rawProfilePhoto.startsWith("data:image") ||
-    //             rawProfilePhoto.startsWith("http://") ||
-    //             rawProfilePhoto.startsWith("https://"))
-    //         ? rawProfilePhoto
-    //         : "";
-     const displayProfilePhoto =
-        rawProfilePhoto ? rawProfilePhoto :`${ASSET_BASE}/img/profile-photos/1.png`
-            
- console.log('displayProfilePhoto:', displayProfilePhoto);
+   
+    const displayProfilePhoto =
+        rawProfilePhoto ? rawProfilePhoto : `${ASSET_BASE}/img/profile-photos/1.png`
+
     const profileInitials = getInitials(displayName) || "U";
     return {
         displayName,

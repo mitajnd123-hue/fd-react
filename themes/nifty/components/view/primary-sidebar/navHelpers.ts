@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import type { User } from "@/types/auth.types";
 import { buildYiiAutoLoginUrl } from "@/legacy-bridge";
+import { getAccessToken, getRefreshToken } from "@/utils/auth";
 
 export function normalizeNavPath(path?: string): string {
     if (!path) return "";
@@ -40,8 +41,8 @@ export function getStorageAuthTokens() {
     }
 
     return {
-        accessToken: localStorage.getItem("access_token"),
-        refreshToken: localStorage.getItem("refresh_token"),
+        accessToken: getAccessToken(),
+        refreshToken: getRefreshToken(),
     };
 }
 

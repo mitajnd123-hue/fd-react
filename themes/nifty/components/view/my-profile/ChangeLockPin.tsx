@@ -7,7 +7,7 @@ import Card from '../../ui-element/Card';
 import FormGroup from '../../ui-element/FormGroup';
 import Input from '../../ui-element/Input';
 import Button from '../../ui-element/Button';
-import { useChangeLockPin } from '@/hooks/useChangeLockPin';
+import { useChangeLockPin } from '@/hooks/auth/lock-pin/useChangeLockPin';
 import { useTranslations } from 'next-intl';
 
 export default function ChangeLockPin() {   
@@ -41,6 +41,7 @@ export default function ChangeLockPin() {
                                         inputMode="numeric"
                                         pattern="[0-9]*"
                                         autoComplete="off"
+                                        maxLength={6}
                                         onInput={handleNumericPasswordInput}
                                         isInvalid={!!errors.currentPin}
                                         {...register('currentPin')}
@@ -54,6 +55,7 @@ export default function ChangeLockPin() {
                                         inputMode="numeric"
                                         pattern="[0-9]*"
                                         autoComplete="off"
+                                        maxLength={6}
                                         onInput={handleNumericPasswordInput}
                                         isInvalid={!!errors.newPin}
                                         {...register('newPin')}
@@ -67,6 +69,7 @@ export default function ChangeLockPin() {
                                         inputMode="numeric"
                                         pattern="[0-9]*"
                                         autoComplete="off"
+                                        maxLength={6}
                                         onInput={handleNumericPasswordInput}
                                         isInvalid={!!errors.confirmPin}
                                         {...register('confirmPin')}

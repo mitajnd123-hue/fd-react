@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 
 export interface NavigationVisibility {
   me: boolean;
@@ -45,7 +46,7 @@ export const useNavigation = ({ path, returnUrl }: UseNavigationParams = {}) => 
   return useQuery<NavigationContext>({
     queryKey: ["navigation-context", path, returnUrl],
     queryFn: async () => {
-      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
+      const token = getAccessToken() || "";
 
       if (!token) {
         throw new Error("Authentication required");

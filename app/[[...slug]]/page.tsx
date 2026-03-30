@@ -7,8 +7,10 @@ import { componentMap } from '@/routes/components';
 import { getThemeComponents } from '@/themes';
 import ErrorPage from '@/themes/nifty/components/view/error-page/error';
 import { isYiiLegacyPath, redirectToYii } from '@/legacy-bridge';
-import { isAuthenticated } from '@/utils/auth';
-import { useAutoLogin } from '@/hooks/useAutoLogin';
+import { isAuthenticated, isLogoutInProgress } from '@/utils/auth';
+import { useAutoLogin } from '@/hooks/auth/login/useAutoLogin';
+import { useLoading } from '@/themes/nifty/context/LoadingContext';
+
 
 
 const {
@@ -49,14 +51,26 @@ export default function DynamicPage() {
     useEffect(() => {
         if (!isHydrated) return;
         if (isProcessingAutoLogin) return;
-        if (!isAuthRoute && !isUserAuthenticated) {
+        if (!isAuthRoute && !isUserAuthenticated && !isLogoutInProgress()) {
             router.replace('/login');
         }
     }, [isAuthRoute, isHydrated, isProcessingAutoLogin, isUserAuthenticated, router]);
 
+    const { showLoading, hideLoading } = useLoading();
+
+    useEffect(() => {
+        if ((!isHydrated || isProcessingAutoLogin) && !isAuthRoute) {
+            showLoading('viewport');
+        } else {
+            hideLoading('viewport');
+        }
+        return () => hideLoading('viewport');
+    }, [isHydrated, isProcessingAutoLogin, isAuthRoute, showLoading, hideLoading]);
+
     if ((!isHydrated || isProcessingAutoLogin) && !isAuthRoute) {
         return null;
     }
+
 
     if (!isAuthRoute && !isProcessingAutoLogin && !isUserAuthenticated) {
         return null;
@@ -79,7 +93,7 @@ export default function DynamicPage() {
         const ErrorComponent = componentMap['Error404'];
         const error404Content = ErrorComponent ? <ErrorComponent /> : <ErrorPage errorCode={404} />;
         return (
-            <DefaultMainLayout key={`404-${path}`}>
+            <DefaultMainLayout>
                 <PageMetadata title='404 - Page Not Found' description='The requested page does not exist.' />
                 {error404Content}
             </DefaultMainLayout>
@@ -92,7 +106,7 @@ export default function DynamicPage() {
         const ErrorComponent = componentMap['Error500'];
         const error500Content = ErrorComponent ? <ErrorComponent /> : <ErrorPage errorCode={500} />;
         return (
-            <DefaultMainLayout key={`500-${path}`}>
+            <DefaultMainLayout>
                 <PageMetadata
                     title='500 - Internal Server Error'
                     description={`Component for ${route.componentKey} not found`}
@@ -106,7 +120,7 @@ export default function DynamicPage() {
     if (isErrorRoute) {
         const errorCode = getStatusFromComponentKey(route.componentKey) as 403 | 404 | 500;
         return (
-            <DefaultMainLayout key={path}>
+            <DefaultMainLayout>
                 <PageMetadata
                     title={route.metadata?.title || 'Error'}
                     description={route.metadata?.description || 'Error occurred.'}
@@ -118,7 +132,7 @@ export default function DynamicPage() {
 
     if (route.layout === 'auth') {
         return (
-            <DefaultLoginLayout key={path}>
+            <DefaultLoginLayout>
                 {route.metadata && (
                     <PageMetadata
                         title={route.metadata.title || ''}
@@ -131,7 +145,7 @@ export default function DynamicPage() {
     }
 
     return (
-        <DefaultMainLayout key={path}>
+        <DefaultMainLayout>
             {route.metadata && (
                 <PageMetadata
                     title={route.metadata.title || ''}

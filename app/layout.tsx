@@ -2,6 +2,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getLocale } from 'next-intl/server';
 import { locales, defaultLocale, type Locale } from '@/i18n/config';
+import { ACTIVE_THEME, getCurrentTheme } from '@/themes/theme.config';
+import { getAuthStyleLinks } from '@/themes/utils/authStyleLinks';
 import { cookies } from 'next/headers';
 import { Providers } from "./providers";
 import "./globals.css";
@@ -22,6 +24,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const cookieStore = await cookies();
+  const assetBase = getCurrentTheme().assetBase;
+  const shouldPreloadAuthStyles = ACTIVE_THEME === 'nifty';
+  const authStyleLinks = shouldPreloadAuthStyles ? getAuthStyleLinks(assetBase) : [];
 
   // Get the locale from cookie or getLocale() as fallback
   // In some next-intl versions with localePrefix: 'never', 
@@ -33,6 +38,17 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
+      <head>
+        {authStyleLinks.map((link) => (
+          <link
+            key={link.href}
+            data-theme-style="nifty-auth"
+            rel={link.rel}
+            href={link.href}
+            crossOrigin={link.crossOrigin}
+          />
+        ))}
+      </head>
       <body
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

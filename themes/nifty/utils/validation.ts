@@ -3,7 +3,7 @@ import * as z from 'zod';
 // Reusable basic schemas
 export const emailSchema = z.string().email('Invalid email address').min(1, 'Email is required');
 export const passwordSchema = z.string().min(8, 'Password must be at least 8 characters');
-export const lockPinSchema = z.string().min(6, 'Lock PIN must be at least 6 characters');
+export const lockPinSchema = z.string().length(6, 'Lock PIN must be 6 characters');
 export const requiredSchema = (fieldName: string) => z.string().min(1, `${fieldName} is required`);
 
 // Login Form Schema
