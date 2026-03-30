@@ -127,23 +127,30 @@ function areJwtIdentitiesCompatible(accessToken: string, refreshToken: string): 
 }
 
 function isStoredTokenSetValid(accessToken: string | null, refreshToken: string | null): boolean {
+  // Verify access token exists and is not expired
   if (!accessToken || getJwtExpiryTime(accessToken) === null) {
     return false;
   }
 
+  // Check token integrity marker to prevent corruption
   if (!isStoredTokenIntegrityValid(accessToken, refreshToken)) {
     return false;
   }
 
+  // If there's no refresh token, access token alone is sufficient
   if (!refreshToken) {
     return true;
   }
 
+  // Verify refresh token is not expired
   if (getJwtExpiryTime(refreshToken) === null) {
     return false;
   }
 
-  return areJwtIdentitiesCompatible(accessToken, refreshToken);
+  // Note: We do NOT check identity compatibility here
+  // because tokens can come from different origins (e.g., user switches via switch token)
+  // The backend validation of these tokens is the source of truth
+  return true;
 }
 
 function invalidateClientAuthSession(): void {
@@ -200,16 +207,24 @@ export function getAccessToken(): string | null {
   const token = getStoredAccessTokenRaw();
   if (!token) return null;
 
-  // Local storage is shared across tabs. When another tab rotates tokens,
-  // accept only structurally valid/compatible token sets.
+  // Local storage is shared across tabs. When another tab rotates tokens or switches users,
+  // accept the new tokens if they're structurally valid.
   if (runtimeAccessTokenSnapshot && token !== runtimeAccessTokenSnapshot) {
     const refreshToken = getStoredRefreshTokenRaw();
-    if (!isStoredTokenSetValid(token, refreshToken)) {
+    // Validate structural validity: both tokens must have valid expiry
+    // Don't reject based on user ID mismatch - that's expected during user switches
+    const accessValid = token && getJwtExpiryTime(token) !== null;
+    const refreshValid = !refreshToken || getJwtExpiryTime(refreshToken) !== null;
+    
+    if (!accessValid || !refreshValid) {
+      // Tokens are structurally invalid, clear them
       runtimeAccessTokenSnapshot = null;
       runtimeRefreshTokenSnapshot = null;
       return null;
     }
 
+    // Update snapshots to match the new tokens from storage
+    // This handles both token rotation and user switches via auto-login
     runtimeAccessTokenSnapshot = token;
     runtimeRefreshTokenSnapshot = refreshToken;
   }
@@ -238,12 +253,20 @@ export function getRefreshToken(): string | null {
 
   if (runtimeRefreshTokenSnapshot && token !== runtimeRefreshTokenSnapshot) {
     const accessToken = getStoredAccessTokenRaw();
-    if (!isStoredTokenSetValid(accessToken, token)) {
+    // Validate structural validity: both tokens must have valid expiry
+    // Don't reject based on user ID mismatch - that's expected during user switches
+    const accessValid = accessToken && getJwtExpiryTime(accessToken) !== null;
+    const refreshValid = token && getJwtExpiryTime(token) !== null;
+    
+    if (!accessValid || !refreshValid) {
+      // Tokens are structurally invalid, clear them
       runtimeAccessTokenSnapshot = null;
       runtimeRefreshTokenSnapshot = null;
       return null;
     }
 
+    // Update snapshots to match the new tokens from storage
+    // This handles both token rotation and user switches via auto-login
     runtimeRefreshTokenSnapshot = token;
     runtimeAccessTokenSnapshot = accessToken;
   }

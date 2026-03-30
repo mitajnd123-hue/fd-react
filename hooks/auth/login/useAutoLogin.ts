@@ -10,9 +10,14 @@ import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { setNewLockPinPromptPending } from '@/utils/auth';
 
-// Tight token lifetime reduces replay window for cross-platform switch links.
+// Token lifetime with grace period for network delays
+// Note: 60 second base TTL + 10 second grace period for redirect delays
 function getTtlSeconds(): number {
   return 60;
+}
+
+function getTtlGraceSeconds(): number {
+  return 10; // Allow 10 second grace period for redirect processing delays
 }
 
 // Creates a minimal User object when switch token does not include full profile.
@@ -100,18 +105,37 @@ export function useAutoLogin() {
       // Switch bridge: validate/decode incoming Yii switch token via centralized helper.
       const payload = decodeIncomingSwitchToken(token);
       if (!payload || !payload.user_id || !payload.username || !payload.timestamp) {
+        console.warn('[useAutoLogin] Token decode failed or missing fields', { 
+          hasPayload: !!payload,
+          hasUserId: !!payload?.user_id,
+          hasUsername: !!payload?.username,
+          hasTimestamp: !!payload?.timestamp
+        });
         redirectToLogin();
         return;
       }
 
       const now = Math.floor(Date.now() / 1000);
       const ttl = getTtlSeconds();
-      if (payload.timestamp > now + 5 || now - payload.timestamp > ttl) {
+      const grace = getTtlGraceSeconds();
+      const tokenAge = now - payload.timestamp;
+      
+      // Allow token if it was issued recently (accounting for grace period)
+      // and not issued in the future (with 5-second clock skew allowance)
+      if (payload.timestamp > now + 5 || tokenAge > ttl + grace) {
+        console.warn('[useAutoLogin] Token TTL validation failed', { 
+          tokenAge, 
+          ttl, 
+          grace,
+          timestamp: payload.timestamp,
+          now
+        });
         redirectToLogin();
         return;
       }
 
       if (!payload.access_token) {
+        console.warn('[useAutoLogin] Token missing access_token');
         redirectToLogin();
         return;
       }
@@ -119,6 +143,7 @@ export function useAutoLogin() {
       const accessToken = payload.access_token;
       const refreshToken = payload.refresh_token || '';
 
+      // Set session immediately after validation
       applyAuthenticatedSession({
         accessToken,
         refreshToken,
@@ -126,7 +151,8 @@ export function useAutoLogin() {
         setUser,
       });
 
-      // Fetch full profile right after token session is set so UI behaves like regular login.
+      // Fetch full profile to get complete user data
+      // Fire and forget - user can proceed with minimal profile if this fails
       try {
         const profileResponse = await fetch(API_ENDPOINTS.AUTH.SWITCH_LOGIN, {
           method: 'GET',
@@ -146,9 +172,17 @@ export function useAutoLogin() {
               (profileData as { has_lock_pin?: boolean }).has_lock_pin === false;
             setNewLockPinPromptPending(shouldPrompt);
           }
+        } else {
+          console.warn('[useAutoLogin] Profile fetch returned non-OK status', { 
+            status: profileResponse.status,
+            statusText: profileResponse.statusText
+          });
         }
-      } catch {
+      } catch (err) {
         // Keep session active even if profile hydration fails.
+        console.warn('[useAutoLogin] Profile fetch failed, continuing with minimal profile', { 
+          error: err instanceof Error ? err.message : String(err)
+        });
       }
 
       if (cancelled) {
