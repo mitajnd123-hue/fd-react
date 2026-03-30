@@ -14,7 +14,7 @@ import { setNewLockPinPromptPending } from '@/utils/auth';
 // Default is 5 minutes so pre-rendered Yii switch links do not expire before the user clicks.
 // Override via NEXT_PUBLIC_SWITCH_TOKEN_TTL_SECONDS (e.g. "120" for 2 minutes).
 function getTtlSeconds(): number {
-  const env = process.env.NEXT_PUBLIC_SWITCH_TOKEN_TTL_SECONDS;
+  const env = process.env.NEXT_PUBLIC_SWITCH_TOKEN_TTL_SECONDS || '300';
   const parsed = env ? Number.parseInt(env, 10) : NaN;
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 300;
 }
