@@ -177,23 +177,13 @@ const secondsToMeridianTime = (totalSeconds: number): string => {
     return `${String(hours12).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')} ${period}`;
 };
 
-// Helper to resolve profile image URLs with backend URL support
-export const resolveProfileImage = (profilePicture?: string): string => {
-    const fallbackImage = `${ASSET_BASE}/img/profile-photos/1.png`;
-    const backendUrl = (typeof process !== 'undefined' && process.env.BACKEND_URL || "").replace(/\/$/, "");
+export const PROFILE_FALLBACK_IMAGE = `${ASSET_BASE}/img/profile-photos/1.png`;
 
-    if (!profilePicture) {
-        return fallbackImage;
-    }
-
-    if (/^(data:|https?:\/\/)/i.test(profilePicture)) {
-        return profilePicture;
-    }
-
-    if (profilePicture.startsWith("/")) {
-        return backendUrl ? `${backendUrl}${profilePicture}` : profilePicture;
-    }
-
+const resolveProfilePicture = (profilePicture?: string): string => {
+    const backendUrl = (process.env.BACKEND_URL || "").replace(/\/$/, "");
+    if (!profilePicture) return PROFILE_FALLBACK_IMAGE;
+    if (/^(data:|https?:\/\/)/i.test(profilePicture)) return profilePicture;
+    if (profilePicture.startsWith("/")) return backendUrl ? `${backendUrl}${profilePicture}` : profilePicture;
     return profilePicture;
 };
 
@@ -340,8 +330,8 @@ export const useDashboard = () => {
     };
 
     // Birthdays derived data
-    const birthdays = dashboardData?.todayBirthdays || [];
-    const upcomingBirthdays = dashboardData?.upcomingBirthdays || [];
+    const birthdays = (dashboardData?.todayBirthdays || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
+    const upcomingBirthdays = (dashboardData?.upcomingBirthdays || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
     const birthdaysCardClass = `shadow-sm border-0 overflow-hidden${isExpandedBirthdays ? ' h-100' : ''}`;
     const handleBirthdaysToggle = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -364,13 +354,13 @@ export const useDashboard = () => {
     };
 
     // NewJoinees derived data
-    const employees = dashboardData?.newJoineesToday || [];
-    const recentJoinees = dashboardData?.recentJoinees || [];
+    const employees = (dashboardData?.newJoineesToday || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
+    const recentJoinees = (dashboardData?.recentJoinees || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
     const newJoineesCardClass = `shadow-sm border-0 overflow-hidden${isExpandedNewJoinees ? ' h-100' : ''}`;
 
     // WorkAnniversaries derived data
-    const anniversaries = dashboardData?.todayAnniversaries || [];
-    const upcomingAnniversaries = dashboardData?.upcomingAnniversaries || [];
+    const anniversaries = (dashboardData?.todayAnniversaries || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
+    const upcomingAnniversaries = (dashboardData?.upcomingAnniversaries || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
     const anniversariesCardClass = `shadow-sm border-0 overflow-hidden${isExpandedAnniversaries && anniversaries.length > 0 ? ' h-100' : ''}`;
 
     return {

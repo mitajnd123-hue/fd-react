@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useLockScreen } from '@/hooks/auth/lock-pin/useLockScreen';
 import Card from '../../ui-element/Card';
 import { Link } from '@/i18n/navigation';
@@ -21,7 +22,9 @@ export default function LockScreen({ onUnlocked }: LockScreenProps) {
 		isLoading,
 		displayName,
 		displayRole,
-		profileImage,
+		imgSrc,
+		setImgSrc,
+		fallbackImage,
 		handlePinChange,
 		handleSubmit,
 	} = useLockScreen(onUnlocked);
@@ -32,7 +35,7 @@ export default function LockScreen({ onUnlocked }: LockScreenProps) {
 				<Card className="shadow-lg hv-outline-parent">
 					<div className="card-body p-4">
 						<div className="text-center">
-							<img className="hv-oc img-lg rounded-circle mb-3" src={profileImage} alt="Picture profile" />
+							<Image className="hv-oc img-lg rounded-circle mb-3" src={imgSrc} alt="Picture profile" width={100} height={100} onError={() => setImgSrc(fallbackImage)} />
 							<h1 className="h3">{displayName}</h1>
 							<p>{displayRole}</p>
 						</div>

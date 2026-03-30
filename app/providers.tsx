@@ -8,7 +8,6 @@ import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useIdleLogout } from '@/hooks/auth/logout/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { notification_alert } from '@/utils/notifications';
 import {
   AUTH_STATE_CHANGED_EVENT_NAME,
   clearAuth,
@@ -137,6 +136,14 @@ export function Providers({ children }: { children: ReactNode }) {
     let isLoggingOut = false;
     let expiryTimeoutId: number | null = null;
 
+    const hasIncomingSwitchToken = () => {
+      if (typeof window === 'undefined') {
+        return false;
+      }
+
+      return new URLSearchParams(window.location.search).has('token');
+    };
+
     const clearLocalAuth = () => {
       clearAuth();
       sessionStorage.clear();
@@ -155,7 +162,6 @@ export function Providers({ children }: { children: ReactNode }) {
       if (isLoggingOut) return;
       isLoggingOut = true;
       setLogoutInProgress(true);
-      let logoutMessage = 'Logged out successfully';
 
       // Stop all timers immediately so nothing else fires during async logout
       clearExpiryTimeout();
@@ -185,10 +191,7 @@ export function Providers({ children }: { children: ReactNode }) {
               signal: controller.signal,
               body: JSON.stringify({ access_token: token }),
             });
-            const data = await response.json().catch(() => ({} as Record<string, unknown>));
-            if (typeof data.message === 'string' && data.message.trim().length > 0) {
-              logoutMessage = data.message;
-            }
+            await response.json().catch(() => ({} as Record<string, unknown>));
           } catch {
             // Logout request failed or timed out — proceed with local cleanup
           } finally {
@@ -212,6 +215,10 @@ export function Providers({ children }: { children: ReactNode }) {
       // Skip if on auth page or logout already running
       if (isAuthPage || isLoggingOut) return;
 
+      // Yii -> Next.js auto-login is client-side. While the one-time switch token
+      // is still in the URL, avoid invalidating the session before auto-login applies it.
+      if (hasIncomingSwitchToken()) return;
+
       if (!hasActiveClientSession()) {
         void handleLogout();
       }
@@ -222,6 +229,11 @@ export function Providers({ children }: { children: ReactNode }) {
 
       // Skip if on auth page or logout already running
       if (isAuthPage || isLoggingOut) return;
+
+      // Note: intentionally NOT skipping when a switch token is present.
+      // setAuthTokens has already stored the new tokens by the time AUTH_STATE_CHANGED fires,
+      // so getAccessToken() is valid here. We need the expiry timer to be set up for the
+      // switched-in session; without this the proactive expiry check is never scheduled.
 
       const remainingTime = getJwtRemainingTimeMs(getAccessToken(), jwtExpiryBufferSeconds);
       if (remainingTime === null) {
@@ -269,8 +281,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
     // Check if there's an incoming switch token - if so, skip initial validation
     // because useAutoLogin hook will process it and set the session
-    const hasSwitchToken = typeof window !== 'undefined' && 
-      new URLSearchParams(window.location.search).has('token');
+    const hasSwitchToken = hasIncomingSwitchToken();
 
     // Only validate immediately if not auto-logging in
     if (!hasSwitchToken) {
