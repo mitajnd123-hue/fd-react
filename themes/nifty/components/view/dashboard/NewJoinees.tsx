@@ -2,9 +2,24 @@
 
 import Card from "../../ui-element/Card";
 import Image from "next/image";
-import { resolveProfileImage } from "@/hooks/dashboard/useDashboard";
-import { memo } from "react";
+import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
+import { memo, useState, useEffect } from "react";
 import type { MouseEvent } from "react";
+
+function DashboardAvatar({ src, alt, size, className }: { src: string; alt: string; size: number; className?: string }) {
+    const [imgSrc, setImgSrc] = useState(src);
+    useEffect(() => { setImgSrc(src); }, [src]);
+    return (
+        <Image
+            src={imgSrc}
+            alt={alt}
+            width={size}
+            height={size}
+            className={className}
+            onError={() => setImgSrc(PROFILE_FALLBACK_IMAGE)}
+        />
+    );
+}
 
 export interface NewJoineesData {
   id: number;
@@ -86,11 +101,10 @@ function NewJoinees({
                                     >
                                         <div className="d-flex align-items-center gap-3">
                                             <div className="position-relative">
-                                                <Image
-                                                    src={resolveProfileImage(employee.profile_picture)}
+                                                <DashboardAvatar
+                                                    src={employee.profile_picture}
                                                     alt={employee.name}
-                                                    width={50}
-                                                    height={50}
+                                                    size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
                                                 />
                                                 <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-light rounded-circle">
@@ -135,11 +149,10 @@ function NewJoinees({
                                     className="text-center dashboardUpcomingItem"
                                 >
                                     <div className="mb-2">
-                                        <Image
-                                            src={resolveProfileImage(person.profile_picture)}
+                                        <DashboardAvatar
+                                            src={person.profile_picture}
                                             alt={person.full_name || "Employee"}
-                                            width={50}
-                                            height={50}
+                                            size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
                                         />
                                     </div>
