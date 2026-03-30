@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import {
     getCurrentLocalDateTime, toInputTime, useAttendanceCustomPunch, useAttendanceCustomPunchForm, type CustomPunchFormState,
     type CustomPunchPayload,
-} from "@/hooks/attendance/me/usePunchINOUT";
+} from "@/hooks/attendance/me/useAttendancePunch";
 
 
 export default function AttendanceCustomPunchInOut() {
