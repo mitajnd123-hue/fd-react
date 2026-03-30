@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
 import type { ColDef } from 'ag-grid-community';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import { useWfhRequests, type WfhParams, type WfhRow, AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/useLeave';
+import { useWfhRequests, type WfhParams, type WfhRow, AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/me-leave/useLeave';
 
 export default function WfhSection({ year, onLoadingChange }: { year: number; onLoadingChange?: (loading: boolean) => void }) {
   const t = useTranslations();

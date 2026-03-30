@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useUpdateCompOff, type CompOffRow, type UpdateCompOffPayload } from '@/hooks/useLeave';
+import { useUpdateCompOff, type CompOffRow, type UpdateCompOffPayload } from '@/hooks/me-leave/useLeave';
 
 interface Props {
   open: boolean;

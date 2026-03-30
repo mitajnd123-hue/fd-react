@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useConversionOptions, useConvertPartialLeave } from '@/hooks/useLeave';
+import { useConversionOptions, useConvertPartialLeave } from '@/hooks/me-leave/useLeave';
 
 export default function ConvertPartialLeaveDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations();

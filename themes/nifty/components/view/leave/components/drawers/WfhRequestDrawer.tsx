@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useSaveWfhRequest, type WfhRequestPayload } from '@/hooks/useLeave';
+import { useSaveWfhRequest, type WfhRequestPayload } from '@/hooks/me-leave/useLeave';
 
 export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations();

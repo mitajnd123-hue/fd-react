@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useCancelLeave } from '@/hooks/useLeave';
+import { useCancelLeave } from '@/hooks/me-leave/useLeave';
 
 interface CancelLeaveFormProps {
   leaveId: number;

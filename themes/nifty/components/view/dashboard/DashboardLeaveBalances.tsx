@@ -3,7 +3,7 @@
 import { useMemo, memo } from 'react';
 import dynamic from 'next/dynamic';
 import Card from '../../ui-element/Card';
-import { useLeaveBootstrap, nextAppUrl } from '@/hooks/useLeave';
+import { useLeaveBootstrap, nextAppUrl } from '@/hooks/me-leave/useLeave';
 import type { LeaveBalanceCard } from '@/types/leave.types';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });

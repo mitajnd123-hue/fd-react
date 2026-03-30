@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { useTranslations } from 'next-intl';
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
-import { useLeaveBootstrap } from '@/hooks/useLeave';
+import { useLeaveBootstrap } from '@/hooks/me-leave/useLeave';
 import PendingRequestsSection from './components/sections/PendingRequestsSection';
 import LeaveStatsSection from './components/sections/LeaveStatsSection';
 import LeaveBalancesSection from './components/sections/LeaveBalancesSection';

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useSavePartialDay, type PartialDayPayload } from '@/hooks/useLeave';
+import { useSavePartialDay, type PartialDayPayload } from '@/hooks/me-leave/useLeave';
 
 export default function PartialLeaveDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations();

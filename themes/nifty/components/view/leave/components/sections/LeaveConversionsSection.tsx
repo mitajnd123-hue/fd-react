@@ -5,8 +5,8 @@ import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
 import type { ColDef } from 'ag-grid-community';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import { useLeaveConversions, useCancelConversion, useRequestViewDetail, type LeaveConversionParams, type LeaveConversionRow } from '@/hooks/useLeave';
-import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/useLeave';
+import { useLeaveConversions, useCancelConversion, useRequestViewDetail, type LeaveConversionParams, type LeaveConversionRow } from '@/hooks/me-leave/useLeave';
+import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/me-leave/useLeave';
 import ConversionDetailView from './ConversionDetailView';
 
 const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;

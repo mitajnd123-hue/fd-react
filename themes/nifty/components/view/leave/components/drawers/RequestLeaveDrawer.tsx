@@ -11,7 +11,7 @@ import {
   formatDate,
   toYmd,
   type DaySelection,
-} from '@/hooks/useLeave';
+} from '@/hooks/me-leave/useLeave';
 
 export default function RequestLeaveDrawer({ open, onClose, year }: { open: boolean; onClose: () => void; year: number }) {
   const t = useTranslations();

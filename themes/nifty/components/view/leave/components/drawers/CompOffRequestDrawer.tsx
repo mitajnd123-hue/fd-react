@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useSaveCompOffRequest } from '@/hooks/useLeave';
+import { useSaveCompOffRequest } from '@/hooks/me-leave/useLeave';
 
 export default function CompOffRequestDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations();

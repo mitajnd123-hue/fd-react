@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useLeavePolicies } from '@/hooks/useLeave';
+import { useLeavePolicies } from '@/hooks/me-leave/useLeave';
 
 export default function LeavePolicyDrawer({ open, onClose, year }: { open: boolean; onClose: () => void; year: number }) {
   const t = useTranslations();

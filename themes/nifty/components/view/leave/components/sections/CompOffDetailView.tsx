@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import type { CompOffViewDetail } from '@/hooks/useLeave';
+import type { CompOffViewDetail } from '@/hooks/me-leave/useLeave';
 
 const DEFAULT_AVATAR = '/themes/vexel/assets/images/no-user-male.png';
 

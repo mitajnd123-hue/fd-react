@@ -5,8 +5,8 @@ import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
 import type { ColDef } from 'ag-grid-community';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import { useCompOffs, useCancelCompOff, useRequestViewDetail, type CompOffParams, type CompOffRow } from '@/hooks/useLeave';
-import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/useLeave';
+import { useCompOffs, useCancelCompOff, useRequestViewDetail, type CompOffParams, type CompOffRow } from '@/hooks/me-leave/useLeave';
+import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/me-leave/useLeave';
 import CompOffEditDrawer from './CompOffEditDrawer';
 import CompOffDetailView from './CompOffDetailView';
 

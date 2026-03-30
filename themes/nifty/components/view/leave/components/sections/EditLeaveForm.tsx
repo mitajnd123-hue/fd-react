@@ -6,7 +6,7 @@ import {
   useBlockedDates, useUpdateLeave,
   daySelectionToPayload, formatDate, toYmd,
   type LeaveType, type LeaveViewDetail, type DaySelection,
-} from '@/hooks/useLeave';
+} from '@/hooks/me-leave/useLeave';
 
 const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;
 

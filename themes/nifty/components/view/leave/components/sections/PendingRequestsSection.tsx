@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import type { PendingLeave, PendingConversion, PendingCompOff } from '@/types/leave.types';
-import { formatDate, nextAppUrl, statusBadgeClass } from '@/hooks/useLeave';
+import { formatDate, nextAppUrl, statusBadgeClass } from '@/hooks/me-leave/useLeave';
 import LeaveActionButtons from '../LeaveActionButtons';
 
 function PendingLeaveCard({ leave }: { leave: PendingLeave }) {

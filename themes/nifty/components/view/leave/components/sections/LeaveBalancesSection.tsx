@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import type { LeaveBalanceCard } from '@/types/leave.types';
-import { useLeaveBalanceHistory, useLeaveTypePolicy } from '@/hooks/useLeave';
+import { useLeaveBalanceHistory, useLeaveTypePolicy } from '@/hooks/me-leave/useLeave';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 

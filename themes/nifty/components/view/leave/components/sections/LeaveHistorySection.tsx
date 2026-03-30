@@ -8,7 +8,7 @@ import {
   useLeaveHistory, useLeaveTypes, useRequestViewDetail,
   type LeaveType, type LeaveHistoryParams,
   AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS,
-} from '@/hooks/useLeave';
+} from '@/hooks/me-leave/useLeave';
 import LeaveDetailView from './LeaveDetailView';
 import CancelLeaveForm from './CancelLeaveForm';
 import EditLeaveForm from './EditLeaveForm';
@@ -132,8 +132,8 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
           };
         }) => {
           const meta = params.data?.action_meta;
-          if (!meta) return <span className="text-muted">â€”</span>;
-          const isPendingRow = /pending/i.test(String(params.data?.status ?? ''));
+          if (!meta) return <span className="text-muted"></span>;
+          const isPendingRow = /pending/i.test(String(params.data?.status ?? ''));// note: its an regex pattern test to check if status contains "pending" (case-insensitive), as there might be multiple pending-related statuses like "Pending Approval", "Pending Cancellation", etc.
           return (
             <div className="d-flex flex-nowrap align-items-center gap-1">
               {meta.can_view && meta.view_url ? (

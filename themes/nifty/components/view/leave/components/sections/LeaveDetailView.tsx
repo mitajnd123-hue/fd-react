@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import type { LeaveViewDetail } from '@/hooks/useLeave';
+import type { LeaveViewDetail } from '@/hooks/me-leave/useLeave';
 
 const STATUS_COLOR: Record<string, string> = {
   APPROVED: '#28a745',

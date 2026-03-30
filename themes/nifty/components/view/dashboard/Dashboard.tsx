@@ -151,12 +151,12 @@ function Dashboard() {
                 </div>
             </div>
 
-            {/* Leave Balances */}
+            {/* Leave Balances
             <div className="row g-4 mt-1">
                 <div className="col-12">
                     <DashboardLeaveBalances />
                 </div>
-            </div>
+            </div> */}
 
             {/* post poll praise menu ..  */}
             {/* <div className="row g-4 mt-1 align-items-stretch postPollSection">
