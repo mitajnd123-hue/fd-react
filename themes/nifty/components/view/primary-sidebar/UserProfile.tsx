@@ -6,12 +6,10 @@ import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 import { useTranslations } from 'next-intl';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
-import { useEffect } from 'react';
-import { usePreferences } from '@/hooks/usePreferences';
-import { decryptPayload } from '@/utils/decryptPayload';
-import { debug } from 'console';
+import { usePreferences } from '@/hooks/preferences/usePreferences';
+import { useEffect, useState } from 'react';
 import { getParsedUser } from '@/utils/getParsedUser';
-import { useLogout } from '@/hooks/useLogout';
+import { useLogout } from '@/hooks/auth/logout/useLogout';
 import { lockSession } from '@/utils/auth';
 
 function LoadingTrigger() {
@@ -26,17 +24,18 @@ function LoadingTrigger() {
 
 export default function UserProfile() {
   const t = useTranslations();
+  const lockShortcutHint = 'Press Ctrl+Shift+L to lock';
   const user = useCurrentUser();
   const parsedUser = getParsedUser(user);
   const { handleLogout } = useLogout();
   const handleLockScreen = (e: React.MouseEvent) => {
-          e.preventDefault();
-          const currentPath = typeof window !== 'undefined'
-            ? `${window.location.pathname}${window.location.search}${window.location.hash}`
-            : '/';
-          lockSession(parsedUser?.username, currentPath);
+    e.preventDefault();
+    const currentPath = typeof window !== 'undefined'
+      ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+      : '/';
+    lockSession(parsedUser?.username, currentPath);
   };
-    
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   // Display user info if available, otherwise show defaults
   // const displayName = user
   //   ? (user.employee?.full_name ||
@@ -45,17 +44,24 @@ export default function UserProfile() {
   //       : user.username))
   //   : 'Guest User';
   const displayName = parsedUser
-  ? (
+    ? (
       parsedUser.employee?.full_name ||
       (parsedUser.firstName && parsedUser.lastName
         ? `${parsedUser.firstName} ${parsedUser.lastName}`
         : parsedUser.username)
     )
-  : "Guest User";
+    : "Guest User";
+  // const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
+  //   ? parsedUser.employee.profile_picture
+  //   : `${ASSET_BASE}/img/profile-photos/4.png`;
+  const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
+  const [imgSrc, setImgSrc] = useState<string>(
+    parsedUser?.employee?.profile_picture || fallbackImage
+  );
 
-  const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
-    ? parsedUser.employee.profile_picture
-    : `${ASSET_BASE}/img/profile-photos/4.png`;
+  useEffect(() => {
+    setImgSrc(parsedUser?.employee?.profile_picture || fallbackImage);
+  }, [parsedUser?.employee?.profile_picture]);
 
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
   const displayEmail = parsedUser?.employee?.emp_work_email || parsedUser?.email || '';
@@ -74,10 +80,11 @@ export default function UserProfile() {
       <div className="mininav-toggle text-center py-2">
         <Image
           className="mainnav__avatar img-md rounded-circle hv-oc"
-          src={profileImage}
+          src={imgSrc}
           alt="Profile Picture"
           width={48}
           height={48}
+          onError={() => setImgSrc(fallbackImage)}
         />
       </div>
       <div className="mininav-content collapse d-mn-max">
@@ -116,7 +123,7 @@ export default function UserProfile() {
               <i className="pli-gear fs-5 me-2" />
               <span className="ms-1">{t('header.settings')}</span>
             </Link> */}
-            <Link href="#" onClick={handleLockScreen} className="nav-link">
+            <Link href="#" onClick={handleLockScreen} title={lockShortcutHint} className="nav-link">
               <i className="pli-computer-secure fs-5 me-2" />
               <span className="ms-1">{t('header.lockScreen')}</span>
             </Link>

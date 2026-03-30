@@ -10,8 +10,9 @@ import { useRouter } from '@/i18n/navigation';
 import { useUserStore } from '@/stores/useUserStore';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
-import { notification_alert } from '@/utils/notifications';
+import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import type { User } from '@/types/auth.types';
+
 
 
 /**
@@ -23,7 +24,7 @@ export function useLoginForm() {
   const { setUser } = useUserStore();
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const {
     register,
     handleSubmit,
@@ -32,10 +33,12 @@ export function useLoginForm() {
     resolver: zodResolver(loginSchema),
   });
 
+  const { setForceViewport } = useLoading();
+
   const onSubmit = async (data: LoginFormData) => {
     setLoginError(null);
     setIsLoading(true);
-    
+
     const isSuccess = await handleLogin({
       ...data,
       setError: setLoginError,
@@ -43,10 +46,14 @@ export function useLoginForm() {
       router,
     });
 
-    if (!isSuccess) {
+    if (isSuccess) {
+      setForceViewport(true);
+    } else {
       setIsLoading(false);
     }
   };
+
+
 
   return {
     register,
@@ -97,7 +104,6 @@ export async function handleLogin({
       });
 
       const successMessage = (response.data as { message?: string } | undefined)?.message || response.message || '';
-      notification_alert('success', successMessage);
 
       // Redirect to home/dashboard
       await router.push('/');
@@ -129,13 +135,6 @@ export function applyAuthenticatedSession({
 
   const decryptedUser = user ? decryptIfEnabled<User>(user as User) : null;
   setUser(decryptedUser);
-
-  // Force host cookies so proxy checks work even if COOKIE_DOMAIN is misconfigured.
-  document.cookie = `access_token=${encodeURIComponent(accessToken)}; path=/; SameSite=Lax`;
-  document.cookie = `authToken=true; path=/; SameSite=Lax`;
-  if (refreshToken) {
-    document.cookie = `refresh_token=${encodeURIComponent(refreshToken)}; path=/; SameSite=Lax`;
-  }
 
   syncAuthCookies();
 }

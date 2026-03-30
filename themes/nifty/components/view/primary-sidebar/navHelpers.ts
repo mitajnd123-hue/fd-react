@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import type { User } from "@/types/auth.types";
 import { buildYiiAutoLoginUrl } from "@/legacy-bridge";
+import { getAccessToken, getRefreshToken } from "@/utils/auth";
 
 export function normalizeNavPath(path?: string): string {
     if (!path) return "";
@@ -13,6 +14,24 @@ export function normalizeNavPath(path?: string): string {
     return normalized;
 }
 
+export function isNavPathActive(path: string | undefined, currentPath: string): boolean {
+    const normalized = normalizeNavPath(path);
+    if (!normalized) {
+        return false;
+    }
+
+    if (normalized === currentPath) {
+        return true;
+    }
+
+    // Keep Me > Performance selected for all performance pages.
+    if (normalized === "/me/performance/dashboard" && currentPath.startsWith("/me/performance/")) {
+        return true;
+    }
+
+    return false;
+}
+
 export function getStorageAuthTokens() {
     if (typeof window === "undefined") {
         return {
@@ -22,8 +41,8 @@ export function getStorageAuthTokens() {
     }
 
     return {
-        accessToken: localStorage.getItem("access_token"),
-        refreshToken: localStorage.getItem("refresh_token"),
+        accessToken: getAccessToken(),
+        refreshToken: getRefreshToken(),
     };
 }
 

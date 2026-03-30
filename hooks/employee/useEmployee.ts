@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { EmployeeAgTableUser } from "@/themes/nifty/components/view/org/employee-ag/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 
 /**
  * Hook to fetch all employees
@@ -18,7 +19,7 @@ export const useEmployee = (
     queryKey: ["employee-list", page, pageSize, sortField, sortOrder, filters],
     queryFn: async () => {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
 
         // Build query string
         const params = new URLSearchParams({
@@ -69,7 +70,7 @@ export const useEmployeeById = (id: number) => {
   return useQuery({
     queryKey: ["employee", id],
     queryFn: async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+      const token = getAccessToken() || '';
       // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
       const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}`, {
         headers: {

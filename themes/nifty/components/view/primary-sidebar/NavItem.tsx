@@ -10,6 +10,7 @@ import {
     createInternalClickHandler,
     getLegacyAutoLoginHref,
     getStorageAuthTokens,
+    isNavPathActive,
     normalizeNavPath,
 } from "./navHelpers";
 
@@ -46,8 +47,8 @@ export default function NavItem({
 
     // Determine if this item or any of its sub-items are active
     const normalizedNavItemPath = normalizeNavPath(path);
-    const isPathActive = normalizedNavItemPath === currentPath;
-    const isSubActive = subItems?.some(sub => normalizeNavPath(sub.path) === currentPath);
+    const isPathActive = isNavPathActive(normalizedNavItemPath, currentPath);
+    const isSubActive = subItems?.some(sub => isNavPathActive(sub.path, currentPath));
     const isActive = isPathActive || isSubActive;
     // Switch bridge: mark Yii-targeting routes as external so they use bridge URL generation.
     const isExternal = !!normalizedNavItemPath && isYiiLegacyPath(normalizedNavItemPath);

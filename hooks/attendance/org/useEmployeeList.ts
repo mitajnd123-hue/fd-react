@@ -5,6 +5,7 @@ import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { getAccessToken } from "@/utils/auth";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEES;
 
@@ -23,7 +24,7 @@ export interface AttendanceOrgListData {
 }
 
 const getHeader = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+    const token = getAccessToken() || "";
     return {
         headers: {
             "Content-Type": "application/json",

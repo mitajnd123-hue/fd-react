@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
+import { getAccessToken } from "@/utils/auth";
 
 const ATTENDANCE_API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
 
@@ -11,7 +12,7 @@ const normalizeMonth = (month?: string) => {
 };
 
 const getHeaders = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
+   const token = getAccessToken() || "";
     return {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,

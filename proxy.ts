@@ -9,6 +9,43 @@ const intlMiddleware = createMiddleware({
   localePrefix: 'never'
 });
 
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const paddedBase64 = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const decoded = atob(paddedBase64);
+    return JSON.parse(decoded) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function isJwtExpired(token: string | undefined): boolean {
+  if (!token) return true;
+
+  const payload = decodeJwtPayload(token);
+  if (!payload || typeof payload.exp !== 'number') {
+    return true;
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  // Add 5 second buffer to catch expiry before it actually happens
+  return payload.exp <= (now + 5);
+}
+
+function clearAuthCookies(response: NextResponse, cookiePath: string) {
+  const paths = new Set<string>(['/', cookiePath || '/']);
+  for (const path of paths) {
+    response.cookies.set('authToken', '', { path, maxAge: 0 });
+    response.cookies.set('access_token', '', { path, maxAge: 0 });
+    response.cookies.set('refresh_token', '', { path, maxAge: 0 });
+    response.cookies.set('userRole', '', { path, maxAge: 0 });
+  }
+}
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const basePath = req.nextUrl.basePath || "";
@@ -32,6 +69,16 @@ export function proxy(req: NextRequest) {
   const forgotLockPinPath = `${effectiveBasePath}/forgot-lock-pin`;
   const encryptDecryptToolPath = `${effectiveBasePath}/encrypt-decrypt-tool`;
   const fullPath = `${effectiveBasePath}${normalizedPath}` || normalizedPath;
+  const isPublicAssetPath =
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/__nextjs_') ||
+    pathname.startsWith('/api') ||
+    pathname.startsWith('/nifty') ||
+    pathname.startsWith('/assets') ||
+    pathname.startsWith('/uploads') ||
+    normalizedPath.startsWith('/uploads') ||
+    (effectiveBasePath ? pathname.startsWith(`${effectiveBasePath}/uploads`) : false) ||
+    pathname === '/favicon.ico';
 
   const authToken = req.cookies.get("authToken")?.value;
   const accessToken = req.cookies.get("access_token")?.value;
@@ -43,14 +90,7 @@ export function proxy(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/__nextjs_') ||
-    pathname.startsWith('/api') ||
-    pathname.startsWith('/nifty') ||
-    pathname.startsWith('/assets') ||
-    pathname === '/favicon.ico'
-  ) {
+  if (isPublicAssetPath) {
     return NextResponse.next();
   }
 
@@ -74,16 +114,27 @@ export function proxy(req: NextRequest) {
     pathname === loginPath ||
     pathname === plainLoginPath ||
     normalizedPath === plainLoginPath;
-  const isAuthenticated = authToken === "true" && Boolean(accessToken);
+  const hasLegacyAccessTokenCookie = Boolean(accessToken);
+  const tokenExpired = hasLegacyAccessTokenCookie ? isJwtExpired(accessToken) : false;
+  const isAuthenticated = authToken === "true";
   const hasIncomingSwitchToken = Boolean(switchToken);
 
-  if (!isAuthenticated) {
-    if (hasIncomingSwitchToken && !isAuthPage) {
-      const response = intlMiddleware(req);
-      response.headers.set('x-pathname', normalizedPath);
-      return response;
-    }
+  // Switch bridge: Process incoming switch tokens FIRST, before any auth checks
+  // This ensures that a user switching from Yii to Next.js gets priority treatment
+  // regardless of whether they have stale auth cookies from a previous session
+  if (hasIncomingSwitchToken) {
+    const response = intlMiddleware(req);
+    response.headers.set('x-pathname', normalizedPath);
+    return response;
+  }
 
+  if (hasLegacyAccessTokenCookie && tokenExpired && !isAuthPage) {
+    const response = NextResponse.redirect(new URL(loginPath, req.url));
+    clearAuthCookies(response, effectiveBasePath || '/');
+    return response;
+  }
+
+  if (!isAuthenticated) {
     if (fullPath === '/app' || fullPath === '/app/') {
       return NextResponse.redirect(new URL(loginPath, req.url));
     }

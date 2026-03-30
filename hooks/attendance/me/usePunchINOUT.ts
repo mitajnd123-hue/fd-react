@@ -6,7 +6,7 @@ import { useAttendanceLogDetails } from "./useLogDetail";
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
 const CUSTOM_PUNCH_API_PATH = API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT;
-
+import { getAccessToken } from "@/utils/auth";
 export interface CustomPunchFormState {
 	punchType: "in" | "out";
 	date: string;
@@ -22,7 +22,7 @@ export type CustomPunchPayload = {
 };
 
 const getHeaders = () => {
-	const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
+	const token = getAccessToken() || "";
 	return {
 		"Content-Type": "application/json",
 		Authorization: `Bearer ${token}`,

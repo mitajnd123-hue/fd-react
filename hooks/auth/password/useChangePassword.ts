@@ -1,20 +1,21 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { changeLockPinSchema, ChangeLockPinFormData as FormData } from '@/themes/nifty/utils/validation';
+import { changePasswordSchema, ChangePasswordFormData as FormData } from '@/themes/nifty/utils/validation';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { getAccessToken } from '@/utils/auth';
 
-export function useChangeLockPin() {
+export function useChangePassword() {
 
     const { showLoading, hideLoading } = useLoading();
 
     const defaultValues: FormData = {
-        currentPin: '',
-        newPin: '',
-        confirmPin: '',
+        currentPassword: '',
+        newPassword: '',
+        retypePassword: '',
     };
     
     const {
@@ -23,12 +24,12 @@ export function useChangeLockPin() {
         reset,
         formState: { errors }
     } = useForm<FormData>({
-        resolver: zodResolver(changeLockPinSchema),
+        resolver: zodResolver(changePasswordSchema),
         defaultValues,
     });
 
     const getHeaders = () => {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : '';
+        const token = getAccessToken() || '';
         return {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -38,16 +39,16 @@ export function useChangeLockPin() {
     const onSubmit = async (data: FormData) => {
         showLoading();
         const encryptedPayload = encryptIfEnabled({ 
-            currentPin: data.currentPin,
-            newPin: data.newPin,
-            confirmPin: data.confirmPin,
+            currentPassword: data.currentPassword,
+            newPassword: data.newPassword,
+            retypePassword: data.retypePassword,
         });
         const requestBody = isEncryptionEnabled()
             ? { payload: encryptedPayload }
             : encryptedPayload;
         try {
 
-            const response = await fetch(API_ENDPOINTS.AUTH.CHANGE_LOCK_PIN, {
+            const response = await fetch(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, {
                 method: 'POST',
                 headers: getHeaders(),
                 body: JSON.stringify(requestBody),
@@ -55,11 +56,11 @@ export function useChangeLockPin() {
             const result = await response.json().catch(() => null);
 
             if (result && (result.status === 'success' || result.success === true || result.success === 'true')) {
-                notification_alert("success", result.message || "Lock PIN changed successfully.");
+                notification_alert("success", result.message || "Password changed successfully.");
                 reset();
                 // setError(null);
             } else if (result && (result.error || result.message || result.errors)) {
-                let errorMsg = result.error || result.message || 'Lock PIN change failed';
+                let errorMsg = result.error || result.message || 'Change password failed';
                 if (!errorMsg && result.errors) {
                     errorMsg = Object.values(result.errors).flat().join(' ');
                 }
@@ -77,15 +78,9 @@ export function useChangeLockPin() {
         }
     };
 
-    const handleNumericPasswordInput = (event: React.FormEvent<HTMLInputElement>) => {
-        const input = event.currentTarget;
-        input.value = input.value.replace(/\D/g, '');
-    };
-
     return {
         register,
         handleSubmit: handleSubmit(onSubmit),
         errors,
-        handleNumericPasswordInput,
     };
 }

@@ -4,7 +4,7 @@ import { useCanViewEmployeeAttendance } from "./attendancePermission";
 import { getInitials } from "./useEmployeeList";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
-
+import { getAccessToken } from "@/utils/auth";
 const FETCH_ORG_EMPLOYEE_DETAIL = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEE_DETAIL;
 
 export interface EmployeeDetailData {
@@ -32,7 +32,7 @@ export interface UserDetailTab {
 }
 
 const getHeader = () => {
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+    const token = getAccessToken() || "";
     return {
         headers: {
             "Content-Type": "application/json",

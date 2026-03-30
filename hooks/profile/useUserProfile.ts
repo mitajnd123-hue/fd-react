@@ -8,6 +8,7 @@ import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { notification_alert } from '@/utils/notifications';
+import { getAccessToken } from '@/utils/auth';
 
 export type ProfileMainTab = 'about' | 'profile' | 'job';
 export type ProfileSubTab = 'summary' | 'timeline' | 'jobDetails' | 'previousJobExperience';
@@ -181,9 +182,7 @@ export function useUserProfile() {
   };
 
   const updateProfilePhoto = async (photo: File) => {
-    const token = typeof window !== 'undefined'
-      ? localStorage.getItem('access_token')
-      : null;
+    const token = getAccessToken();
 
     const headers: Record<string, string> = {};
 
@@ -256,17 +255,17 @@ export function useUserProfile() {
         : viewUser.username))
     : 'Guest User';
 
-  const profileImage = viewUser?.employee?.profile_picture?.startsWith('data:image')
-    ? viewUser.employee.profile_picture
+  const profileImage = viewUser?.employee?.profile_picture
+    ? `${viewUser?.employee?.profile_picture}`
     : `${ASSET_BASE}/img/profile-photos/1.png`;
 
   const reportingManager = viewUser?.reporting?.directManager;
-  const reportingManagerImage = reportingManager?.profile_picture?.startsWith('data:image')
+  const reportingManagerImage = reportingManager?.profile_picture
     ? reportingManager.profile_picture
     : `${ASSET_BASE}/img/profile-photos/2.png`;
 
   const managerOfManager = viewUser?.reporting?.indirectManager;
-  const managerOfManagerImage = managerOfManager?.profile_picture?.startsWith('data:image')
+  const managerOfManagerImage = managerOfManager?.profile_picture
     ? managerOfManager.profile_picture
     : `${ASSET_BASE}/img/profile-photos/2.png`;
 

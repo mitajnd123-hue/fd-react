@@ -7,48 +7,55 @@ import { PrimarySidebar } from '../../view/primary-sidebar';
 import { SecondarySidebar } from '../../view/secondary-sidebar';
 import { Footer, ScrollToTopBtn } from '../../view/footer';
 import BoxedBgOffcanvas from "../../view/boxed-bg/BoxedBgOffcanvas";
-import { SettingsOffcanvas } from '../../view/settings';
 import { Offcanvas } from '../../view/offcanvas';
 import { ScriptLoader } from '@/themes/nifty/utils/ScriptLoader';
 import { LoadingProvider, useLoading } from '@/themes/nifty/context/LoadingContext';
 import LoadingScreen from '../../common/LoadingScreen';
 import { PageHeaderProvider, usePageHeader } from '@/themes/nifty/context/PageHeaderContext';
 import Breadcrumbs from '../../common/Breadcrumbs';
-import { usePreferences } from '@/hooks/usePreferences';
+import { usePreferences } from '@/hooks/preferences/usePreferences';
 import ConfirmDialogLockPin from '../../ui-element/ConfirmDialogLockPin';
 import NewLockPinForm from '../../view/lock-screen/NewLockPinForm';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { hasPendingNewLockPinPrompt } from '@/utils/auth';
 
-function LoadingTrigger() {
-    const { showLoading, hideLoading } = useLoading();
-    useEffect(() => {
-        showLoading();
-        let released = false;
-
-        const releaseLoading = () => {
-            if (released) return;
-            released = true;
-            hideLoading();
-        };
-
-        const timer = setTimeout(releaseLoading, 1000);
-        return () => {
-            clearTimeout(timer);
-            releaseLoading();
-        };
-    }, [showLoading, hideLoading]);
-    return null;
-}
-
 function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const { title, breadcrumbs, heading, isHideBreadcrumb } = usePageHeader();
-    const [isVisible, setIsVisible] = useState(false);
     const [showLockPinDialog, setShowLockPinDialog] = useState(false);
     const user = useCurrentUser();
+    const { showLoading, hideLoading, isLoading, setForceViewport, isAppInitialLoad, setAppInitialLoad } = useLoading();
 
     // Fetch user preferences on load
-    const { data: preferences, isLoading } = usePreferences();
+    const { data: preferences, isLoading: isPreferencesLoading } = usePreferences();
+
+
+    // Show viewport loading screen while preferences are loading.
+    // Content-scope loading (route transitions) is intentionally excluded —
+    // it should not block the full viewport overlay.
+    useEffect(() => {
+        if (isPreferencesLoading) {
+            showLoading('viewport');
+        } else {
+            // Release forced viewport state from login and initial-load flag together.
+            // 50ms allows layout classes (body attributes, CSS) to commit before revealing content.
+            if (isAppInitialLoad) {
+                const timer = setTimeout(() => {
+                    setAppInitialLoad(false);
+                    setForceViewport(false);
+                    hideLoading('viewport');
+                }, 50);
+                return () => clearTimeout(timer);
+            }
+            hideLoading('viewport');
+        }
+
+        return () => {
+            hideLoading('viewport');
+        };
+    }, [isPreferencesLoading, isAppInitialLoad, showLoading, hideLoading, setForceViewport, setAppInitialLoad]);
+
+
+
 
     const ColorHeaderMode = preferences?.color_header_mode || 'tm--primary-mn';
     const layoutType = preferences?.layout_type || 'fluid';
@@ -84,9 +91,6 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
         document.documentElement.setAttribute('dir', layoutDirection);
         document.documentElement.style.fontSize = `${fontSize}px`;
 
-        const timer = setTimeout(() => setIsVisible(true), 50);
-        return () => clearTimeout(timer);
-
     }, [layoutType, colorMode, colorScheme, layoutDirection, layoutTransition, layoutStickyHeader, layoutStickySidebar, sidebarNavigationMode, fontSize]);
 
     useEffect(() => {
@@ -100,16 +104,20 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
         setShowLockPinDialog(false);
     };
 
+    if (isPreferencesLoading) {
+        return null;
+    }
+
     return (
         <>
             <div
                 id="root"
                 className={`root ${sidebarNavigationMode === 'mini' ? 'mn--min' : (sidebarNavigationMode === 'maxi' ? 'mn--max' : `mn--${sidebarNavigationMode}`)} ${ColorHeaderMode} ${layoutStickyHeader ? 'hd--sticky' : ''} ${layoutStickySidebar ? 'mn--sticky' : ''}`}
-                style={{ opacity: isVisible ? 1 : 0, transition: 'opacity 0.3s ease-in-out' }}
             >
                 <Header />
                 <PrimarySidebar />
-                <section id="content" className="content">
+                <section id="content" className="content" style={{ position: 'relative' }}>
+                    <LoadingScreen scope="content" />
                     <div className="content__header content__boxed overlapping">
                         <div className="content__wrap">
                             {/* Breadcrumb Section */}
@@ -126,10 +134,11 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                         </div>
                     </div>
                     <div className="content__boxed">
-                        <div className="content__wrap">
+                        <div className="content__wrap" style={{ visibility: isLoading ? 'hidden' : 'visible', opacity: isLoading ? 0 : 1, transition: 'opacity 0.2s ease-in-out' }}>
                             {children}
                         </div>
                     </div>
+
                     <Footer />
                 </section>
                 <SecondarySidebar />
@@ -144,36 +153,27 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
                 <NewLockPinForm onSuccess={() => setShowLockPinDialog(false)} />
             </ConfirmDialogLockPin>
 
+            {/* UI Utilities that need the DOM to be ready */}
+            <ScrollToTopBtn />
+            <BoxedBgOffcanvas />
+            <Offcanvas />
+            <ScriptLoader />
          
         </>
     );
 }
 
+
 export default function MainLayout({ children }: { children: React.ReactNode }) {
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
-
-    if (!isMounted) {
-        return null;
-    }
     return (
-        <LoadingProvider>
-            <PageHeaderProvider>
-                <StyleSheetLoader />
-                <MainLayoutContent>
-                    {children}
-                </MainLayoutContent>
-                <ScrollToTopBtn />
-                <BoxedBgOffcanvas />
-                <Offcanvas />
-                <ScriptLoader />
-                {/* <SettingsOffcanvas /> */}
-                <LoadingScreen />
-                <LoadingTrigger />
-            </PageHeaderProvider>
-        </LoadingProvider>
+        <PageHeaderProvider>
+            <StyleSheetLoader />
+            <MainLayoutContent>
+                {children}
+            </MainLayoutContent>
+        </PageHeaderProvider>
     );
 }
+
+
+

@@ -3,8 +3,8 @@ import { usePathname } from 'next/navigation';
 import { useUserStore } from '@/stores/useUserStore';
 import { getParsedUser } from '@/utils/getParsedUser';
 import { lockSession, isSessionLocked } from '@/utils/auth';
-import { notification_alert } from '@/utils/notifications';
-import { handleLogout } from './useLogout';
+
+import { handleLogout } from '@/hooks/auth/logout/useLogout';
 import type { User } from '@/types/auth.types';
 
 const IDLE_TIMEOUT_MS = Number(process.env.NEXT_PUBLIC_IDLE_TIMEOUT_MS) || 15 * 60 * 1000;
@@ -42,7 +42,7 @@ export function useIdleLogout() {
             : (pathname || '/');
 
           lockSession(parsedUser.username, fullPath);
-          notification_alert('warning', 'Session locked due to inactivity.', 'Session Locked');
+    
         } else {
           // User has no lock PIN — perform full logout and redirect to login
           try {

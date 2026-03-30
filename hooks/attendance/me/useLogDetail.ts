@@ -1,11 +1,12 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery } from "@tanstack/react-query";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
+import { getAccessToken } from "@/utils/auth";
 
 const LOG_DETAILS_API_PATH = API_ENDPOINTS.ATTENDANCE.LOG_DETAILS;
 
 const getHeaders = () => {
-	const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
+	const token = getAccessToken() || "";
 	return {
 		"Content-Type": "application/json",
 		Authorization: `Bearer ${token}`,

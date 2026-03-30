@@ -1,4 +1,4 @@
-import type { ProfileTimelineItem } from '@/hooks/useUserProfile';
+import type { ProfileTimelineItem } from '@/hooks/profile/useUserProfile';
 
 interface TimelineProps {
     timeline: ProfileTimelineItem[];

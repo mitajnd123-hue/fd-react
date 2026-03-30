@@ -2,7 +2,7 @@
 import Checkbox from '../../ui-element/Checkbox';
 import Button from '../../ui-element/Button';
 import Select from '../../ui-element/Select';
-import { useLayoutPreferences } from '@/hooks/usePreferences';
+import { useLayoutPreferences } from '@/hooks/preferences/usePreferences';
 
 export default function SettingsLayouts() {
 
