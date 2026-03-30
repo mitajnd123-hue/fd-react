@@ -38,6 +38,12 @@ export function useLockScreen(onUnlocked?: () => void) {
     ? parsedUser.employee.profile_picture
     : fallbackImage;
 
+  const [imgSrc, setImgSrc] = useState(profileImage);
+
+  useEffect(() => {
+    setImgSrc(profileImage);
+  }, [profileImage]);
+
   const handlePinChange = (nextPin: string) => {
     setPin(nextPin);
     setShowValidationError(false);
@@ -115,7 +121,9 @@ export function useLockScreen(onUnlocked?: () => void) {
     isLoading,
     displayName,
     displayRole,
-    profileImage,
+    imgSrc,
+    setImgSrc,
+    fallbackImage,
     handlePinChange,
     handleSubmit,
   };
