@@ -1,10 +1,11 @@
 
 import { useQuery } from "@tanstack/react-query";
-import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
+
 import { getAccessToken } from "@/utils/auth";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEES;
@@ -186,18 +187,26 @@ export const useAttendanceEmployeeSearch = () => {
     const employees = data?.employees ?? [];
     const canViewDropdown = data?.canViewDropdown ?? false;
 
-    const { selectedEmployee, setSelectedEmployee, clearSelectedEmployee } = useAttendanceEmployeeStore();
+    const { selectedEmployee, setSelectedEmployee, clearSelectedEmployee, initializeSelectedEmployee } = useAttendanceEmployeeStore();
     const router = useRouter();
     const pathname = usePathname();
-    const isAttendancePage = pathname.endsWith("/attendance");
+    // Only treat exact /org/attendance as the attendance page
+    const isAttendancePage = pathname === '/org/attendance';
 
     useEffect(() => {
-        if (!isAttendancePage) {
+        if (isAttendancePage) {
+            initializeSelectedEmployee();
+        } else {
             clearSelectedEmployee();
             setQuery("");
             setIsOpen(false);
+            // Only clear from localStorage if leaving /org/attendance
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('attendance_selected_employee');
+            }
         }
-    }, [isAttendancePage, clearSelectedEmployee]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathname]);
 
     const filteredEmployees = useMemo(() => {
         const normalizedQuery = query.trim().toLowerCase();
@@ -215,10 +224,8 @@ export const useAttendanceEmployeeSearch = () => {
         setSelectedEmployee(employee);
         setIsOpen(false);
         setQuery("");
-
-        if (!isAttendancePage) {
-            router.push("/org/attendance");
-        }
+        // Redirect to /org/attendance (no empId in URL)
+        router.push('/org/attendance');
     };
 
     const buttonLabel = selectedEmployee?.name ?? "Search Employee";

@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
+import { usePathname } from "next/navigation";
 import PageHeader from "../../../common/PageHeader";
 import { useTranslations } from "next-intl";
 import AttendanceHeaderSummary from "../common/AttendanceHeaderTabs";
@@ -10,6 +12,19 @@ import AttendanceHeaderInfo from "../common/AttendanceHeaderInfo";
 import AttendanceHeaderTimeLog from "../common/AttendanceHeaderTimeLog";
 
 const MeAttendance = () => {
+    const { initializeSelectedEmployee, clearSelectedEmployee } = useAttendanceEmployeeStore();
+    const pathname = usePathname();
+    // On mount, initialize from localStorage. On route change away from attendance, clear selection.
+    useEffect(() => {
+        initializeSelectedEmployee();
+        return () => {
+            // If navigating away from attendance module, clear selection
+            if (!pathname.includes("attendance")) {
+                clearSelectedEmployee();
+            }
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pathname]);
     const t = useTranslations();
     const { setActiveTab } = useAttendanceTab();
     const { selectedMonth, setSelectedMonth } = useAttendanceMonthSelection();
