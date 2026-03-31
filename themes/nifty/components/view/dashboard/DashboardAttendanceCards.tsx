@@ -1,4 +1,4 @@
-import type { DashboardAttendanceCardsProps } from "@/hooks/dashboard/useDashboard";
+import type { DashboardAttendanceCardsProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
 export default function DashboardAttendanceCards({ stats, cards }: DashboardAttendanceCardsProps) {
     return (

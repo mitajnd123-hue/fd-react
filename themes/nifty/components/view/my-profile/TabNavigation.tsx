@@ -1,11 +1,6 @@
-import type { ProfileMainTab, ProfileSubTab } from '@/hooks/profile/useUserProfile';
+import type { TabNavigationProps } from '@/hooks/profile/interface/userProfileInterface';
 
-interface TabNavigationProps {
-    activeMainTab: ProfileMainTab;
-    activeSubTab: ProfileSubTab;
-    setActiveMainTab: (tab: ProfileMainTab) => void;
-    setActiveSubTab: (tab: ProfileSubTab) => void;
-}
+
 
 export default function TabNavigation({
     activeMainTab,

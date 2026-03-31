@@ -2,24 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { getAccessToken } from '@/utils/auth';
-
-export interface EwfTrendRow {
-  month: string;
-  credit: number;
-  debit: number;
-}
-
-export interface EwfDashboardData {
-  activeMembers: number;
-  employeeContribution: number;
-  employerContribution: number;
-  loanOutstanding: number;
-  fundValue: number;
-  fundProfit: number;
-  profitPercentage: number;
-  balance: number;
-  monthlyTrend: EwfTrendRow[];
-}
+import type { EwfDashboardData } from './interface/ewfDashboardInterface';
 
 export const useEwfDashboard = () => {
   return useQuery({

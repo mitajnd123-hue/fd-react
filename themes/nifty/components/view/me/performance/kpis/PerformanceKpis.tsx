@@ -5,7 +5,7 @@ import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '@/themes/nifty/components/ui-element/Card';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useTranslations } from 'next-intl';
-import type { PerformanceKpis } from './columns';
+import type { PerformanceKpis } from '@/hooks/me-performance/interface/mePerformanceReviewsInterface';
 import { usePerformanceKpisTable } from '@/hooks/me-performance';
 import withQueryProvider from '@/app/providers/withQueryProvider';
 import {

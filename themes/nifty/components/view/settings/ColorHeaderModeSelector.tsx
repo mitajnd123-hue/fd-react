@@ -1,13 +1,7 @@
 import Image from 'next/image';
 import Button from '../../ui-element/Button';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
-import { type HeaderModeOption } from '@/hooks/preferences/usePreferences';
-
-interface ColorHeaderModeSelectorProps {
-    selectedHeaderMode: string;
-    headerModeRows: HeaderModeOption[][];
-    onChange: (mode: string) => void;
-}
+import { ColorHeaderModeSelectorProps } from '@/hooks/preferences/interface/preferencesInterface';
 
 export default function ColorHeaderModeSelector({ selectedHeaderMode, headerModeRows, onChange }: ColorHeaderModeSelectorProps) {
     return (

@@ -1,15 +1,3 @@
-
-export interface AuctionCategoryTableRow {
-  id: number;
-  auction_id: number;
-  category_name: string;
-  year: string;
-  min_player: number;
-  max_player?: number | null;
-  min_bid: number;
-  increment: number;
-}
-
 export const columns = [
   { field: 'id', headerName: 'No.', width: 60 },
   { field: 'auction_id', headerName: 'Auction ID', width: 110 },

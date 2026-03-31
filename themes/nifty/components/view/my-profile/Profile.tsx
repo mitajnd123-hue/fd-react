@@ -9,7 +9,8 @@ import ContactInfo from "./ContactInfo";
 import Timeline from "./Timeline";
 import OrganizationDetails from "./OrganizationDetails";
 import JobDetails from "./JobDetails";
-import { useUserProfile, type ProfileMainTab, type ProfileSubTab } from "@/hooks/profile/useUserProfile";
+import { useUserProfile } from "@/hooks/profile/useUserProfile";
+import {ProfileMainTab, ProfileSubTab} from "@/hooks/profile/interface/userProfileInterface";
 
 export default function Profile() {
     const {

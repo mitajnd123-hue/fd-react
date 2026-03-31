@@ -5,11 +5,8 @@ import { useRouter } from "next/navigation";
 import { useActivityTeamDetails, useUpdateActivityTeamLeadership } from "@/hooks/auction/act-year-team/useActivity";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
+import { SelectOption } from "./interface/activityTeamEditViewInterface";
 
-export interface SelectOption {
-  label: string;
-  value: string;
-}
 
 export function useActivityTeamEditView() {
   const router = useRouter();

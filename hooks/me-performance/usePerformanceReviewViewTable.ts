@@ -6,10 +6,8 @@ import type {
   ValueGetterParams,
 } from 'ag-grid-community';
 
-import {
-  useMePerformanceReviewDetail,
-  type MePerformanceReviewPoint,
-} from '@/hooks/me-performance/useMePerformanceReviews';
+import { useMePerformanceReviewDetail } from '@/hooks/me-performance/useMePerformanceReviews';
+import { MePerformanceReviewPoint } from '@/hooks/me-performance/interface/mePerformanceReviewsInterface';
 import { usePerformanceReviewStore } from '@/stores/usePerformanceReviewStore';
 import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
 

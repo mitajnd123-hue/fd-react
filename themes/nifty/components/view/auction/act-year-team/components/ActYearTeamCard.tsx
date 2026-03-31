@@ -4,31 +4,8 @@ import Card from "@/themes/nifty/components/ui-element/Card";
 import Button from "@/themes/nifty/components/ui-element/Button";
 import ConfirmDialog from "@/themes/nifty/components/ui-element/ConfirmDialog";
 import Image from "next/image";
+import { ActivityYearTeamCardProps } from "@/hooks/auction/act-year-team/interface/activityInterface";
 
-export interface ActivityYearTeamCardData {
-    id: number | string;
-    year: string;
-    team: string;
-    lead: string;
-    avatarSrc: string;
-    played: number;
-    wins: number;
-    losses: number;
-    ties: number;
-}
-
-interface ActivityYearTeamCardProps {
-    team: ActivityYearTeamCardData;
-    index: number;
-    showDeleteModal: boolean;
-    onPlayersClick: () => void;
-    onEditClick: () => void;
-    onOpenDelete: () => void;
-    onCloseDelete: () => void;
-    onConfirmDelete: () => Promise<void> | void;
-}
-
-export type TeamCardData = ActivityYearTeamCardData;
 
 export default function ActivityYearTeamCard({
     team,

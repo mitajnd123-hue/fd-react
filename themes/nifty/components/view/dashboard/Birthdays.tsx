@@ -4,9 +4,9 @@ import Card from "../../ui-element/Card";
 import Image from "next/image";
 import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
-import type { MouseEvent } from "react";
+import { BirthdaysProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
-function DashboardAvatar({ src, alt, size, className }: { src: string; alt: string; size: number; className?: string }) {
+function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
     useEffect(() => { setImgSrc(src); }, [src]);
     return (
@@ -16,38 +16,11 @@ function DashboardAvatar({ src, alt, size, className }: { src: string; alt: stri
             width={size}
             height={size}
             className={className}
-            onError={() => setImgSrc(PROFILE_FALLBACK_IMAGE)}
+            onError={() => setImgSrc(fallbackSrc || PROFILE_FALLBACK_IMAGE)}
         />
     );
 }
 
-export interface BirthdayData {
-  id: number;
-  name: string;
-  department: string;
-  avatar: string;
-  profile_picture?: string;
-  gender?: string;
-}
-
-export interface UpcomingBirthdayData {
-  emp_number?: number;
-  full_name?: string;
-  emp_firstname?: string;
-  emp_lastname?: string;
-  profile_picture?: string;
-  formatted_birthday?: string;
-  birthday_on?: string;
-  gender?: string;
-}
-
-interface BirthdaysProps {
-    birthdays: BirthdayData[];
-    upcomingBirthdays: UpcomingBirthdayData[];
-    birthdaysCardClass: string;
-    isExpandedBirthdays: boolean;
-    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
-}
 
 function Birthdays({
         birthdays,
@@ -109,6 +82,7 @@ function Birthdays({
                                                     alt={person.name}
                                                     size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
+                                                    fallbackSrc={person.fallback_picture}
                                                 />
                                                 <span className="position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center bg-danger border border-light rounded-circle dashboardBirthdayEmoji">
                                                     🎂
@@ -158,6 +132,7 @@ function Birthdays({
                                             alt={person.full_name || "Employee"}
                                             size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
+                                            fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">

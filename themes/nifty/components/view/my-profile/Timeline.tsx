@@ -1,8 +1,6 @@
-import type { ProfileTimelineItem } from '@/hooks/profile/useUserProfile';
+import type { TimelineProps } from '@/hooks/profile/interface/userProfileInterface';
 
-interface TimelineProps {
-    timeline: ProfileTimelineItem[];
-}
+
 
 export default function Timeline({ timeline }: TimelineProps) {
     return (

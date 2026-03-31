@@ -1,6 +1,7 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
 import Image from 'next/image';
 import React from 'react';
+import { AuctionPlayerCardProps } from '@/hooks/auction/players/interface/auctionPlayersInterface';
 
 // Returns a small Bootstrap-only pill badge with just the medal emoji.
 // The full category text is kept in the original <p> below.
@@ -18,14 +19,7 @@ const getCategoryMedal = (categoryName: string): React.ReactNode => {
     return null;
 };
 
-interface AuctionPlayerCardProps {
-    id: number;
-    name: string;
-    empNumber: number | null;
-    categoryName: string;
-    profilePicture: string | null;
-    basePath: string;
-}
+
 
 export default function AuctionPlayerCard({
     id,

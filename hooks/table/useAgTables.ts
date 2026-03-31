@@ -1,20 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { AgTableUser } from "@/themes/nifty/components/view/agtables/columns"
+import { FakerUser, FakerUsersResponse } from "./interface/agTableInterface"
 
-interface FakerUser {
-  uuid: string;
-  firstname: string;
-  lastname: string;
-  username: string;
-  email: string;
-  ip: string;
-  macAddress: string;
-  website: string;
-}
-
-interface FakerUsersResponse {
-  data: FakerUser[];
-}
 
 export const useAgTables = (page: number, pageSize: number) => {
   return useQuery({
