@@ -6,7 +6,7 @@ import { useAttendanceTab, useAttendanceMonthSelection, useResolvedAttendanceDat
 import { useTranslations } from 'next-intl';
 import AttendanceLogTable from './common/AttendanceLogTable';
 import UserDetail from './org/UserDetail';
-import AttendanceHeaderSummary from './common/AttendanceHeaderSummary';
+import AttendanceHeaderSummary from './common/AttendanceHeaderTabs';
 import AttendanceHeaderTimeLog from './common/AttendanceHeaderTimeLog';
 import AttendanceHeaderInfo from './common/AttendanceHeaderInfo';
 import { useAttendanceEmployeeContext } from '@/hooks/attendance/org/useEmployeeDetail';

@@ -217,7 +217,7 @@ export const useAttendanceEmployeeSearch = () => {
         setQuery("");
 
         if (!isAttendancePage) {
-            router.push("/attendance");
+            router.push("/org/attendance");
         }
     };
 

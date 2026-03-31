@@ -51,7 +51,7 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                             <div className="small opacity-75 d-none d-md-block">Hover Logs icon to view punch in/out times</div>
                         </div>
                         <div className="d-flex align-items-center gap-2 flex-wrap">
-                            <Link href="/attendance/custom-punch-in-out" className="btn btn-light">Go to Custom Punch In/Out</Link>
+                            <Link href="/me/attendance/custom-punch-in-out" className="btn btn-light">Go to Custom Punch In/Out</Link>
                         </div>
                     </div>
                 </div>

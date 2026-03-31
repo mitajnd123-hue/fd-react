@@ -64,7 +64,7 @@ export default function NavigationItem() {
           label: t('followBack.me.title'),
           icon: "pli-male",
           subItems: [
-            { label: t('followBack.me.attendance'), path: "/attendance" },
+            { label: t('followBack.me.attendance'), path: "/me/attendance" },
             { label: t('followBack.me.leave'), path: "/leave/me/index" },
             { label: t('followBack.me.performance'), path: "/me/performance/dashboard" },
             { label: t('followBack.me.ewf'), path: "/ewf/my/index" },
