@@ -6,9 +6,8 @@ import Card from '@/themes/nifty/components/ui-element/Card';
 import { AgTableGrid, AgTablePagination, AgTableToolbar, ensureAgGridSetup } from '@/themes/nifty/components/common/ag-grid';
 import {
     useEwfEmployeeTable,
-    type OptInRow,
-    type OptOutRow,
 } from '@/hooks/ewf/useEwfEmployeeTable';
+import type { OptInRow, OptOutRow } from '@/hooks/ewf/interface/ewfEmployeeTableInterface';
 
 ensureAgGridSetup();
 

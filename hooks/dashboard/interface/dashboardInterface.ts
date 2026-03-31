@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 export interface DashboardStats {
     totalEmployees: string;
     maleEmployees: string;
@@ -56,4 +57,82 @@ export interface LiveAttendanceState {
     grossHours: string;
     effectiveHours: string;
     remainingHours: string;
+}
+
+
+export interface BirthdayData {
+  id: number;
+  name: string;
+  department: string;
+  avatar: string;
+  profile_picture?: string;
+  gender?: string;
+}
+
+export interface UpcomingBirthdayData {
+  emp_number?: number;
+  full_name?: string;
+  emp_firstname?: string;
+  emp_lastname?: string;
+  profile_picture?: string;
+  formatted_birthday?: string;
+  birthday_on?: string;
+  gender?: string;
+}
+
+export interface BirthdaysProps {
+    birthdays: BirthdayData[];
+    upcomingBirthdays: UpcomingBirthdayData[];
+    birthdaysCardClass: string;
+    isExpandedBirthdays: boolean;
+    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
+}
+
+export interface NewJoineesData {
+  id: number;
+  name: string;
+  position: string;
+  joinDate: string;
+  avatar: string;
+  profile_picture?: string;
+}
+export interface RecentJoineesData {
+  emp_firstname?: string;
+  emp_lastname?: string;
+  full_name?: string;
+  profile_picture?: string;
+  join_date?: string;
+  gender?: string;
+}
+export interface NewJoineesProps {
+    employees: NewJoineesData[];
+    recentJoinees: RecentJoineesData[];
+    newJoineesCardClass: string;
+    isExpandedNewJoinees: boolean;
+    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
+}
+
+export interface AnniversaryData {
+  id: number;
+  name: string;
+  yearsCompleted: number;
+  position: string;
+  avatar: string;
+  profile_picture?: string;
+}
+
+export interface UpcomingAnniversaryData {
+  emp_firstname?: string;
+  emp_lastname?: string;
+  full_name?: string;
+  profile_picture?: string;
+  formatted_anniversary?: string;
+  total_years_of_experience?: string;
+}
+export interface WorkAnniversariesProps {
+    anniversaries: AnniversaryData[];
+    upcomingAnniversaries: UpcomingAnniversaryData[];
+    anniversariesCardClass: string;
+    isExpandedAnniversaries: boolean;
+    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
 }

@@ -3,11 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import Button from "../../ui-element/Button";
-import type { ProfileManagerInfo, ProfileOrganizationDetails } from '@/hooks/profile/useUserProfile';
+import type { OrganizationDetailsProps,ProfileManagerInfo } from '@/hooks/profile/interface/userProfileInterface';
 
-interface OrganizationDetailsProps {
-    orgData: ProfileOrganizationDetails;
-}
+
 
 
 const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: string; value: string | number; icon?: string; className?: string }) => (

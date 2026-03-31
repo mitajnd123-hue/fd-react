@@ -17,3 +17,21 @@ export interface MePerformanceReviewDetail {
   present_days: number;
   points: MePerformanceReviewPoint[];
 }
+
+export interface PerformanceReviews {
+    id: number;
+    review_id?: number | string;
+    employee_id?: number | string;
+    review_date: string;
+    manager_name: string;
+    approver_name: string;
+    overall_score: number | null;
+    status?: string;
+    actions: string;
+}
+
+export interface PerformanceKpis {
+    id: number;
+    kpi: string;
+    weightage: number;
+}

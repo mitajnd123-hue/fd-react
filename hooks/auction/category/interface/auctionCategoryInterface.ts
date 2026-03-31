@@ -74,3 +74,43 @@ export type CategoryForm = {
   min_bid: string;
   increment: string;
 };
+
+export interface ActionSidebarProps {
+  mode: 'create' | 'update';
+  isLoading: boolean;
+  canSubmit: boolean;
+  onSubmit: () => void;
+  onCancel: () => void;
+  label?: string;
+}
+
+export interface BiddingRulesFormProps {
+  form: any;
+  setFormField: (field: keyof CategoryForm, value: any) => void;
+  disabled?: boolean;
+}
+
+export interface GeneralInfoFormProps {
+  form: any;
+  years: Array<{ year_code: string; year: string }>;
+  auctions: Array<{ id: number | string; name: string }>;
+  setFormField: (field: keyof CategoryForm, value: any) => void;
+  disabled?: boolean;
+  errors?: Record<string, string>;
+}
+
+export interface PlayersLimitsCardProps {
+  form: any;
+  setFormField: (field: keyof CategoryForm, value: any) => void;
+  disabled?: boolean;
+}
+export interface AuctionCategoryTableRow {
+  id: number;
+  auction_id: number;
+  category_name: string;
+  year: string;
+  min_player: number;
+  max_player?: number | null;
+  min_bid: number;
+  increment: number;
+}

@@ -3,13 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { PerformanceTabKey, PerformanceTabsProps } from '@/hooks/me-performance/interface/mePerformanceInterface';
 
-type PerformanceTabKey = 'dashboard' | 'reviews' | 'kpis';
-
-interface PerformanceTabsProps {
-    activeTab: PerformanceTabKey;
-    className?: string;
-}
 
 const TABS: Array<{ key: PerformanceTabKey; labelKey: string; path: string; icon: string }> = [
     { key: 'dashboard', labelKey: 'followBack.me.dashboard', path: '/me/performance/dashboard', icon: 'pli-bar-chart' },

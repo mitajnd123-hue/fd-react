@@ -10,22 +10,12 @@ import QueryProvider from '@/app/providers/QueryProvider';
 import { useMePerformanceDashboard } from '@/hooks/me-performance/useMePerformance';
 import PerformanceTabs from '@/themes/nifty/components/view/me/performance/common/PerformanceTabs';
 import { buildBarOption, buildScorePieOption, clampScore, PerformanceBarPoint } from './chartOptions';
+import { DashboardSummary } from '@/hooks/me-performance/interface/mePerformanceInterface';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), {
     ssr: false,
 });
 
-type DashboardSummary = {
-    employeeId: string;
-    startDateRaw: string;
-    endDateRaw: string;
-    periodStart: string;
-    periodEnd: string;
-    performanceMonth: string;
-    nextAppraisalDate: string;
-    performanceScore: number;
-    performanceAvgScore: number;
-};
 
 const shortMonthFormatter = new Intl.DateTimeFormat('en-US', {
     month: 'short',

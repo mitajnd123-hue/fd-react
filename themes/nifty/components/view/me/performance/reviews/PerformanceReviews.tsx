@@ -6,7 +6,7 @@ import Card from '@/themes/nifty/components/ui-element/Card';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useTranslations } from 'next-intl';
 import { usePerformanceReviewsTable } from '@/hooks/me-performance';
-import type { PerformanceReviews } from './columns';
+import { PerformanceReviews } from '@/hooks/me-performance/interface/mePerformanceReviewsInterface';
 import withQueryProvider from '@/app/providers/withQueryProvider';
 import {
     AgTableGrid,

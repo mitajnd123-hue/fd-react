@@ -36,3 +36,9 @@ export interface HeaderModeOption {
     mode: string;
     image: string;
 }
+
+export interface ColorHeaderModeSelectorProps {
+    selectedHeaderMode: string;
+    headerModeRows: HeaderModeOption[][];
+    onChange: (mode: string) => void;
+}

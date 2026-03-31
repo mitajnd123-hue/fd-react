@@ -4,7 +4,7 @@ import Card from "../../ui-element/Card";
 import Image from "next/image";
 import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
-import type { MouseEvent } from "react";
+import { BirthdaysProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
 function DashboardAvatar({ src, alt, size, className }: { src: string; alt: string; size: number; className?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
@@ -21,33 +21,6 @@ function DashboardAvatar({ src, alt, size, className }: { src: string; alt: stri
     );
 }
 
-export interface BirthdayData {
-  id: number;
-  name: string;
-  department: string;
-  avatar: string;
-  profile_picture?: string;
-  gender?: string;
-}
-
-export interface UpcomingBirthdayData {
-  emp_number?: number;
-  full_name?: string;
-  emp_firstname?: string;
-  emp_lastname?: string;
-  profile_picture?: string;
-  formatted_birthday?: string;
-  birthday_on?: string;
-  gender?: string;
-}
-
-interface BirthdaysProps {
-    birthdays: BirthdayData[];
-    upcomingBirthdays: UpcomingBirthdayData[];
-    birthdaysCardClass: string;
-    isExpandedBirthdays: boolean;
-    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
-}
 
 function Birthdays({
         birthdays,

@@ -4,7 +4,7 @@ import Card from "../../ui-element/Card";
 import Image from "next/image";
 import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
-import type { MouseEvent } from "react";
+import { NewJoineesProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
 function DashboardAvatar({ src, alt, size, className }: { src: string; alt: string; size: number; className?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
@@ -19,30 +19,6 @@ function DashboardAvatar({ src, alt, size, className }: { src: string; alt: stri
             onError={() => setImgSrc(PROFILE_FALLBACK_IMAGE)}
         />
     );
-}
-
-export interface NewJoineesData {
-  id: number;
-  name: string;
-  position: string;
-  joinDate: string;
-  avatar: string;
-  profile_picture?: string;
-}
-export interface RecentJoineesData {
-  emp_firstname?: string;
-  emp_lastname?: string;
-  full_name?: string;
-  profile_picture?: string;
-  join_date?: string;
-  gender?: string;
-}
-interface NewJoineesProps {
-    employees: NewJoineesData[];
-    recentJoinees: RecentJoineesData[];
-    newJoineesCardClass: string;
-    isExpandedNewJoinees: boolean;
-    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
 }
 
 function NewJoinees({

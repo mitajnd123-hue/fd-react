@@ -34,3 +34,17 @@ export type SuccessResponse<T> = {
 };
 
 export type ApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
+
+export interface AuctionConfigurationGridRow {
+  id: number;
+  name: string;
+  point_per_team: number | null;
+  min_bid: number | null;
+  bid_increase_by: number | null;
+  max_player_per_team: number | null;
+  min_player_per_team: number | null;
+  min_female_player_per_team: number | null;
+  min_male_player_per_team: number | null;
+  status: string;
+  current_status: string | null;
+}

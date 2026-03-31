@@ -4,7 +4,7 @@ import Card from "../../ui-element/Card";
 import Image from "next/image";
 import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
-import type { MouseEvent } from "react";
+import { WorkAnniversariesProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
 function DashboardAvatar({ src, alt, size, className }: { src: string; alt: string; size: number; className?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
@@ -21,30 +21,7 @@ function DashboardAvatar({ src, alt, size, className }: { src: string; alt: stri
     );
 }
 
-export interface AnniversaryData {
-  id: number;
-  name: string;
-  yearsCompleted: number;
-  position: string;
-  avatar: string;
-  profile_picture?: string;
-}
 
-export interface UpcomingAnniversaryData {
-  emp_firstname?: string;
-  emp_lastname?: string;
-  full_name?: string;
-  profile_picture?: string;
-  formatted_anniversary?: string;
-  total_years_of_experience?: string;
-}
-interface WorkAnniversariesProps {
-    anniversaries: AnniversaryData[];
-    upcomingAnniversaries: UpcomingAnniversaryData[];
-    anniversariesCardClass: string;
-    isExpandedAnniversaries: boolean;
-    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
-}
 
 function WorkAnniversaries({
         anniversaries,

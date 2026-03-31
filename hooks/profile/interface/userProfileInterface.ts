@@ -108,3 +108,60 @@ export interface ProfileEmployeeData extends ProfileCardData {
   organizationDetails: ProfileOrganizationDetails;
   jobDetails: ProfileJobDetails;
 }
+
+export interface ContactInfoProps {
+    data: ProfileContactInfo;
+}
+
+export interface EducationProps {
+    education: ProfileEducationItem[];
+}
+
+export interface EmploymentInfoProps {
+    data: ProfileEmploymentInfo;
+}
+
+export interface JobDetailsProps {
+    jobData: ProfileJobDetails;
+}
+
+export interface OrganizationDetailsProps {
+    orgData: ProfileOrganizationDetails;
+}
+
+export interface PersonalInfoProps {
+    data: ProfilePersonalInfo;
+}
+
+export interface ProfileAvatarProps {
+    name: string;
+    avatarSrc: string;
+    isUpdating?: boolean;
+    previewSrc?: string | null;
+    onPhotoupdated?: () => void | Promise<void>;
+    onFileChange?: (event: React.ChangeEvent<HTMLInputElement>, onPhotoupdated?: () => void | Promise<void>) => Promise<void>;
+}
+
+export interface ProfileCardProps {
+    employeeData: ProfileCardData;
+    onPhotoupdated?: () => void | Promise<void>;
+    isPhotoUpdating?: boolean;
+    photoPreviewSrc?: string | null;
+    onProfilePhotoChange?: (event: React.ChangeEvent<HTMLInputElement>, onPhotoupdated?: () => void | Promise<void>) => Promise<void>;
+}
+
+export interface SkillsProps {
+    skills: ProfileEmployeeData['skills'];
+}
+
+
+export interface TabNavigationProps {
+    activeMainTab: ProfileMainTab;
+    activeSubTab: ProfileSubTab;
+    setActiveMainTab: (tab: ProfileMainTab) => void;
+    setActiveSubTab: (tab: ProfileSubTab) => void;
+}
+
+export interface TimelineProps {
+    timeline: ProfileTimelineItem[];
+}

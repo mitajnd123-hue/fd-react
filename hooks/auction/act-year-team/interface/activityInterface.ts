@@ -88,3 +88,72 @@ export interface DeleteActivityTeamResponse {
   team?: string;
   year?: string;
 }
+
+export interface ActivityYearTeamCardData {
+    id: number | string;
+    year: string;
+    team: string;
+    lead: string;
+    avatarSrc: string;
+    played: number;
+    wins: number;
+    losses: number;
+    ties: number;
+}
+
+export interface ActivityYearTeamCardProps {
+    team: ActivityYearTeamCardData;
+    index: number;
+    showDeleteModal: boolean;
+    onPlayersClick: () => void;
+    onEditClick: () => void;
+    onOpenDelete: () => void;
+    onCloseDelete: () => void;
+    onConfirmDelete: () => Promise<void> | void;
+}
+
+export type TeamCardData = ActivityYearTeamCardData;
+
+export interface RoleSelectorOption {
+  label: string;
+  value: string;
+}
+
+export interface RoleSelectorProps {
+  label: string;
+  options: RoleSelectorOption[];
+  value: string;
+  onChange: (value: string) => void;
+  color: 'primary' | 'info' | 'warning' | 'danger' | 'success';
+  classes: string;
+}
+
+export interface TeamBudgetCardProps {
+  available: number;
+  spentPerc: number;
+  totalBudget: number;
+  totalSpent: number;
+  formatAmount: (value: number) => string;
+}
+
+export interface TeamMentorCardProps {
+  fullName: string;
+  empNumber: number | null;
+  profilePicture?: string;
+}
+
+export interface TeamPlayerCardProps {
+    id: number;
+    name: string;
+    role: 'CAPTAIN' | 'VICE CAPTAIN' | 'PLAYER';
+    points: number;
+    profilePicture: string | null;
+    basePath: string;
+    formatAmount: (value: number) => string;
+}
+
+export interface TeamStatsCardProps {
+  totalPlayers: number;
+  boys: number;
+  girls: number;
+}

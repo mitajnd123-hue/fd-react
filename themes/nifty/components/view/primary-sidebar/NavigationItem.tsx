@@ -5,27 +5,8 @@ import { useTranslations } from "next-intl";
 
 import { isYiiLegacyPath } from "@/legacy-bridge";
 import { useNavigation } from "@/hooks/navigation/useNavigation";
+import { MenuGroup, SubItem } from "@/hooks/navigation/interface/primarySidebarInterface";
 
-interface SubItem {
-  label: string;
-  path?: string;
-  isExternal?: boolean;
-  visible?: boolean;
-  subItems?: SubItem[]; // Nested submenus 
-}
-
-interface MenuItem {
-  label: string;
-  icon: string;
-  path?: string;
-  subItems?: SubItem[];
-  visible?: boolean;
-}
-
-interface MenuGroup {
-  caption?: string;
-  items: MenuItem[];
-}
 
 export default function NavigationItem() {
   const currentPath = usePathname();

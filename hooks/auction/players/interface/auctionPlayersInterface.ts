@@ -69,3 +69,12 @@ export type SuccessResponse<T> = {
 };
 
 export type MixedApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
+
+export interface AuctionPlayerCardProps {
+    id: number;
+    name: string;
+    empNumber: number | null;
+    categoryName: string;
+    profilePicture: string | null;
+    basePath: string;
+}
