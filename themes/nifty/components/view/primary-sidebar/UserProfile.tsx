@@ -137,7 +137,23 @@ export default function UserProfile() {
               <i className="pli-gear fs-5 me-2" />
               <span className="ms-1">{t('header.settings')}</span>
             </Link> */}
-            <Link href="#" onClick={handleLockScreen} title={lockShortcutHint} className="nav-link">
+            {/* <Link href="#" onClick={handleLockScreen} title={lockShortcutHint} className="nav-link">
+              <i className="pli-computer-secure fs-5 me-2" />
+              <span className="ms-1">{t('header.lockScreen')}</span>
+            </Link> */}
+            <Link
+              href="#"
+              onClick={(e) => {
+                if (!parsedUser?.has_lock_pin) {
+                  e.preventDefault(); // Prevent action if lock is not available
+                  return;
+                }
+                handleLockScreen(e);
+              }}
+              title={!parsedUser?.has_lock_pin ? 'Lock unavailable' : lockShortcutHint}
+              className={`nav-link list-group-item list-group-item-action px-3 py-2 d-flex align-items-center ${!parsedUser?.has_lock_pin ? 'disabled text-muted' : ''}`}
+              aria-disabled={!parsedUser?.has_lock_pin} // for accessibility
+            >
               <i className="pli-computer-secure fs-5 me-2" />
               <span className="ms-1">{t('header.lockScreen')}</span>
             </Link>
