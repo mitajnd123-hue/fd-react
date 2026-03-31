@@ -121,7 +121,7 @@ const secondsToMeridianTime = (totalSeconds: number): string => {
 export const PROFILE_FALLBACK_IMAGE = `${ASSET_BASE}/img/no-user-male.png`;
 export const PROFILE_FALLBACK_IMAGE_FEMALE = `${ASSET_BASE}/img/no-user-female.jpg`;
 
-const getFallbackImage = (empGender?: number | string): string => {
+export const getFallbackImage = (empGender?: number | string): string => {
     if (typeof empGender === 'number') return empGender === 2 ? PROFILE_FALLBACK_IMAGE_FEMALE : PROFILE_FALLBACK_IMAGE;
     const g = (empGender || '');
     return g === 'Female' ? PROFILE_FALLBACK_IMAGE_FEMALE : PROFILE_FALLBACK_IMAGE;
@@ -136,7 +136,7 @@ const resolveProfilePicture = (profilePicture?: string, empGender?: number | str
     return profilePicture;
 };
 
-const mapWithProfilePicture = <T extends { profile_picture?: string; gender?: string | number }>(arr: T[]): (T & { fallback_picture: string })[] =>
+const mapWithProfilePicture = (arr: any[]): any[] =>
     arr.map((p) => ({
         ...p,
         profile_picture: resolveProfilePicture(p.profile_picture, p.gender),
@@ -286,8 +286,8 @@ export const useDashboard = () => {
     };
 
     // Birthdays derived data
-    const birthdays = mapWithProfilePicture((dashboardData?.todayBirthdays || []) as any[]);
-    const upcomingBirthdays = mapWithProfilePicture((dashboardData?.upcomingBirthdays || []) as any[]);
+    const birthdays = mapWithProfilePicture(dashboardData?.todayBirthdays || []);
+    const upcomingBirthdays = mapWithProfilePicture(dashboardData?.upcomingBirthdays || []);
     const birthdaysCardClass = `shadow-sm border-0 overflow-hidden${isExpandedBirthdays ? ' h-100' : ''}`;
     const handleBirthdaysToggle = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -310,13 +310,13 @@ export const useDashboard = () => {
     };
 
     // NewJoinees derived data
-    const employees = mapWithProfilePicture((dashboardData?.newJoineesToday || []) as any[]);
-    const recentJoinees = mapWithProfilePicture((dashboardData?.recentJoinees || []) as any[]);
+    const employees = mapWithProfilePicture(dashboardData?.newJoineesToday || []);
+    const recentJoinees = mapWithProfilePicture(dashboardData?.recentJoinees || []);
     const newJoineesCardClass = `shadow-sm border-0 overflow-hidden${isExpandedNewJoinees ? ' h-100' : ''}`;
 
     // WorkAnniversaries derived data
-    const anniversaries = mapWithProfilePicture((dashboardData?.todayAnniversaries || []) as any[]);
-    const upcomingAnniversaries = mapWithProfilePicture((dashboardData?.upcomingAnniversaries || []) as any[]);
+    const anniversaries = mapWithProfilePicture(dashboardData?.todayAnniversaries || []);
+    const upcomingAnniversaries = mapWithProfilePicture(dashboardData?.upcomingAnniversaries || []);
     const anniversariesCardClass = `shadow-sm border-0 overflow-hidden${isExpandedAnniversaries && anniversaries.length > 0 ? ' h-100' : ''}`;
 
     return {

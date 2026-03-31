@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Button from "../../ui-element/Button";
+import { PROFILE_FALLBACK_IMAGE, getFallbackImage } from "@/hooks/dashboard/useDashboard";
 import type { OrganizationDetailsProps,ProfileManagerInfo } from '@/hooks/profile/interface/userProfileInterface';
 
 
@@ -27,8 +28,18 @@ const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: str
 );
 
 const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManagerInfo }) => {
+    console.log("Rendering ManagerCard for:", title, manager);
     const [showDropdown, setShowDropdown] = useState(false);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+    const fallback = getFallbackImage(manager.gender);
+    const [imgSrc, setImgSrc] = useState<string>(manager.avatar || fallback);
+    const [imgLoaded, setImgLoaded] = useState(false);
+
+    useEffect(() => {
+        const nextFallback = getFallbackImage(manager.gender);
+        setImgSrc(manager.avatar || nextFallback);
+        setImgLoaded(false);
+    }, [manager.avatar, manager.gender]);
 
     const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -66,11 +77,13 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                                 <div className="text-muted small mb-2 text-uppercase fw-bold" style={{ fontSize: '0.7rem' }}>{title}</div>
                                 <div className="d-flex align-items-center gap-3">
                                     <Image
-                                        src={manager.avatar}
+                                        src={imgSrc}
                                         alt={manager.name}
                                         width={42}
                                         height={42}
                                         className="rounded-circle shadow-sm"
+                                        onError={() => setImgSrc(getFallbackImage(manager.gender))}
+                                        onLoad={() => setImgLoaded(true)}
                                     />
                                     <div>
                                         <div className="fw-bold">{manager.name}</div>
@@ -124,11 +137,13 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                         <div className="card-body p-4">
                             <div className="d-flex align-items-start gap-3 mb-4 border-bottom pb-3">
                                 <Image
-                                    src={manager.avatar}
+                                    src={imgSrc}
                                     alt={manager.name}
                                     width={56}
                                     height={56}
                                     className="rounded-circle shadow-sm"
+                                    onError={() => setImgSrc(getFallbackImage(manager.gender))}
+                                    onLoad={() => setImgLoaded(true)}
                                 />
                                 <div className="flex-grow-1">
                                     <div className="d-flex align-items-center justify-content-between mb-1">

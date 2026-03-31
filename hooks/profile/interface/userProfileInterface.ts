@@ -64,6 +64,7 @@ export interface ProfileEducationItem {
 export interface ProfileManagerInfo {
   name: string;
   avatar: string;
+  gender?: string | number;
   jobTitle?: string;
   email?: string;
   status?: string;
