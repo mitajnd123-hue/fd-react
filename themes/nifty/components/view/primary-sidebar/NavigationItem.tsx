@@ -69,9 +69,8 @@ export default function NavigationItem() {
             { label: t('followBack.me.performance'), path: "/me/performance/dashboard" },
             { label: t('followBack.me.ewf'), path: "/ewf/my/index" },
             { label: t('followBack.me.helpdesk'), path: "/helpdesk/me/summary" },
-            { label: t('followBack.me.timesheet'), path: "/pms/me/timesheet-index" },
+            { label: t('followBack.me.pms'), path: "/pms/me/summary" },
             { label: t('followBack.me.aps'), path: "/aps/me/index" },
-            { label: t('followBack.me.timesheet'), path: "/timesheet/me/index" },
           ]
         },
       ]

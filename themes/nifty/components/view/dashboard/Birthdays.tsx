@@ -2,9 +2,24 @@
 
 import Card from "../../ui-element/Card";
 import Image from "next/image";
-import { ASSET_BASE } from "@/themes/nifty/utils/assets";
-import { memo } from "react";
+import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
+import { memo, useState, useEffect } from "react";
 import type { MouseEvent } from "react";
+
+function DashboardAvatar({ src, alt, size, className }: { src: string; alt: string; size: number; className?: string }) {
+    const [imgSrc, setImgSrc] = useState(src);
+    useEffect(() => { setImgSrc(src); }, [src]);
+    return (
+        <Image
+            src={imgSrc}
+            alt={alt}
+            width={size}
+            height={size}
+            className={className}
+            onError={() => setImgSrc(PROFILE_FALLBACK_IMAGE)}
+        />
+    );
+}
 
 export interface BirthdayData {
   id: number;
@@ -89,11 +104,10 @@ function Birthdays({
                                     >
                                         <div className="d-flex align-items-center gap-3">
                                             <div className="position-relative">
-                                                <Image
-                                                    src={person.profile_picture || `${ASSET_BASE}${person.gender?.toLowerCase() === 'female' ? 'no-user-female.png' : 'no-user-male.png'}`}
+                                                <DashboardAvatar
+                                                    src={person.profile_picture}
                                                     alt={person.name}
-                                                    width={50}
-                                                    height={50}
+                                                    size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
                                                 />
                                                 <span className="position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center bg-danger border border-light rounded-circle dashboardBirthdayEmoji">
@@ -139,11 +153,10 @@ function Birthdays({
                                     className="text-center dashboardUpcomingItem"
                                 >
                                     <div className="mb-2">
-                                        <Image
-                                            src={person.profile_picture || `${ASSET_BASE}${person.gender?.toLowerCase() === 'female' ? 'no-user-female.png' : 'no-user-male.png'}`}
+                                        <DashboardAvatar
+                                            src={person.profile_picture}
                                             alt={person.full_name || "Employee"}
-                                            width={50}
-                                            height={50}
+                                            size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
                                         />
                                     </div>

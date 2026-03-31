@@ -171,8 +171,10 @@ export function setAuthTokens(accessToken: string, refreshToken: string): void {
   const refreshExp = normalizedRefreshToken ? getJwtExpiryTime(normalizedRefreshToken) : null;
   if (
     accessExp === null ||
-    (normalizedRefreshToken && refreshExp === null) ||
-    (normalizedRefreshToken && !areJwtIdentitiesCompatible(normalizedAccessToken, normalizedRefreshToken))
+    (normalizedRefreshToken && refreshExp === null)
+    // Note: identity-compatibility is intentionally NOT checked here.
+    // Tokens can come from different origins (e.g. Yii switch token).
+    // The backend is the source of truth for token validity.
   ) {
     invalidateClientAuthSession();
     return;

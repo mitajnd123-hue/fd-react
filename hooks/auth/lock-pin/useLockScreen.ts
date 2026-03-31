@@ -33,9 +33,16 @@ export function useLockScreen(onUnlocked?: () => void) {
 
   const displayName = parsedUser?.employee?.full_name || parsedUser?.username || 'Guest User';
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'Administrator';
-  const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
+  const fallbackImage = `${ASSET_BASE}/img/profile-photos/1.png`;
+  const profileImage = parsedUser?.employee?.profile_picture
     ? parsedUser.employee.profile_picture
-    : `${ASSET_BASE}/img/profile-photos/1.png`;
+    : fallbackImage;
+
+  const [imgSrc, setImgSrc] = useState(profileImage);
+
+  useEffect(() => {
+    setImgSrc(profileImage);
+  }, [profileImage]);
 
   const handlePinChange = (nextPin: string) => {
     setPin(nextPin);
@@ -114,7 +121,9 @@ export function useLockScreen(onUnlocked?: () => void) {
     isLoading,
     displayName,
     displayRole,
-    profileImage,
+    imgSrc,
+    setImgSrc,
+    fallbackImage,
     handlePinChange,
     handleSubmit,
   };
