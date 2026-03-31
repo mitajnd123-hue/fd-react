@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useStopwatch } from "react-timer-hook";
+import { TimeSummary } from "./interface/attendanceHeaderTimerLogInterface";
 
 const DEFAULT_GROSS_HOURS = "00:00:00";
 const DEFAULT_REMAINING_HOURS = "08:30:00";
@@ -10,12 +11,6 @@ const EMPTY_TIME_SUMMARY: TimeSummary = {
     remainingHours: "00:00:00",
 };
 
-export type TimeSummary = {
-    grossHours: string;
-    breakHours: string;
-    effectiveHours: string;
-    remainingHours: string;
-};
 
 const normalizeTime = (t?: string) => {
     if (!t) return undefined;

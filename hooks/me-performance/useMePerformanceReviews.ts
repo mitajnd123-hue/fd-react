@@ -3,6 +3,7 @@ import { PerformanceReviews } from "@/themes/nifty/components/view/me/performanc
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import { MePerformanceReviewDetail, MePerformanceReviewPoint } from "./interface/mePerformanceReviewsInterface";
 
 const toNumber = (value: unknown) => {
   const numericValue = Number(value);
@@ -82,25 +83,7 @@ const normalizeReviewsPayload = (payload: any) => {
   return { reviews, totalCount, message };
 };
 
-export interface MePerformanceReviewPoint {
-  id: number | string;
-  review_id: number | string;
-  kpi_id: number | string;
-  kpi_name: string | null;
-  weightage: number | string | null;
-  score: number | string | null;
-  score_description: string | null;
-  actual_score: number | string | null;
-  remarks: string | null;
-}
 
-export interface MePerformanceReviewDetail {
-  review_date: string;
-  total_actual_score: number;
-  late_arrival: number;
-  present_days: number;
-  points: MePerformanceReviewPoint[];
-}
 
 const buildReviewsQueryParams = (
   page: number,

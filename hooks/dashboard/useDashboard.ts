@@ -6,60 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 import { useTranslations } from "next-intl";
+import { DashboardAttendanceCardConfig, DashboardStats, DashboardSummaryCardConfig,LiveAttendanceState } from "./interface/dashboardInterface";
 
-interface DashboardStats {
-    totalEmployees: string;
-    maleEmployees: string;
-    femaleEmployees: string;
-    grossHours: string;
-    breakHours: string;
-    effectiveHours: string;
-    estimatedTimeLeft: string;
-    status: string;
-    estimatedTodayEndTime: string;
-}
-
-type AttendanceStatsKey = 'grossHours' | 'breakHours' | 'effectiveHours' | 'estimatedTimeLeft';
-type SummaryStatsKey = 'totalEmployees' | 'maleEmployees' | 'femaleEmployees';
-
-export interface DashboardSummaryCardConfig {
-    id: string;
-    title: string;
-    valueKey: SummaryStatsKey;
-    cardClass: string;
-    bubbleClass: string;
-    iconClass: string;
-    iconWrapperClass: string;
-}
-
-export interface DashboardAttendanceCardConfig {
-    id: string;
-    title: string;
-    valueKey: AttendanceStatsKey;
-    cardClass: string;
-    iconClass: string;
-    iconWrapperClass: string;
-    footerClass: string;
-}
-
-export interface DashboardAttendanceCardsProps {
-    stats: {
-        grossHours: string;
-        breakHours: string;
-        effectiveHours: string;
-        estimatedTimeLeft: string;
-    };
-    cards: DashboardAttendanceCardConfig[];
-}
-
-export interface DashboardSummaryCardsProps {
-    stats: {
-        totalEmployees: string;
-        maleEmployees: string;
-        femaleEmployees: string;
-    };
-    cards: DashboardSummaryCardConfig[];
-}
 
 const DEFAULT_GROSS_HOURS = "00:00:00";
 const DEFAULT_REMAINING_HOURS = "08:30:00";
@@ -71,13 +19,6 @@ const REQUIRED_WORK_HOURS = 8;
 const REQUIRED_WORK_MINUTES = 30;
 const REQUIRED_WORK_SECONDS = (REQUIRED_WORK_HOURS * SECONDS_PER_HOUR) + (REQUIRED_WORK_MINUTES * SECONDS_PER_MINUTE);
 const LIVE_UPDATE_INTERVAL_MS = 1000;
-
-interface LiveAttendanceState {
-    grossHours: string;
-    effectiveHours: string;
-    remainingHours: string;
-}
-
 // card call..
 const summaryCardConfigs: DashboardSummaryCardConfig[] = [
     {
