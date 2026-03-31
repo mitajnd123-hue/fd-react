@@ -1,19 +1,6 @@
 import Card from "@/themes/nifty/components/ui-element/Card";
 import Select from "@/themes/nifty/components/ui-element/Select";
-
-interface RoleSelectorOption {
-  label: string;
-  value: string;
-}
-
-interface RoleSelectorProps {
-  label: string;
-  options: RoleSelectorOption[];
-  value: string;
-  onChange: (value: string) => void;
-  color: 'primary' | 'info' | 'warning' | 'danger' | 'success';
-  classes: string;
-}
+import { RoleSelectorProps } from "@/hooks/auction/act-year-team/interface/activityInterface";
 
 export default function RoleSelector({ label, color, options, value, onChange, classes }: RoleSelectorProps) {
   return (

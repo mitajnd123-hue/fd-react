@@ -7,10 +7,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   getAuctionConfigurationById,
   updateAuctionConfiguration,
-  type AuctionConfigurationItem,
+  
 } from '@/hooks/auction/configuration/useAuctionConfiguration';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
 import { notification_alert } from '@/utils/notifications';
+import {AuctionConfigurationItem} from './interface/auctionConfigurationInterface';
 
 const toNullableNumber = (value: string): number | null => {
   const trimmed = value.trim();

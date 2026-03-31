@@ -1,16 +1,7 @@
 import React from "react";
-import { mapEmployeeDetailToViewModel, type EmployeeDetailData } from "@/hooks/attendance/useAttendanceOrg";
+import { mapEmployeeDetailToViewModel } from "@/hooks/attendance/useAttendanceOrg";
+import { UserDetailProps } from "@/hooks/attendance/interface/attendanceOrgInterface";
 import { USER_DETAIL_TABS } from "@/hooks/attendance/useAttendanceOrg";
-
-interface UserDetailProps {
-    activeTab: string;
-    onTabChange?: (tab: string) => void;
-    employeeDetail?: EmployeeDetailData;
-    employeeName: string;
-    employeeId: string;
-    isLoading?: boolean;
-    error?: Error | null;
-}
 
 const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, employeeId, isLoading, error,
 }: UserDetailProps) => {

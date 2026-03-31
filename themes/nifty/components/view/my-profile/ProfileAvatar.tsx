@@ -4,15 +4,8 @@ import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
+import type { ProfileAvatarProps } from '@/hooks/profile/interface/userProfileInterface';
 
-export interface ProfileAvatarProps {
-    name: string;
-    avatarSrc: string;
-    isUpdating?: boolean;
-    previewSrc?: string | null;
-    onPhotoupdated?: () => void | Promise<void>;
-    onFileChange?: (event: React.ChangeEvent<HTMLInputElement>, onPhotoupdated?: () => void | Promise<void>) => Promise<void>;
-}
 
 export default function ProfileAvatar({
     name,

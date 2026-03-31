@@ -58,9 +58,12 @@ export default function UserProfile() {
   const [imgSrc, setImgSrc] = useState<string>(
     parsedUser?.employee?.profile_picture || fallbackImage
   );
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   useEffect(() => {
-    setImgSrc(parsedUser?.employee?.profile_picture || fallbackImage);
+    if (parsedUser?.employee?.profile_picture) {
+      setImgSrc(parsedUser.employee.profile_picture);
+    }
   }, [parsedUser?.employee?.profile_picture]);
 
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
@@ -78,13 +81,24 @@ export default function UserProfile() {
     >
       {/* Profile picture  */}
       <div className="mininav-toggle text-center py-2">
+        {!imgLoaded && (
+          <Image
+            className="mainnav__avatar img-md rounded-circle hv-oc"
+            src={fallbackImage}
+            alt="Profile Picture"
+            width={48}
+            height={48}
+          />
+        )}
         <Image
           className="mainnav__avatar img-md rounded-circle hv-oc"
           src={imgSrc}
           alt="Profile Picture"
           width={48}
           height={48}
-          onError={() => setImgSrc(fallbackImage)}
+          style={!imgLoaded ? { display: 'none' } : {}}
+          onLoad={() => setImgLoaded(true)}
+          onError={() => { setImgSrc(fallbackImage); setImgLoaded(true); }}
         />
       </div>
       <div className="mininav-content collapse d-mn-max">
@@ -123,7 +137,23 @@ export default function UserProfile() {
               <i className="pli-gear fs-5 me-2" />
               <span className="ms-1">{t('header.settings')}</span>
             </Link> */}
-            <Link href="#" onClick={handleLockScreen} title={lockShortcutHint} className="nav-link">
+            {/* <Link href="#" onClick={handleLockScreen} title={lockShortcutHint} className="nav-link">
+              <i className="pli-computer-secure fs-5 me-2" />
+              <span className="ms-1">{t('header.lockScreen')}</span>
+            </Link> */}
+            <Link
+              href="#"
+              onClick={(e) => {
+                if (!parsedUser?.has_lock_pin) {
+                  e.preventDefault(); // Prevent action if lock is not available
+                  return;
+                }
+                handleLockScreen(e);
+              }}
+              title={!parsedUser?.has_lock_pin ? 'Lock unavailable' : lockShortcutHint}
+              className={`nav-link list-group-item list-group-item-action px-3 py-2 d-flex align-items-center ${!parsedUser?.has_lock_pin ? 'disabled text-muted' : ''}`}
+              aria-disabled={!parsedUser?.has_lock_pin} // for accessibility
+            >
               <i className="pli-computer-secure fs-5 me-2" />
               <span className="ms-1">{t('header.lockScreen')}</span>
             </Link>

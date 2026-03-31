@@ -1,20 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { TanStackTableUser } from "./columns";
+import { TanStackTableUser } from "@/hooks/table/interface/agTableInterface";
+import { FakerUsersResponse } from "@/hooks/table/interface/agTableInterface";
 
-interface FakerUser {
-  uuid: string;
-  firstname: string;
-  lastname: string;
-  username: string;
-  email: string;
-  ip: string;
-  macAddress: string;
-  website: string;
-}
 
-interface FakerUsersResponse {
-  data: FakerUser[];
-}
 
 export const useTanStackTables = (page: number, pageSize: number) => {
   return useQuery({

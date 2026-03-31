@@ -1,21 +1,5 @@
 import { ColumnDef } from '@tanstack/react-table';
-
-export interface EmployeeAgTableUser {
-    id: number;
-    employee_id: string;
-    emp_number: string;
-    fullName: string;
-    firstname: string;
-    lastname: string;
-    middlename: string;
-    gender: string;
-    join_date: string;
-    work_email: string;
-    phone: string;
-    dob: string;
-    reports_to: string;
-    email: string;
-}
+import type { EmployeeAgTableUser } from '@/hooks/employee/interface/employeeInterface';
 
 export const columns: ColumnDef<EmployeeAgTableUser>[] = [
     {

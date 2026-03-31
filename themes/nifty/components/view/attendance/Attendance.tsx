@@ -2,7 +2,6 @@ import React from 'react'
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import AttendanceSummaryPanel from './common/AttendanceSummaryPanel';
 import { useAttendanceTab, useAttendanceMonthSelection, useResolvedAttendanceData } from '@/hooks/attendance/useAttendance';
-
 import { useTranslations } from 'next-intl';
 import AttendanceLogTable from './common/AttendanceLogTable';
 import UserDetail from './org/UserDetail';

@@ -6,60 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
 import { useTranslations } from "next-intl";
+import { DashboardAttendanceCardConfig, DashboardStats, DashboardSummaryCardConfig,LiveAttendanceState } from "./interface/dashboardInterface";
 
-interface DashboardStats {
-    totalEmployees: string;
-    maleEmployees: string;
-    femaleEmployees: string;
-    grossHours: string;
-    breakHours: string;
-    effectiveHours: string;
-    estimatedTimeLeft: string;
-    status: string;
-    estimatedTodayEndTime: string;
-}
-
-type AttendanceStatsKey = 'grossHours' | 'breakHours' | 'effectiveHours' | 'estimatedTimeLeft';
-type SummaryStatsKey = 'totalEmployees' | 'maleEmployees' | 'femaleEmployees';
-
-export interface DashboardSummaryCardConfig {
-    id: string;
-    title: string;
-    valueKey: SummaryStatsKey;
-    cardClass: string;
-    bubbleClass: string;
-    iconClass: string;
-    iconWrapperClass: string;
-}
-
-export interface DashboardAttendanceCardConfig {
-    id: string;
-    title: string;
-    valueKey: AttendanceStatsKey;
-    cardClass: string;
-    iconClass: string;
-    iconWrapperClass: string;
-    footerClass: string;
-}
-
-export interface DashboardAttendanceCardsProps {
-    stats: {
-        grossHours: string;
-        breakHours: string;
-        effectiveHours: string;
-        estimatedTimeLeft: string;
-    };
-    cards: DashboardAttendanceCardConfig[];
-}
-
-export interface DashboardSummaryCardsProps {
-    stats: {
-        totalEmployees: string;
-        maleEmployees: string;
-        femaleEmployees: string;
-    };
-    cards: DashboardSummaryCardConfig[];
-}
 
 const DEFAULT_GROSS_HOURS = "00:00:00";
 const DEFAULT_REMAINING_HOURS = "08:30:00";
@@ -71,13 +19,6 @@ const REQUIRED_WORK_HOURS = 8;
 const REQUIRED_WORK_MINUTES = 30;
 const REQUIRED_WORK_SECONDS = (REQUIRED_WORK_HOURS * SECONDS_PER_HOUR) + (REQUIRED_WORK_MINUTES * SECONDS_PER_MINUTE);
 const LIVE_UPDATE_INTERVAL_MS = 1000;
-
-interface LiveAttendanceState {
-    grossHours: string;
-    effectiveHours: string;
-    remainingHours: string;
-}
-
 // card call..
 const summaryCardConfigs: DashboardSummaryCardConfig[] = [
     {
@@ -177,15 +118,30 @@ const secondsToMeridianTime = (totalSeconds: number): string => {
     return `${String(hours12).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')} ${period}`;
 };
 
-export const PROFILE_FALLBACK_IMAGE = `${ASSET_BASE}/img/profile-photos/1.png`;
+export const PROFILE_FALLBACK_IMAGE = `${ASSET_BASE}/img/no-user-male.png`;
+export const PROFILE_FALLBACK_IMAGE_FEMALE = `${ASSET_BASE}/img/no-user-female.jpg`;
 
-const resolveProfilePicture = (profilePicture?: string): string => {
+export const getFallbackImage = (empGender?: number | string): string => {
+    if (typeof empGender === 'number') return empGender === 2 ? PROFILE_FALLBACK_IMAGE_FEMALE : PROFILE_FALLBACK_IMAGE;
+    const g = (empGender || '');
+    return g === 'Female' ? PROFILE_FALLBACK_IMAGE_FEMALE : PROFILE_FALLBACK_IMAGE;
+};
+
+const resolveProfilePicture = (profilePicture?: string, empGender?: number | string): string => {
     const backendUrl = (process.env.BACKEND_URL || "").replace(/\/$/, "");
-    if (!profilePicture) return PROFILE_FALLBACK_IMAGE;
+    const fallback = getFallbackImage(empGender);
+    if (!profilePicture) return fallback;
     if (/^(data:|https?:\/\/)/i.test(profilePicture)) return profilePicture;
     if (profilePicture.startsWith("/")) return backendUrl ? `${backendUrl}${profilePicture}` : profilePicture;
     return profilePicture;
 };
+
+const mapWithProfilePicture = (arr: any[]): any[] =>
+    arr.map((p) => ({
+        ...p,
+        profile_picture: resolveProfilePicture(p.profile_picture, p.gender),
+        fallback_picture: getFallbackImage(p.gender),
+    }));
 
 // This hook fetches dashboard data and formats everything
 export const useDashboard = () => {
@@ -330,8 +286,8 @@ export const useDashboard = () => {
     };
 
     // Birthdays derived data
-    const birthdays = (dashboardData?.todayBirthdays || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
-    const upcomingBirthdays = (dashboardData?.upcomingBirthdays || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
+    const birthdays = mapWithProfilePicture(dashboardData?.todayBirthdays || []);
+    const upcomingBirthdays = mapWithProfilePicture(dashboardData?.upcomingBirthdays || []);
     const birthdaysCardClass = `shadow-sm border-0 overflow-hidden${isExpandedBirthdays ? ' h-100' : ''}`;
     const handleBirthdaysToggle = (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -354,13 +310,13 @@ export const useDashboard = () => {
     };
 
     // NewJoinees derived data
-    const employees = (dashboardData?.newJoineesToday || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
-    const recentJoinees = (dashboardData?.recentJoinees || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
+    const employees = mapWithProfilePicture(dashboardData?.newJoineesToday || []);
+    const recentJoinees = mapWithProfilePicture(dashboardData?.recentJoinees || []);
     const newJoineesCardClass = `shadow-sm border-0 overflow-hidden${isExpandedNewJoinees ? ' h-100' : ''}`;
 
     // WorkAnniversaries derived data
-    const anniversaries = (dashboardData?.todayAnniversaries || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
-    const upcomingAnniversaries = (dashboardData?.upcomingAnniversaries || []).map((p: any) => ({ ...p, profile_picture: resolveProfilePicture(p.profile_picture) }));
+    const anniversaries = mapWithProfilePicture(dashboardData?.todayAnniversaries || []);
+    const upcomingAnniversaries = mapWithProfilePicture(dashboardData?.upcomingAnniversaries || []);
     const anniversariesCardClass = `shadow-sm border-0 overflow-hidden${isExpandedAnniversaries && anniversaries.length > 0 ? ' h-100' : ''}`;
 
     return {

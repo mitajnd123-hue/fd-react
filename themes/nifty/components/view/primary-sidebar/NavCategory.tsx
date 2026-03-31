@@ -1,11 +1,5 @@
 "use client";
-
-import React from "react";
-
-interface NavCategoryProps {
-    caption?: string;
-    children: React.ReactNode;
-}
+import { NavCategoryProps } from "@/hooks/navigation/interface/primarySidebarInterface";
 
 export default function NavCategory({ caption, children }: NavCategoryProps) {
     return (

@@ -89,27 +89,56 @@ export function Providers({ children }: { children: ReactNode }) {
     }
   }, [isAuthPage]);
 
+  // useEffect(() => {
+  //   const handleLockShortcut = (event: KeyboardEvent) => {
+  //     if (!event.ctrlKey || !event.shiftKey || event.code !== 'KeyL') {
+  //       return;
+  //     }
+
+  //     event.preventDefault();
+
+  //     if (isAuthPage || isSessionLocked()) {
+  //       return;
+  //     }
+
+  //     const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  //     lockSession(undefined, fullPath);
+  //   };
+
+  //   window.addEventListener('keydown', handleLockShortcut);
+  //   return () => {
+  //     window.removeEventListener('keydown', handleLockShortcut);
+  //   };
+  // }, [isAuthPage]);
   useEffect(() => {
-    const handleLockShortcut = (event: KeyboardEvent) => {
-      if (!event.ctrlKey || !event.shiftKey || event.code !== 'KeyL') {
-        return;
-      }
+  const handleLockShortcut = (event: KeyboardEvent) => {
+    // Only trigger on Ctrl+Shift+L
+    if (!event.ctrlKey || !event.shiftKey || event.code !== 'KeyL') {
+      return;
+    }
 
-      event.preventDefault();
+    // Prevent the default browser behavior
+    event.preventDefault();
 
-      if (isAuthPage || isSessionLocked()) {
-        return;
-      }
+    // Do nothing if on an auth page or session is already locked
+    if (isAuthPage || isSessionLocked()) {
+      return;
+    }
 
-      const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      lockSession(undefined, fullPath);
-    };
+    // **New check: only allow if user has a lock PIN**
+    if (!user?.has_lock_pin) {
+      return; // Do nothing if user cannot lock
+    }
 
-    window.addEventListener('keydown', handleLockShortcut);
-    return () => {
-      window.removeEventListener('keydown', handleLockShortcut);
-    };
-  }, [isAuthPage]);
+    const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    lockSession(undefined, fullPath);
+  };
+
+  window.addEventListener('keydown', handleLockShortcut);
+  return () => {
+    window.removeEventListener('keydown', handleLockShortcut);
+  };
+}, [isAuthPage, user?.has_lock_pin]);
   
   // Initialize user from localStorage once on app start
   useEffect(() => {

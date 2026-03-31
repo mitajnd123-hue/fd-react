@@ -1,14 +1,6 @@
 import React from 'react';
 import Button from '@/themes/nifty/components/ui-element/Button';
-
-interface ActionSidebarProps {
-  mode: 'create' | 'update';
-  isLoading: boolean;
-  canSubmit: boolean;
-  onSubmit: () => void;
-  onCancel: () => void;
-  label?: string;
-}
+import { ActionSidebarProps } from '@/hooks/auction/category/interface/auctionCategoryInterface';
 
 const ActionSidebar: React.FC<ActionSidebarProps> = ({ mode, isLoading, canSubmit, onSubmit, onCancel, label }) => (
   <div className="card-body p-4">
