@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
 
@@ -85,6 +86,14 @@ const AUCTION_PLAYER_ROUTES = {
   add: '/auction/players/add',
 } as const;
 
+const getHeaders = () => {
+  const token = getAccessToken() || '';
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+};
+
 const extractCleanData = <T>(json: MixedApiResponse<T>): T => {
   const successWrapped = json as Partial<SuccessResponse<T>>;
   if (typeof successWrapped.success === 'boolean') {
@@ -128,7 +137,7 @@ const callAuctionPlayersApi = async (payload: unknown): Promise<ListData | Creat
   const response = await fetch(API_ENDPOINTS.AUCTION.PLAYERS, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(),
     body: JSON.stringify(body),
     cache: 'no-store',
   });
@@ -266,11 +275,6 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   }, [listQuery.error, addQuery.error, assignPlayersMutation.error]);
 
   // List page logic
-  const teams = useMemo(() => {
-    if (mode === 'add') return addQuery.data?.teams || [];
-    return listQuery.data?.pages[0]?.teams || [];
-  }, [mode, listQuery.data?.pages, addQuery.data?.teams]);
-
   const categories = useMemo(() => {
     if (mode === 'list') {
       return listQuery.data?.pages[0]?.categories || [];

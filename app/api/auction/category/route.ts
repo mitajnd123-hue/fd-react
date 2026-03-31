@@ -30,9 +30,7 @@ type AuctionCategoryRequestBody = {
 
 const getToken = (request: NextRequest): string | null => {
   const authHeader = request.headers.get('authorization');
-  const bearer = authHeader?.replace('Bearer ', '').trim();
-  const cookieToken = request.cookies.get('access_token')?.value;
-  return bearer || cookieToken || null;
+  return authHeader?.replace('Bearer ', '').trim() || null;
 };
 
 const handleApiError = (error: unknown, fallbackMessage: string) => {
@@ -45,12 +43,6 @@ const handleApiError = (error: unknown, fallbackMessage: string) => {
 };
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-
-const toOptionalNumberString = (value: unknown): string => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return '';
-  return String(parsed);
-};
 
 const toOptionalNumber = (value: unknown): number | null => {
   const parsed = Number(value);

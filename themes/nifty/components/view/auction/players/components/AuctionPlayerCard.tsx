@@ -26,7 +26,7 @@ const getCategoryMedal = (categoryName: string): React.ReactNode => {
 
 interface AuctionPlayerCardProps {
     name: string;
-    empNumber: number | null;
+    empId: string | null;
     categoryName: string;
     profilePicture?: string | null;
     basePath: string;
@@ -41,7 +41,7 @@ const getInitials = (fullName: string): string => {
 
 export default function AuctionPlayerCard({
     name,
-    empNumber,
+    empId,
     categoryName,
     profilePicture,
     basePath,
@@ -124,9 +124,9 @@ export default function AuctionPlayerCard({
                                 </small>
                             </div>
                             <div className="d-flex align-items-center gap-2">
-                                <small className='text-body-secondary fw-semibold d-block'> Emp Number</small>
+                                <small className='text-body-secondary fw-semibold d-block'> Emp ID</small>
                                 <small className='fw-bold mb-0 text-body-emphasis'>
-                                    {empNumber !== null ? empNumber : '-'}
+                                    {empId !== null ? empId : '-'}
                                 </small>
                             </div>
                             {/* <p className="text-muted mb-1">Emp Category: {categoryName || '-'}</p> */}

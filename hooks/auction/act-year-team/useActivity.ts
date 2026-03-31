@@ -151,14 +151,18 @@ async function makeApiRequest<T>(
     throw new Error('Encryption failed');
   }
 
-  const token = getAccessToken() || '';
+  const getHeaders = () => {
+    const token = getAccessToken() || '';
+    return {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+  };
+
   const response = await fetch(endpoint, {
     method,
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
+    headers: getHeaders(),
     body: method !== 'GET' ? JSON.stringify(encryptionEnabled ? { payload: encrypted } : final) : undefined,
     cache: 'no-store',
   });

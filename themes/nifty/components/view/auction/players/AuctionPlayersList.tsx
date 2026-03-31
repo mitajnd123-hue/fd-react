@@ -138,7 +138,7 @@ const AuctionPlayersList: React.FC = () => {
                                             <AuctionPlayerCard
                                                 key={player.id}
                                                 name={player.full_name ?? ''}
-                                                empNumber={player.emp_number}
+                                                empId={player.employee_id ?? ''}
                                                 categoryName={player.category_name}
                                                 profilePicture={player.profile_picture}
                                                 basePath={basePath}

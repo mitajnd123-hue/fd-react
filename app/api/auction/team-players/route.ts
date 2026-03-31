@@ -22,9 +22,7 @@ type TeamPlayersRequestBody = {
 
 const getToken = (request: NextRequest): string | null => {
 	const authHeader = request.headers.get('authorization');
-	const bearer = authHeader?.replace('Bearer ', '').trim();
-	const cookieToken = request.cookies.get('access_token')?.value;
-	return bearer || cookieToken || null;
+	return authHeader?.replace('Bearer ', '').trim() || null;
 };
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');

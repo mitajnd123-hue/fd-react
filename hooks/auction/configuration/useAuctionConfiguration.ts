@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
@@ -49,6 +50,14 @@ const AUCTION_CONFIGURATION_ROUTES = {
   list: '/auction/config',
   edit: '/auction/config/edit',
 } as const;
+
+const getHeaders = () => {
+  const token = getAccessToken() || '';
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+};
 
 // De-duplicate concurrent detail requests (helps with React Strict Mode remounts in dev).
 const configurationDetailInFlight = new Map<number, Promise<AuctionConfigurationItem>>();
@@ -112,7 +121,7 @@ const callAuctionConfigurationApi = async (payload: {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(),
     body: JSON.stringify(requestBody),
   });
 
@@ -182,7 +191,7 @@ async function fetchAuctionConfigurationById(id: number, signal?: AbortSignal): 
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(),
     body: JSON.stringify(body),
     signal,
   });
@@ -248,7 +257,7 @@ export async function updateAuctionConfiguration(payload: AuctionConfigurationIt
     method: 'PUT',
     credentials: 'include',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(),
     body: JSON.stringify(body),
   });
 

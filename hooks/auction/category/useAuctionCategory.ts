@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { getAccessToken } from '@/utils/auth';
 import { notification_alert } from '@/utils/notifications';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { useAuctionCategoryStore } from '@/stores/useAuctionCategoryStore';
@@ -95,6 +96,14 @@ export type CategoryForm = {
   increment: string;
 };
 
+const getHeaders = () => {
+  const token = getAccessToken() || '';
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+};
+
 // ==================== HELPER FUNCTIONS ====================
 
 const convertToNumberOrNull = (value: string): number | null => {
@@ -161,7 +170,7 @@ const callCategoryApi = async (payload: any, method: 'POST' | 'PUT' = 'POST') =>
     method,
     credentials: 'include',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(),
     body: JSON.stringify(requestBody),
   });
 
