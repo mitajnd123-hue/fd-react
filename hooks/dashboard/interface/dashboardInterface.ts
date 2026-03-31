@@ -66,7 +66,8 @@ export interface BirthdayData {
   department: string;
   avatar: string;
   profile_picture?: string;
-  gender?: string;
+  gender?: string | number;
+  fallback_picture?: string;
 }
 
 export interface UpcomingBirthdayData {
@@ -77,7 +78,8 @@ export interface UpcomingBirthdayData {
   profile_picture?: string;
   formatted_birthday?: string;
   birthday_on?: string;
-  gender?: string;
+  gender?: string | number;
+  fallback_picture?: string;
 }
 
 export interface BirthdaysProps {
@@ -95,6 +97,8 @@ export interface NewJoineesData {
   joinDate: string;
   avatar: string;
   profile_picture?: string;
+  gender?: string | number;
+  fallback_picture?: string;
 }
 export interface RecentJoineesData {
   emp_firstname?: string;
@@ -102,7 +106,8 @@ export interface RecentJoineesData {
   full_name?: string;
   profile_picture?: string;
   join_date?: string;
-  gender?: string;
+  gender?: string | number;
+  fallback_picture?: string;
 }
 export interface NewJoineesProps {
     employees: NewJoineesData[];
@@ -119,6 +124,8 @@ export interface AnniversaryData {
   position: string;
   avatar: string;
   profile_picture?: string;
+  gender?: string | number;
+  fallback_picture?: string;
 }
 
 export interface UpcomingAnniversaryData {
@@ -128,6 +135,7 @@ export interface UpcomingAnniversaryData {
   profile_picture?: string;
   formatted_anniversary?: string;
   total_years_of_experience?: string;
+  gender?: string | number;
 }
 export interface WorkAnniversariesProps {
     anniversaries: AnniversaryData[];

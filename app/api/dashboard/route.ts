@@ -10,7 +10,6 @@ interface BackendEmployee {
   profile_picture?: string;
   join_date?: string;
   gender?: string;
-  emp_gender?: number;
   birthday_on?: string;
   formatted_birthday?: string;
   anniversary_on?: string;
@@ -74,7 +73,6 @@ export async function GET(request: NextRequest) {
         name: emp.full_name,
         avatar: emp.profile_picture || '',
         profile_picture: emp.profile_picture || '',
-        emp_gender: emp.emp_gender,
         position: emp.gender || 'Employee',
         joinDate: emp.join_date || '',
       })) || [],
@@ -83,7 +81,6 @@ export async function GET(request: NextRequest) {
         name: emp.full_name,
         avatar: emp.profile_picture || '',
         profile_picture: emp.profile_picture || '',
-        emp_gender: emp.emp_gender,
         department: emp.gender || 'Department',
       })) || [],
       todayAnniversaries: backendData.todayAnniversaries?.map((emp: BackendEmployee) => ({
@@ -91,7 +88,6 @@ export async function GET(request: NextRequest) {
         name: emp.full_name,
         avatar: emp.profile_picture || '',
         profile_picture: emp.profile_picture || '',
-        emp_gender: emp.emp_gender,
         position: emp.gender || 'Employee',
         yearsCompleted: parseInt(emp.total_years_of_experience?.split(' ')[0] || '0'),
       })) || [],
