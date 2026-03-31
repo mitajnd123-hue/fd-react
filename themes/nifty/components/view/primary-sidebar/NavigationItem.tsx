@@ -221,7 +221,7 @@ export default function NavigationItem() {
           label: t('navigation.preference'),
           icon: "pli-gear",
           path: "/preference",
-          visible: isNavigationContextLoaded && hasRole('SUPERADMIN') // Assuming preferences are tied to org visibility; adjust as needed
+          // visible: isNavigationContextLoaded && hasRole('SUPERADMIN') // Assuming preferences are tied to org visibility; adjust as needed
         },
       ]
     },
