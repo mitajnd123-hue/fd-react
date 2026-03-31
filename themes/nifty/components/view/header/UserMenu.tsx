@@ -23,8 +23,10 @@ export default function UserMenu() {
     const [imgSrc, setImgSrc] = useState<string>(profileImage);
 
     useEffect(() => {
-        setImgSrc(profileImage);
-    }, [profileImage]);
+        if (parsedUser?.employee?.profile_picture) {
+            setImgSrc(parsedUser.employee.profile_picture);
+        }
+    }, [parsedUser?.employee?.profile_picture]);
 
     const userName = parsedUser?.employee?.full_name || parsedUser?.username || 'User';
 
@@ -44,7 +46,7 @@ export default function UserMenu() {
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
             >
-                <img
+                <Image
                     className="rounded-circle"
                     src={imgSrc}
                     alt="Profile Picture"
