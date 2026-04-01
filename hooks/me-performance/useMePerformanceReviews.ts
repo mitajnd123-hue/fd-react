@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { PerformanceReviews } from "@/themes/nifty/components/view/me/performance/reviews/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
-import { MePerformanceReviewDetail, MePerformanceReviewPoint } from "./interface/mePerformanceReviewsInterface";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { MePerformanceReviewDetail,PerformanceReviews } from "./interface/mePerformanceReviewsInterface";
 
 const toNumber = (value: unknown) => {
   const numericValue = Number(value);
@@ -190,7 +190,7 @@ export const useMePerformanceReviews = (
         const safeFilters = filters && typeof filters === 'object' ? filters : {};
         const params = buildReviewsQueryParams(safePage, safePageSize, sortField, sortOrder, safeFilters);
 
-        const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
+        const response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,
@@ -281,7 +281,7 @@ export const useMePerformanceReviewById = (id: number) => {
 
       const params = buildReviewsQueryParams(1, 1000);
 
-      const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
+      const response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -316,7 +316,7 @@ export const useMePerformanceReviewDetail = (reviewId: number, enabled: boolean 
           throw new Error('Me Performance review detail endpoint is not configured');
         }
 
-        const response = await fetch(reviewViewEndpoint, {
+        const response = await fetchWithAuthGuard(reviewViewEndpoint, {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,

@@ -49,14 +49,14 @@ export async function POST(request: NextRequest) {
 
     // Call backend API for forgot lock PIN reset flow
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
     
-    if (!token) {
-        return NextResponse.json(
-            errorResponse('Authentication required', 200),
-            { status: 200 }
-        );
-    }
+    // if (!token) {
+    //     return NextResponse.json(
+    //         errorResponse('Authentication required', 200),
+    //         { status: 200 }
+    //     );
+    // }
 
     const data = await httpClient.post<ForgotLockPinBackendResponse>(
       BACKEND_API_ENDPOINTS.AUTH.FORGOT_LOCK_PIN,

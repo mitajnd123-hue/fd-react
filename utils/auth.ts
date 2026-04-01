@@ -12,6 +12,7 @@ const LOCKED_USERNAME_KEY = 'locked_username';
 const LOCKED_REDIRECT_PATH_KEY = 'locked_redirect_path';
 const NEW_LOCK_PIN_PROMPT_KEY = 'new_lock_pin_prompt';
 const LOGOUT_IN_PROGRESS_KEY = 'logout_in_progress';
+const LOCK_SESSION_SYNC_KEY = 'lock_session_sync';
 const TOKEN_INTEGRITY_MARKER_KEY = 'auth_token_integrity_marker';
 const SESSION_LOCK_CHANGED_EVENT = 'session-lock-changed';
 const AUTH_STATE_CHANGED_EVENT = 'auth-state-changed';
@@ -23,12 +24,113 @@ const LEGACY_TEMP_REFRESH_TOKEN_KEY = '__auth_refresh_token__';
 
 let runtimeAccessTokenSnapshot: string | null = null;
 let runtimeRefreshTokenSnapshot: string | null = null;
+let runtimeSessionLocked = false;
+let runtimeLockedUsername: string | null = null;
+let runtimeLockedRedirectPath = '/';
+
+type LockSessionSyncPayload = {
+  locked: boolean;
+  username?: string;
+  redirectPath?: string;
+};
+
+function getLockSessionApiUrl(): string {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  return `${basePath}/api/auth/lock-session`;
+}
+
+function persistLockSessionState(payload: LockSessionSyncPayload): void {
+  if (!isClient()) return;
+
+  void fetch(getLockSessionApiUrl(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  }).catch(() => {
+    // Ignore persistence failures; runtime lock state remains source of truth in-tab.
+  });
+}
 
 /**
  * Check if code is running on client side
  */
 function isClient(): boolean {
   return typeof window !== 'undefined';
+}
+
+async function runBestEffort(task: () => void | Promise<void>): Promise<void> {
+  try {
+    await task();
+  } catch {
+    // ignore intentionally: storage cleanup is best-effort
+  }
+}
+
+export async function clearAllBrowserStorage(): Promise<void> {
+  if (!isClient()) return;
+
+  await runBestEffort(async () => {
+    localStorage.clear();
+  });
+
+  await runBestEffort(async () => {
+    sessionStorage.clear();
+  });
+
+  // Clear JS-accessible cookies for current host/path.
+  await runBestEffort(async () => {
+    const cookies = document.cookie ? document.cookie.split(';') : [];
+    for (const cookie of cookies) {
+      const key = cookie.split('=')[0]?.trim();
+      if (!key) continue;
+      document.cookie = `${key}=; path=/; max-age=0`;
+      document.cookie = `${key}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+    }
+  });
+
+  // Clear Cache Storage (used by service workers / fetch caching).
+  await runBestEffort(async () => {
+    if ('caches' in window) {
+      const cacheKeys = await caches.keys();
+      await Promise.allSettled(cacheKeys.map((key) => caches.delete(key)));
+    }
+  });
+
+  // Clear IndexedDB databases.
+  await runBestEffort(async () => {
+    if (typeof indexedDB !== 'undefined') {
+      const deleteDb = (name: string) => new Promise<void>((resolve) => {
+        try {
+          const request = indexedDB.deleteDatabase(name);
+          request.onsuccess = () => resolve();
+          request.onerror = () => resolve();
+          request.onblocked = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+
+      if (typeof indexedDB.databases === 'function') {
+        const dbs = await indexedDB.databases();
+        const names = dbs
+          .map((db) => db.name)
+          .filter((name): name is string => Boolean(name));
+        await Promise.allSettled(names.map((name) => deleteDb(name)));
+      }
+    }
+  });
+
+  // Unregister service workers so they do not repopulate client caches.
+  await runBestEffort(async () => {
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.allSettled(registrations.map((registration) => registration.unregister()));
+    }
+  });
 }
 
 function emitSessionLockChanged(): void {
@@ -39,6 +141,19 @@ function emitSessionLockChanged(): void {
 function emitAuthStateChanged(): void {
   if (!isClient()) return;
   window.dispatchEvent(new Event(AUTH_STATE_CHANGED_EVENT));
+}
+
+function emitLockSessionSyncSignal(locked: boolean): void {
+  if (!isClient()) return;
+
+  try {
+    localStorage.setItem(
+      LOCK_SESSION_SYNC_KEY,
+      JSON.stringify({ locked, ts: Date.now() }),
+    );
+  } catch {
+    // ignore
+  }
 }
 
 function normalizeJwtToken(token: string): string {
@@ -334,6 +449,7 @@ export function clearAuth(): void {
   if (!isClient()) return;
 
   clearAuthTokens();
+  unlockSession();
   localStorage.removeItem(USER_KEY);
   emitAuthStateChanged();
 }
@@ -442,19 +558,34 @@ export function isAuthenticated(): boolean {
 export function lockSession(username?: string, redirectPath?: string): void {
   if (!isClient()) return;
 
-  sessionStorage.setItem(LOCKED_SESSION_KEY, 'true');
-  if (username) {
-    sessionStorage.setItem(LOCKED_USERNAME_KEY, username);
-  }
-  if (redirectPath) {
-    sessionStorage.setItem(LOCKED_REDIRECT_PATH_KEY, redirectPath);
-  }
+  const fallbackUsername = getUser<{ username?: string }>()?.username;
+  runtimeSessionLocked = true;
+  runtimeLockedUsername = username ?? fallbackUsername ?? null;
+  runtimeLockedRedirectPath = redirectPath || '/';
+  persistLockSessionState({
+    locked: true,
+    username: runtimeLockedUsername ?? undefined,
+    redirectPath: runtimeLockedRedirectPath,
+  });
+  emitLockSessionSyncSignal(true);
+
+  // Backward compatibility cleanup for old storage-backed lock implementation.
+  sessionStorage.removeItem(LOCKED_SESSION_KEY);
+  sessionStorage.removeItem(LOCKED_USERNAME_KEY);
+  sessionStorage.removeItem(LOCKED_REDIRECT_PATH_KEY);
   emitSessionLockChanged();
 }
 // clear session lock without clearing auth tokens (used for lock screen)
 export function unlockSession(): void {
   if (!isClient()) return;
 
+  runtimeSessionLocked = false;
+  runtimeLockedUsername = null;
+  runtimeLockedRedirectPath = '/';
+  persistLockSessionState({ locked: false });
+  emitLockSessionSyncSignal(false);
+
+  // Backward compatibility cleanup for old storage-backed lock implementation.
   sessionStorage.removeItem(LOCKED_SESSION_KEY);
   sessionStorage.removeItem(LOCKED_USERNAME_KEY);
   sessionStorage.removeItem(LOCKED_REDIRECT_PATH_KEY);
@@ -464,19 +595,48 @@ export function unlockSession(): void {
 // Check if session is currently locked
 export function isSessionLocked(): boolean {
   if (!isClient()) return false;
-  return sessionStorage.getItem(LOCKED_SESSION_KEY) === 'true';
+  return runtimeSessionLocked;
 }
 
 // Get the username associated with the locked session (if any)
 export function getLockedUsername(): string | null {
   if (!isClient()) return null;
-  return sessionStorage.getItem(LOCKED_USERNAME_KEY);
+  return runtimeLockedUsername;
 }
 
 // Get the redirect path to navigate to after unlocking (if any)
 export function getLockedRedirectPath(): string {
   if (!isClient()) return '/';
-  return sessionStorage.getItem(LOCKED_REDIRECT_PATH_KEY) || '/';
+  return runtimeLockedRedirectPath || '/';
+}
+
+export async function hydrateSessionLockState(): Promise<boolean> {
+  if (!isClient()) return false;
+
+  try {
+    const response = await fetch(getLockSessionApiUrl(), {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      cache: 'no-store',
+    });
+
+    const data = await response.json().catch(() => ({} as Record<string, unknown>));
+    runtimeSessionLocked = data?.locked === true;
+    runtimeLockedUsername = typeof data?.username === 'string' && data.username
+      ? data.username
+      : null;
+    runtimeLockedRedirectPath = typeof data?.redirectPath === 'string' && data.redirectPath
+      ? data.redirectPath
+      : '/';
+  } catch {
+    // Keep existing runtime value on hydration failures.
+  }
+
+  emitSessionLockChanged();
+  return runtimeSessionLocked;
 }
 
 export function setNewLockPinPromptPending(isPending: boolean): void {
@@ -525,6 +685,7 @@ export function isLogoutInProgress(): boolean {
 // overlay so reacts immediately to lock state changes without waiting for next render cycle of Providers
 export const SESSION_LOCK_EVENT_NAME = SESSION_LOCK_CHANGED_EVENT;
 export const AUTH_STATE_CHANGED_EVENT_NAME = AUTH_STATE_CHANGED_EVENT;
+export const LOCK_SESSION_SYNC_EVENT_KEY = LOCK_SESSION_SYNC_KEY;
 
 export function syncAuthCookies(): void {
   if (!isClient()) return;

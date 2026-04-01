@@ -49,14 +49,14 @@ export async function POST(request: NextRequest) {
 
     // Call backend API to set a new lock PIN
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
     
-    if (!token) {
-        return NextResponse.json(
-            errorResponse('Authentication required', 200),
-            { status: 200 }
-        );
-    }
+    // if (!token) {
+    //     return NextResponse.json(
+    //         errorResponse('Authentication required', 200),
+    //         { status: 200 }
+    //     );
+    // }
 
     const data = await httpClient.post<NewLockPinBackendResponse>(
       BACKEND_API_ENDPOINTS.AUTH.NEW_LOCK_PIN,

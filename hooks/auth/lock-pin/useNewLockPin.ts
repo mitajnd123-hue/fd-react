@@ -6,6 +6,7 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 interface UseNewLockPinOptions {
   onSuccess?: () => void;
@@ -39,11 +40,11 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
       return;
     }
 
-    const token = getAccessToken();
-    if (!token) {
-      setLockPinError('Authentication required. Please login again.');
-      return;
-    }
+    const token = getAccessToken() || '';
+    // if (!token) {
+    //   setLockPinError('Authentication required. Please login again.');
+    //   return;
+    // }
 
     setLockPinError(null);
     setIsSubmittingLockPin(true);
@@ -58,7 +59,7 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
         ? { payload: encryptedPayload }
         : encryptedPayload;
 
-      const response = await fetch(API_ENDPOINTS.AUTH.NEW_LOCK_PIN, {
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.NEW_LOCK_PIN, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

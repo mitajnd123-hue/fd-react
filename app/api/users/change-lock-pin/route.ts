@@ -50,14 +50,14 @@ export async function POST(request: NextRequest) {
 
     // Call backend API (adjust endpoint as needed)
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
     
-    if (!token) {
-        return NextResponse.json(
-            errorResponse('Authentication required', 200),
-            { status: 200 }
-        );
-    }
+    // if (!token) {
+    //     return NextResponse.json(
+    //         errorResponse('Authentication required', 200),
+    //         { status: 200 }
+    //     );
+    // }
 
     const data = await httpClient.post<ChangeLockPinBackendResponse>(
       BACKEND_API_ENDPOINTS.AUTH.CHANGE_LOCK_PIN,

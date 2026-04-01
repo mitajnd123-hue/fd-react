@@ -22,14 +22,14 @@ export async function POST(request: NextRequest) {
   try {
     const body: VerifyLockPinRequestBody = await request.json();
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
 
-    if (!token) {
-      return NextResponse.json(
-        errorResponse('Authentication required', 200),
-        { status: 200 },
-      );
-    }
+    // if (!token) {
+    //   return NextResponse.json(
+    //     errorResponse('Authentication required', 200),
+    //     { status: 200 },
+    //   );
+    // }
 
     const encryptionEnabled = isEncryptionEnabled();
 

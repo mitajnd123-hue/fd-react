@@ -9,6 +9,7 @@ import { applyAuthenticatedSession } from '@/hooks/auth/login/useLogin';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { setNewLockPinPromptPending } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 // Token lifetime with grace period for network delays.
 // Default is 5 minutes so pre-rendered Yii switch links do not expire before the user clicks.
@@ -157,7 +158,7 @@ export function useAutoLogin() {
       // Fetch full profile to get complete user data
       // Fire and forget - user can proceed with minimal profile if this fails
       try {
-        const profileResponse = await fetch(API_ENDPOINTS.AUTH.SWITCH_LOGIN, {
+        const profileResponse = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.SWITCH_LOGIN, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${accessToken}`,

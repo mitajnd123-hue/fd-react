@@ -85,10 +85,7 @@ const parseBodyInput = (body: AuctionCategoryRequestBody): AuctionCategoryReques
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const token = getToken(request) || '';
     const { search } = new URL(request.url);
     const params = new URLSearchParams(search);
     const categoryId = toOptionalNumberString(params.get('id')?.trim() || params.get('category_id')?.trim() || '');
@@ -113,10 +110,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const token = getToken(request) || '';
     const body = (await request.json()) as AuctionCategoryRequestBody;
     const input = parseBodyInput(body);
     if (!input) {
@@ -182,10 +176,7 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const token = getToken(request) || '';
     const body = (await request.json()) as AuctionCategoryRequestBody;
     const input = parseBodyInput(body);
     if (!input) {

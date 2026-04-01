@@ -105,10 +105,10 @@ const buildParams = (input: AuctionConfigurationRequestBody): URLSearchParams =>
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const token = getToken(request) || '';
+    // if (!token) {
+    //   return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
+    // }
 
     const { searchParams } = new URL(request.url);
     const params = buildParams({
@@ -134,10 +134,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const token = getToken(request) || '';
+    // if (!token) {
+    //   return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
+    // }
 
     const body = (await request.json()) as AuctionConfigurationRequestBody;
     const input = parseBodyInput(body);
@@ -164,10 +164,10 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const token = getToken(request) || '';
+    // if (!token) {
+    //   return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
+    // }
 
     const body = (await request.json()) as AuctionConfigurationRequestBody;
     const input = parseBodyInput(body);

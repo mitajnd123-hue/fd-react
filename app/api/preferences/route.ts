@@ -15,14 +15,14 @@ interface PreferencesBackendResponse {
 export async function GET(request: NextRequest) {
     try {
         const authHeader = request.headers.get('authorization');
-        const token = authHeader?.replace('Bearer ', '') || null;
+        const token = authHeader?.replace('Bearer ', '') || '';
 
-        if (!token) {
-            return NextResponse.json(
-                errorResponse('Authentication required', 401),
-                { status: 401 }
-            );
-        }
+        // if (!token) {
+        //     return NextResponse.json(
+        //         errorResponse('Authentication required', 401),
+        //         { status: 401 }
+        //     );
+        // }
 
         const backendResponse = await httpClient.get<PreferencesBackendResponse>(BACKEND_API_ENDPOINTS.PREFERENCES.INDEX, { token });
 
@@ -51,14 +51,14 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const authHeader = request.headers.get('authorization');
-        const token = authHeader?.replace('Bearer ', '') || null;
+        const token = authHeader?.replace('Bearer ', '') || '';
 
-        if (!token) {
-            return NextResponse.json(
-                errorResponse('Authentication required', 401),
-                { status: 401 }
-            );
-        }
+        // if (!token) {
+        //     return NextResponse.json(
+        //         errorResponse('Authentication required', 401),
+        //         { status: 401 }
+        //     );
+        // }
 
         const body = await request.json();
 

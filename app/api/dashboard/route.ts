@@ -52,14 +52,14 @@ export async function GET(request: NextRequest) {
   try {
     // Get token from Authorization header
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
 
-    if (!token) {
-      return NextResponse.json(
-        errorResponse('Authentication required', 401),
-        { status: 401 }
-      );
-    }
+    // if (!token) {
+    //   return NextResponse.json(
+    //     errorResponse('Authentication required', 401),
+    //     { status: 401 }
+    //   );
+    // }
 
     // Call backend /v1/dashboard API with token
     const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.DASHBOARD.HOME, { token });

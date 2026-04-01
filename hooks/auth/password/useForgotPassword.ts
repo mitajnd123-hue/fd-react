@@ -6,6 +6,7 @@ import { forgotPasswordSchema, ForgotPasswordFormData } from '@/themes/nifty/uti
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 export function useForgotPassword() {
   const t = useTranslations();
@@ -38,7 +39,7 @@ export function useForgotPassword() {
       : encryptedPayload;
 
     try {
-      const response = await fetch(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, {
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

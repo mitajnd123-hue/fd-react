@@ -11,13 +11,13 @@ import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 export async function POST(request: NextRequest) {
     try {
         const authHeader = request.headers.get('authorization');
-        const token = authHeader?.replace('Bearer ', '') || null;
-        if (!token) {
-            return NextResponse.json(
-                errorResponse('Authentication required', 401),
-                { status: 401 }
-            );
-        }
+        const token = authHeader?.replace('Bearer ', '') || '';
+        // if (!token) {
+        //     return NextResponse.json(
+        //         errorResponse('Authentication required', 401),
+        //         { status: 401 }
+        //     );
+        // }
         const body = await request.json();
         const month = body?.month ? String(body.month) : undefined;
         const endpoint = BACKEND_API_ENDPOINTS.ATTENDANCE.ATTENDANCE; // Using the main attendance endpoint for summary, backend will handle month filtering

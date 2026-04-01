@@ -3,18 +3,23 @@
 
 import { useEffect, ReactNode, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useIdleLogout } from '@/hooks/auth/logout/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
+import { appQueryClient } from '@/app/providers/queryClient';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import {
   AUTH_STATE_CHANGED_EVENT_NAME,
   clearAuth,
+  clearAllBrowserStorage,
   consumeNewLockPinPrompt,
   getAccessToken,
   getJwtRemainingTimeMs,
+  getLockedRedirectPath,
+  hydrateSessionLockState,
   hasActiveClientSession,
+  LOCK_SESSION_SYNC_EVENT_KEY,
   isLogoutInProgress,
   isSessionLocked,
   lockSession,
@@ -23,13 +28,10 @@ import {
   SESSION_LOCK_EVENT_NAME,
 } from '@/utils/auth';
 import LockScreen from '@/themes/nifty/components/view/lock-screen/LockScreen';
+import ForgotLockPin from '@/themes/nifty/components/view/login/ForgotLockPin';
 
 import { LoadingProvider } from '@/themes/nifty/context/LoadingContext';
 import LoadingScreen from '@/themes/nifty/components/common/LoadingScreen';
-
-// Create a client
-const queryClient = new QueryClient();
-
 
 export function Providers({ children }: { children: ReactNode }) {
 
@@ -37,16 +39,18 @@ export function Providers({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { initializeUser, clearUser, user, isInitialized } = useUserStore();
   const [locked, setLocked] = useState(false);
+  const [isLockStateReady, setIsLockStateReady] = useState(false);
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
   const normalizedPath =
     basePath && pathname.startsWith(basePath)
       ? (pathname.slice(basePath.length) || '/')
       : pathname;
+  const isForgotLockPinPath = normalizedPath === '/forgot-lock-pin' || normalizedPath.endsWith('/forgot-lock-pin');
   const isAuthPage =
     normalizedPath === '/login' ||
     normalizedPath === '/forgot-password' ||
     normalizedPath === '/reset-password' ||
-    normalizedPath === '/forgot-lock-pin' ||
+    isForgotLockPinPath ||
     normalizedPath === '/encrypt-decrypt-tool' ||
     normalizedPath === '/lock-screen';
 
@@ -146,19 +150,91 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [initializeUser]);
 
   useEffect(() => {
+    let isMounted = true;
+
+    const hydrateAndSyncLockedState = async () => {
+      await hydrateSessionLockState();
+      if (!isMounted) return;
+      setLocked(isSessionLocked());
+      setIsLockStateReady(true);
+    };
+
     const syncLockedState = () => {
+      if (!isMounted) return;
       setLocked(isSessionLocked());
     };
 
-    syncLockedState();
+    const syncLockedStateFromServer = async () => {
+      await hydrateSessionLockState();
+      if (!isMounted) return;
+      setLocked(isSessionLocked());
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === LOCK_SESSION_SYNC_EVENT_KEY) {
+        void syncLockedStateFromServer();
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void syncLockedStateFromServer();
+      }
+    };
+
+    const handleFocus = () => {
+      void syncLockedStateFromServer();
+    };
+
+    void hydrateAndSyncLockedState();
     window.addEventListener(SESSION_LOCK_EVENT_NAME, syncLockedState);
-    window.addEventListener('focus', syncLockedState);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('storage', handleStorage);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
+      isMounted = false;
       window.removeEventListener(SESSION_LOCK_EVENT_NAME, syncLockedState);
-      window.removeEventListener('focus', syncLockedState);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('storage', handleStorage);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isLockStateReady || !locked) {
+      return;
+    }
+
+    const basePathPrefix = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    const storedPath = getLockedRedirectPath();
+    const cleanStoredPath =
+      basePathPrefix && storedPath.startsWith(basePathPrefix)
+        ? (storedPath.slice(basePathPrefix.length) || '/')
+        : storedPath;
+
+    const isAllowedLockedPath =
+      normalizedPath === cleanStoredPath || isForgotLockPinPath;
+    const guardPath = isAllowedLockedPath
+      ? (normalizedPath || '/')
+      : (cleanStoredPath || '/');
+
+    if (!isAllowedLockedPath) {
+      router.replace(cleanStoredPath || '/');
+    }
+
+    const handlePopState = () => {
+      window.history.pushState(null, '', `${basePathPrefix}${guardPath}`);
+      router.replace(guardPath);
+    };
+
+    window.history.pushState(null, '', `${basePathPrefix}${guardPath}`);
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [isLockStateReady, locked, normalizedPath, router]);
   
   useEffect(() => {
     // Declare these first so handleLogout can reference them
@@ -175,8 +251,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
     const clearLocalAuth = () => {
       clearAuth();
-      sessionStorage.clear();
+      void clearAllBrowserStorage();
       clearUser(); // Also clear Zustand store
+      appQueryClient.clear();
     };
 
     const clearExpiryTimeout = () => {
@@ -344,15 +421,28 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <LoadingProvider>
-      <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={appQueryClient}>
         <LoadingScreen scope="viewport" />
-        {(!locked || isAuthPage) && children}
-        {locked && !isAuthPage && (
+        {(isAuthPage || isLockStateReady) && (
+          <div
+            style={{
+              visibility: isLockStateReady && locked ? 'hidden' : 'visible',
+            }}
+            aria-hidden={isLockStateReady && locked}
+          >
+            {children}
+          </div>
+        )}
+        {isLockStateReady && locked && (
           <div
             className="position-fixed top-0 start-0 w-100 h-100"
-            style={{ zIndex: 2000, backgroundColor: 'rgba(255,255,255,0.92)' }}
+            style={{ zIndex: 2000, backgroundColor: '#ffffff' }}
           >
-            <LockScreen onUnlocked={() => setLocked(false)} />
+            {isForgotLockPinPath ? (
+              <ForgotLockPin />
+            ) : (
+              <LockScreen onUnlocked={() => setLocked(false)} />
+            )}
           </div>
         )}
       </QueryClientProvider>

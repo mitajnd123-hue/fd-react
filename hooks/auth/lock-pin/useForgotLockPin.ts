@@ -6,6 +6,7 @@ import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { getAccessToken, getLockedRedirectPath, lockSession } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 export function useForgotLockPin() {
   const t = useTranslations();
@@ -34,11 +35,11 @@ export function useForgotLockPin() {
       return;
     }
 
-    const token = getAccessToken();
-    if (!token) {
-      setSubmitError('Authentication required. Please login again.');
-      return;
-    }
+    const token = getAccessToken() || '';
+    // if (!token) {
+    //   setSubmitError('Authentication required. Please login again.');
+    //   return;
+    // }
 
     setSubmitError(null);
     setIsLoading(true);
@@ -53,7 +54,7 @@ export function useForgotLockPin() {
       : encryptedPayload;
 
     try {
-      const response = await fetch(API_ENDPOINTS.AUTH.FORGOT_LOCK_PIN, {
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.FORGOT_LOCK_PIN, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

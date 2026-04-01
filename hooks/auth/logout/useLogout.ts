@@ -4,15 +4,41 @@
  */
 
 import { useState } from 'react';
+import { useRouter } from '@/i18n/navigation';
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
+import { appQueryClient } from '@/app/providers/queryClient';
 import { useUserStore } from '@/stores/useUserStore';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { clearAuth, getAccessToken } from '@/utils/auth';
+import { clearAllBrowserStorage, clearAuth, getAccessToken } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+
+function resetAppliedPreferences(): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  document.body.classList.remove('boxed-layout', 'centered-layout');
+  document.body.classList.remove('in-quart', 'out-quart', 'in-back', 'out-back', 'in-out-back', 'steps', 'jumping', 'rubber');
+  document.body.classList.add('front-container');
+
+  const root = document.getElementById('root');
+  if (root) {
+    root.classList.remove('mn--min', 'mn--max', 'mn--push', 'mn--slide', 'mn--reveal');
+    root.classList.remove('tm--expanded-hd', 'tm--fair-hd', 'tm--full-hd', 'tm--primary-mn', 'tm--primary-brand', 'tm--tall-hd');
+    root.classList.remove('hd--sticky', 'mn--sticky');
+  }
+
+  document.documentElement.setAttribute('data-bs-theme', 'light');
+  document.documentElement.removeAttribute('data-scheme');
+  document.documentElement.setAttribute('dir', 'ltr');
+  document.documentElement.style.fontSize = '';
+}
 
 /**
  * Custom hook to encapsulate all logout logic
  */
 export function useLogout() {
+  const router = useRouter();
   const { clearUser } = useUserStore();
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [logoutSuccess, setLogoutSuccess] = useState<string | null>(null);
@@ -28,6 +54,12 @@ export function useLogout() {
       await handleLogout({
         setError: setLogoutError,
         clearUser,
+        clearPreferencesState: () => {
+          resetAppliedPreferences();
+        },
+        navigateToLogin: () => {
+          router.replace('/login');
+        },
       });
       // Redirect is handled inside handleLogout after showing success message
     } finally {
@@ -49,14 +81,20 @@ export function useLogout() {
 export async function handleLogout({
   setError,
   clearUser,
+  clearPreferencesState,
+  navigateToLogin,
 }: {
   setError: (msg: string) => void;
   clearUser: () => void;
+  clearPreferencesState?: () => void;
+  navigateToLogin?: () => void;
 }) {
   const clearLocalAuth = () => {
     clearAuth();
-    sessionStorage.clear();
+    void clearAllBrowserStorage();
     clearUser(); // Clear Zustand store
+    appQueryClient.clear();
+    clearPreferencesState?.();
   };
 
   try {
@@ -67,16 +105,15 @@ export async function handleLogout({
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
     const redirectUrl = `${basePath}/login`;
     // Always clear local storage, session storage, and cookies regardless of API response
-    localStorage.removeItem('user');
-    sessionStorage.clear();
     clearUser();
+    clearLocalAuth();
     // Switch bridge: clear Yii-compatible cookies when local logout starts.
     syncSwitchBridgeAuth(null);
 
     // Notify backend about frontend logout (for API routes)
     let logoutMessage = '';
     try {
-      const response = await fetch(`${API_ENDPOINTS.AUTH.LOGOUT}`, {
+      const response = await fetchWithAuthGuard(`${API_ENDPOINTS.AUTH.LOGOUT}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -105,24 +142,12 @@ export async function handleLogout({
       // ignore
     }
 
-    // Show success notification before redirecting
-
-    // Prevent back button after logout - clear history and use replace
-    try {
-      // Clear browser history to prevent back navigation
-      window.history.pushState(null, '', redirectUrl);
-      window.history.replaceState(null, '', redirectUrl);
-
-      // Prevent back button navigation
-      window.addEventListener('popstate', function () {
-        window.history.pushState(null, '', redirectUrl);
-      });
-    } catch {
-      // Ignore history manipulation errors
+    // Redirect to login page without hard reload when possible.
+    if (navigateToLogin) {
+      navigateToLogin();
+    } else {
+      window.location.replace(redirectUrl);
     }
-
-    // Redirect to login page immediately (replace prevents back button)
-    window.location.replace(redirectUrl);
 
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
@@ -143,8 +168,12 @@ export async function handleLogout({
       // Failed to clear local data
     }
 
-    // Redirect to login page immediately (replace prevents back button)
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-    window.location.replace(`${basePath}/login`);
+    // Redirect to login page without hard reload when possible.
+    if (navigateToLogin) {
+      navigateToLogin();
+    } else {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+      window.location.replace(`${basePath}/login`);
+    }
   }
 }

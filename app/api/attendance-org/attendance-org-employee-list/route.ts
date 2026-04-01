@@ -10,10 +10,10 @@ const getToken = (request: NextRequest) => {
 
 export async function GET(request: NextRequest) {
     try {
-        const token = getToken(request);
-        if (!token) {
-            return NextResponse.json(errorResponse("Authentication required", 401), { status: 401 });
-        }
+        const token = getToken(request) || '';
+        // if (!token) {
+        //     return NextResponse.json(errorResponse("Authentication required", 401), { status: 401 });
+        // }
 
         const backendResponse = await httpClient.get<any>(BACKEND_API_ENDPOINTS.ATTENDANCE_ORG.ATTENDANCE_ORG_EMP_LIST, {
             token,

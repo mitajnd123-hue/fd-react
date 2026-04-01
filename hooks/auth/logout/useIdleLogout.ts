@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useUserStore } from '@/stores/useUserStore';
 import { getParsedUser } from '@/utils/getParsedUser';
 import { lockSession, isSessionLocked } from '@/utils/auth';
@@ -11,6 +12,7 @@ const IDLE_TIMEOUT_MS = Number(process.env.NEXT_PUBLIC_IDLE_TIMEOUT_MS) || 15 * 
 
 export function useIdleLogout() {
   const pathname = usePathname();
+  const router = useRouter();
   const user = useUserStore((state) => state.user);
   const { clearUser } = useUserStore();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -49,6 +51,9 @@ export function useIdleLogout() {
             await handleLogout({
               setError: () => {},
               clearUser,
+              navigateToLogin: () => {
+                router.replace('/login');
+              },
             });
           } catch (error) {
             console.error('Auto logout failed:', error);
@@ -77,5 +82,5 @@ export function useIdleLogout() {
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [pathname, user, clearUser]);
+  }, [pathname, router, user, clearUser]);
 }

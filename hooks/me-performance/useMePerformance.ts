@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { PerformanceKpis } from "@/themes/nifty/components/view/me/performance/kpis/columns";
+import { PerformanceKpis } from "./interface/mePerformanceReviewsInterface"; 
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 const isNoDataMessage = (value: unknown): boolean => {
   if (typeof value !== 'string') {
@@ -77,7 +78,7 @@ export const useMePerformance = (
           if (value) requestBody[key] = value;
         });
 
-        const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_KPIS, {
+        const response = await fetchWithAuthGuard(API_ENDPOINTS.MEPERFORMANCE.GET_KPIS, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,
@@ -163,7 +164,7 @@ export const useMePerformanceKpiById = (id: number) => {
       const token = getAccessToken() || '';
       const params = buildKpiQueryParams(1, 1000);
 
-      const response = await fetch(`${API_ENDPOINTS.MEPERFORMANCE.GET_KPIS}?${params.toString()}`, {
+      const response = await fetchWithAuthGuard(`${API_ENDPOINTS.MEPERFORMANCE.GET_KPIS}?${params.toString()}`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -196,7 +197,7 @@ export const useMePerformanceDashboard = (enabled: boolean = true) => {
       try {
         const token = getAccessToken() || '';
 
-        const response = await fetch(API_ENDPOINTS.MEPERFORMANCE.GET_DASHBOARD, {
+        const response = await fetchWithAuthGuard(API_ENDPOINTS.MEPERFORMANCE.GET_DASHBOARD, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${token}`,

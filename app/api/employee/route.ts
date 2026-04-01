@@ -34,14 +34,14 @@ export async function GET(request: NextRequest) {
   try {
     // Get token from Authorization header
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
 
-    if (!token) {
-      return NextResponse.json(
-        errorResponse('Authentication required', 401),
-        { status: 401 }
-      );
-    }
+    // if (!token) {
+    //   return NextResponse.json(
+    //     errorResponse('Authentication required', 401),
+    //     { status: 401 }
+    //   );
+    // }
 
     // Extract query parameters
     const searchParams = request.nextUrl.searchParams;

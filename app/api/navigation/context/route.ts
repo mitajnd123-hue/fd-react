@@ -15,14 +15,14 @@ interface NavigationBackendResponse {
 export async function GET(request: NextRequest) {
   try {
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
 
-    if (!token) {
-      return NextResponse.json(
-        errorResponse('Authentication required', 401),
-        { status: 401 }
-      );
-    }
+    // if (!token) {
+    //   return NextResponse.json(
+    //     errorResponse('Authentication required', 401),
+    //     { status: 401 }
+    //   );
+    // }
 
     const path = request.nextUrl.searchParams.get('path') || '';
     const returnUrl = request.nextUrl.searchParams.get('returnUrl') || '';

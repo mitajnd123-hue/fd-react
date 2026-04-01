@@ -62,11 +62,11 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
 	try {
-		const token = getToken(request);
+		const token = getToken(request) || '';
 
-		if (!token) {
-			return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		}
+		// if (!token) {
+		// 	return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
+		// }
 
 		const body = (await request.json()) as TeamPlayersRequestBody;
 		const encryptionEnabled = isEncryptionEnabled();

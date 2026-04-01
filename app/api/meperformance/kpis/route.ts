@@ -21,14 +21,14 @@ const getToken = (request: NextRequest): string | null => {
  */
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request);
+    const token = getToken(request) || '';
 
-    if (!token) {
-      return NextResponse.json(
-        errorResponse('Authentication required', 401),
-        { status: 401 }
-      );
-    }
+    // if (!token) {
+    //   return NextResponse.json(
+    //     errorResponse('Authentication required', 401),
+    //     { status: 401 }
+    //   );
+    // }
 
     const { searchParams } = new URL(request.url);
     const params = new URLSearchParams();

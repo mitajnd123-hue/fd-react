@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import { SuccessResponse, BackendResponse, AuctionTeamPlayerItem, AuctionUnsoldPlayerItem, CreatePlayersData, ListData, MixedApiResponse } from './interface/auctionPlayersInterface';
 
 
@@ -50,7 +51,7 @@ const callAuctionPlayersApi = async (payload: unknown): Promise<ListData | Creat
 
   const body = encryptionEnabled ? { payload: encryptedPayload } : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.PLAYERS, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.PLAYERS, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },

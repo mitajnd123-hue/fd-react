@@ -3,7 +3,7 @@
  */
 
 import { notification_alert } from './notifications';
-import { isSessionLocked } from './auth';
+import { clearAuth, isSessionLocked } from './auth';
 
 const API_BASE_URL = process.env.API_URL;
 
@@ -21,6 +21,71 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+function isTokenAuthError(status?: number, message?: string): boolean {
+  if (status === 401 || status === 403) {
+    return true;
+  }
+
+  if (!message) {
+    return false;
+  }
+
+  return /token.*(missing|invalid|expire|expired)/i.test(message);
+}
+
+function forceLogoutToLogin(): void {
+  clearAuth();
+  if (typeof window !== 'undefined') {
+    const redirectDelayMs = Number.parseInt(
+      process.env.NEXT_PUBLIC_AUTH_ERROR_REDIRECT_DELAY_MS || '1200',
+      10
+    );
+    const safeDelayMs = Number.isFinite(redirectDelayMs) && redirectDelayMs >= 0
+      ? redirectDelayMs
+      : 1200;
+
+    window.setTimeout(() => {
+      // Notify other tabs and let app/providers.tsx perform router-based redirect.
+      try {
+        localStorage.setItem('logout', Date.now().toString());
+      } catch {
+        // ignore storage errors
+      }
+    }, safeDelayMs);
+  }
+}
+
+export async function fetchWithAuthGuard(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+  options: { showNotification?: boolean } = {}
+): Promise<Response> {
+  const { showNotification = true } = options;
+  const response = await fetch(input, init);
+
+  if (response.ok) {
+    return response;
+  }
+
+  let message = 'Something went wrong. Please try again later.';
+  try {
+    const errorData = await response.clone().json();
+    message = errorData?.message || message;
+  } catch {
+    // Ignore JSON parsing failure for non-JSON error responses.
+  }
+
+  if (showNotification) {
+    notification_alert('danger', message, 'Error');
+  }
+
+  if (isTokenAuthError(response.status, message)) {
+    forceLogoutToLogin();
+  }
+
+  throw new ApiError(message, response.status);
 }
 
 /**
@@ -70,6 +135,10 @@ async function request<T>(
       if (showNotification) {
         notification_alert('danger', errorMessage, 'Error');
       }
+      // Global logout on token errors (minimal, non-breaking)
+      if (isTokenAuthError(response.status, errorMessage)) {
+        forceLogoutToLogin();
+      }
       throw new ApiError(errorMessage, response.status, data?.errors);
     }
 
@@ -80,6 +149,13 @@ async function request<T>(
 
     return data;
   } catch (error) {
+    // Global logout on token errors thrown as ApiError
+    if (
+      error instanceof ApiError &&
+      isTokenAuthError(error.statusCode, error.message)
+    ) {
+      forceLogoutToLogin();
+    }
     // Re-throw ApiError as is
     if (error instanceof ApiError) {
       throw error;
