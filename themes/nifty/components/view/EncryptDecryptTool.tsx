@@ -19,7 +19,13 @@ export default function EncryptDecryptTool() {
       return;
     }
     try {
-      const encrypted = encryptPayload(inputText);
+      let dataToEncrypt: unknown;
+      try {
+        dataToEncrypt = JSON.parse(inputText);
+      } catch {
+        dataToEncrypt = inputText;
+      }
+      const encrypted = encryptPayload(dataToEncrypt);
       setOutputText(encrypted);
     } catch {
       setError('Encryption failed. Please try again.');
