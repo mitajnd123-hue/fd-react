@@ -1,15 +1,6 @@
 import Card from "@/themes/nifty/components/ui-element/Card";
 import Image from 'next/image';
-
-interface TeamPlayerCardProps {
-    id: number;
-    name: string;
-    role: 'CAPTAIN' | 'VICE CAPTAIN' | 'PLAYER';
-    points: number;
-    profilePicture: string | null;
-    basePath: string;
-    formatAmount: (value: number) => string;
-}
+import { TeamPlayerCardProps } from "@/hooks/auction/act-year-team/interface/activityInterface";
 
 export default function TeamPlayerCard({
     id,

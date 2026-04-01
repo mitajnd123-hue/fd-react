@@ -71,39 +71,8 @@ export async function GET(request: NextRequest) {
       const pictureSrc = employee.profile_picture;
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
-      // Legacy base64 blob → migrate to local file (runs once until DB records epic_next_js_filename)
-      if (pictureSrc.startsWith('data:image') && employee) {
-        try {
-          const { nameFolder, idFolder } = getEmployeeFolders(employee);
-          const filename = 'profile.png';
-          const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'employees', nameFolder, idFolder);
-          const localFilePath = path.join(uploadDir, filename);
-
-          if (!fs.existsSync(localFilePath)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-            const base64Data = pictureSrc.replace(/^data:image\/\w+;base64,/, '');
-            fs.writeFileSync(localFilePath, Buffer.from(base64Data, 'base64'));
-          }
-
-          // Tell backend to record the filename so future GETs return the /uploads/ path
-          await fetch(`${API_BASE_URL}${BACKEND_API_ENDPOINTS.USER.UPDATE_PHOTO}`, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ epic_next_js_filename: filename }),
-          }).catch(() => null); // non-fatal
-
-          userData.employee = {
-            ...employee,
-            profile_picture: `/uploads/employees/${nameFolder}/${idFolder}/${filename}`,
-          };
-        } catch (migrateError) {
-          console.error('Legacy profile picture migration failed:', migrateError);
-        }
-      } else if (pictureSrc.startsWith('/uploads/')) {
-        // Backend already resolved the path — prepend basePath so the browser URL is correct
+      if (pictureSrc.startsWith('/uploads/')) {
+        // Prepend basePath so the browser URL is correct
         userData.employee = {
           ...employee,
           profile_picture: `${basePath}${pictureSrc}`,

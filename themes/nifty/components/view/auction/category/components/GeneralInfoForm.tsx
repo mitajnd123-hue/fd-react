@@ -1,16 +1,7 @@
 import React from 'react';
-import type { CategoryForm } from '@/hooks/auction/category/useAuctionCategory';
+import  { GeneralInfoFormProps } from '@/hooks/auction/category/interface/auctionCategoryInterface';
 import Input from '@/themes/nifty/components/ui-element/Input';
 import Select from '@/themes/nifty/components/ui-element/Select';
-
-interface GeneralInfoFormProps {
-  form: any;
-  years: Array<{ year_code: string; year: string }>;
-  auctions: Array<{ id: number | string; name: string }>;
-  setFormField: (field: keyof CategoryForm, value: any) => void;
-  disabled?: boolean;
-  errors?: Record<string, string>;
-}
 
 const GeneralInfoForm: React.FC<GeneralInfoFormProps> = ({ form, years, auctions, setFormField, disabled, errors = {} }) => (
   <div className="card-body px-4 pb-4">

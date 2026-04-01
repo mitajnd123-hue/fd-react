@@ -8,85 +8,9 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { useAuctionCategoryStore } from '@/stores/useAuctionCategoryStore';
+import type { CategoryForm,HookMode,ListData,DetailData, ProxySuccess, AuctionCategoryItem, AuctionOption, AuctionYearOption,BackendResponse,MixedApiResponse,SuccessResponse } from './interface/auctionCategoryInterface';
 
-// ==================== TYPES ====================
 
-export interface AuctionCategoryItem {
-  id: number;
-  auction_id: number;
-  category_name: string;
-  year: string;
-  year_code: string;
-  min_player: number | null;
-  max_player: number | null;
-  min_bid: number | null;
-  increment: number | null;
-  created_at: string;
-  modified_at: string;
-  auction_name?: string;
-}
-
-export interface AuctionYearOption {
-  id: number;
-  year_code: string;
-  year: string;
-  status: string;
-}
-
-export interface AuctionOption {
-  id: number;
-  name: string;
-  year: string;
-}
-
-type ListData = {
-  year: string;
-  years: AuctionYearOption[];
-  auctions: AuctionOption[];
-  total_count: number;
-  page: number;
-  pageSize: number;
-  items: AuctionCategoryItem[];
-};
-
-type DetailData = {
-  item: AuctionCategoryItem;
-  years: AuctionYearOption[];
-  auctions: AuctionOption[];
-};
-
-type BackendResponse<T> = {
-  status: string;
-  message: string;
-  code: number;
-  data: T;
-};
-
-type SuccessResponse<T> = {
-  success: boolean;
-  message?: string;
-  data: T;
-};
-
-type MixedApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
-
-type ProxySuccess<T> = {
-  success: boolean;
-  message?: string;
-  data: T;
-};
-
-type HookMode = 'list' | 'view' | 'create' | 'update';
-
-export type CategoryForm = {
-  auction_id: string;
-  year: string;
-  category_name: string;
-  min_player: string;
-  max_player: string;
-  min_bid: string;
-  increment: string;
-};
 
 // ==================== HELPER FUNCTIONS ====================
 

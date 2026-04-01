@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { locales, localeNames, localeFlags, type Locale } from '@/i18n/config';
-import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/preferences/usePreferences';
+import { usePreferences, useUpdateSinglePreference } from '@/hooks/preferences/usePreferences';
+import type { UserPreferences } from '@/hooks/preferences/interface/preferencesInterface';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { startTransition, useEffect } from 'react';

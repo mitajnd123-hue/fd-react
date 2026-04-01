@@ -5,27 +5,8 @@ import { useTranslations } from "next-intl";
 
 import { isYiiLegacyPath } from "@/legacy-bridge";
 import { useNavigation } from "@/hooks/navigation/useNavigation";
+import { MenuGroup, SubItem } from "@/hooks/navigation/interface/primarySidebarInterface";
 
-interface SubItem {
-  label: string;
-  path?: string;
-  isExternal?: boolean;
-  visible?: boolean;
-  subItems?: SubItem[]; // Nested submenus 
-}
-
-interface MenuItem {
-  label: string;
-  icon: string;
-  path?: string;
-  subItems?: SubItem[];
-  visible?: boolean;
-}
-
-interface MenuGroup {
-  caption?: string;
-  items: MenuItem[];
-}
 
 export default function NavigationItem() {
   const currentPath = usePathname();
@@ -69,9 +50,8 @@ export default function NavigationItem() {
             { label: t('followBack.me.performance'), path: "/me/performance/dashboard" },
             { label: t('followBack.me.ewf'), path: "/ewf/my/index" },
             { label: t('followBack.me.helpdesk'), path: "/helpdesk/me/summary" },
-            { label: t('followBack.me.timesheet'), path: "/pms/me/timesheet-index" },
+            { label: t('followBack.me.pms'), path: "/pms/me/summary" },
             { label: t('followBack.me.aps'), path: "/aps/me/index" },
-            { label: t('followBack.me.timesheet'), path: "/timesheet/me/index" },
           ]
         },
       ]
@@ -241,7 +221,7 @@ export default function NavigationItem() {
           label: t('navigation.preference'),
           icon: "pli-gear",
           path: "/preference",
-          visible: isNavigationContextLoaded && hasRole('SUPERADMIN') // Assuming preferences are tied to org visibility; adjust as needed
+          // visible: isNavigationContextLoaded && hasRole('SUPERADMIN') // Assuming preferences are tied to org visibility; adjust as needed
         },
       ]
     },

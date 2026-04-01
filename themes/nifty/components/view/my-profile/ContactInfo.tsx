@@ -1,8 +1,5 @@
-import type { ProfileContactInfo } from '@/hooks/profile/useUserProfile';
+import type { ContactInfoProps } from '@/hooks/profile/interface/userProfileInterface';
 
-interface ContactInfoProps {
-    data: ProfileContactInfo;
-}
 
 const DetailItem = ({ label, value, icon, className = "col-md-6", subValue }: { label: string; value: string | number; icon?: string; className?: string; subValue?: string }) => (
     <div className={className}>

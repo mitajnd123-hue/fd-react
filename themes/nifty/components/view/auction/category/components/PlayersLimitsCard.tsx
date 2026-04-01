@@ -1,12 +1,6 @@
 import React from 'react';
-import type { CategoryForm } from '@/hooks/auction/category/useAuctionCategory';
+import { PlayersLimitsCardProps } from '@/hooks/auction/category/interface/auctionCategoryInterface';
 import Input from '@/themes/nifty/components/ui-element/Input';
-
-interface PlayersLimitsCardProps {
-  form: any;
-  setFormField: (field: keyof CategoryForm, value: any) => void;
-  disabled?: boolean;
-}
 
 const PlayersLimitsCard: React.FC<PlayersLimitsCardProps> = ({ form, setFormField, disabled }) => (
   <div className="card-body p-4">

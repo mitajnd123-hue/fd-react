@@ -2,19 +2,9 @@
 
 import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
+import { TanStackTableUser } from '@/hooks/table/interface/agTableInterface';
 
-export interface TanStackTableUser {
-  id: number;
-  uuid: string;
-  fullName: string;
-  firstname: string;
-  lastname: string;
-  username: string;
-  email: string;
-  ip: string;
-  macAddress: string;
-  website: string;
-}
+
 
 export const columns: ColumnDef<TanStackTableUser>[] = [
   {
