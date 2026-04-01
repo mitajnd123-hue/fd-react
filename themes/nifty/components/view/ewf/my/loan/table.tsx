@@ -1,173 +1,136 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { AgGridReact } from 'ag-grid-react';
-import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
-import type { ColDef } from 'ag-grid-community';
+import React, { useEffect, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
+import {
+    AgTableGrid,
+    AgTablePagination,
+    AgTableToolbar,
+    ensureAgGridSetup,
+    useAgTableController,
+} from '@/themes/nifty/components/common/ag-grid';
 import { columns } from './columns';
 import type { Loan } from './columns';
 
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-quartz.css';
-
-ModuleRegistry.registerModules([AllCommunityModule]);
+ensureAgGridSetup();
 
 interface LoanTableProps {
     loans: Loan[];
     loading: boolean;
-    gridRef: React.MutableRefObject<AgGridReact<Loan> | null>;
-    t: (key: string) => string;
+    // Changes to this value reset the table back to page 1 (used when the sub-tab changes)
     resetKey?: string;
+    // Used as the CSV file name prefix when exporting
+    tabTitle?: string;
+    // Optional slot rendered on the right side of the toolbar (e.g. "New Request Loan" button)
+    newLoanSlot?: React.ReactNode;
 }
 
-export default function LoanTable({ loans, loading, gridRef, t, resetKey }: LoanTableProps) {
-    const [currentPage, setCurrentPage] = useState<number>(1);
-    const [pageSize, setPageSize] = useState<number>(10);
+export default function LoanTable({ loans, loading, resetKey, tabTitle, newLoanSlot }: LoanTableProps) {
+    const t = useTranslations();
 
+    const {
+        currentPage,
+        pageSize,
+        totalPages,
+        gridRef,
+        numberFormatter,
+        onBtnPrev,
+        onBtnNext,
+        onBtnGoToPage,
+        handlePageSizeChange,
+        resetFilters,
+        exportCsv,
+        setCurrentPage,
+    } = useAgTableController<Loan>({
+        initialPageSize: 10,
+        totalRecords: loans.length,
+        minTotalPages: 0,
+    });
+
+    // Reset to page 1 whenever sub-tab changes
     useEffect(() => {
         setCurrentPage(1);
-    }, [resetKey]);
+    }, [resetKey, setCurrentPage]);
 
-    const state = useMemo(() => {
-        const totalRecords = loans.length;
-        const totalPages = Math.ceil(totalRecords / pageSize);
-        const startIndex = (currentPage - 1) * pageSize;
-        const endIndex = Math.min(startIndex + pageSize, totalRecords);
-        const paginatedRows = loans.slice(startIndex, endIndex);
-
-        const startPage = Math.max(1, currentPage - 2);
-        const endPage = Math.min(totalPages, startPage + 4);
-        const visiblePages = Array.from(
-            { length: Math.max(0, endPage - startPage + 1) },
-            (_, index) => startPage + index,
-        );
-
-        return {
-            totalRecords,
-            totalPages,
-            startIndex,
-            endIndex,
-            paginatedRows,
-            visiblePages,
-        };
-    }, [loans, pageSize, currentPage]);
-
-    const goPrev = () => {
-        setCurrentPage((prev) => (prev > 1 ? prev - 1 : prev));
-    };
-
-    const goNext = () => {
-        setCurrentPage((prev) => (prev < state.totalPages ? prev + 1 : prev));
-    };
-
-    const goToPage = (page: number) => {
-        setCurrentPage(page);
-    };
-
-    const changePageSize = (newPageSize: number) => {
-        setPageSize(newPageSize);
-        setCurrentPage(1);
-    };
+    const paginatedRows = useMemo(() => {
+        const start = (currentPage - 1) * pageSize;
+        return loans.slice(start, start + pageSize);
+    }, [loans, currentPage, pageSize]);
 
     const columnDefs = useMemo(() => columns(), []);
 
-    const defaultColDef = useMemo<ColDef<Loan>>(
-        () => ({
-            resizable: true,
-            sortable: true,
-            filter: true,
-            floatingFilter: true,
-            filterParams: { debounceMs: 500 },
-        }),
-        []
-    );
+    const hasRows = loans.length > 0;
+
+    const handleExport = () => {
+        exportCsv({
+            fileName: `${tabTitle || 'loans'}_${new Date().toISOString().slice(0, 10)}.csv`,
+        });
+    };
 
     return (
         <div>
-            <div className="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div className="d-flex align-items-center gap-2">
-                    <label className="mb-0 fw-semibold">{t('table.pageSize')}:</label>
-                    <select
-                        className="form-select form-select-sm"
-                        style={{ width: 84 }}
-                        value={pageSize}
-                        onChange={(e) => changePageSize(Number(e.target.value))}
-                    >
-                        <option value={10}>10</option>
-                        <option value={25}>25</option>
-                        <option value={50}>50</option>
-                        <option value={100}>100</option>
-                    </select>
-                </div>
-            </div>
+            <AgTableToolbar
+                pageSize={pageSize}
+                pageSizeLabel={t('table.pageSize')}
+                onPageSizeChange={handlePageSizeChange}
+                controlsDisabled={loading || !hasRows}
+                onExport={hasRows ? handleExport : undefined}
+                exportLabel={t('table.export')}
+                exportDisabled={loading || !hasRows}
+                onResetFilters={resetFilters}
+                resetFiltersLabel={t('table.resetFilters')}
+                resetDisabled={loading || !hasRows}
+                rightSlot={newLoanSlot}
+            />
 
-            <div className="ag-theme-quartz border rounded-3 overflow-hidden" style={{ height: 500, width: '100%' }}>
-                <AgGridReact
-                    ref={gridRef}
-                    theme="legacy"
-                    rowData={state.paginatedRows}
-                    columnDefs={columnDefs}
-                    defaultColDef={defaultColDef}
-                    pagination={false}
-                    suppressCellFocus={false}
-                    animateRows={true}
-                    loading={loading}
-                    enableCellTextSelection={true}
-                />
-            </div>
-            {!loading && loans.length === 0 && (
-                <p className="text-body-emphasis text-center mt-3 mb-0 small">{t('ewf.noLoans')}</p>
+            <AgTableGrid<Loan>
+                gridRef={gridRef}
+                rowData={paginatedRows}
+                columnDefs={columnDefs}
+                isLoading={loading}
+                height={500}
+                defaultColDef={{
+                    resizable: true,
+                    sortable: true,
+                    filter: true,
+                    floatingFilter: true,
+                    filterParams: { debounceMs: 500 },
+                }}
+                gridProps={{
+                    pagination: false,
+                    suppressCellFocus: false,
+                    animateRows: true,
+                    suppressPaginationPanel: true,
+                    enableCellTextSelection: true,
+                    suppressNoRowsOverlay: true,
+                    loading: false,
+                }}
+            />
+
+            {!loading && !hasRows && (
+                <p className="text-body-emphasis text-center mt-3 mb-0 small">
+                    {t('ewf.noLoans')}
+                </p>
             )}
 
-            {loans.length > 0 && state.totalPages > 1 && (
-                <nav className="mt-4" aria-label="Table navigation">
-                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <p className="text-body-emphasis mb-0 small">
-                            {t('ewf.total')} {t('table.records')}: <strong>{state.totalRecords}</strong>
-                            <span className="ms-3">
-                                {t('table.showing')}: <strong>{state.startIndex + 1}</strong> {t('table.to')} <strong>{state.endIndex}</strong>
-                            </span>
-                        </p>
-
-                        <ul className="pagination mb-0">
-                            <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
-                                <button
-                                    className="page-link"
-                                    onClick={goPrev}
-                                    disabled={currentPage === 1 || loading}
-                                >
-                                    {t('table.previous')}
-                                </button>
-                            </li>
-
-                            {state.visiblePages.map((page) => (
-                                <li
-                                    key={page}
-                                    className={`page-item ${currentPage === page ? 'active' : ''}`}
-                                >
-                                    <button
-                                        className="page-link"
-                                        onClick={() => goToPage(page)}
-                                        disabled={loading}
-                                    >
-                                        {page}
-                                    </button>
-                                </li>
-                            ))}
-
-                            <li className={`page-item ${currentPage === state.totalPages ? 'disabled' : ''}`}>
-                                <button
-                                    className="page-link"
-                                    onClick={goNext}
-                                    disabled={currentPage === state.totalPages || loading}
-                                >
-                                    {t('table.next')}
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </nav>
-            )}
+            <AgTablePagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalRecords={loans.length}
+                pageSize={pageSize}
+                isLoading={loading}
+                numberFormatter={numberFormatter}
+                labels={{
+                    totalRecords: t('table.totalRecords'),
+                    showing: t('table.showing'),
+                    to: t('table.to'),
+                    previous: t('table.previous'),
+                    next: t('table.next'),
+                }}
+                onPrev={onBtnPrev}
+                onNext={onBtnNext}
+                onGoToPage={onBtnGoToPage}
+            />
         </div>
     );
 }

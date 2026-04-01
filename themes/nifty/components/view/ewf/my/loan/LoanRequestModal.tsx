@@ -1,16 +1,7 @@
 'use client';
 
 import React from 'react';
-
-type LoanRequestFormData = {
-    loan_type: string;
-    loan_amount: string;
-    total_emi_terms: string;
-    disbursal_mode: string;
-    disbursal_date: string;
-    emi_start_date: string;
-    rate_of_interest: string;
-};
+import type { LoanRequestFormData } from './columns';
 
 interface LoanRequestModalProps {
     show: boolean;

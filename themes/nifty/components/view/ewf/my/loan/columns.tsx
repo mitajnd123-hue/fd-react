@@ -1,5 +1,17 @@
+'use client';
+
 import React from 'react';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
+
+export type LoanRequestFormData = {
+    loan_type: string;
+    loan_amount: string;
+    total_emi_terms: string;
+    disbursal_mode: string;
+    disbursal_date: string;
+    emi_start_date: string;
+    rate_of_interest: string;
+};
 
 export const formatCurrencyINR = (value: number) =>
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);

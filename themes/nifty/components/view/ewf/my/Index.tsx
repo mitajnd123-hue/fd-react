@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import EwfTabNavigation from "./TabNavigation";
 import { useEwfMyDashboard } from "@/hooks/ewf/useEwfMyDashboard";
 import OptInStatusPanel from "./OptInStatusPanel";
+import withQueryProvider from "@/app/providers/withQueryProvider";
 import "@/public/nifty/assets/css/dashboard/dashboard.css";
 
 const currency = (value: number) =>
@@ -14,7 +15,7 @@ const currency = (value: number) =>
     value,
   );
 
-export default function EwfMyIndex() {
+function EwfMyIndex() {
   const t = useTranslations();
   const {
     loading,
@@ -289,3 +290,5 @@ export default function EwfMyIndex() {
     </>
   );
 }
+
+export default withQueryProvider(EwfMyIndex);

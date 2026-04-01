@@ -2,6 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ewfGet, ewfPost, withEwfAuth } from '../../_shared/backendClient';
 import { errorResponse } from '@/utils/apiResponseHelpers';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { decryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+
+type LoanRequestBody = Record<string, unknown> & {
+    payload?: string;
+};
+
+function parseBody(raw: LoanRequestBody): Record<string, unknown> | null {
+    if (!isEncryptionEnabled()) return raw;
+    if (!raw?.payload) return null;
+    const decrypted = decryptIfEnabled(raw.payload);
+    if (!decrypted || typeof decrypted === 'string') return null;
+    return decrypted as Record<string, unknown>;
+}
 
 /**
  * GET - Fetch EWF loan data for current user
@@ -21,7 +34,16 @@ export async function GET(request: NextRequest) {
  * POST - Create a new loan request
  */
 export async function POST(request: NextRequest) {
-    const body = await request.json();
+    const rawBody = (await request.json()) as LoanRequestBody;
+    const body = parseBody(rawBody);
+
+    if (!body) {
+        return NextResponse.json(
+            errorResponse('Invalid encrypted payload', 400),
+            { status: 400 }
+        );
+    }
+
     if (!body.loan_amount || !body.total_emi_terms) {
         return NextResponse.json(
             errorResponse('Missing required fields', 400, {

@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { useEwfOptInRequest } from './useEwfOptInRequest';
-import { ewfAuthorizedRequest } from './request';
+import { getAccessToken } from '@/utils/auth';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 
 type EwfMyData = {
   employeeContribution?: number;
@@ -21,52 +23,49 @@ type EwfMyData = {
   canAccessLoans?: boolean;
 };
 
+type QueryData = EwfMyData & { message?: string };
+
 const safeNumber = (value?: number) => (typeof value === 'number' ? value : 0);
 
 export function useEwfMyDashboard() {
   const router = useRouter();
-  const [data, setData] = useState<EwfMyData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string>('');
   const { requestLoading, requestOptIn } = useEwfOptInRequest();
 
+  // Pre-download the loan page JS in the background so tab navigation feels instant
   useEffect(() => {
-    const load = async () => {
-      try {
-        const { response, result } = await ewfAuthorizedRequest<EwfMyData>(API_ENDPOINTS.EWF.MY_INDEX, {
-          method: 'GET',
-        });
-
-        if (!response.ok || !result.success) {
-          throw new Error(result.error || result.message || 'Failed to load EWF data.');
-        }
-
-        setData(result.data ?? {});
-        setStatusMessage(result.message || '');
-
-      } catch (fetchError) {
-        const message = fetchError instanceof Error ? fetchError.message : 'Failed to load EWF data.';
-        setError(message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     router.prefetch('/ewf/my/loan');
-    load();
   }, [router]);
 
-  const handleRequestOptIn = async () => {
-    await requestOptIn((status) => {
-      setData((prev) => ({
-        ...(prev ?? {}),
-        optInStatus: (status as 'OPT_IN_REQUIRED' | 'OPT_IN_PENDING' | 'APPROVED' | undefined) ?? 'OPT_IN_PENDING',
-        canViewDashboard: false,
-        canAccessLoans: false,
-      }));
-      setStatusMessage('Your opt-in request is pending for approval.');
-    });
+  const query = useQuery<QueryData>({
+    queryKey: ['ewf-my-dashboard'],
+    queryFn: async () => {
+      const token = getAccessToken();
+      if (!token) throw new Error('Authentication required');
+
+      const response = await fetch(API_ENDPOINTS.EWF.MY_INDEX, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || result.message || 'Failed to load EWF data.');
+      }
+
+      const data = decryptIfEnabled(result.data) as EwfMyData;
+      return { ...(data ?? {}), message: result.message };
+    },
+    staleTime: 1500,
+    retry: 1,
+  });
+
+  const handleRequestOptIn = () => {
+    // useEwfOptInRequest.onSuccess will call invalidateQueries(['ewf-my-dashboard'])
+    // which auto-refetches this query and updates the UI with the new opt-in status
+    requestOptIn();
   };
 
   const handleTabChange = (tab: string) => {
@@ -74,6 +73,8 @@ export function useEwfMyDashboard() {
       router.push('/ewf/my/loan');
     }
   };
+
+  const data = query.data ?? null;
 
   const totalMyContribution = safeNumber(data?.totalMyContribution);
   const employeeContribution = safeNumber(data?.employeeContribution);
@@ -92,9 +93,9 @@ export function useEwfMyDashboard() {
   const canAccessLoans = Boolean(data?.canAccessLoans ?? optInStatus === 'APPROVED');
 
   return {
-    loading,
-    error,
-    statusMessage,
+    loading: query.isLoading,
+    error: query.error ? (query.error as Error).message : null,
+    statusMessage: data?.message ?? '',
     optInStatus,
     canViewDashboard,
     canAccessLoans,

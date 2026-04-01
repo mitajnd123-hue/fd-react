@@ -6,8 +6,9 @@ import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import { useTranslations } from 'next-intl';
 import EwfTabNavigation from '../TabNavigation';
 import LoanContent from './LoanContent';
+import withQueryProvider from '@/app/providers/withQueryProvider';
 
-export default function LoanPage() {
+function LoanPage() {
     const t = useTranslations();
     const router = useRouter();
 
@@ -35,3 +36,5 @@ export default function LoanPage() {
         </>
     );
 }
+
+export default withQueryProvider(LoanPage);
