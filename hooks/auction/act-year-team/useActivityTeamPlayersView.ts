@@ -5,14 +5,7 @@ import { useRouter } from "next/navigation";
 import { useActivityTeamDetails } from "@/hooks/auction/act-year-team/useActivity";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
-
-interface TeamPlayerViewRow {
-  id: number;
-  name: string;
-  role: "CAPTAIN" | "VICE CAPTAIN" | "PLAYER";
-  points: number;
-  profile_picture: string | null;
-}
+import { TeamPlayerViewRow } from "./interface/activityTeamPlayersViewInterface";
 
 export function useActivityTeamPlayersView() {
   const router = useRouter();

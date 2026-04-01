@@ -1,12 +1,8 @@
 import React from 'react';
-import type { CategoryForm } from '@/hooks/auction/category/useAuctionCategory';
+import { BiddingRulesFormProps } from '@/hooks/auction/category/interface/auctionCategoryInterface';
 import Input from '@/themes/nifty/components/ui-element/Input';
 
-interface BiddingRulesFormProps {
-  form: any;
-  setFormField: (field: keyof CategoryForm, value: any) => void;
-  disabled?: boolean;
-}
+
 
 const BiddingRulesForm: React.FC<BiddingRulesFormProps> = ({ form, setFormField, disabled }) => (
   <div className="card-body px-4 pb-4">

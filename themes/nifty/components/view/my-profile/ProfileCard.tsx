@@ -3,16 +3,10 @@
 import Image from "next/image";
 import { useState } from "react";
 import ProfileAvatar from "./ProfileAvatar";
-import type { ProfileCardData } from '@/hooks/profile/useUserProfile';
+import type { ProfileCardProps } from '@/hooks/profile/interface/userProfileInterface';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 
-interface ProfileCardProps {
-    employeeData: ProfileCardData;
-    onPhotoupdated?: () => void | Promise<void>;
-    isPhotoUpdating?: boolean;
-    photoPreviewSrc?: string | null;
-    onProfilePhotoChange?: (event: React.ChangeEvent<HTMLInputElement>, onPhotoupdated?: () => void | Promise<void>) => Promise<void>;
-}
+
 
 export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdating, photoPreviewSrc, onProfilePhotoChange }: ProfileCardProps) {
     const hasReportingManager = Boolean(

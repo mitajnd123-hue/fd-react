@@ -4,9 +4,9 @@ import Card from "../../ui-element/Card";
 import Image from "next/image";
 import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
-import type { MouseEvent } from "react";
+import { NewJoineesProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
-function DashboardAvatar({ src, alt, size, className }: { src: string; alt: string; size: number; className?: string }) {
+function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
     useEffect(() => { setImgSrc(src); }, [src]);
     return (
@@ -16,33 +16,9 @@ function DashboardAvatar({ src, alt, size, className }: { src: string; alt: stri
             width={size}
             height={size}
             className={className}
-            onError={() => setImgSrc(PROFILE_FALLBACK_IMAGE)}
+            onError={() => setImgSrc(fallbackSrc || PROFILE_FALLBACK_IMAGE)}
         />
     );
-}
-
-export interface NewJoineesData {
-  id: number;
-  name: string;
-  position: string;
-  joinDate: string;
-  avatar: string;
-  profile_picture?: string;
-}
-export interface RecentJoineesData {
-  emp_firstname?: string;
-  emp_lastname?: string;
-  full_name?: string;
-  profile_picture?: string;
-  join_date?: string;
-  gender?: string;
-}
-interface NewJoineesProps {
-    employees: NewJoineesData[];
-    recentJoinees: RecentJoineesData[];
-    newJoineesCardClass: string;
-    isExpandedNewJoinees: boolean;
-    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
 }
 
 function NewJoinees({
@@ -106,6 +82,7 @@ function NewJoinees({
                                                     alt={employee.name}
                                                     size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
+                                                    fallbackSrc={employee.fallback_picture}
                                                 />
                                                 <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-light rounded-circle">
                                                     <span className="visually-hidden">Online</span>
@@ -154,6 +131,7 @@ function NewJoinees({
                                             alt={person.full_name || "Employee"}
                                             size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
+                                            fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">

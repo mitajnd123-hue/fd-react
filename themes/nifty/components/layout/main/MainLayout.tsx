@@ -28,19 +28,34 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     // Fetch user preferences on load
     const { data: preferences } = usePreferences();
 
-    useEffect(() => {
-        if (!isAppInitialLoad) {
-            return;
-        }
+    // useEffect(() => {
+    //     if (!isAppInitialLoad) {
+    //         return;
+    //     }
 
+    //     // Release the login/autologin viewport overlay once the main layout can paint.
+    //     // Preferences continue hydrating in the background using the existing fallback values.
+    //     const timer = setTimeout(() => {
+    //         setAppInitialLoad(false);
+    //         setForceViewport(false);
+    //         hideLoading('viewport');
+    //     }, 50);
+
+    //     return () => clearTimeout(timer);
+    // }, [hideLoading, isAppInitialLoad, setAppInitialLoad, setForceViewport]);
+    useEffect(() => {
         // Release the login/autologin viewport overlay once the main layout can paint.
         // Preferences continue hydrating in the background using the existing fallback values.
+        // NOTE: Do NOT guard with isAppInitialLoad - after the first load that flag is false,
+        // but post-login navigations also call setForceViewport(true) and need it cleared here.
         const timer = setTimeout(() => {
-            setAppInitialLoad(false);
+            if (isAppInitialLoad) {
+                setAppInitialLoad(false);
+            }
             setForceViewport(false);
             hideLoading('viewport');
-        }, 50);
-
+        }, 200);
+ 
         return () => clearTimeout(timer);
     }, [hideLoading, isAppInitialLoad, setAppInitialLoad, setForceViewport]);
 

@@ -4,7 +4,7 @@ import React from 'react';
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '../../../ui-element/Card';
 import { useTranslations } from 'next-intl';
-import type { EmployeeAgTableUser } from './columns';
+import type { EmployeeAgTableUser } from '@/hooks/employee/interface/employeeInterface';
 import { useEmployeeAgTable } from '@/hooks/employee/useEmployeeAgTable';
 import withQueryProvider from '@/app/providers/withQueryProvider';
 import {
