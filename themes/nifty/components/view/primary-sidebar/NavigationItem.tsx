@@ -1,31 +1,37 @@
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import NavCategory from "./NavCategory";
 import NavItem from "./NavItem";
 import { useTranslations } from "next-intl";
 
 import { isYiiLegacyPath } from "@/legacy-bridge";
 import { useNavigation } from "@/hooks/navigation/useNavigation";
+import { useCurrentUser } from "@/stores/useUserStore";
 import { MenuGroup, SubItem } from "@/hooks/navigation/interface/primarySidebarInterface";
 
 
 export default function NavigationItem() {
   const currentPath = usePathname();
-  const searchParams = useSearchParams();
   const t = useTranslations();
-  const returnUrl = searchParams.get("returnUrl") || undefined;
+  const user = useCurrentUser();
+  const { isSuccess: isNavigationContextLoaded } = useNavigation({ path: currentPath || undefined });
+  const roles = user?.roles || [];
+  const isManager = Number(user?.reporting?.directReportCount || 0) > 0;
 
-  const { data: navigationContext } = useNavigation({
-    path: currentPath || "/",
-    returnUrl,
-  });
-
-  const visibility = navigationContext?.visibility;
-  const isManager = navigationContext?.is_manager || false;
-  const isNavigationContextLoaded = Boolean(navigationContext);
-  const roles = navigationContext?.exist_roles || [];
-  const permissions = navigationContext?.exist_permission || [];
-  const hasRole = (role: string) => !isNavigationContextLoaded || roles.includes(role);
-  const hasPermission = (permission: string) => !isNavigationContextLoaded || permissions.includes(permission);
+  const visibility = {
+    my_team: isManager,
+    org: true,
+    pms_admin: true,
+    aps_admin: true,
+    time_attend: true,
+    performance_review: true,
+    ewf: true,
+    event_management: true,
+    auction: true,
+    help_desk: true,
+    event: true,
+  };
+  const hasRole = (role: string) => roles.length === 0 || roles.includes(role);
+  const hasPermission = (_permission: string) => true;
 
   const menuGroups: MenuGroup[] = [
     {
@@ -85,6 +91,7 @@ export default function NavigationItem() {
             { label: t('followBack.org.title'), path: "/org/default/index" },
             { label: t('followBack.org.employeeAgTable'), path: "/org/employee-ag-table" },
             { label: t('followBack.org.employeeTanStackTable'), path: "/org/employee-tanstack-table" },
+            { label: t('followBack.org.employeelist'), path: "/org/employee-list" },
           ]
         },
       ]

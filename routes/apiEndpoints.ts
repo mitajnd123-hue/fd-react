@@ -44,6 +44,7 @@ export const API_ENDPOINTS = {
 
   ORGEMPLOYEE: {
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
+    CREATE_EMPLOYEE_DATA: `${API_BASE}/api/employee/actionCreateData`,
   },
 
   MEPERFORMANCE: {

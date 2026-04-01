@@ -161,6 +161,7 @@
         "title": "Tabla AG-Grid",
         "employeeListAgTable": "Lista de empleados AG-Grid",
         "employeeListTanStackTable": "Lista de empleados TanStack",
+        "employeeList": "Lista de empleados",
         "id": "ID",
         "fullName": "Nombre Completo",
         "username": "Nombre de Usuario",
@@ -177,7 +178,9 @@
         "next": "Siguiente",
         "export": "Exportar",
         "resetFilters": "Restablecer Filtros",
-        "noDataFound": "No se encontraron registros que coincidan con su búsqueda"
+        "edit": "Editar",
+        "noDataFound": "No se encontraron registros que coincidan con su búsqueda",
+        "noData": "No hay datos disponibles"
     },
     "followBack": {
         "home": "Inicio",
@@ -208,7 +211,8 @@
         "org": {
             "title": "ORG",
             "employeeAgTable": "Tabla AG de Empleados",
-            "employeeTanStackTable": "Tabla TanStack de Empleados"
+            "employeeTanStackTable": "Tabla TanStack de Empleados",
+            "employeelist": "Lista de Empleados"
         },
         "time-attend": "Tiempo y Asistencia",
         "timesheet": "Hoja de tiempo",

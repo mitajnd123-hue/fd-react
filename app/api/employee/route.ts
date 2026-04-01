@@ -87,17 +87,6 @@ export async function GET(request: NextRequest) {
       reports_to: emp.emp_reportto || '',
       email: emp.emp_work_email || '', // For backward compatibility if needed
     }));
-    // const payload = {
-    //   employees: transformedData,
-    //   totalCount: totalCount,
-    // };
-    // return NextResponse.json(
-    //   successResponse({
-    //     employees: encryptIfEnabled(payload.employees),
-    //     totalCount: payload.totalCount
-    //   }, 'Employee list fetched successfully'),
-    //   { status: 200 }
-    // );
     const payload = {
       employees: transformedData,
       totalCount: totalCount,
@@ -105,7 +94,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       successResponse(
-        encryptIfEnabled(payload), // ✅ encrypt entire object
+        encryptIfEnabled(payload),
         "Employee list fetched successfully",
       ),
       { status: 200 },
@@ -120,6 +109,50 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       errorResponse('Failed to fetch employee list', 500),
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * POST - Create employee
+ */
+export async function POST(request: NextRequest) {
+  try {
+    const authHeader = request.headers.get('authorization');
+    const token = authHeader?.replace('Bearer ', '') || null;
+
+    if (!token) {
+      return NextResponse.json(
+        errorResponse('Authentication required', 401),
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+
+    const backendPayload = body;
+
+    const backendResponse = await httpClient.post<BackendApiResponse>(
+      BACKEND_API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE,
+      backendPayload,
+      { token, showNotification: false }
+    );
+
+    return NextResponse.json(
+      successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Employee created successfully'),
+      { status: 201 }
+    );
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return NextResponse.json(
+        errorResponse(error.message, error.statusCode, error.errors),
+        { status: error.statusCode || 500 }
+      );
+    }
+
+    return NextResponse.json(
+      errorResponse('Failed to create employee', 500),
       { status: 500 }
     );
   }
