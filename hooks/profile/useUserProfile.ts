@@ -9,6 +9,7 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { notification_alert } from '@/utils/notifications';
 import { getAccessToken } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import type { ProfileEmployeeData } from './interface/userProfileInterface';
 
 export function useUserProfile() {
@@ -84,7 +85,7 @@ export function useUserProfile() {
     const formData = new FormData();
     formData.append('photo', photo);
 
-    const response = await fetch(API_ENDPOINTS.USER.UPDATE_PHOTO, {
+    const response = await fetchWithAuthGuard(API_ENDPOINTS.USER.UPDATE_PHOTO, {
       method: 'POST',
       headers,
       body: formData,

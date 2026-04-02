@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface BackendEmployee {
   emp_number: number;
@@ -50,19 +51,11 @@ interface BackendApiResponse {
  */
 export async function GET(request: NextRequest) {
   try {
-    // Get token from Authorization header
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
-
-    if (!token) {
-      return NextResponse.json(
-        errorResponse('Authentication required', 401),
-        { status: 401 }
-      );
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     // Call backend /v1/dashboard API with token
-    const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.DASHBOARD.HOME, { token });
+    const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.DASHBOARD.HOME, { token: token || '' });
     const backendData = backendResponse.data;
 
     // Transform data to match frontend expectations
@@ -104,16 +97,6 @@ export async function GET(request: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    if (error instanceof ApiError) {
-      return NextResponse.json(
-        errorResponse(error.message, error.statusCode, error.errors),
-        { status: error.statusCode || 500 }
-      );
-    }
-
-    return NextResponse.json(
-      errorResponse('Failed to fetch dashboard data', 500),
-      { status: 500 }
-    );
+    return handleApiError(error, 'Failed to fetch dashboard data');
   }
 }

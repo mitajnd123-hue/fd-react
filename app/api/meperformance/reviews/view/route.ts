@@ -34,11 +34,11 @@ const respondWithBackendPayload = (backendResponse: BackendReviewViewResponse | 
 
 export async function GET(request: NextRequest) {
   try {
-    const token = getToken(request);
+    const token = getToken(request) || '';
 
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    // if (!token) {
+    //   return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
+    // }
 
     const rid = new URL(request.url).searchParams.get('rid')?.trim() || '';
     if (!rid) {
@@ -69,11 +69,11 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request);
+    const token = getToken(request) || '';
 
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    // if (!token) {
+    //   return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
+    // }
 
     const body = await request.json();
     const rid = String(body?.rid ?? '').trim();

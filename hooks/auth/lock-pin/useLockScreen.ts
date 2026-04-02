@@ -5,9 +5,12 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { useCurrentUser } from '@/stores/useUserStore';
+import { useUserStore } from '@/stores/useUserStore';
 import { getParsedUser } from '@/utils/getParsedUser';
 import { User } from '@/types/auth.types';
 import { verifyLockPin } from '@/services/authService';
+import { getCurrentUser } from '@/services/userService';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { getAccessToken, getLockedRedirectPath, getLockedUsername, isSessionLocked, unlockSession } from '@/utils/auth';
 import { notification_alert } from '@/utils/notifications';
@@ -18,6 +21,7 @@ export function useLockScreen(onUnlocked?: () => void) {
   const t = useTranslations();
   const router = useRouter();
   const user = useCurrentUser();
+  const { setUser } = useUserStore();
   const parsedUser = getParsedUser<User>(user);
 
   const [pin, setPin] = useState('');
@@ -31,7 +35,38 @@ export function useLockScreen(onUnlocked?: () => void) {
     }
   }, [onUnlocked, router]);
 
-  const displayName = parsedUser?.employee?.full_name || parsedUser?.username || 'Guest User';
+  useEffect(() => {
+    let cancelled = false;
+
+    const hasProfileBasics = Boolean(parsedUser?.employee?.full_name) && Boolean(parsedUser?.employee?.profile_picture);
+    const token = getAccessToken();
+
+    if (!isSessionLocked() || hasProfileBasics || !token) {
+      return;
+    }
+
+    const hydrateProfile = async () => {
+      try {
+        const response = await getCurrentUser();
+        const decryptedData = decryptIfEnabled<User>(response.data);
+
+        if (!cancelled && decryptedData) {
+          setUser(decryptedData);
+        }
+      } catch {
+        // Keep existing lock screen fallback data if profile hydration fails.
+      }
+    };
+
+    void hydrateProfile();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [parsedUser?.employee?.full_name, parsedUser?.employee?.profile_picture, setUser]);
+
+  const lockedUsername = getLockedUsername();
+  const displayName = parsedUser?.employee?.full_name || parsedUser?.username || lockedUsername || 'Guest User';
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'Administrator';
   const fallbackImage = `${ASSET_BASE}/img/profile-photos/1.png`;
   const profileImage = parsedUser?.employee?.profile_picture

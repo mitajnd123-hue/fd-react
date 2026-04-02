@@ -4,49 +4,6 @@ import { EmployeeListUser } from "@/themes/nifty/components/view/org/employee-li
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
-import { notification_alert } from "@/utils/notifications";
-
-export interface EmployeeCommonData {
-  employeeCode: string;
-  firstName: string;
-  lastName: string;
-  middleName?: string;
-  nickName?: string;
-  gender?: string | number;
-  maritalStatus?: string;
-  dob?: string;
-  joiningDate: string;
-  lastAppraisalDate?: string;
-  nextAppraisalDate?: string;
-  jobTitle?: string;
-  jobCategory?: string;
-  eeoCategoryCode?: string;
-  reportsTo?: string;
-  workStation?: string;
-  streetAddress1?: string;
-  streetAddress2?: string;
-  city?: string;
-  zipCode?: string;
-  country?: string;
-  nationality?: string;
-  state?: string;
-}
-
-export interface EmployeeDetailData extends EmployeeCommonData {
-  id: number;
-  fullName: string;
-  email: string;
-  phone: string;
-  department: string;
-  designation: string;
-  status: string;
-  workTelephone: string;
-}
-
-
-const getAuthHeaders = (): Record<string, string> => ({
-  Authorization: `Bearer ${getAccessToken()}`,
-});
 
 /**
  * Hook to fetch all employees
@@ -80,7 +37,9 @@ export const useEmployee = (
 
         const url = `${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}?${params.toString()}`;
         const response = await fetch(url, {
-          headers: getAuthHeaders(),
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
 
         if (!response.ok) throw new Error("Failed to fetch employee data");
@@ -153,7 +112,7 @@ export const useEmployeeById = (id: string | number) => {
     queryFn: async () => {
       const token = getAccessToken() || '';
       // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-      const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}/${id}`, {
+      const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}`, {
         headers: {
           ...getAuthHeaders(),
           'Content-Type': 'application/json',
