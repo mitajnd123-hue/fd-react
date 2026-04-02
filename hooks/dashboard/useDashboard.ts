@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from "@/utils/httpClient";
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -162,12 +163,11 @@ export const useDashboard = () => {
         queryFn: async () => {
             try {
                 const token = getAccessToken() || '';
-                const res = await fetch(API_ENDPOINTS.DASHBOARD.HOME, {
+                const res = await fetchWithAuthGuard(API_ENDPOINTS.DASHBOARD.HOME, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
                 });
-                if (!res.ok) throw new Error("Failed to fetch dashboard data");
                 const json = await res.json();
                 return json.data;
             } catch (error) {

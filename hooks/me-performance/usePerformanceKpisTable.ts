@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import type { ColDef, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
-
+import { PerformanceKpis } from './interface/mePerformanceReviewsInterface';
 import { useMePerformance } from '@/hooks/me-performance/useMePerformance';
 import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
-import { columns, type PerformanceKpis } from '@/themes/nifty/components/view/me/performance/kpis/columns';
+import { columns } from '@/themes/nifty/components/view/me/performance/kpis/columns';
 
 export const usePerformanceKpisTable = () => {
   const {

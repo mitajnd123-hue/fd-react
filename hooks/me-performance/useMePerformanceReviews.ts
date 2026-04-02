@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { PerformanceReviews } from "@/themes/nifty/components/view/me/performance/reviews/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
-import { MePerformanceReviewDetail, MePerformanceReviewPoint } from "./interface/mePerformanceReviewsInterface";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { MePerformanceReviewDetail,PerformanceReviews } from "./interface/mePerformanceReviewsInterface";
 
 const toNumber = (value: unknown) => {
   const numericValue = Number(value);
@@ -16,14 +16,6 @@ const toNullableNumber = (value: unknown): number | null => {
   }
   const numericValue = Number(value);
   return Number.isFinite(numericValue) ? numericValue : null;
-};
-
-const toRecordArray = (value: unknown): Array<Record<string, unknown>> => {
-  if (Array.isArray(value)) {
-    return value as Array<Record<string, unknown>>;
-  }
-
-  return [];
 };
 
 const pickFirstRecordArray = (...values: unknown[]): Array<Record<string, unknown>> => {
@@ -55,11 +47,7 @@ const normalizeReviewsPayload = (payload: any) => {
     source?.rows
   );
   const reviews = rawReviews.map((review) => {
-    const overallScore = toNullableNumber(
-      review?.overall_score ??
-      review?.overallScore ??
-      review?.score
-    );
+    const overallScore = toNullableNumber(review?.overall_score ?? 0);
 
     return {
       id: toNumber(review?.id),
@@ -82,8 +70,6 @@ const normalizeReviewsPayload = (payload: any) => {
 
   return { reviews, totalCount, message };
 };
-
-
 
 const buildReviewsQueryParams = (
   page: number,
@@ -130,22 +116,10 @@ const normalizeReviewDetailPayload = (payload: any): MePerformanceReviewDetail =
   };
 
   return {
-    review_date: String(
-      source?.review_date ??
-      source?.reviewDate ??
-      source?.review?.review_date ??
-      source?.review?.reviewDate ??
-      ''
-    ),
-    late_arrival: toNumber(source?.late_arrival ?? source?.lateArrival ?? 0),
-    present_days: toNumber(source?.present_days ?? source?.presentDays ?? 0),
-    total_actual_score: toNumber(
-      source?.total_actual_score ??
-      source?.totalActualScore ??
-      source?.review?.total_actual_score ??
-      source?.review?.totalActualScore ??
-      0
-    ),
+    review_date: String(source?.review_date ?? ''),
+    late_arrival: toNumber(source?.late_arrival ?? 0),
+    present_days: source?.present_days,
+    total_actual_score: toNumber(source?.total_actual_score ?? 0),
     points: rawPoints.map((point) => ({
       id: toScalar(point?.id),
       review_id: toScalar(point?.review_id ?? point?.reviewId),
@@ -190,18 +164,31 @@ export const useMePerformanceReviews = (
         const safeFilters = filters && typeof filters === 'object' ? filters : {};
         const params = buildReviewsQueryParams(safePage, safePageSize, sortField, sortOrder, safeFilters);
 
-        const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
+        let response: Response;
         let result: any = null;
+
         try {
-          result = await response.json();
-        } catch {
-          result = null;
+          response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }, { showNotification: false });
+          
+          try {
+            result = await response.json();
+          } catch {
+            result = null;
+          }
+        } catch (error: any) {
+          if (isNoDataMessage(error.message)) {
+            return {
+              reviews: [],
+              totalCount: 0,
+              message: error.message,
+            };
+          }
+          throw error;
         }
 
         if (!response.ok) {
@@ -281,7 +268,7 @@ export const useMePerformanceReviewById = (id: number) => {
 
       const params = buildReviewsQueryParams(1, 1000);
 
-      const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
+      const response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -316,20 +303,29 @@ export const useMePerformanceReviewDetail = (reviewId: number, enabled: boolean 
           throw new Error('Me Performance review detail endpoint is not configured');
         }
 
-        const response = await fetch(reviewViewEndpoint, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ rid: reviewId }),
-        });
-
+        let response: Response;
         let result: any = null;
+
         try {
-          result = await response.json();
-        } catch {
-          result = null;
+          response = await fetchWithAuthGuard(reviewViewEndpoint, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ rid: reviewId }),
+          }, { showNotification: false });
+
+          try {
+            result = await response.json();
+          } catch {
+            result = null;
+          }
+        } catch (error: any) {
+          if (isNoDataMessage(error.message)) {
+            return null;
+          }
+          throw error;
         }
 
         if (!response.ok) {

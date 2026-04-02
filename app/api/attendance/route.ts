@@ -1,7 +1,8 @@
 import { NextResponse, NextRequest } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse } from '@/utils/apiResponseHelpers';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 import { isEncryptionEnabled, encryptIfEnabled } from '@/utils/enAndDecUtils';
 
 /**
@@ -11,14 +12,9 @@ import { isEncryptionEnabled, encryptIfEnabled } from '@/utils/enAndDecUtils';
  */
 export async function POST(request: NextRequest) {
     try {
-        const authHeader = request.headers.get('authorization');
-        const token = authHeader?.replace('Bearer ', '') || null;
-        if (!token) {
-            return NextResponse.json(
-                errorResponse('Authentication required', 401),
-                { status: 401 }
-            );
-        }
+        const { token, errorResponse: authError } = validateAuth(request);
+        if (authError) return authError;
+
         const body = await request.json();
         const encryptionEnabled = isEncryptionEnabled();
         const endpoint = BACKEND_API_ENDPOINTS.ATTENDANCE.ATTENDANCE;
@@ -35,20 +31,12 @@ export async function POST(request: NextRequest) {
             backendPayload,
             { token }
         );
+
         return NextResponse.json(
             successResponse(encryptIfEnabled(backendResponse.data), 'Attendance summary fetched successfully'),
             { status: 200 }
         );
     } catch (error) {
-        if (error instanceof ApiError) {
-            return NextResponse.json(
-                errorResponse(error.message, error.statusCode, error.errors),
-                { status: error.statusCode || 500 }
-            );
-        }
-        return NextResponse.json(
-            errorResponse('Failed to fetch attendance summary', 500),
-            { status: 500 }
-        );
+        return handleApiError(error, 'Failed to fetch attendance summary');
     }
 }

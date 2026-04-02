@@ -1,20 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
+import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { isEncryptionEnabled, encryptIfEnabled } from '@/utils/enAndDecUtils';
-
-const getToken = (request: NextRequest) => {
-	const authHeader = request.headers.get('authorization');
-	return authHeader?.replace('Bearer ', '') || null;
-};
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 export async function POST(request: NextRequest) {
 	try {
-		const token = getToken(request);
-		if (!token) {
-			return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		}
+		const { token, errorResponse: authError } = validateAuth(request);
+		if (authError) return authError;
 
 		const body = await request.json().catch(() => ({}));
 		const encryptionEnabled = isEncryptionEnabled();
@@ -45,11 +39,6 @@ export async function POST(request: NextRequest) {
 			status: 200,
 		});
 	} catch (error) {
-		if (error instanceof ApiError) {
-			return NextResponse.json(errorResponse(error.message, error.statusCode, error.errors), {
-				status: error.statusCode || 500,
-			});
-		}
-		return NextResponse.json(errorResponse('Failed to process custom punch in/out', 500), { status: 500 });
+		return handleApiError(error, 'Failed to process custom punch in/out');
 	}
 }

@@ -28,17 +28,14 @@ const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: str
 );
 
 const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManagerInfo }) => {
-    console.log("Rendering ManagerCard for:", title, manager);
     const [showDropdown, setShowDropdown] = useState(false);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const fallback = getFallbackImage(manager.gender);
     const [imgSrc, setImgSrc] = useState<string>(manager.avatar || fallback);
-    const [imgLoaded, setImgLoaded] = useState(false);
 
     useEffect(() => {
         const nextFallback = getFallbackImage(manager.gender);
         setImgSrc(manager.avatar || nextFallback);
-        setImgLoaded(false);
     }, [manager.avatar, manager.gender]);
 
     const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -83,7 +80,6 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                                         height={42}
                                         className="rounded-circle shadow-sm"
                                         onError={() => setImgSrc(getFallbackImage(manager.gender))}
-                                        onLoad={() => setImgLoaded(true)}
                                     />
                                     <div>
                                         <div className="fw-bold">{manager.name}</div>
@@ -143,7 +139,6 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                                     height={56}
                                     className="rounded-circle shadow-sm"
                                     onError={() => setImgSrc(getFallbackImage(manager.gender))}
-                                    onLoad={() => setImgLoaded(true)}
                                 />
                                 <div className="flex-grow-1">
                                     <div className="d-flex align-items-center justify-content-between mb-1">

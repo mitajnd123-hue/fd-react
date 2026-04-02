@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import { ApiResponse,SuccessResponse,BackendResponse,AuctionConfigurationResponseData,AuctionConfigurationItem } from './interface/auctionConfigurationInterface';
 
 
@@ -67,7 +68,7 @@ const callAuctionConfigurationApi = async (payload: {
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.CONFIGURATION, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
@@ -124,7 +125,7 @@ async function fetchAuctionConfigurationById(id: number, signal?: AbortSignal): 
     ? { payload: encryptedPayload }
     : requestPayload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.CONFIGURATION, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
@@ -190,7 +191,7 @@ export async function updateAuctionConfiguration(payload: AuctionConfigurationIt
   }
 
   const body = encryptionEnabled ? { payload: encryptedPayload } : requestPayload;
-  const response = await fetch(API_ENDPOINTS.AUCTION.CONFIGURATION, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'PUT',
     credentials: 'include',
     cache: 'no-store',

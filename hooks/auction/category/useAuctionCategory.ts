@@ -8,6 +8,7 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { useAuctionCategoryStore } from '@/stores/useAuctionCategoryStore';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import type { CategoryForm,HookMode,ListData,DetailData, ProxySuccess, AuctionCategoryItem, AuctionOption, AuctionYearOption,BackendResponse,MixedApiResponse,SuccessResponse } from './interface/auctionCategoryInterface';
 
 
@@ -74,7 +75,7 @@ const callCategoryApi = async (payload: any, method: 'POST' | 'PUT' = 'POST') =>
     ? { payload: encryptedPayload } 
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.CATEGORY, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CATEGORY, {
     method,
     credentials: 'include',
     cache: 'no-store',

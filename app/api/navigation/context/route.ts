@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface NavigationBackendResponse {
   data: unknown;
@@ -14,15 +15,8 @@ interface NavigationBackendResponse {
  */
 export async function GET(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
-
-    if (!token) {
-      return NextResponse.json(
-        errorResponse('Authentication required', 401),
-        { status: 401 }
-      );
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const path = request.nextUrl.searchParams.get('path') || '';
     const returnUrl = request.nextUrl.searchParams.get('returnUrl') || '';
@@ -35,7 +29,7 @@ export async function GET(request: NextRequest) {
       ? `${BACKEND_API_ENDPOINTS.NAVIGATION.INDEX}?${query.toString()}`
       : BACKEND_API_ENDPOINTS.NAVIGATION.INDEX;
 
-    const backendResponse = await httpClient.get<NavigationBackendResponse>(endpoint, { token });
+    const backendResponse = await httpClient.get<NavigationBackendResponse>(endpoint, { token: token || '' });
 
     return NextResponse.json(
       successResponse(
@@ -45,16 +39,6 @@ export async function GET(request: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    if (error instanceof ApiError) {
-      return NextResponse.json(
-        errorResponse(error.message, error.statusCode, error.errors),
-        { status: error.statusCode || 500 }
-      );
-    }
-
-    return NextResponse.json(
-      errorResponse('Failed to fetch navigation context', 500),
-      { status: 500 }
-    );
+    return handleApiError(error, 'Failed to fetch navigation context');
   }
 }
