@@ -2,6 +2,8 @@ import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { getNumber } from "@/utils/formatters";
 import { AttendanceHeaderTab, AttendanceSummaryMetrics, AttendanceTimeSummary, AttendanceSummaryCardViewModel, AttendanceTimeCardViewModel, CustomPunchFormState, Status, Row, MonthItem, MonthTab, SummaryMetricConfig, TimeMetricConfig, UnknownRecord, CustomPunchPayload, PopoverPos } from "./interface/attendanceInterface";
 
 
@@ -25,11 +27,6 @@ const TIMELOG_FIELD_KEYS: ReadonlyArray<TimeMetricConfig> = [
     { key: "effectiveHours", label: "Effective Hours", icon: "pli-clock", tone: "info" },
     { key: "remainingHours", label: "Remaining Hours", icon: "pli-receipt-4", tone: "secondary" },
 ];
-
-const getNumber = (value: unknown): number => {
-    const num = Number(value);
-    return Number.isFinite(num) ? num : 0;
-};
 
 export const getAttendanceHeaderTabs = (canViewEmployeeDropdown: boolean): AttendanceHeaderTab[] => {
     return [
@@ -435,7 +432,7 @@ export const useAttendance = (month?: string, enabled: boolean = true) => {
         queryKey: ["attendance-summary", normalizedMonth],
         enabled,
         queryFn: async () => {
-            const response = await fetch(`${ATTENDANCE_API_PATH}`, {
+            const response = await fetchWithAuthGuard(`${ATTENDANCE_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify({ month: normalizedMonth }),
@@ -486,7 +483,7 @@ export const useAttendanceLogDetails = (date?: string | null) => {
         queryKey: ["attendance-log-details", date],
         queryFn: async () => {
             if (!date) return null;
-            const response = await fetch(`${LOG_DETAILS_API_PATH}`, {
+            const response = await fetchWithAuthGuard(`${LOG_DETAILS_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify({ date }),
@@ -506,7 +503,7 @@ export const useAttendanceLogDetails = (date?: string | null) => {
 export const useAttendanceCustomPunch = () => {
     return useMutation<any, Error, CustomPunchPayload>({
         mutationFn: async (payload) => {
-            const response = await fetch(`${CUSTOM_PUNCH_API_PATH}`, {
+            const response = await fetchWithAuthGuard(`${CUSTOM_PUNCH_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify(payload),

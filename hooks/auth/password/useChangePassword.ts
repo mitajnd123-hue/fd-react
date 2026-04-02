@@ -7,6 +7,7 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { getAccessToken } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 export function useChangePassword() {
 
@@ -48,7 +49,7 @@ export function useChangePassword() {
             : encryptedPayload;
         try {
 
-            const response = await fetch(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, {
+            const response = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, {
                 method: 'POST',
                 headers: getHeaders(),
                 body: JSON.stringify(requestBody),
