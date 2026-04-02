@@ -1,8 +1,8 @@
 import CryptoJS from "crypto-js";
 
-const SECRET = "my-super-secret-32-char-key!!";
+const SECRET = process.env.NEXT_PUBLIC_API_CRYPTO_KEY!;
 const KEY = CryptoJS.SHA256(SECRET);
-const IV = CryptoJS.enc.Utf8.parse("1234567890123456");
+const IV = CryptoJS.enc.Utf8.parse(process.env.NEXT_PUBLIC_API_LEGACY_IV!);
 
 export function decryptPayload<T = unknown>(encrypted: string): T {
   try {

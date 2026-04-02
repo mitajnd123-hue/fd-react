@@ -1,17 +1,3 @@
-export interface AuctionConfigurationGridRow {
-  id: number;
-  name: string;
-  point_per_team: number | null;
-  min_bid: number | null;
-  bid_increase_by: number | null;
-  max_player_per_team: number | null;
-  min_player_per_team: number | null;
-  min_female_player_per_team: number | null;
-  min_male_player_per_team: number | null;
-  status: string;
-  current_status: string | null;
-}
-
 export const getColumns = (t: (key: string) => string) => [
   { field: 'id', headerName: t('configuration.colNo'), width: 52, minWidth: 48, maxWidth: 60, sortable: false, filter: false, pinned: 'left' as const },
   { field: 'name', headerName: t('configuration.colName'), minWidth: 130, flex: 1.5 },

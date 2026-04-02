@@ -1,14 +1,8 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
 import React from 'react';
+import { AuctionPlayerCardProps } from '@/hooks/auction/players/interface/auctionPlayersInterface';
 import { useTranslations } from 'next-intl';
 import { useAuctionPlayerCardLogic } from '@/hooks/auction/players/useAuctionPlayers';
-
-interface AuctionPlayerCardProps {
-    name: string;
-    empId: string | null;
-    categoryName: string;
-    profilePicture?: string | null;
-}
 
 export default function AuctionPlayerCard({
     name,

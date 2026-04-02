@@ -8,45 +8,9 @@ import { useEffect, useRef } from "react";
 import { useLoading } from "@/themes/nifty/context/LoadingContext";
 import { useRouter } from "next/navigation";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import type { UserPreferences, HeaderModeOption } from "./interface/preferencesInterface";
 
-export interface UserPreferences {
-    id?: number;
-    user_id?: number;
-    layout_type: 'fluid' | 'boxed' | 'centered';
-    layout_transition: string;
-    layout_sticky_header: boolean;
-    layout_direction: 'ltr' | 'rtl';
-    layout_boxed_bg?: string;
-    sidebar_sticky_nav: boolean;
-    sidebar_widget_profile: boolean;
-    sidebar_navigation_mode: 'mini' | 'maxi' | 'push' | 'slide' | 'reveal';
-    sidebar_disable_backdrop: boolean;
-    sidebar_static_position: boolean;
-    sidebar_stuck: boolean;
-    sidebar_unite: boolean;
-    sidebar_pinned: boolean;
-    color_mode: 'light' | 'dark' | 'system';
-    color_scheme: 'gray' | 'navy' | 'ocean' | 'lime' | 'violet' | 'orange' | 'teal' | 'corn' | 'cherry' | 'coffee' | 'pear' | 'night';
-    color_header_mode?: string;
-    color_nav_mode?: string;
-    header_style: string;
-    header_fixed: boolean;
-    header_shadow: boolean;
-    font_size: number;
-    font_family?: string;
-    scrollbar_body: boolean;
-    scrollbar_sidebars: boolean;
-    language: string;
-    timezone?: string;
-    date_format: string;
-    time_format: string;
-}
-
-export interface HeaderModeOption {
-    label: string;
-    mode: string;
-    image: string;
-}
 
 const API_PATH = API_ENDPOINTS.PREFERENCES.INDEX;
 
@@ -65,7 +29,7 @@ export const usePreferences = () => {
     return useQuery<UserPreferences>({
         queryKey: ["user-preferences"],
         queryFn: async () => {
-            const response = await fetch(API_PATH, {
+            const response = await fetchWithAuthGuard(API_PATH, {
                 headers: getHeaders(),
             });
 
@@ -91,7 +55,7 @@ export const useUpdateSinglePreference = () => {
     return useMutation({
         mutationFn: async ({ key, value }: { key: keyof UserPreferences; value: unknown }) => {
             const encryptedBody = encryptIfEnabled({ key, value });
-            const response = await fetch(API_PATH, {
+            const response = await fetchWithAuthGuard(API_PATH, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify(encryptedBody),

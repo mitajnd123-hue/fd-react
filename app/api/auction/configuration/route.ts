@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { httpClient, ApiError } from '@/utils/httpClient';
+import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface BackendApiResponse {
   status: string;
@@ -29,21 +30,6 @@ type AuctionConfigurationRequestBody = {
   min_male_player_per_team?: number | string;
   status?: string;
   current_status?: string;
-};
-
-const getToken = (request: NextRequest): string | null => {
-  const authHeader = request.headers.get('authorization');
-  return authHeader?.replace('Bearer ', '').trim() || null;
-};
-
-const handleApiError = (error: unknown, fallbackMessage: string) => {
-  if (error instanceof ApiError) {
-    return NextResponse.json(errorResponse(error.message, error.statusCode, error.errors), {
-      status: error.statusCode || 500,
-    });
-  }
-
-  return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
 };
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -103,10 +89,8 @@ const buildParams = (input: AuctionConfigurationRequestBody): URLSearchParams =>
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const body = (await request.json()) as AuctionConfigurationRequestBody;
     const input = parseBodyInput(body);
@@ -142,10 +126,8 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const body = (await request.json()) as AuctionConfigurationRequestBody;
     const input = parseBodyInput(body);

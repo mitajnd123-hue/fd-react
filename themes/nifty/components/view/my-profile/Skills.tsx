@@ -1,8 +1,6 @@
-import type { ProfileEmployeeData } from '@/hooks/profile/useUserProfile';
+import type { SkillsProps } from '@/hooks/profile/interface/userProfileInterface';
 
-interface SkillsProps {
-    skills: ProfileEmployeeData['skills'];
-}
+
 
 export default function Skills({ skills }: SkillsProps) {
     return (

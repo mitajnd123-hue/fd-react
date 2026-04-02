@@ -1,13 +1,7 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
 import { useTranslations } from 'next-intl';
+import { TeamBudgetCardProps } from '@/hooks/auction/act-year-team/interface/activityInterface';
 
-interface TeamBudgetCardProps {
-  available: number;
-  spentPerc: number;
-  totalBudget: number;
-  totalSpent: number;
-  formatAmount: (value: number) => string;
-}
 
 export default function TeamBudgetCard({
   available,

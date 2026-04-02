@@ -2,32 +2,23 @@
 
 import Card from "../../ui-element/Card";
 import Image from "next/image";
-import { resolveProfileImage } from "@/hooks/dashboard/useDashboard";
-import { memo } from "react";
-import type { MouseEvent } from "react";
+import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
+import { memo, useState, useEffect } from "react";
+import { NewJoineesProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
-export interface NewJoineesData {
-  id: number;
-  name: string;
-  position: string;
-  joinDate: string;
-  avatar: string;
-  profile_picture?: string;
-}
-export interface RecentJoineesData {
-  emp_firstname?: string;
-  emp_lastname?: string;
-  full_name?: string;
-  profile_picture?: string;
-  join_date?: string;
-  gender?: string;
-}
-interface NewJoineesProps {
-    employees: NewJoineesData[];
-    recentJoinees: RecentJoineesData[];
-    newJoineesCardClass: string;
-    isExpandedNewJoinees: boolean;
-    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
+function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
+    const [imgSrc, setImgSrc] = useState(src);
+    useEffect(() => { setImgSrc(src); }, [src]);
+    return (
+        <Image
+            src={imgSrc}
+            alt={alt}
+            width={size}
+            height={size}
+            className={className}
+            onError={() => setImgSrc(fallbackSrc || PROFILE_FALLBACK_IMAGE)}
+        />
+    );
 }
 
 function NewJoinees({
@@ -86,12 +77,12 @@ function NewJoinees({
                                     >
                                         <div className="d-flex align-items-center gap-3">
                                             <div className="position-relative">
-                                                <Image
-                                                    src={resolveProfileImage(employee.profile_picture)}
+                                                <DashboardAvatar
+                                                    src={employee.profile_picture}
                                                     alt={employee.name}
-                                                    width={50}
-                                                    height={50}
+                                                    size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
+                                                    fallbackSrc={employee.fallback_picture}
                                                 />
                                                 <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-light rounded-circle">
                                                     <span className="visually-hidden">Online</span>
@@ -135,12 +126,12 @@ function NewJoinees({
                                     className="text-center dashboardUpcomingItem"
                                 >
                                     <div className="mb-2">
-                                        <Image
-                                            src={resolveProfileImage(person.profile_picture)}
+                                        <DashboardAvatar
+                                            src={person.profile_picture}
                                             alt={person.full_name || "Employee"}
-                                            width={50}
-                                            height={50}
+                                            size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
+                                            fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">

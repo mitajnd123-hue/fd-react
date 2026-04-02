@@ -196,7 +196,7 @@
             "ewf": "EWF",
             "helpdesk": "Helpdesk",
             "aps": "APS",
-            "timesheet": "Timesheet",
+            "pms": "PMS",
             "punch-in-out": "Punch In/Out",
             "score": "Score"
         },
@@ -207,8 +207,7 @@
             "leave": "Leave",
             "performance": "Performance",
             "pms": "PMS",
-            "aps": "APS",
-            "timesheet": "Timesheet"
+            "aps": "APS"
         },
         "org": {
             "title": "ORG",

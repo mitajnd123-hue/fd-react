@@ -9,7 +9,7 @@ import { Footer, ScrollToTopBtn } from '../../view/footer';
 import BoxedBgOffcanvas from "../../view/boxed-bg/BoxedBgOffcanvas";
 import { Offcanvas } from '../../view/offcanvas';
 import { ScriptLoader } from '@/themes/nifty/utils/ScriptLoader';
-import { LoadingProvider, useLoading } from '@/themes/nifty/context/LoadingContext';
+import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import LoadingScreen from '../../common/LoadingScreen';
 import { PageHeaderProvider, usePageHeader } from '@/themes/nifty/context/PageHeaderContext';
 import Breadcrumbs from '../../common/Breadcrumbs';
@@ -23,36 +23,41 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const { title, breadcrumbs, heading, isHideBreadcrumb } = usePageHeader();
     const [showLockPinDialog, setShowLockPinDialog] = useState(false);
     const user = useCurrentUser();
-    const { showLoading, hideLoading, isLoading, setForceViewport, isAppInitialLoad, setAppInitialLoad } = useLoading();
+    const { hideLoading, isLoading, setForceViewport, isAppInitialLoad, setAppInitialLoad } = useLoading();
 
     // Fetch user preferences on load
-    const { data: preferences, isLoading: isPreferencesLoading } = usePreferences();
+    const { data: preferences } = usePreferences();
 
+    // useEffect(() => {
+    //     if (!isAppInitialLoad) {
+    //         return;
+    //     }
 
-    // Show viewport loading screen while preferences are loading.
-    // Content-scope loading (route transitions) is intentionally excluded —
-    // it should not block the full viewport overlay.
+    //     // Release the login/autologin viewport overlay once the main layout can paint.
+    //     // Preferences continue hydrating in the background using the existing fallback values.
+    //     const timer = setTimeout(() => {
+    //         setAppInitialLoad(false);
+    //         setForceViewport(false);
+    //         hideLoading('viewport');
+    //     }, 50);
+
+    //     return () => clearTimeout(timer);
+    // }, [hideLoading, isAppInitialLoad, setAppInitialLoad, setForceViewport]);
     useEffect(() => {
-        if (isPreferencesLoading) {
-            showLoading('viewport');
-        } else {
-            // Release forced viewport state from login and initial-load flag together.
-            // 50ms allows layout classes (body attributes, CSS) to commit before revealing content.
+        // Release the login/autologin viewport overlay once the main layout can paint.
+        // Preferences continue hydrating in the background using the existing fallback values.
+        // NOTE: Do NOT guard with isAppInitialLoad - after the first load that flag is false,
+        // but post-login navigations also call setForceViewport(true) and need it cleared here.
+        const timer = setTimeout(() => {
             if (isAppInitialLoad) {
-                const timer = setTimeout(() => {
-                    setAppInitialLoad(false);
-                    setForceViewport(false);
-                    hideLoading('viewport');
-                }, 50);
-                return () => clearTimeout(timer);
+                setAppInitialLoad(false);
             }
+            setForceViewport(false);
             hideLoading('viewport');
-        }
-
-        return () => {
-            hideLoading('viewport');
-        };
-    }, [isPreferencesLoading, isAppInitialLoad, showLoading, hideLoading, setForceViewport, setAppInitialLoad]);
+        }, 200);
+ 
+        return () => clearTimeout(timer);
+    }, [hideLoading, isAppInitialLoad, setAppInitialLoad, setForceViewport]);
 
 
 
@@ -97,16 +102,16 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
         if (!user || user.has_lock_pin !== false) return;
         if (!hasPendingNewLockPinPrompt()) return;
 
-        setShowLockPinDialog(true);
+        const timer = window.setTimeout(() => {
+            setShowLockPinDialog(true);
+        }, 0);
+
+        return () => window.clearTimeout(timer);
     }, [user]);
 
     const handleLockPinDialogClose = () => {
         setShowLockPinDialog(false);
     };
-
-    if (isPreferencesLoading) {
-        return null;
-    }
 
     return (
         <>

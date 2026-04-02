@@ -8,6 +8,7 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { resetPasswordSchema, ResetPasswordFormData } from '@/themes/nifty/utils/validation';
 import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 export function useResetPassword() {
   const t = useTranslations();
@@ -52,7 +53,7 @@ export function useResetPassword() {
         : encryptedPayload;
 
       try {
-        const response = await fetch(API_ENDPOINTS.AUTH.VERIFY_RESET_TOKEN, {
+        const response = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.VERIFY_RESET_TOKEN, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(requestBody),
@@ -90,7 +91,7 @@ export function useResetPassword() {
     const requestBody = isEncryptionEnabled() ? { payload: encryptedPayload } : encryptedPayload;
 
     try {
-      const response = await fetch(API_ENDPOINTS.AUTH.RESET_PASSWORD, {
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.RESET_PASSWORD, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),

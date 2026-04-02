@@ -1,9 +1,7 @@
 
-import type { ProfileJobDetails } from '@/hooks/profile/useUserProfile';
+import type { JobDetailsProps } from '@/hooks/profile/interface/userProfileInterface';
 
-interface JobDetailsProps {
-    jobData: ProfileJobDetails;
-}
+
 
 const DetailItem = ({ label, value, icon, className = "col-md-6", badge = false }: { label: string; value: string | number; icon?: string; className?: string; badge?: boolean }) => (
     <div className={className}>

@@ -1,12 +1,8 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
 import Image from 'next/image';
+import { TeamMentorCardProps } from '@/hooks/auction/act-year-team/interface/activityInterface';
 import { useTranslations } from 'next-intl';
 
-interface TeamMentorCardProps {
-  fullName: string;
-  empNumber: number | null;
-  profilePicture?: string;
-}
 
 export default function TeamMentorCard({ fullName, empNumber, profilePicture }: TeamMentorCardProps) {
   const ta = useTranslations('auction');

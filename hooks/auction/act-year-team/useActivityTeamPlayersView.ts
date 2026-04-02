@@ -5,20 +5,11 @@ import { useRouter } from "next/navigation";
 import { useActivityTeamDetails } from "@/hooks/auction/act-year-team/useActivity";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
-
-interface TeamPlayerViewRow {
-  id: number;
-  name: string;
-  role: "CAPTAIN" | "VICE CAPTAIN" | "PLAYER";
-  points: number;
-  active_status: string;
-  profile_picture: string | null;
-}
+import { TeamPlayerViewRow } from "./interface/activityTeamPlayersViewInterface";
 
 const ACTIVITY_TEAM_ROUTES = {
   list: '/act-year-team',
 } as const;
-
 export function useActivityTeamPlayersView() {
   const router = useRouter();
   const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();

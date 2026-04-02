@@ -1,17 +1,8 @@
 import React from 'react';
 import Button from '@/themes/nifty/components/ui-element/Button';
+import { ActionSidebarProps } from '@/hooks/auction/category/interface/auctionCategoryInterface';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-
-interface ActionSidebarProps {
-  mode: 'create' | 'update';
-  isLoading: boolean;
-  canSubmit: boolean;
-  onSubmit: () => void;
-  cancelHref: string;
-  onCancelClick?: () => void;
-  label?: string;
-}
 
 const ActionSidebar: React.FC<ActionSidebarProps> = ({ mode, isLoading, canSubmit, onSubmit, cancelHref, onCancelClick, label }) => {
   const t = useTranslations();

@@ -1,11 +1,7 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
+import { TeamStatsCardProps } from '@/hooks/auction/act-year-team/interface/activityInterface';
 import { useTranslations } from 'next-intl';
 
-interface TeamStatsCardProps {
-  totalPlayers: number;
-  boys: number;
-  girls: number;
-}
 
 export default function TeamStatsCard({ totalPlayers, boys, girls }: TeamStatsCardProps) {
   const ta = useTranslations('auction');

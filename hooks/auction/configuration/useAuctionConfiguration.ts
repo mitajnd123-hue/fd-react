@@ -7,44 +7,9 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { ApiResponse,SuccessResponse,BackendResponse,AuctionConfigurationResponseData,AuctionConfigurationItem } from './interface/auctionConfigurationInterface';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
-
-export interface AuctionConfigurationItem {
-  id: number;
-  name: string;
-  year: string;
-  point_per_team: number | null;
-  min_bid: number | null;
-  bid_increase_by: number | null;
-  max_player_per_team: number | null;
-  min_player_per_team: number | null;
-  min_female_player_per_team: number | null;
-  min_male_player_per_team: number | null;
-  status: string;
-  current_status: string | null;
-}
-
-type AuctionConfigurationResponseData = {
-  total_count: number;
-  page: number;
-  pageSize: number;
-  items: AuctionConfigurationItem[];
-};
-
-type BackendResponse<T> = {
-  status: string;
-  message: string;
-  code: number;
-  data: T;
-};
-
-type SuccessResponse<T> = {
-  success: boolean;
-  message?: string;
-  data: T;
-};
-
-type ApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
 
 const AUCTION_CONFIGURATION_ROUTES = {
   list: '/auction/config',
@@ -58,7 +23,6 @@ const getHeaders = () => {
     Authorization: `Bearer ${token}`,
   };
 };
-
 // De-duplicate concurrent detail requests (helps with React Strict Mode remounts in dev).
 const configurationDetailInFlight = new Map<number, Promise<AuctionConfigurationItem>>();
 
@@ -117,7 +81,7 @@ const callAuctionConfigurationApi = async (payload: {
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.CONFIGURATION, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
@@ -187,7 +151,7 @@ async function fetchAuctionConfigurationById(id: number, signal?: AbortSignal): 
     ? { payload: encryptedPayload }
     : requestPayload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.CONFIGURATION, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
@@ -253,7 +217,7 @@ export async function updateAuctionConfiguration(payload: AuctionConfigurationIt
   }
 
   const body = encryptionEnabled ? { payload: encryptedPayload } : requestPayload;
-  const response = await fetch(API_ENDPOINTS.AUCTION.CONFIGURATION, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'PUT',
     credentials: 'include',
     cache: 'no-store',

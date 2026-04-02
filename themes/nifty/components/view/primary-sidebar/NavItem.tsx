@@ -13,26 +13,7 @@ import {
     isNavPathActive,
     normalizeNavPath,
 } from "./navHelpers";
-
-interface SubItem {
-    label: string;
-    path?: string;
-    isExternal?: boolean;
-    badge?: {
-        text: string;
-        color: string;
-    };
-    disabled?: boolean;
-    subItems?: SubItem[]; // Nested submenus 
-}
-
-interface NavItemProps {
-    label: string;
-    path?: string;
-    icon: string;
-    subItems?: SubItem[];
-    currentPath: string;
-}
+import { NavItemProps } from "@/hooks/navigation/interface/primarySidebarInterface";
 
 export default function NavItem({
     label,

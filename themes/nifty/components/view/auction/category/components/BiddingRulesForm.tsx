@@ -1,13 +1,9 @@
 import React from 'react';
-import type { CategoryForm } from '@/hooks/auction/category/useAuctionCategory';
+import { BiddingRulesFormProps } from '@/hooks/auction/category/interface/auctionCategoryInterface';
 import Input from '@/themes/nifty/components/ui-element/Input';
 import { useTranslations } from 'next-intl';
 
-interface BiddingRulesFormProps {
-  form: any;
-  setFormField: (field: keyof CategoryForm, value: any) => void;
-  disabled?: boolean;
-}
+
 
 const BiddingRulesForm: React.FC<BiddingRulesFormProps> = ({ form, setFormField, disabled }) => {
   const ta = useTranslations('auction');

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo } from 'react';
 import type {
   ColDef,
   ICellRendererParams,
-  ProcessCellForExportParams,
   ValueFormatterParams,
   ValueGetterParams,
 } from 'ag-grid-community';
@@ -12,8 +11,9 @@ import { useRouter } from 'next/navigation';
 import { usePerformanceReviewStore } from '@/stores/usePerformanceReviewStore';
 import { useMePerformanceReviews } from '@/hooks/me-performance/useMePerformanceReviews';
 import { useCurrentUser } from '@/stores/useUserStore';
+import { PerformanceReviews } from './interface/mePerformanceReviewsInterface';
 import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
-import { columns, type PerformanceReviews } from '@/themes/nifty/components/view/me/performance/reviews/columns';
+import { columns } from '@/themes/nifty/components/view/me/performance/reviews/columns';
 
 const ViewActionCell = (params: ICellRendererParams<PerformanceReviews>) => {
   const router = useRouter();

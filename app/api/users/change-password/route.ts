@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse, parseValidationErrors } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 export interface ChangePasswordRequestBody {
   currentPassword: string;
@@ -50,14 +51,14 @@ export async function POST(request: NextRequest) {
 
     // Call backend API (adjust endpoint as needed)
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
     
-    if (!token) {
-        return NextResponse.json(
-            errorResponse('Authentication required', 200),
-            { status: 200 }
-        );
-    }
+    // if (!token) {
+    //     return NextResponse.json(
+    //         errorResponse('Authentication required', 200),
+    //         { status: 200 }
+    //     );
+    // }
 
     const data = await httpClient.post<ChangePasswordBackendResponse>(
       BACKEND_API_ENDPOINTS.AUTH.CHANGE_PASSWORD,
@@ -97,20 +98,6 @@ export async function POST(request: NextRequest) {
     );
 
   } catch (error) {
-    if (error instanceof ApiError) {
-      const errorMessage = parseValidationErrors(error.errors) || error.message;
-      
-      // Always return status 200 for API errors
-      return NextResponse.json(
-        errorResponse(errorMessage, 200, error.errors),
-        { status: 200 }
-      );
-    }
-    console.error('Change password error:', error);
-    // Always return status 200 for unexpected errors
-    return NextResponse.json(
-      errorResponse('An unexpected error occurred', 200),
-      { status: 200 }
-    );
+    return handleApiError(error, 'Failed to change password');
   }
 }

@@ -1,27 +1,15 @@
 import { useQuery } from "@tanstack/react-query"
 import { AgTableUser } from "@/themes/nifty/components/view/agtables/columns"
+import { FakerUser, FakerUsersResponse } from "./interface/agTableInterface"
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
-interface FakerUser {
-  uuid: string;
-  firstname: string;
-  lastname: string;
-  username: string;
-  email: string;
-  ip: string;
-  macAddress: string;
-  website: string;
-}
-
-interface FakerUsersResponse {
-  data: FakerUser[];
-}
 
 export const useAgTables = (page: number, pageSize: number) => {
   return useQuery({
     queryKey: ["agtables", page, pageSize],
     queryFn: async () => {
       try {
-        const response = await fetch(`https://fakerapi.it/api/v1/users?_quantity=${pageSize}&_seed=${page}`);
+        const response = await fetchWithAuthGuard(`https://fakerapi.it/api/v1/users?_quantity=${pageSize}&_seed=${page}`);
 
         if (!response.ok) throw new Error('Failed to fetch data');
 
@@ -55,7 +43,7 @@ export const useAgTableById = (id: number) => {
   return useQuery({
     queryKey: ["agtable", id],
     queryFn: async () => {
-      const response = await fetch(`https://fakerapi.it/api/v1/users?_quantity=1&_seed=${id}`);
+      const response = await fetchWithAuthGuard(`https://fakerapi.it/api/v1/users?_quantity=1&_seed=${id}`);
 
       if (!response.ok) throw new Error('Failed to fetch data');
 

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
+import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface BackendApiResponse {
 	status: string;
@@ -20,11 +21,6 @@ type TeamPlayersRequestBody = {
 	mentor_emp_number?: number | string | null;
 };
 
-const getToken = (request: NextRequest): string | null => {
-	const authHeader = request.headers.get('authorization');
-	return authHeader?.replace('Bearer ', '').trim() || null;
-};
-
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
 const toOptionalEmployeeNumber = (value: unknown): number | null => {
@@ -36,24 +32,10 @@ const toOptionalEmployeeNumber = (value: unknown): number | null => {
 	return Number.isFinite(parsed) ? parsed : null;
 };
 
-const handleApiError = (error: unknown, fallbackMessage: string) => {
-	if (error instanceof ApiError) {
-		return NextResponse.json(
-			errorResponse(error.message, error.statusCode, error.errors),
-			{ status: error.statusCode || 500 }
-		);
-	}
-
-	return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
-};
-
 export async function POST(request: NextRequest) {
 	try {
-		const token = getToken(request);
-
-		if (!token) {
-			return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		}
+		const { token, errorResponse: authError } = validateAuth(request);
+		if (authError) return authError;
 
 		const body = (await request.json()) as TeamPlayersRequestBody;
 		const encryptionEnabled = isEncryptionEnabled();

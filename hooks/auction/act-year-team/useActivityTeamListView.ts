@@ -1,23 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type ActivityYearTeamRow, useActivityTeams, useDeleteActivityTeam } from "@/hooks/auction/act-year-team/useActivity";
+import { useActivityTeams, useDeleteActivityTeam } from "@/hooks/auction/act-year-team/useActivity";
 import { notification_alert } from "@/utils/notifications";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
+import { ActivityYearTeamRow } from "./interface/activityInterface";
+import { TeamCardData } from "./interface/activityTeamListViewInterface";
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
-
-export interface TeamCardData {
-  id: number | string;
-  year: string;
-  team: string;
-  lead: string;
-  avatarSrc: string;
-  played: number;
-  wins: number;
-  losses: number;
-  ties: number;
-  total_points: number;
-}
 
 type YearFilter = string;
 

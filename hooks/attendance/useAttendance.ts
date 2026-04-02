@@ -2,116 +2,15 @@ import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { getNumber } from "@/utils/formatters";
+import { AttendanceHeaderTab, AttendanceSummaryMetrics, AttendanceTimeSummary, AttendanceSummaryCardViewModel, AttendanceTimeCardViewModel, CustomPunchFormState, Status, Row, MonthItem, MonthTab, SummaryMetricConfig, TimeMetricConfig, UnknownRecord, CustomPunchPayload, PopoverPos } from "./interface/attendanceInterface";
+
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
 const ATTENDANCE_API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
 const CUSTOM_PUNCH_API_PATH = API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT;
 const LOG_DETAILS_API_PATH = API_ENDPOINTS.ATTENDANCE.LOG_DETAILS;
-
-export type Status =
-    | "PRESENT"
-    | "ABSENT"
-    | "WEEK_OFF"
-    | "PAID_LEAVE"
-    | "UNPAID_LEAVE"
-    | "HOLIDAY"
-    | "LEAVE";
-
-export type PunchEntry = {
-    inTime: string;
-    outTime?: string;
-};
-
-export type Row = {
-    id: string;
-    date: string;
-    dateLabel: string;
-    status: Status;
-    effective?: string;
-    gross?: string;
-    break?: string;
-    hint?: string;
-    punches?: PunchEntry[];
-};
-
-export type MonthItem = {
-    startDate: string;
-    endDate: string;
-    monthYear: string;
-    month: string;
-    year: string;
-    monthName: string;
-};
-
-export type MonthTab = {
-    value: string;
-    label: string;
-    title: string;
-};
-
-type AttendanceTone = "info" | "success" | "danger" | "primary" | "warning" | "secondary";
-type UnknownRecord = Record<string, unknown>;
-
-interface SummaryMetricConfig {
-    key: keyof AttendanceSummaryMetrics;
-    label: string;
-    icon: string;
-    tone: AttendanceTone;
-}
-
-interface TimeMetricConfig {
-    key: keyof AttendanceTimeSummary;
-    label: string;
-    icon: string;
-    tone: AttendanceTone;
-}
-export interface CustomPunchFormState {
-    punchType: "in" | "out";
-    date: string;
-    time: string;
-    message: string;
-    isPending: boolean;
-}
-export interface AttendanceSummaryMetrics {
-    workingDays: number;
-    presentDays: number;
-    absentDays: number;
-    paidLeaves: number;
-    unpaidLeaves: number;
-    payableDays: number;
-}
-
-export interface AttendanceTimeSummary {
-    grossHours: string;
-    breakHours: string;
-    effectiveHours: string;
-    remainingHours: string;
-}
-
-export interface AttendanceSummaryCardViewModel {
-    key: keyof AttendanceSummaryMetrics;
-    title: string;
-    value: number;
-    iconClass: string;
-    iconWrapClass: string;
-    borderClass: string;
-    colClass: string;
-}
-
-export interface AttendanceTimeCardViewModel {
-    key: keyof AttendanceTimeSummary;
-    title: string;
-    value: string;
-    iconClass: string;
-    iconWrapClass: string;
-    colClass: string;
-    tone: AttendanceTone;
-}
-
-export interface AttendanceHeaderTab {
-    key: "summary" | "logs" | "attendance";
-    label: "Summary" | "Logs" | "Attendance";
-}
 
 const SUMMARY_FIELD_KEYS: ReadonlyArray<SummaryMetricConfig> = [
     { key: "workingDays", label: "Working Days", icon: "pli-time-clock", tone: "info" },
@@ -128,11 +27,6 @@ const TIMELOG_FIELD_KEYS: ReadonlyArray<TimeMetricConfig> = [
     { key: "effectiveHours", label: "Effective Hours", icon: "pli-clock", tone: "info" },
     { key: "remainingHours", label: "Remaining Hours", icon: "pli-receipt-4", tone: "secondary" },
 ];
-
-const getNumber = (value: unknown): number => {
-    const num = Number(value);
-    return Number.isFinite(num) ? num : 0;
-};
 
 export const getAttendanceHeaderTabs = (canViewEmployeeDropdown: boolean): AttendanceHeaderTab[] => {
     return [
@@ -484,10 +378,7 @@ export const rowStyle = (status: Status): CSSProperties => {
     return { ...common, borderLeft: "4px solid rgba(108,117,125,0.9)" };
 };
 
-type PopoverPos = {
-    top: number;
-    left: number;
-};
+
 
 // Keep popover inside viewport while preferring right-side placement.
 const calculatePopoverPos = (rect: DOMRect, entriesCount: number): PopoverPos => {
@@ -541,7 +432,7 @@ export const useAttendance = (month?: string, enabled: boolean = true) => {
         queryKey: ["attendance-summary", normalizedMonth],
         enabled,
         queryFn: async () => {
-            const response = await fetch(`${ATTENDANCE_API_PATH}`, {
+            const response = await fetchWithAuthGuard(`${ATTENDANCE_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify({ month: normalizedMonth }),
@@ -592,7 +483,7 @@ export const useAttendanceLogDetails = (date?: string | null) => {
         queryKey: ["attendance-log-details", date],
         queryFn: async () => {
             if (!date) return null;
-            const response = await fetch(`${LOG_DETAILS_API_PATH}`, {
+            const response = await fetchWithAuthGuard(`${LOG_DETAILS_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify({ date }),
@@ -608,16 +499,11 @@ export const useAttendanceLogDetails = (date?: string | null) => {
     });
 };
 
-export type CustomPunchPayload = {
-    punchType: "in" | "out";
-    date: string;
-    time: string;
-};
 
 export const useAttendanceCustomPunch = () => {
     return useMutation<any, Error, CustomPunchPayload>({
         mutationFn: async (payload) => {
-            const response = await fetch(`${CUSTOM_PUNCH_API_PATH}`, {
+            const response = await fetchWithAuthGuard(`${CUSTOM_PUNCH_API_PATH}`, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify(payload),

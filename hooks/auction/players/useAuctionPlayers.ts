@@ -8,88 +8,9 @@ import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import { useTranslations } from 'next-intl';
-
-export interface AuctionTeamOption {
-  code: string;
-  name: string;
-}
-
-export interface AuctionTeamPlayerItem {
-  id: number;
-  full_name?: string;
-  emp_number: number | null;
-  employee_id?: string | null;
-  profile_picture?: string | null;
-  category_name: string;
-}
-
-export interface AuctionUnsoldPlayerItem {
-  id: number;
-  emp_number: number | null;
-  employee_id?: string | null;
-  full_name?: string;
-  category_name: string;
-  status: string;
-}
-
-
-export interface AuctionYearOption {
-  id?: number;
-  year_code?: string;
-  year?: string;
-  status?: string;
-}
-
-export interface AuctionCategoryOption {
-  id: number;
-  category_name: string;
-}
-
-type ListData = {
-  mode: 'team' | 'unsold' | 'add';
-  year: string;
-  years?: AuctionYearOption[];
-  teams: AuctionTeamOption[];
-  categories?: AuctionCategoryOption[];
-  total_count?: number | null;
-  page?: number;
-  pageSize?: number;
-  total_pages?: number;
-  has_more?: boolean;
-  items: AuctionTeamPlayerItem[] | AuctionUnsoldPlayerItem[];
-};
-
-type CreatePlayersData = {
-  auction_id: number;
-  year: string;
-  category_id: number;
-  created_count: number;
-  created_items: Array<{ emp_number: number; employee_id?: string | null }>;
-};
-
-type BackendResponse<T> = {
-  status: string;
-  message: string;
-  code: number;
-  data: T;
-};
-
-type SuccessResponse<T> = {
-  success: boolean;
-  message?: string;
-  data: T;
-};
-
-type MixedApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
-
-export type MedalConfig = {
-  className: string;
-  icon?: string;
-  imageSrc?: string;
-  imageAlt?: string;
-};
-
+import { SuccessResponse, BackendResponse, AuctionTeamPlayerItem, AuctionUnsoldPlayerItem, CreatePlayersData, ListData, MixedApiResponse, MedalConfig, UseAuctionPlayerCardLogicParams } from './interface/auctionPlayersInterface';
 const MEDAL_MAP: Record<string, MedalConfig> = {
   captain: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/captain.png`, imageAlt: 'Captain badge' },
   platinum: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/platinum.png`, imageAlt: 'Platinum medal' },
@@ -106,17 +27,13 @@ const MEDAL_MAP: Record<string, MedalConfig> = {
   d: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/bronze.png`, imageAlt: 'Grade D medal' },
 };
 
+// ==================== HELPER FUNCTIONS ====================
+
 const getInitials = (fullName: string): string => {
   const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'NA';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
-
-type UseAuctionPlayerCardLogicParams = {
-  name: string;
-  categoryName: string;
-  profilePicture?: string | null;
 };
 
 export const useAuctionPlayerCardLogic = ({
@@ -205,7 +122,7 @@ const callAuctionPlayersApi = async (payload: unknown): Promise<ListData | Creat
 
   const body = encryptionEnabled ? { payload: encryptedPayload } : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.PLAYERS, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.PLAYERS, {
     method: 'POST',
     credentials: 'include',
     headers: getHeaders(),

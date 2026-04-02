@@ -2,34 +2,26 @@
 
 import Card from "../../ui-element/Card";
 import Image from "next/image";
-import { resolveProfileImage } from "@/hooks/dashboard/useDashboard";
-import { memo } from "react";
-import type { MouseEvent } from "react";
+import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
+import { memo, useState, useEffect } from "react";
+import { WorkAnniversariesProps } from "@/hooks/dashboard/interface/dashboardInterface";
 
-export interface AnniversaryData {
-  id: number;
-  name: string;
-  yearsCompleted: number;
-  position: string;
-  avatar: string;
-  profile_picture?: string;
+function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
+    const [imgSrc, setImgSrc] = useState(src);
+    useEffect(() => { setImgSrc(src); }, [src]);
+    return (
+        <Image
+            src={imgSrc}
+            alt={alt}
+            width={size}
+            height={size}
+            className={className}
+            onError={() => setImgSrc(fallbackSrc ?? PROFILE_FALLBACK_IMAGE)}
+        />
+    );
 }
 
-export interface UpcomingAnniversaryData {
-  emp_firstname?: string;
-  emp_lastname?: string;
-  full_name?: string;
-  profile_picture?: string;
-  formatted_anniversary?: string;
-  total_years_of_experience?: string;
-}
-interface WorkAnniversariesProps {
-    anniversaries: AnniversaryData[];
-    upcomingAnniversaries: UpcomingAnniversaryData[];
-    anniversariesCardClass: string;
-    isExpandedAnniversaries: boolean;
-    onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
-}
+
 
 function WorkAnniversaries({
         anniversaries,
@@ -86,12 +78,12 @@ function WorkAnniversaries({
                                     >
                                         <div className="d-flex align-items-center gap-3">
                                             <div className="position-relative">
-                                                <Image
-                                                    src={resolveProfileImage(person.profile_picture) || person.avatar || "https://via.placeholder.com/50/AA96DA/FFFFFF?text=U"}
+                                                <DashboardAvatar
+                                                    src={person.profile_picture}
                                                     alt={person.name}
-                                                    width={50}
-                                                    height={50}
+                                                    size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
+                                                    fallbackSrc={person.fallback_picture}
                                                 />
                                                 {/* <span className="position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center bg-warning text-dark fw-bold border border-light rounded-circle shadow-sm" style={{ width: '24px', height: '24px', fontSize: '10px' }}>
                                                     {person.yearsCompleted}
@@ -134,12 +126,12 @@ function WorkAnniversaries({
                                     className="text-center dashboardUpcomingItem"
                                 >
                                     <div className="mb-2">
-                                        <Image
-                                            src={resolveProfileImage(person.profile_picture)}
+                                        <DashboardAvatar
+                                            src={person.profile_picture}
                                             alt={person.full_name || "Employee"}
-                                            width={50}
-                                            height={50}
+                                            size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
+                                            fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">

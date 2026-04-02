@@ -1,8 +1,6 @@
-import type { ProfileEmploymentInfo } from '@/hooks/profile/useUserProfile';
+import type { EmploymentInfoProps } from '@/hooks/profile/interface/userProfileInterface';
 
-interface EmploymentInfoProps {
-    data: ProfileEmploymentInfo;
-}
+
 
 const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: string; value: string | number; icon?: string; className?: string }) => (
     <div className={className}>

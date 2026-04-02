@@ -103,7 +103,7 @@ export async function handleLogin({
         setUser,
       });
 
-      const successMessage = (response.data as { message?: string } | undefined)?.message || response.message || '';
+      // const successMessage = (response.data as { message?: string } | undefined)?.message || response.message || '';
 
       // Redirect to home/dashboard
       await router.push('/');

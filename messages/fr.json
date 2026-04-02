@@ -194,7 +194,7 @@
             "ewf": "EWF",
             "helpdesk": "Service d'assistance",
             "aps": "APS",
-            "timesheet": "Feuille de temps",
+            "pms": "PMS",
             "score": "Score"
         },
         "my-team": {
@@ -204,8 +204,7 @@
             "leave": "Congé",
             "performance": "Performance",
             "pms": "PMS",
-            "aps": "APS",
-            "timesheet": "Feuille de temps"
+            "aps": "APS"
         },
         "org": {
             "title": "ORG",

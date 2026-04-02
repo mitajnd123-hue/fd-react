@@ -129,6 +129,16 @@ export function proxy(req: NextRequest) {
   }
 
   if (hasLegacyAccessTokenCookie && tokenExpired && !isAuthPage) {
+    // If the new auth system already considers the user authenticated (authToken=true),
+    // the stale legacy cookie is a leftover from a previous or Yii session.
+    // Clear it silently instead of redirecting the user to the login page.
+    if (isAuthenticated) {
+      const response = intlMiddleware(req);
+      response.cookies.set('access_token', '', { path: '/', maxAge: 0 });
+      response.cookies.set('refresh_token', '', { path: '/', maxAge: 0 });
+      response.headers.set('x-pathname', normalizedPath);
+      return response;
+    }
     const response = NextResponse.redirect(new URL(loginPath, req.url));
     clearAuthCookies(response, effectiveBasePath || '/');
     return response;

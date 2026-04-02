@@ -26,6 +26,10 @@ function clearAuthCookies(request: NextRequest, response: NextResponse) {
   response.cookies.set('access_token', '', cookieOptions);
   response.cookies.set('refresh_token', '', cookieOptions);
   response.cookies.set('userRole', '', cookieOptions);
+  response.cookies.set('session_locked', '', cookieOptions);
+  response.cookies.set('locked_username', '', cookieOptions);
+  response.cookies.set('locked_redirect_path', '', cookieOptions);
+  response.cookies.set('lock_session_state', '', cookieOptions);
 
   const host = request.headers.get('host') || '';
   const parts = host.split(':')[0].split('.');
@@ -47,6 +51,22 @@ function clearAuthCookies(request: NextRequest, response: NextResponse) {
     response.headers.append(
       'Set-Cookie',
       `userRole=; ${expires}; Domain=${baseDomain}`
+    );
+    response.headers.append(
+      'Set-Cookie',
+      `session_locked=; ${expires}; Domain=${baseDomain}`
+    );
+    response.headers.append(
+      'Set-Cookie',
+      `locked_username=; ${expires}; Domain=${baseDomain}`
+    );
+    response.headers.append(
+      'Set-Cookie',
+      `locked_redirect_path=; ${expires}; Domain=${baseDomain}`
+    );
+    response.headers.append(
+      'Set-Cookie',
+      `lock_session_state=; ${expires}; Domain=${baseDomain}`
     );
   }
 }

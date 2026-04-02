@@ -11,23 +11,8 @@ import {
     isNavPathActive,
     normalizeNavPath,
 } from "./navHelpers";
+import { NavSubmenulistProps } from "@/hooks/navigation/interface/primarySidebarInterface";
 
-interface SubItem {
-    label: string;
-    path?: string;
-    isExternal?: boolean;
-    badge?: {
-        text: string;
-        color: string;
-    };
-    disabled?: boolean;
-    subItems?: SubItem[]; // Nested submenus 
-}
-
-interface NavSubmenulistProps {
-    items: SubItem[];
-    currentPath: string;
-}
 
 export default function NavSubmenulist({ items, currentPath }: NavSubmenulistProps) {
     const router = useRouter();

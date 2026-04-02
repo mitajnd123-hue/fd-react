@@ -1,8 +1,4 @@
-import type { ProfileEducationItem } from '@/hooks/profile/useUserProfile';
-
-interface EducationProps {
-    education: ProfileEducationItem[];
-}
+import type { EducationProps } from '@/hooks/profile/interface/userProfileInterface';
 
 export default function Education({ education }: EducationProps) {
     return (

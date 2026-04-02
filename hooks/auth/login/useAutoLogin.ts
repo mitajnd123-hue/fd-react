@@ -8,16 +8,33 @@ import type { User } from '@/types/auth.types';
 import { applyAuthenticatedSession } from '@/hooks/auth/login/useLogin';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { setNewLockPinPromptPending } from '@/utils/auth';
+import { getLockedUserId, getLockedUsername, isSessionLocked, setNewLockPinPromptPending, unlockSession } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
-// Token lifetime with grace period for network delays
-// Note: 60 second base TTL + 10 second grace period for redirect delays
+// Token lifetime with grace period for network delays.
+// Default is 5 minutes so pre-rendered Yii switch links do not expire before the user clicks.
+// Override via NEXT_PUBLIC_SWITCH_TOKEN_TTL_SECONDS (e.g. "120" for 2 minutes).
 function getTtlSeconds(): number {
-  return 60;
+  const env = process.env.NEXT_PUBLIC_SWITCH_TOKEN_TTL_SECONDS || '300';
+  const parsed = env ? Number.parseInt(env, 10) : NaN;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 300;
 }
 
 function getTtlGraceSeconds(): number {
-  return 10; // Allow 10 second grace period for redirect processing delays
+  return 30; // Grace period for clock skew and slow redirect chains
+}
+
+function normalizeIdentityValue(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : null;
+  }
+
+  return null;
 }
 
 // Creates a minimal User object when switch token does not include full profile.
@@ -140,6 +157,26 @@ export function useAutoLogin() {
         return;
       }
 
+      // Keep lock only for same identity. Different identity should bypass lock after switch.
+      if (isSessionLocked()) {
+        const lockedUserId = normalizeIdentityValue(getLockedUserId());
+        const incomingUserId = normalizeIdentityValue(payload.user_id);
+        const lockedUsername = getLockedUsername()?.trim().toLowerCase() || null;
+        const incomingUsername = payload.username.trim().toLowerCase() || null;
+
+        const isDifferentById = Boolean(
+          lockedUserId && incomingUserId && lockedUserId !== incomingUserId,
+        );
+        const isDifferentByUsername = Boolean(
+          !isDifferentById && (!lockedUserId || !incomingUserId) &&
+          lockedUsername && incomingUsername && lockedUsername !== incomingUsername,
+        );
+
+        if (isDifferentById || isDifferentByUsername) {
+          unlockSession();
+        }
+      }
+
       const accessToken = payload.access_token;
       const refreshToken = payload.refresh_token || '';
 
@@ -154,7 +191,7 @@ export function useAutoLogin() {
       // Fetch full profile to get complete user data
       // Fire and forget - user can proceed with minimal profile if this fails
       try {
-        const profileResponse = await fetch(API_ENDPOINTS.AUTH.SWITCH_LOGIN, {
+        const profileResponse = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.SWITCH_LOGIN, {
           method: 'GET',
           headers: {
             Authorization: `Bearer ${accessToken}`,

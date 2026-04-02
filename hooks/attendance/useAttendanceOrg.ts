@@ -6,40 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 import { getAccessToken } from "@/utils/auth";
 import { ASSET_BASE } from "@/themes/nifty/utils/assets";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { AttendanceOrgListData, Employee, EmployeeDetailData, EmployeeDetailViewModel, UserDetailTab } from "./interface/attendanceOrgInterface";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.FETCH_ORG_EMPLOYEE_LIST;
 const FETCH_ORG_EMPLOYEE_DETAIL = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEE_DETAIL;
-
-export interface Employee {
-    id: string;
-    name: string;
-}
-export interface EmployeeDetailData {
-    [key: string]: unknown;
-}
-
-export interface EmployeeDetailViewModel {
-    displayName: string;
-    displayId: string;
-    displayDesignation: string;
-    displayEmail: string;
-    displayLocation: string;
-    displayStatus: string;
-    displayBusinessUnit: string;
-    displayDepartment: string;
-    displayReportingManager: string;
-    displayProfilePhoto: string;
-    profileInitials: string;
-}
-
-export interface AttendanceOrgListData {
-    employees: Employee[];
-    canViewDropdown: boolean;
-}
-export interface UserDetailTab {
-    key: string;
-    label: string;
-}
 
 const getHeader = () => {
     const token = getAccessToken();
@@ -146,7 +117,7 @@ export const useAttendanceOrg = () => {
     return useQuery<AttendanceOrgListData>({
         queryKey: ["attendance-org-employee-list"],
         queryFn: async (): Promise<AttendanceOrgListData> => {
-            const response = await fetch(FETCH_ORG_EMPLOYEE_LIST, {
+            const response = await fetchWithAuthGuard(FETCH_ORG_EMPLOYEE_LIST, {
                 method: "GET",
                 ...getHeader(),
             });
@@ -281,7 +252,7 @@ export const useEmployeeDetail = (employeeNumber: string | null, month?: string)
     return useQuery({
         queryKey: ["attendance-org-employee-detail", employeeNumber, normalizedMonth],
         queryFn: async (): Promise<EmployeeDetailData> => {
-            const response = await fetch(FETCH_ORG_EMPLOYEE_DETAIL, {
+            const response = await fetchWithAuthGuard(FETCH_ORG_EMPLOYEE_DETAIL, {
                 method: "POST",
                 ...getHeader(),
                 body: JSON.stringify({

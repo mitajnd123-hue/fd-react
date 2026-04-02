@@ -9,7 +9,8 @@ import Input from '@/themes/nifty/components/ui-element/Input';
 import FormGroup from '@/themes/nifty/components/ui-element/FormGroup';
 import AuctionPlayerCard from './components/AuctionPlayerCard';
 import AuctionPlayerCardSkeleton from './components/AuctionPlayerCardSkeleton';
-import { AuctionYearOption, useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
+import { useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
+import { AuctionYearOption } from '@/hooks/auction/players/interface/auctionPlayersInterface';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 

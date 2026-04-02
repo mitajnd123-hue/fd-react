@@ -196,7 +196,7 @@
             "ewf": "EWF",
             "helpdesk": "Mesa de ayuda",
             "aps": "APS",
-            "timesheet": "Hoja de tiempo",
+            "pms": "PMS",
             "score": "Puntuación"
         },
         "my-team": {
@@ -206,8 +206,7 @@
             "leave": "Licencia",
             "performance": "Desempeño",
             "pms": "PMS",
-            "aps": "APS",
-            "timesheet": "Hoja de tiempo"
+            "aps": "APS"
         },
         "org": {
             "title": "ORG",

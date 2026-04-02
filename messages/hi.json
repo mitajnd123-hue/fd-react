@@ -196,7 +196,7 @@
             "ewf": "EWF",
             "helpdesk": "हेल्पडेस्क",
             "aps": "APS",
-            "timesheet": "टाइमशीट",
+            "pms": "PMS",
             "score": "स्कोर"
         },
         "my-team": {
@@ -206,8 +206,7 @@
             "leave": "छुट्टी",
             "performance": "प्रदर्शन",
             "pms": "PMS",
-            "aps": "APS",
-            "timesheet": "टाइमशीट"
+            "aps": "APS"
         },
         "org": {
             "title": "ORG",

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
+import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface BackendApiResponse {
   status: string;
@@ -28,21 +29,12 @@ type AuctionCategoryRequestBody = {
   increment?: number | string | null;
 };
 
-const getToken = (request: NextRequest): string | null => {
-  const authHeader = request.headers.get('authorization');
-  return authHeader?.replace('Bearer ', '').trim() || null;
-};
-
-const handleApiError = (error: unknown, fallbackMessage: string) => {
-  if (error instanceof ApiError) {
-    return NextResponse.json(errorResponse(error.message, error.statusCode, error.errors), {
-      status: error.statusCode || 500,
-    });
-  }
-  return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
-};
-
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+const toOptionalNumberString = (value: unknown): string => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) return '';
+  return String(parsed);
+};
 
 const toOptionalNumber = (value: unknown): number | null => {
   const parsed = Number(value);
@@ -75,12 +67,38 @@ const parseBodyInput = (body: AuctionCategoryRequestBody): AuctionCategoryReques
   return decrypted as AuctionCategoryRequestBody;
 };
 
+export async function GET(request: NextRequest) {
+  try {
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
+
+    const { search } = new URL(request.url);
+    const params = new URLSearchParams(search);
+    const categoryId = toOptionalNumberString(params.get('id')?.trim() || params.get('category_id')?.trim() || '');
+    const year = normalizeYearForBackend(params.get('year')?.trim() || '');
+    const auctionId = toOptionalNumberString(params.get('auction_id')?.trim() || params.get('auctionId')?.trim() || '');
+    if (categoryId) params.set('category_id', categoryId);
+    if (year) params.set('year', year);
+    if (auctionId) params.set('auction_id', auctionId);
+    const endpoint = categoryId ? BACKEND_API_ENDPOINTS.AUCTION.GET_CATEGORY : BACKEND_API_ENDPOINTS.AUCTION.LIST_CATEGORIES;
+    const backendResponse = await httpClient.get<BackendApiResponse>(
+      params.toString() ? `${endpoint}?${params.toString()}` : endpoint,
+      { token: token || '' }
+    );
+    return NextResponse.json(
+      successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction categories fetched successfully'),
+      { status: 200 }
+    );
+  } catch (error) {
+    return handleApiError(error, 'Failed to fetch auction categories');
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
+
     const body = (await request.json()) as AuctionCategoryRequestBody;
     const input = parseBodyInput(body);
     if (!input) {
@@ -143,10 +161,9 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
+
     const body = (await request.json()) as AuctionCategoryRequestBody;
     const input = parseBodyInput(body);
     if (!input) {

@@ -3,6 +3,7 @@ import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface BackendApiResponse {
   status: string;
@@ -24,20 +25,6 @@ type AuctionPlayersRequestBody = {
   auction_id?: number | string;
   employee_ids?: Array<number | string>;
   employee_id?: number | string | Array<number | string>;
-};
-
-const getToken = (request: NextRequest): string | null => {
-  const authHeader = request.headers.get('authorization');
-  return authHeader?.replace('Bearer ', '').trim() || null;
-};
-
-const handleApiError = (error: unknown, fallbackMessage: string) => {
-  if (error instanceof ApiError) {
-    return NextResponse.json(errorResponse(error.message, error.statusCode, error.errors), {
-      status: error.statusCode || 500,
-    });
-  }
-  return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
 };
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -98,10 +85,8 @@ const buildListParams = (input: AuctionPlayersRequestBody): URLSearchParams => {
 
 export async function POST(request: NextRequest) {
   try {
-    const token = getToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const body = (await request.json()) as AuctionPlayersRequestBody;
     const input = parseBodyInput(body);
@@ -119,12 +104,12 @@ export async function POST(request: NextRequest) {
       const payload: AuctionPlayersRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
         : {
-            team: toTrimmedString(input.team).toUpperCase(),
-            category_id: categoryId,
-            year: normalizeYearForBackend(toTrimmedString(input.year)),
-            auction_id: toTrimmedString(input.auction_id),
-            employee_ids: Array.isArray(rawEmployeeIds) ? rawEmployeeIds : [rawEmployeeIds],
-          };
+          team: toTrimmedString(input.team).toUpperCase(),
+          category_id: categoryId,
+          year: normalizeYearForBackend(toTrimmedString(input.year)),
+          auction_id: toTrimmedString(input.auction_id),
+          employee_ids: Array.isArray(rawEmployeeIds) ? rawEmployeeIds : [rawEmployeeIds],
+        };
 
       const backendResponse = await httpClient.post<BackendApiResponse>(BACKEND_API_ENDPOINTS.AUCTION.CREATE_PLAYERS, payload, { token });
       return NextResponse.json(
@@ -137,21 +122,20 @@ export async function POST(request: NextRequest) {
     const backendPayload = isEncryptionEnabled() && body.payload
       ? { payload: body.payload }
       : {
-          mode: params.get('mode') || undefined,
-          year: params.get('year') || undefined,
-          team: params.get('team') || undefined,
-          category_id: params.get('category_id') || undefined,
-          player_name: params.get('player_name') || undefined,
-          auction_id: params.get('auction_id') || undefined,
-          page: params.get('page') || undefined,
-          pageSize: params.get('pageSize') || undefined,
-        };
+        mode: params.get('mode') || undefined,
+        year: params.get('year') || undefined,
+        team: params.get('team') || undefined,
+        category_id: params.get('category_id') || undefined,
+        player_name: params.get('player_name') || undefined,
+        auction_id: params.get('auction_id') || undefined,
+        page: params.get('page') || undefined,
+        pageSize: params.get('pageSize') || undefined,
+      };
     const backendResponse = await httpClient.post<BackendApiResponse>(
       BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS,
       backendPayload,
       { token }
     );
-
     return NextResponse.json(
       successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction players fetched successfully'),
       { status: 200 }

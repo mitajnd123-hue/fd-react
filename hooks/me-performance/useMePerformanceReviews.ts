@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { PerformanceReviews } from "@/themes/nifty/components/view/me/performance/reviews/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { MePerformanceReviewDetail,PerformanceReviews } from "./interface/mePerformanceReviewsInterface";
 
 const toNumber = (value: unknown) => {
   const numericValue = Number(value);
@@ -82,25 +83,7 @@ const normalizeReviewsPayload = (payload: any) => {
   return { reviews, totalCount, message };
 };
 
-export interface MePerformanceReviewPoint {
-  id: number | string;
-  review_id: number | string;
-  kpi_id: number | string;
-  kpi_name: string | null;
-  weightage: number | string | null;
-  score: number | string | null;
-  score_description: string | null;
-  actual_score: number | string | null;
-  remarks: string | null;
-}
 
-export interface MePerformanceReviewDetail {
-  review_date: string;
-  total_actual_score: number;
-  late_arrival: number;
-  present_days: number;
-  points: MePerformanceReviewPoint[];
-}
 
 const buildReviewsQueryParams = (
   page: number,
@@ -207,18 +190,31 @@ export const useMePerformanceReviews = (
         const safeFilters = filters && typeof filters === 'object' ? filters : {};
         const params = buildReviewsQueryParams(safePage, safePageSize, sortField, sortOrder, safeFilters);
 
-        const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
+        let response: Response;
         let result: any = null;
+
         try {
-          result = await response.json();
-        } catch {
-          result = null;
+          response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }, { showNotification: false });
+          
+          try {
+            result = await response.json();
+          } catch {
+            result = null;
+          }
+        } catch (error: any) {
+          if (isNoDataMessage(error.message)) {
+            return {
+              reviews: [],
+              totalCount: 0,
+              message: error.message,
+            };
+          }
+          throw error;
         }
 
         if (!response.ok) {
@@ -298,7 +294,7 @@ export const useMePerformanceReviewById = (id: number) => {
 
       const params = buildReviewsQueryParams(1, 1000);
 
-      const response = await fetch(`${reviewsEndpoint}?${params.toString()}`, {
+      const response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -333,20 +329,29 @@ export const useMePerformanceReviewDetail = (reviewId: number, enabled: boolean 
           throw new Error('Me Performance review detail endpoint is not configured');
         }
 
-        const response = await fetch(reviewViewEndpoint, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ rid: reviewId }),
-        });
-
+        let response: Response;
         let result: any = null;
+
         try {
-          result = await response.json();
-        } catch {
-          result = null;
+          response = await fetchWithAuthGuard(reviewViewEndpoint, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ rid: reviewId }),
+          }, { showNotification: false });
+
+          try {
+            result = await response.json();
+          } catch {
+            result = null;
+          }
+        } catch (error: any) {
+          if (isNoDataMessage(error.message)) {
+            return null;
+          }
+          throw error;
         }
 
         if (!response.ok) {

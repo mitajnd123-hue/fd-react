@@ -1,15 +1,4 @@
 
-export interface AuctionCategoryTableRow {
-  id: number;
-  auction_id: number;
-  category_name: string;
-  year: string;
-  min_player: number;
-  max_player?: number | null;
-  min_bid: number;
-  increment: number;
-}
-
 export const getColumns = (t: (key: string) => string) => [
   { field: 'id', headerName: t('category.colNo'), width: 60 },
   { field: 'auction_id', headerName: t('category.colAuctionId'), width: 110 },
