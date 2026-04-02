@@ -11,12 +11,15 @@ import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import Input from '@/themes/nifty/components/ui-element/Input';
 import Select from '@/themes/nifty/components/ui-element/Select';
 import { useAuctionConfigurationEdit } from '@/hooks/auction/configuration/useAuctionConfigurationEdit';
+import { useTranslations } from 'next-intl';
 
 const STATUS_OPTIONS = ['ACTIVE', 'INACTIVE'] as const;
 const CURRENT_STATUS_OPTIONS = ['START', 'STOP', 'CLOSED'] as const;
 
 const AuctionConfigurationEdit: React.FC = () => {
   const router = useRouter();
+  const t = useTranslations();
+  const ta = useTranslations('auction');
   const { isLoading, isSaving, form, setField, setNumberField, touchField, onCancel, onSave, getValidationErrors, routes } = useAuctionConfigurationEdit();
 
   const handleSave = async () => {
@@ -37,11 +40,11 @@ const AuctionConfigurationEdit: React.FC = () => {
   return (
     <>
       <PageHeader
-        title="Edit Configuration"
+        title={ta('configuration.editTitle')}
         breadcrumbs={[
           { label: <i className="pli-home" />, url: '/' },
-          { label: 'Auction Configuration', url: routes.list },
-          { label: 'Edit', active: true },
+          { label: ta('configuration.title'), url: routes.list },
+          { label: ta('configuration.editTitle'), active: true },
         ]}
       />
 
@@ -49,7 +52,7 @@ const AuctionConfigurationEdit: React.FC = () => {
         <div className="card-body">
           <div className="row g-3">
             <div className="col-md-6">
-              <label className="form-label">Name *</label>
+              <label className="form-label">{ta('configuration.nameLabel')} *</label>
               <Input
                 className="form-control"
                 value={form.name}
@@ -61,7 +64,7 @@ const AuctionConfigurationEdit: React.FC = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Point Per Team *</label>
+              <label className="form-label">{ta('configuration.pointPerTeam')} *</label>
               <Input
                 className="form-control"
                 value={form.point_per_team ?? ''}
@@ -73,7 +76,7 @@ const AuctionConfigurationEdit: React.FC = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Min Bid *</label>
+              <label className="form-label">{ta('configuration.minBid')} *</label>
               <Input
                 className="form-control"
                 value={form.min_bid ?? ''}
@@ -85,7 +88,7 @@ const AuctionConfigurationEdit: React.FC = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Bid Increase By *</label>
+              <label className="form-label">{ta('configuration.bidIncreaseBy')} *</label>
               <Input
                 className="form-control"
                 value={form.bid_increase_by ?? ''}
@@ -97,27 +100,27 @@ const AuctionConfigurationEdit: React.FC = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Max Player Per Team</label>
+              <label className="form-label">{ta('configuration.maxPlayerPerTeam')}</label>
               <Input className="form-control" value={form.max_player_per_team ?? ''} onChange={(e) => setNumberField('max_player_per_team', e.target.value)} />
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Min Player Per Team</label>
+              <label className="form-label">{ta('configuration.minPlayerPerTeam')}</label>
               <Input className="form-control" value={form.min_player_per_team ?? ''} onChange={(e) => setNumberField('min_player_per_team', e.target.value)} />
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Min Female Player Per Team</label>
+              <label className="form-label">{ta('configuration.minFemalePlayerPerTeam')}</label>
               <Input className="form-control" value={form.min_female_player_per_team ?? ''} onChange={(e) => setNumberField('min_female_player_per_team', e.target.value)} />
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Min Male Player Per Team</label>
+              <label className="form-label">{ta('configuration.minMalePlayerPerTeam')}</label>
               <Input className="form-control" value={form.min_male_player_per_team ?? ''} onChange={(e) => setNumberField('min_male_player_per_team', e.target.value)} />
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Status *</label>
+              <label className="form-label">{ta('configuration.statusLabel')} *</label>
               <Select
                 className="form-select"
                 value={form.status}
@@ -135,7 +138,7 @@ const AuctionConfigurationEdit: React.FC = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label">Current Status</label>
+              <label className="form-label">{ta('configuration.currentStatus')}</label>
               <Select className="form-select" value={form.current_status ?? 'START'} onChange={(e) => setField('current_status', e.target.value)}>
                 {CURRENT_STATUS_OPTIONS.map((option) => (
                   <option key={option} value={option}>
@@ -148,10 +151,10 @@ const AuctionConfigurationEdit: React.FC = () => {
 
           <div className="d-flex justify-content-end gap-2 mt-4">
             <Link className="btn btn-outline-secondary" href={routes.list} onClick={onCancel}>
-              Cancel
+              {t('common.cancel')}
             </Link>
             <Button className="btn btn-primary" onClick={handleSave} disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save Changes'}
+              {isSaving ? t('common.loading') : ta('configuration.saveChanges')}
             </Button>
           </div>
         </div>

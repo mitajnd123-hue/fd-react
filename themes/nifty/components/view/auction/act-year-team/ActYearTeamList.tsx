@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 
 export default function ActivityYearTeamListView() {
     const t = useTranslations();
+    const ta = useTranslations('auction');
     const router = useRouter();
     const {
         selectedYear,
@@ -29,10 +30,10 @@ export default function ActivityYearTeamListView() {
     return (
         <>
             <PageHeader
-                title="Activity Year Team"
+                title={ta('actYearTeam.title')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: "/" },
-                    { label: "Activity Year Team", active: true },
+                    { label: ta('actYearTeam.title'), active: true },
                 ]}
             />
 

@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
+import { useTranslations } from 'next-intl';
 
 import { useAuctionCategory } from '@/hooks/auction/category/useAuctionCategory';
 import type { AgTableGridRef } from '@/themes/nifty/components/common/ag-grid';
-import { columns } from '@/themes/nifty/components/view/auction/category/columns';
+import { getColumns } from '@/themes/nifty/components/view/auction/category/columns';
 
 export const useAuctionCategoryTable = () => {
   const router = useRouter();
+  const t = useTranslations();
+  const ta = useTranslations('auction');
 
   const {
     page,
@@ -82,25 +85,25 @@ export const useAuctionCategoryTable = () => {
         {
           type: 'button',
           className: 'btn btn-sm btn-outline-info rounded-1 px-2 py-1 me-2',
-          title: 'View',
+          title: t('common.edit'),
           onClick: handleViewClick,
         },
         React.createElement('i', { className: 'pli-eye me-1' }),
-        'View'
+        t('common.view')
       ),
       React.createElement(
         'button',
         {
           type: 'button',
           className: 'btn btn-sm btn-outline-primary rounded-1 px-2 py-1',
-          title: 'Update',
+          title: t('common.edit'),
           onClick: handleUpdateClick,
         },
         React.createElement('i', { className: 'pli-pen-5 me-1' }),
-        'Edit'
+        t('common.edit')
       )
     );
-  }, [router, routes.update, routes.view, setCategoryContextById]);
+  }, [router, routes.update, routes.view, setCategoryContextById, t]);
 
   const fromRecord = totalRecords === 0 ? 0 : (page - 1) * pageSize + 1;
   const toRecord = Math.min(page * pageSize, totalRecords);
@@ -111,28 +114,38 @@ export const useAuctionCategoryTable = () => {
   }, [setPage, setSelectedYear]);
 
   const columnDefs = useMemo<ColDef[]>(
-    () => (columns as ColDef[]).map((col) => {
-      if (col.field === 'id') {
-        return {
-          ...col,
-          valueGetter: (params: ValueGetterParams) => {
-            if (params.node && params.node.rowIndex !== null) {
-              return (page - 1) * pageSize + params.node.rowIndex + 1;
-            }
-            return null;
-          },
-          sortable: false,
-          filter: false,
-        };
-      }
+    () => {
+      return (getColumns(ta) as ColDef[]).map((col) => {
+        const base: ColDef = { ...col };
+        if (col.field === 'id') {
+          return {
+            ...base,
+            valueGetter: (params: ValueGetterParams) => {
+              if (params.node && params.node.rowIndex !== null) {
+                return (page - 1) * pageSize + params.node.rowIndex + 1;
+              }
+              return null;
+            },
+            sortable: false,
+            filter: false,
+          };
+        }
 
-      if (col.field === 'action') {
-        return { ...col, cellRenderer: actionRenderer };
-      }
+        if (col.field === 'action') {
+          return { ...base, cellRenderer: actionRenderer };
+        }
 
-      return col;
-    }),
-    [actionRenderer, page, pageSize]
+        if (col.field === 'max_player') {
+          return {
+            ...base,
+            valueGetter: (params: ValueGetterParams) => params.data?.max_player ?? '-',
+          };
+        }
+
+        return base;
+      });
+    },
+    [actionRenderer, page, pageSize, ta]
   );
 
   const defaultColDef = useMemo(

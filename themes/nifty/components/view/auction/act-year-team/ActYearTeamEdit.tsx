@@ -11,6 +11,7 @@ import Link from "next/link";
 
 export default function ActivityYearTeamEditView() {
     const t = useTranslations();
+    const ta = useTranslations('auction');
     const {
         team,
         isLoading,
@@ -30,12 +31,12 @@ export default function ActivityYearTeamEditView() {
     if (!team) {
         return (
             <Card className="border-0 shadow-sm rounded-3 mb-4 atc-red">
-                <div className="p-4 text-danger">Team context not found. Please go back and click Edit from the team card.</div>
+                <div className="p-4 text-danger">{ta('actYearTeam.teamNotFound')}</div>
                 <Link
                     href={routes.list}
                     className="btn btn-link btn-sm text-body-secondary fw-bold p-0"
                 >
-                    Back
+                    {t('common.back')}
                 </Link>
             </Card>
         );
@@ -45,11 +46,11 @@ export default function ActivityYearTeamEditView() {
         <>
             {/* Header block uses centralized page routes for maintainability. */}
             <PageHeader
-                title="Edit Leadership Roles"
+                title={ta('actYearTeam.editLeadershipRoles')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: "Activity Year Team", url: routes.list },
-                    { label: "Edit Leadership Roles", active: true },
+                    { label: ta('actYearTeam.title'), url: routes.list },
+                    { label: ta('actYearTeam.editLeadershipRoles'), active: true },
                 ]}
             />
             <Card className={`border-0 shadow-sm rounded-4 mb-4 mt-1 atc-${team.toLowerCase()}`}>
@@ -58,7 +59,7 @@ export default function ActivityYearTeamEditView() {
                     {/* Header */}
                     <div className="d-flex align-items-center justify-content-center py-3 atc-card-dark rounded-top-4 ">
                         <div className="text-center d-flex fs-2 fw-bold">
-                            <div className="border-end pe-2 opacity-50">TEAM</div>
+                            <div className="border-end pe-2 opacity-50">{ta('actYearTeam.teamPrefix')}</div>
                             <div className="ps-2">{team.toUpperCase()}</div>
                         </div>
                     </div>
@@ -77,7 +78,7 @@ export default function ActivityYearTeamEditView() {
                             {!isLoading && (
                                 <>
                                     <RoleSelector
-                                        label="Captain"
+                                        label={ta('actYearTeam.captain')}
                                         color="primary"
                                         classes="atc-blue-gradient"
                                         options={playerOptions}
@@ -86,7 +87,7 @@ export default function ActivityYearTeamEditView() {
                                     />
 
                                     <RoleSelector
-                                        label="Vice Captain"
+                                        label={ta('actYearTeam.viceCaptain')}
                                         color="warning"
                                         classes="atc-orange-gradient"
                                         options={playerOptions}
@@ -95,7 +96,7 @@ export default function ActivityYearTeamEditView() {
                                     />
 
                                     <RoleSelector
-                                        label="Mentor"
+                                        label={ta('actYearTeam.mentor')}
                                         color="info"
                                         classes="atc-light-blue-gradient"
                                         options={mentorOptions}
@@ -114,14 +115,14 @@ export default function ActivityYearTeamEditView() {
                                     className={`btn btn-outline-secondary${isSaving ? ' disabled' : ''}`}
                                     aria-disabled={isSaving}
                                 >
-                                    Back
+                                    {t('common.back')}
                                 </Link>
                                 <Button
                                     className="btn btn-primary"
                                     onClick={saveLeadership}
                                     disabled={isSaving || isLoading}
                                 >
-                                    {isSaving ? 'SAVING...' : 'SAVE CHANGES'}
+                                    {isSaving ? ta('actYearTeam.saving') : ta('actYearTeam.saveChanges')}
                                 </Button>
                             </div>
                         </div>

@@ -1,6 +1,8 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
+import { useTranslations } from 'next-intl';
 
 export default function AuctionPlayerCardSkeleton() {
+    const ta = useTranslations('auction');
     return (
         <Card className="col-12 col-md-6 col-xl-4 bg-transparent shadow-none border-0">
             <div className="card border rounded-4 h-100 shadow-sm">
@@ -23,16 +25,16 @@ export default function AuctionPlayerCardSkeleton() {
                                 <span className="placeholder col-6" />
                             </h6>
                             <div className="d-flex align-items-center gap-2 mb-1 placeholder-glow">
-                                <small className='text-body-secondary fw-semibold d-block'> Emp Category</small>
+                                <small className='text-body-secondary fw-semibold d-block'>{ta('players.empCategory')}</small>
                                 <span className="placeholder col-4" />
                             </div>
                             <div className="d-flex align-items-center gap-2 placeholder-glow">
-                                <small className='text-body-secondary fw-semibold d-block'> Emp Number</small>
+                                <small className='text-body-secondary fw-semibold d-block'>{ta('players.empNumber')}</small>
                                 <span className="placeholder col-3" />
                             </div>
                         </div>
                     </div>
-                    <div className="flex-shrink-0">
+                    <div className="flex-shrink-0 ">
                         <div className="placeholder-glow">
                             <span className="placeholder" style={{ width: '32px', height: '32px', display: 'block' }} />
                         </div>

@@ -10,14 +10,14 @@ export interface AuctionCategoryTableRow {
   increment: number;
 }
 
-export const columns = [
-  { field: 'id', headerName: 'No.', width: 60 },
-  { field: 'auction_id', headerName: 'Auction ID', width: 110 },
-  { field: 'category_name', headerName: 'Category Name', flex: 2, minWidth: 100, maxWidth: 240 },
-  { field: 'year', headerName: 'Year', width: 120 },
-  { field: 'min_player', headerName: 'Min Player', width: 105, minWidth: 105 },
-  { field: 'max_player', headerName: 'Max Player', flex: 2, minWidth: 105, valueGetter: (params: any) => params.data.max_player ?? '(not set)' },
-  { field: 'min_bid', headerName: 'Min Bid', width: 100 },
-  { field: 'increment', headerName: 'Increment', width: 100 },
-  { field: 'action', headerName: 'Action', flex: 1, minWidth: 210 },
+export const getColumns = (t: (key: string) => string) => [
+  { field: 'id', headerName: t('category.colNo'), width: 60 },
+  { field: 'auction_id', headerName: t('category.colAuctionId'), width: 110 },
+  { field: 'category_name', headerName: t('category.colCategoryName'), flex: 2, minWidth: 100, maxWidth: 240 },
+  { field: 'year', headerName: t('category.colYear'), width: 120 },
+  { field: 'min_player', headerName: t('category.colMinPlayer'), width: 105, minWidth: 105 },
+  { field: 'max_player', headerName: t('category.colMaxPlayer'), flex: 2, minWidth: 105 },
+  { field: 'min_bid', headerName: t('category.colMinBid'), width: 100 },
+  { field: 'increment', headerName: t('category.colIncrement'), width: 100 },
+  { field: 'action', headerName: t('category.colAction'), flex: 1, minWidth: 210 },
 ];

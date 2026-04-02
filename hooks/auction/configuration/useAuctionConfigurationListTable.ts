@@ -1,15 +1,18 @@
 import React, { useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
+import { useTranslations } from 'next-intl';
 
 import { useAuctionConfiguration } from '@/hooks/auction/configuration/useAuctionConfiguration';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
-import { columns } from '@/themes/nifty/components/view/auction/configuration/columns';
+import { getColumns } from '@/themes/nifty/components/view/auction/configuration/columns';
 
 const renderNumber = (value: number | null) => (value === null ? '-' : value);
 
 export const useAuctionConfigurationListTable = () => {
   const router = useRouter();
+  const t = useTranslations();
+  const ta = useTranslations('auction');
   const { setContext } = useAuctionConfigurationStore();
 
   const {
@@ -39,11 +42,12 @@ export const useAuctionConfigurationListTable = () => {
   );
 
   const columnDefs = useMemo<ColDef[]>(
-    () =>
-      (columns as ColDef[]).map((col) => {
+    () => {
+      return (getColumns(ta) as ColDef[]).map((col) => {
+        const base: ColDef = { ...col };
         if (col.field === 'id') {
           return {
-            ...col,
+            ...base,
             valueGetter: (params: ValueGetterParams) => {
               if (params.node && params.node.rowIndex !== null) {
                 return (page - 1) * pageSize + params.node.rowIndex + 1;
@@ -63,21 +67,21 @@ export const useAuctionConfigurationListTable = () => {
           col.field === 'min_male_player_per_team'
         ) {
           return {
-            ...col,
+            ...base,
             valueGetter: (params: ValueGetterParams) => renderNumber(params.data?.[col.field as keyof typeof params.data] as number | null),
           };
         }
 
         if (col.field === 'current_status') {
           return {
-            ...col,
+            ...base,
             valueGetter: (params: ValueGetterParams) => params.data?.current_status || '-',
           };
         }
 
         if (col.field === 'action') {
           return {
-            ...col,
+            ...base,
             cellRenderer: (params: ICellRendererParams) => {
               const id = Number(params?.data?.id || 0);
               return React.createElement(
@@ -88,15 +92,16 @@ export const useAuctionConfigurationListTable = () => {
                   onClick: () => goToEdit(id),
                   disabled: !id,
                 },
-                'Edit'
+                t('common.edit')
               );
             },
           };
         }
 
-        return col;
-      }),
-    [goToEdit, page, pageSize]
+        return base;
+      });
+    },
+    [goToEdit, page, pageSize, t, ta]
   );
 
   const defaultColDef = useMemo(

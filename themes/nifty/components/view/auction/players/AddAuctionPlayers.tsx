@@ -10,8 +10,11 @@ import FormGroup from '@/themes/nifty/components/ui-element/FormGroup';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import { useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 const AddAuctionPlayers: React.FC = () => {
+    const t = useTranslations();
+    const ta = useTranslations('auction');
     const {
         playerName,
         setPlayerName,
@@ -33,33 +36,33 @@ const AddAuctionPlayers: React.FC = () => {
     return (
         <>
             <PageHeader
-                title="Add Auction Players"
+                title={ta('players.add.title')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: 'Auction Players', url: routes.list },
-                    { label: 'Add Players', active: true },
+                    { label: ta('players.title'), url: routes.list },
+                    { label: ta('players.add.breadcrumb'), active: true },
                 ]}
             />
 
             <Card className="shadow-sm rounded-4 border-0">
                 <div className="card-body">
                     <div className="d-flex justify-content-between align-items-center mb-3">
-                        <div className="text-muted small">Available: {totalCount} players</div>
+                        <div className="text-muted small">{ta('players.add.availablePrefix')} {totalCount} {ta('players.add.availableSuffix')}</div>
                         <Link href={routes.list} className="btn btn-outline-secondary btn-sm">
-                            Back to Players
+                            {ta('players.backToPlayers')}
                         </Link>
                     </div>
 
 
                     <div className="row g-3">
-                        <FormGroup className="col-12 col-md-6" label="Category *" id="auction-category">
+                        <FormGroup className="col-12 col-md-6" label={`${ta('players.add.categoryLabel')} *`} id="auction-category">
                             <Select
                                 id="auction-category"
                                 className="form-select"
                                 value={selectedCategory}
                                 onChange={e => setSelectedCategory(e.target.value)}
                                 options={[
-                                    { label: 'Select Category', value: '' },
+                                    { label: ta('players.add.selectCategory'), value: '' },
                                     ...categories.map((cat) => ({
                                         label: cat.category_name,
                                         value: String(cat.id)
@@ -67,12 +70,12 @@ const AddAuctionPlayers: React.FC = () => {
                                 ]}
                             />
                         </FormGroup>
-                        <FormGroup className="col-12 col-md-6" label="Search Player" id="auction-player-search">
+                        <FormGroup className="col-12 col-md-6" label={ta('players.add.searchPlayer')} id="auction-player-search">
                             <Input
                                 id="auction-player-search"
                                 type="text"
                                 className="form-control"
-                                placeholder="Type to filter players..."
+                                placeholder={ta('players.add.searchPlaceholder')}
                                 value={playerName}
                                 onChange={e => setPlayerName(e.target.value)}
                                 autoComplete="off"
@@ -82,7 +85,7 @@ const AddAuctionPlayers: React.FC = () => {
                         {/* Selected players */}
                         <div className="col-12">
                             <label className="form-label">
-                                Selected Players
+                                {ta('players.add.selectedPlayers')}
                                 {selectedEmployeeIdsCount > 0 && (
                                     <span className="badge bg-primary ms-2">{selectedEmployeeIdsCount}</span>
                                 )}
@@ -90,7 +93,7 @@ const AddAuctionPlayers: React.FC = () => {
                             <div className="border rounded-3 p-2 d-flex flex-wrap gap-2 bg-light bg-opacity-50" >
                                 {selectedEmployeeIdsCount === 0 ? (
                                     <span className="text-muted small align-self-center ps-1">
-                                        Click players below to add them here
+                                        {ta('players.add.selectedHint')}
                                     </span>
                                 ) : (
                                     selectedPlayers.map((p: any) => (
@@ -103,7 +106,7 @@ const AddAuctionPlayers: React.FC = () => {
                                                 type="button"
                                                 className="btn-close btn-close-white ms-1"
                                                 style={{ fontSize: '0.55rem' }}
-                                                aria-label="Remove"
+                                                aria-label={ta('players.add.remove')}
                                                 onClick={() => removePlayer(String(p.employee_id))}
                                             />
                                         </span>
@@ -115,7 +118,7 @@ const AddAuctionPlayers: React.FC = () => {
                         {/* Player list */}
                         <div className="col-12">
                             <label className="form-label text-body-secondary small">
-                                Players list — click to select
+                                {ta('players.add.playersListHint')}
                             </label>
                             <div className="border rounded-3 overflow-auto position-relative" style={{ maxHeight: 300 }}>
                                 {isLoading ? (
@@ -125,8 +128,8 @@ const AddAuctionPlayers: React.FC = () => {
                                 ) : availablePlayers.length === 0 ? (
                                     <div className="text-muted small text-center py-4">
                                         {playerName
-                                            ? 'No players match your search.'
-                                            : 'All available players have been selected.'}
+                                            ? ta('players.add.noPlayersMatch')
+                                            : ta('players.add.allPlayersSelected')}
                                     </div>
                                 ) : (
                                     <ul className="list-group list-group-flush">
@@ -144,13 +147,13 @@ const AddAuctionPlayers: React.FC = () => {
                                     </ul>
                                 )}
                             </div>
-                            <div className="form-text">Only employees not yet in this auction are listed.</div>
+                            <div className="form-text">{ta('players.add.formHint')}</div>
                         </div>
                     </div>
 
                     <div className="d-flex justify-content-end gap-2 mt-4">
                         <Link href={routes.list} className="btn btn-outline-secondary">
-                            Cancel
+                            {t('common.cancel')}
                         </Link>
                         <Button
                             type="button"
@@ -159,8 +162,8 @@ const AddAuctionPlayers: React.FC = () => {
                             disabled={!selectedCategory || selectedEmployeeIdsCount === 0 || isAssigning}
                         >
                             {isAssigning
-                                ? 'Saving...'
-                                : `Add ${selectedEmployeeIdsCount > 0 ? selectedEmployeeIdsCount + ' ' : ''}Players`}
+                                ? t('common.loading')
+                                : `${ta('players.add.addPrefix')} ${selectedEmployeeIdsCount > 0 ? `${selectedEmployeeIdsCount} ` : ''}${ta('players.add.addSuffix')}`}
                         </Button>
                     </div>
                 </div>

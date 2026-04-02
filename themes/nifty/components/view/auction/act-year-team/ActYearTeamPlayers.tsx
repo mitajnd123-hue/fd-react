@@ -14,6 +14,7 @@ import Link from 'next/link';
 
 const ActivityYearTeamPlayersView: React.FC = () => {
     const t = useTranslations();
+    const ta = useTranslations('auction');
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
     const {
         team,
@@ -46,21 +47,21 @@ const ActivityYearTeamPlayersView: React.FC = () => {
         <>
             {/* Header block uses centralized page routes for maintainability. */}
             <PageHeader
-                title="Activity Year Team Players"
+                title={ta('actYearTeam.playersPageTitle')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: "Activity Year Team", url: routes.list },
-                    { label: "Activity Year Team Players", active: true },
+                    { label: ta('actYearTeam.title'), url: routes.list },
+                    { label: ta('actYearTeam.playersPageTitle'), active: true },
                 ]}
             />
-            <Card className={`min-vh-100 py-3 py-lg-4 bg-light bg-opacity-75 rounded-5 rounded-sm-2 shadow-sm atc-${team.toLowerCase()}`}>
+            <Card className={`min-vh-100 py-3 py-lg-4 bg-body-tertiary bg-opacity-50 rounded-5 rounded-sm-2 shadow-sm atc-${team.toLowerCase()}`}>
                 <div className="container">
                     <div className="row g-4">
                         <aside className="col-12 col-lg-4 p-1 px-3 px-md-4 px-lg-5">
                             <div className="position-sticky" style={{ top: '2rem' }}>
                                 <div className="mb-4">
-                                    <span className="text-primary text-uppercase fw-bold small">{year || '25/26'} Season</span>
-                                    <h1 className="display-6 fw-bold mt-2 mb-0 lh-1">Team<span className="text-primary"> {team}</span></h1>
+                                    <span className="text-primary text-uppercase fw-bold small">{year || '25/26'} {ta('actYearTeam.season')}</span>
+                                    <h1 className="display-6 fw-bold mt-2 mb-0 lh-1">{ta('actYearTeam.teamPrefix')}<span className="text-primary"> {team}</span></h1>
                                 </div>
 
                                 <TeamBudgetCard
@@ -85,21 +86,21 @@ const ActivityYearTeamPlayersView: React.FC = () => {
 
                         <section className="col-12 col-lg-8 py-2 py-lg-3 px-3 px-md-4 pe-lg-5">
                             <div className="d-flex flex-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
-                                <h4 className="fw-bold mb-0">Active Players</h4>
+                                <h4 className="fw-bold mb-0">{ta('actYearTeam.activePlayers')}</h4>
 
                                 <Link
                                     href={routes.list}
                                     className="btn btn-link btn-sm text-body-secondary fw-bold border-1 rounded-2 border-secondary d-inline-flex align-items-center gap-2 px-2 py-1"
                                 >
                                     <i className="psi-arrow-left text-body-emphasis"></i>
-                                    <span className="text-body-emphasis">Back to Teams</span>
+                                    <span className="text-body-emphasis">{ta('actYearTeam.backToTeams')}</span>
                                 </Link>
                             </div>
 
                             <div className="row g-3">
                                 {players.length === 0 ? (
                                     <div className="col-12">
-                                        <div className="text-body-secondary">No players found</div>
+                                        <div className="text-body-secondary">{ta('actYearTeam.noPlayersFound')}</div>
                                     </div>
                                 ) : (
                                     players.map((p) => (

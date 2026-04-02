@@ -1,5 +1,6 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 interface TeamMentorCardProps {
   fullName: string;
@@ -8,10 +9,11 @@ interface TeamMentorCardProps {
 }
 
 export default function TeamMentorCard({ fullName, empNumber, profilePicture }: TeamMentorCardProps) {
+  const ta = useTranslations('auction');
   return (
     <Card className="border-0 shadow-sm rounded-4">
       <div className="card-body p-3">
-        <h6 className="text-uppercase fw-bold text-body-secondary mb-2 small">Team Mentor</h6>
+        <h6 className="text-uppercase fw-bold text-body-secondary mb-2 small">{ta('actYearTeam.teamMentor')}</h6>
         <div className="d-flex align-items-center gap-2">
           {profilePicture ? (
             <Image src={profilePicture} width={40} height={40} alt={fullName} className="rounded-circle" style={{ objectFit: 'cover' }} />
@@ -22,7 +24,7 @@ export default function TeamMentorCard({ fullName, empNumber, profilePicture }: 
           )}
           <div className="flex-grow-1">
             <div className="fw-bold text-body-emphasis">{fullName}</div>
-            {empNumber && <small className="text-body-secondary">Emp #{empNumber}</small>}
+            {empNumber && <small className="text-body-secondary">{ta('actYearTeam.empNumber')} {empNumber}</small>}
           </div>
         </div>
       </div>

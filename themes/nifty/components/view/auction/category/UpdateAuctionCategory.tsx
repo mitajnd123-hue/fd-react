@@ -9,8 +9,11 @@ import PlayersLimitsCard from './components/PlayersLimitsCard';
 import ActionSidebar from './components/ActionSidebar';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useAuctionCategory } from "@/hooks/auction/category/useAuctionCategory";
+import { useTranslations } from 'next-intl';
 
 const UpdateAuctionCategory: React.FC = () => {
+  const t = useTranslations();
+  const ta = useTranslations('auction');
   const {
     category,
     years,
@@ -39,11 +42,11 @@ const UpdateAuctionCategory: React.FC = () => {
   return (
     <>
       <PageHeader
-        title="Edit Auction Category"
+        title={`${t('common.edit')} ${ta('category.auctionCategoryLabel')}`}
         breadcrumbs={[
           { label: <i className="pli-home" />, url: "/" },
-          { label: "Auction Categories", url: routes.list },
-          { label: "Edit", active: true },
+          { label: ta('category.title'), url: routes.list },
+          { label: t('common.edit'), active: true },
         ]}
       />
 
@@ -60,8 +63,8 @@ const UpdateAuctionCategory: React.FC = () => {
                     <i className="pli-gear fs-4"></i>
                   </div>
                   <div className="flex-grow-1 ms-3">
-                    <h5 className="mb-0 fw-bold">General Information</h5>
-                    <small className="text-muted small">Primary identity and period</small>
+                    <h5 className="mb-0 fw-bold">{ta('category.generalInfo')}</h5>
+                    <small className="text-muted small">{ta('category.generalInfoSubtitle')}</small>
                   </div>
                 </div>
               </div>
@@ -82,8 +85,8 @@ const UpdateAuctionCategory: React.FC = () => {
                     <i className="pli-coins fs-4"></i>
                   </div>
                   <div className="flex-grow-1 ms-3">
-                    <h5 className="mb-0 fw-bold">Bidding Rules</h5>
-                    <small className="text-muted small">Financial constraints and steps</small>
+                    <h5 className="mb-0 fw-bold">{ta('category.biddingRules')}</h5>
+                    <small className="text-muted small">{ta('category.biddingRulesSubtitle')}</small>
                   </div>
                 </div>
               </div>
@@ -108,7 +111,7 @@ const UpdateAuctionCategory: React.FC = () => {
               canSubmit={canSubmit}
               onSubmit={submitUpdate}
               cancelHref={routes.list}
-              label={category?.category_name || 'New Category'}
+              label={category?.category_name || ta('category.newCategory')}
             />
           </Card>
         </div>
