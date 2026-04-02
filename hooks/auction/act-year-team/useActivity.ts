@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { getAccessToken } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import {
   ActivityTeamDetails,
@@ -91,7 +92,7 @@ async function fetchActivityTeams(year?: string): Promise<ActivityTeamsListRespo
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
     method: 'POST',
     credentials: 'include',
     headers: getAuthHeaders(),
@@ -136,7 +137,7 @@ async function fetchActivityTeamDetails(team: string, year?: string, mode?: 'edi
     ? { payload: encryptedPayload }
     : requestPayload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
     method: 'POST',
     credentials: 'include',
     headers: getAuthHeaders(),
@@ -178,7 +179,7 @@ async function updateActivityTeamLeadership(payload: UpdateActivityTeamLeadershi
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.TEAM_PLAYERS, {
     method: 'POST',
     credentials: 'include',
     headers: getAuthHeaders(),
@@ -213,7 +214,7 @@ async function deleteActivityTeam(payload: DeleteActivityTeamPayload): Promise<D
     ? { payload: encryptedPayload }
     : payload;
 
-  const response = await fetch(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
+  const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, {
     method: 'DELETE',
     credentials: 'include',
     headers: getAuthHeaders(),

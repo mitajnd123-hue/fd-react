@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse, parseValidationErrors } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError } from '@/utils/apiRouteUtils';
 
 export interface ForgotPasswordRequestBody {
   username: string;
@@ -76,18 +77,6 @@ export async function POST(request: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    if (error instanceof ApiError) {
-      const errorMessage = parseValidationErrors(error.errors) || error.message;
-      return NextResponse.json(
-        errorResponse(errorMessage, 200, error.errors),
-        { status: 200 }
-      );
-    }
-
-    console.error('Forgot password error:', error);
-    return NextResponse.json(
-      errorResponse('An unexpected error occurred', 200),
-      { status: 200 }
-    );
+    return handleApiError(error, 'Forgot password search failed');
   }
 }

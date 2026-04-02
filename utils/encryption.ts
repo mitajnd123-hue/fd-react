@@ -1,7 +1,7 @@
 import CryptoJS from "crypto-js";
 
-const SECRET_KEY = CryptoJS.enc.Utf8.parse("my-super-secret-32-char-key!!");
-const IV = CryptoJS.enc.Utf8.parse("1234567890123456");
+const SECRET_KEY = CryptoJS.enc.Utf8.parse(process.env.NEXT_PUBLIC_API_CRYPTO_KEY!);
+const IV = CryptoJS.enc.Utf8.parse(process.env.NEXT_PUBLIC_API_LEGACY_IV!);
 const KEY = CryptoJS.SHA256(SECRET_KEY);
 
 export function encryptPayload(data: unknown): string {

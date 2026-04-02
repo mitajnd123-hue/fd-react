@@ -6,6 +6,7 @@ import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { parseValidationErrors } from '@/utils/apiResponseHelpers';
 import { getAccessToken, getLockedRedirectPath, lockSession } from '@/utils/auth';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 export function useForgotLockPin() {
   const t = useTranslations();
@@ -34,11 +35,11 @@ export function useForgotLockPin() {
       return;
     }
 
-    const token = getAccessToken();
-    if (!token) {
-      setSubmitError('Authentication required. Please login again.');
-      return;
-    }
+    const token = getAccessToken() || '';
+    // if (!token) {
+    //   setSubmitError('Authentication required. Please login again.');
+    //   return;
+    // }
 
     setSubmitError(null);
     setIsLoading(true);
@@ -53,28 +54,32 @@ export function useForgotLockPin() {
       : encryptedPayload;
 
     try {
-      const response = await fetch(API_ENDPOINTS.AUTH.FORGOT_LOCK_PIN, {
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.AUTH.FORGOT_LOCK_PIN, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(requestBody),
-      });
+      }, { showNotification: false });
 
       const result = await response.json().catch(() => null);
 
-      if (result && (result.success === true || result.success === 'true' || result.status === 'success')) {
+      const isSuccess = result && (
+        result.success === true || 
+        result.success === 'true' || 
+        result.status === 'success' || 
+        result.code === 200 ||
+        (result.message && result.message.toLowerCase().includes('successfully'))
+      );
+
+      if (isSuccess) {
         notification_alert('success', result.message || 'Request submitted successfully.');
         setNewPin('');
         setConfirmPin('');
-        lockSession();
-        const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-        const storedPath = getLockedRedirectPath();
-        const cleanPath = basePath && storedPath.startsWith(basePath)
-          ? (storedPath.slice(basePath.length) || '/')
-          : storedPath;
-        void router.replace(cleanPath || '/');
+        // No need to call lockSession() here, as it's already locked
+        // We just redirect to the lock screen where the user can enter their new PIN
+        void router.replace('/lock-screen');
         return;
       }
 
