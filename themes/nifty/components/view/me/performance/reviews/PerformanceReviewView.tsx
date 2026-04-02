@@ -86,7 +86,7 @@ const ReviewDetailsContent: React.FC = () => {
                                         <div className="flex-grow-1">
                                             <h5 className="mb-2 fw-semibold">Review Notes</h5>
                                             <p className="mb-0 text-body-secondary fs-5">
-                                                Your attendance for this month is <strong>{data?.present_days ?? 0}%</strong>.
+                                                Your attendance for this month is <strong>{data?.present_days ?? 0}</strong>.
                                             </p>
                                         </div>
                                     </div>

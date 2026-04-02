@@ -18,14 +18,6 @@ const toNullableNumber = (value: unknown): number | null => {
   return Number.isFinite(numericValue) ? numericValue : null;
 };
 
-const toRecordArray = (value: unknown): Array<Record<string, unknown>> => {
-  if (Array.isArray(value)) {
-    return value as Array<Record<string, unknown>>;
-  }
-
-  return [];
-};
-
 const pickFirstRecordArray = (...values: unknown[]): Array<Record<string, unknown>> => {
   for (const value of values) {
     if (Array.isArray(value)) {
@@ -55,11 +47,7 @@ const normalizeReviewsPayload = (payload: any) => {
     source?.rows
   );
   const reviews = rawReviews.map((review) => {
-    const overallScore = toNullableNumber(
-      review?.overall_score ??
-      review?.overallScore ??
-      review?.score
-    );
+    const overallScore = toNullableNumber(review?.overall_score ?? 0);
 
     return {
       id: toNumber(review?.id),
@@ -82,8 +70,6 @@ const normalizeReviewsPayload = (payload: any) => {
 
   return { reviews, totalCount, message };
 };
-
-
 
 const buildReviewsQueryParams = (
   page: number,
@@ -130,22 +116,10 @@ const normalizeReviewDetailPayload = (payload: any): MePerformanceReviewDetail =
   };
 
   return {
-    review_date: String(
-      source?.review_date ??
-      source?.reviewDate ??
-      source?.review?.review_date ??
-      source?.review?.reviewDate ??
-      ''
-    ),
-    late_arrival: toNumber(source?.late_arrival ?? source?.lateArrival ?? 0),
-    present_days: toNumber(source?.present_days ?? source?.presentDays ?? 0),
-    total_actual_score: toNumber(
-      source?.total_actual_score ??
-      source?.totalActualScore ??
-      source?.review?.total_actual_score ??
-      source?.review?.totalActualScore ??
-      0
-    ),
+    review_date: String(source?.review_date ?? ''),
+    late_arrival: toNumber(source?.late_arrival ?? 0),
+    present_days: source?.present_days,
+    total_actual_score: toNumber(source?.total_actual_score ?? 0),
     points: rawPoints.map((point) => ({
       id: toScalar(point?.id),
       review_id: toScalar(point?.review_id ?? point?.reviewId),
