@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
+import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { notification_alert } from '@/utils/notifications';
+import { useTranslations } from 'next-intl';
 
 export interface AuctionTeamOption {
   code: string;
@@ -80,6 +82,75 @@ type SuccessResponse<T> = {
 };
 
 type MixedApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
+
+export type MedalConfig = {
+  className: string;
+  icon?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+};
+
+const MEDAL_MAP: Record<string, MedalConfig> = {
+  captain: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/captain.png`, imageAlt: 'Captain badge' },
+  platinum: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/platinum.png`, imageAlt: 'Platinum medal' },
+  gold: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/gold.png`, imageAlt: 'Gold medal' },
+  silver: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/silver.png`, imageAlt: 'Silver medal' },
+  bronze: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/bronze.png`, imageAlt: 'Bronze medal' },
+  'grade a': { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/platinum.png`, imageAlt: 'Grade A platinum medal' },
+  a: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/platinum.png`, imageAlt: 'Grade A platinum medal' },
+  'grade b': { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/gold.png`, imageAlt: 'Grade B medal' },
+  b: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/gold.png`, imageAlt: 'Grade B medal' },
+  'grade c': { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/silver.png`, imageAlt: 'Grade C medal' },
+  c: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/silver.png`, imageAlt: 'Grade C medal' },
+  'grade d': { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/bronze.png`, imageAlt: 'Grade D medal' },
+  d: { className: 'badge pt-0', imageSrc: `${ASSET_BASE}/img/medals/bronze.png`, imageAlt: 'Grade D medal' },
+};
+
+const getInitials = (fullName: string): string => {
+  const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'NA';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+type UseAuctionPlayerCardLogicParams = {
+  name: string;
+  categoryName: string;
+  profilePicture?: string | null;
+};
+
+export const useAuctionPlayerCardLogic = ({
+  name,
+  categoryName,
+  profilePicture,
+}: UseAuctionPlayerCardLogicParams) => {
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [hasImageError, setHasImageError] = useState(false);
+
+  const imageSrc = useMemo(() => (profilePicture || '').trim(), [profilePicture]);
+  const shouldShowImage = Boolean(imageSrc) && !hasImageError;
+  const initials = useMemo(() => getInitials(name), [name]);
+  const medalConfig = useMemo(() => {
+    const normalized = (categoryName || '').toLowerCase().trim();
+    return MEDAL_MAP[normalized] || null;
+  }, [categoryName]);
+
+  const onImageLoad = () => setIsImageLoaded(true);
+  const onImageError = () => {
+    setHasImageError(true);
+    setIsImageLoaded(true);
+  };
+
+  return {
+    imageSrc,
+    shouldShowImage,
+    initials,
+    medalConfig,
+    isImageLoaded,
+    onImageLoad,
+    onImageError,
+  };
+};
 
 const AUCTION_PLAYER_ROUTES = {
   list: '/auction/players',
@@ -155,10 +226,10 @@ const callAuctionPlayersApi = async (payload: unknown): Promise<ListData | Creat
 
   return data;
 };
-// ...existing code...
 
 
 export function useAuctionPlayers(mode: 'list' | 'add') {
+  const ta = useTranslations('auction');
   const queryClient = useQueryClient();
   const lastErrorRef = useRef('');
 
@@ -256,7 +327,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
       return result as CreatePlayersData;
     },
     onSuccess: (data) => {
-      notification_alert('success', `Players added: ${data.created_count}`);
+      notification_alert('success', `${ta('players.add.addedSuccessPrefix')} ${data.created_count} ${ta('players.add.addedSuccessSuffix')}`);
       void queryClient.invalidateQueries({ queryKey: ['auction-players'] });
     },
   });

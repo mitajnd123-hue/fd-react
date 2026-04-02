@@ -1,66 +1,65 @@
 import Card from '@/themes/nifty/components/ui-element/Card';
-import React, { useState } from 'react';
-
-const MEDAL_MAP: Record<string, { className: string; icon: string }> = {
-    captain: { className: 'badge bg-warning bg-opacity-25 shadow-md border text-dark fs-4', icon: '👑' },
-    platinum: { className: 'badge bg-secondary bg-opacity-25 shadow-md border fs-4', icon: '💎' },
-    gold: { className: 'badge bg-warning bg-opacity-25 shadow-md border text-dark fs-4', icon: '🥇' },
-    silver: { className: 'badge bg-light bg-opacity-25 shadow-md border text-dark fs-4', icon: '🥈' },
-    bronze: { className: 'badge bg-danger bg-opacity-25 shadow-md border fs-4', icon: '🥉' },
-    'grade a': { className: 'badge bg-primary bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
-    a: { className: 'badge bg-primary bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
-    'grade b': { className: 'badge bg-info bg-opacity-25 shadow-md border text-dark fs-4', icon: '⭐' },
-    b: { className: 'badge bg-info bg-opacity-25 shadow-md border text-dark fs-4', icon: '⭐' },
-    'grade c': { className: 'badge bg-success bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
-    c: { className: 'badge bg-success bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
-    'grade d': { className: 'badge bg-dark bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
-    d: { className: 'badge bg-dark bg-opacity-25 shadow-md border fs-4', icon: '⭐' },
-};
-
-const getCategoryMedal = (categoryName: string): React.ReactNode => {
-    const medal = MEDAL_MAP[(categoryName || '').toLowerCase().trim()];
-    if (!medal) return null;
-
-    return <span className={medal.className}>{medal.icon}</span>;
-};
+import React from 'react';
+import { useTranslations } from 'next-intl';
+import { useAuctionPlayerCardLogic } from '@/hooks/auction/players/useAuctionPlayers';
 
 interface AuctionPlayerCardProps {
     name: string;
     empId: string | null;
     categoryName: string;
     profilePicture?: string | null;
-    basePath: string;
 }
-
-const getInitials = (fullName: string): string => {
-    const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return 'NA';
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
 
 export default function AuctionPlayerCard({
     name,
     empId,
     categoryName,
     profilePicture,
-    basePath,
 }: AuctionPlayerCardProps) {
-    const [isImageLoaded, setIsImageLoaded] = useState(false);
-    const [hasImageError, setHasImageError] = useState(false);
-    const imageSrc = (profilePicture || '').trim();
-    const shouldShowImage = Boolean(imageSrc) && !hasImageError;
-    const initials = getInitials(name);
+    const ta = useTranslations('auction');
+    const {
+        imageSrc,
+        shouldShowImage,
+        initials,
+        medalConfig,
+        isImageLoaded,
+        onImageLoad,
+        onImageError,
+    } = useAuctionPlayerCardLogic({
+        name,
+        categoryName,
+        profilePicture,
+    });
+
+    const renderMedal = (size = 72): React.ReactNode => {
+        if (!medalConfig) return null;
+
+        if (medalConfig.imageSrc) {
+            return (
+                <span className={`${medalConfig.className} opacity-90`}>
+                    <img
+                        src={medalConfig.imageSrc}
+                        alt={medalConfig.imageAlt || 'Medal'}
+                        width={size}
+                        height={size}
+                        style={{ objectFit: 'contain', filter: 'drop-shadow(0 0 2px rgba(0, 0, 0, 0.5))' }}
+                    />
+                </span>
+            );
+        }
+
+        return <span className={medalConfig.className}>{medalConfig.icon}</span>;
+    };
 
     return (
         <Card className="col-12 col-md-6 col-xl-4 bg-transparent shadow-none border-0">
             <div className="card border rounded-4 h-100 shadow-sm">
-                <div className="card-body p-3 d-flex align-items-center gap-3">
+                <div className="card-body p-3 d-flex align-items-start align-items-md-center gap-3">
                     <div
                         className="position-relative rounded-4 flex-shrink-0"
                         style={{
-                            overflow: 'hidden',
-                            width: 'clamp(76px, 24vw, 110px)',
+                            // overflow: 'hidden',
+                            width: 'clamp(68px, 22vw, 110px)',
                             aspectRatio: '1 / 1',
                         }}
                     >
@@ -82,21 +81,10 @@ export default function AuctionPlayerCard({
                             <img
                                 src={imageSrc}
                                 alt={name}
-                                className="rounded-4 img-fluid"
-                                style={{
-                                    objectFit: 'cover',
-                                    width: '100%',
-                                    height: '100%',
-                                    opacity: isImageLoaded ? 1 : 0,
-                                    transition: 'opacity 0.3s ease-in-out',
-                                    display: 'block',
-                                }}
+                                className="rounded-4 img-fluid object-fit-cover w-100 h-100 shadow-sm d-block"
                                 loading="lazy"
-                                onLoad={() => setIsImageLoaded(true)}
-                                onError={() => {
-                                    setHasImageError(true);
-                                    setIsImageLoaded(true);
-                                }}
+                                onLoad={onImageLoad}
+                                onError={onImageError}
                             />
                         ) : (
                             <div
@@ -115,26 +103,45 @@ export default function AuctionPlayerCard({
                         )}
                     </div>
                     <div className="w-100 min-w-0 d-flex flex-column gap-2">
-                        <div>
-                            <h6 className="mb-1 fw-bold text-break">{name}</h6>
-                            <div className="d-flex align-items-center gap-2 mb-1">
-                                <small className='text-body-secondary fw-semibold d-block'> Emp Category</small>
-                                <small className='fw-bold mb-0 text-body-emphasis'>
-                                    {categoryName || '-'}
-                                </small>
+                        <div className='pe-0 pe-md-5'>
+                            <div className="d-none d-md-block">
+                                <h6 className="mb-1 fw-bold text-break">{name}</h6>
+                                <div className="d-flex align-items-center gap-2 mb-1">
+                                    <small className='text-body-secondary fw-semibold d-block'>{ta('players.empCategory')}</small>
+                                    <small className='fw-bold mb-0 text-body-emphasis'>
+                                        {categoryName || '-'}
+                                    </small>
+                                </div>
+                                <div className="d-flex align-items-center gap-2">
+                                    <small className='text-body-secondary fw-semibold d-block'>{ta('players.empId')}</small>
+                                    <small className='fw-bold mb-0 text-body-emphasis'>
+                                        {empId !== null ? empId : '-'}
+                                    </small>
+                                </div>
                             </div>
-                            <div className="d-flex align-items-center gap-2">
-                                <small className='text-body-secondary fw-semibold d-block'> Emp ID</small>
-                                <small className='fw-bold mb-0 text-body-emphasis'>
-                                    {empId !== null ? empId : '-'}
-                                </small>
+
+                            <div className="d-md-none">
+                                <div className="d-flex align-items-center gap-2 mb-1">
+                                    <small className='text-body-secondary fw-semibold d-block'>{ta('players.empId')}</small>
+                                    <small className='fw-bold mb-0 text-body-emphasis'>
+                                        {empId !== null ? empId : '-'}
+                                    </small>
+                                </div>
+                                <div className="mb-1">
+                                    <small className='text-body-secondary fw-semibold d-block'>{ta('players.empCategory')}</small>
+                                    <small className='fw-bold mb-1 text-body-emphasis d-block lh-sm'>
+                                        {categoryName || '-'}
+                                    </small>
+                                </div>
+                                <h6 className="mb-0 fw-bold lh-sm" style={{ wordBreak: 'break-word' }}>{name}</h6>
                             </div>
-                            {/* <p className="text-muted mb-1">Emp Category: {categoryName || '-'}</p> */}
-                            {/* <p className="text-muted mb-0">Emp Number: {empNumber || '-'}</p> */}
                         </div>
                     </div>
-                    <div className="flex-shrink-0">
-                        {getCategoryMedal(categoryName)}
+                    <div className="d-none d-md-block flex-shrink-0 position-absolute top-0 end-0">
+                        {renderMedal(82)}
+                    </div>
+                    <div className="d-md-none flex-shrink-0 position-absolute top-0 end-0">
+                        {renderMedal(54)}
                     </div>
                 </div>
             </div>

@@ -11,12 +11,14 @@ import AuctionPlayerCard from './components/AuctionPlayerCard';
 import AuctionPlayerCardSkeleton from './components/AuctionPlayerCardSkeleton';
 import { AuctionYearOption, useAuctionPlayers } from '@/hooks/auction/players/useAuctionPlayers';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 const INITIAL_SKELETON_COUNT = 9;
-const FETCH_MORE_SKELETON_COUNT = 15;
+const FETCH_MORE_SKELETON_COUNT = 9;
 
 const AuctionPlayersList: React.FC = () => {
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+    const t = useTranslations();
+    const ta = useTranslations('auction');
     const {
         effectiveYear,
         setYear,
@@ -50,29 +52,29 @@ const AuctionPlayersList: React.FC = () => {
     return (
         <>
             <PageHeader
-                title="Auction Players"
+                title={ta('players.title')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: 'Auction Players', active: true },
+                    { label: ta('players.title'), active: true },
                 ]}
             />
 
-            <Card className="shadow-sm bg-light bg-opacity-75 rounded-4 border-0">
+            <Card className="shadow-sm bg-body-tertiary bg-opacity-50 rounded-4 border-0">
                 <div className="card-body top-5 sticky">
                     <div className="mb-3">
                         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 gap-md-4">
                             <div className="text-muted mb-2 mb-md-0">
                                 {hasKnownTotalCount ? (
-                                    <>Showing <b>{teamPlayers.length}</b> of <b>{totalCount}</b> players</>
+                                    <>{t('table.showing')} <b>{teamPlayers.length}</b> {t('table.to')} <b>{totalCount}</b> {ta('players.listSuffix')}</>
                                 ) : (
-                                    <>Showing <b>{teamPlayers.length}</b>{hasNextPage ? '+' : ''} players</>
+                                    <>{t('table.showing')} <b>{teamPlayers.length}</b>{hasNextPage ? '+' : ''} {ta('players.listSuffix')}</>
                                 )}
                             </div>
                             <form className="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto" role="search" onSubmit={e => e.preventDefault()}>
-                                <FormGroup className="mb-0" id="auction-year">
+                                <FormGroup className="mb-0 w-100 w-md-auto" id="auction-year">
                                     <Select
                                         id="auction-year"
-                                        className="form-select form-select"
+                                        className="form-select"
                                         value={effectiveYear}
                                         onChange={e => {
                                             setCategoryId('');
@@ -88,14 +90,14 @@ const AuctionPlayersList: React.FC = () => {
                                         }
                                     />
                                 </FormGroup>
-                                <FormGroup className="mb-0" id="auction-category">
+                                <FormGroup className="mb-0 w-100 w-md-auto" id="auction-category">
                                     <Select
                                         id="auction-category"
-                                        className="form-select form-select"
+                                        className="form-select"
                                         value={categoryId}
                                         onChange={e => setCategoryId(e.target.value)}
                                         options={[
-                                            { label: 'All Categories', value: '' },
+                                            { label: ta('players.allCategories'), value: '' },
                                             ...categories.map((category) => ({
                                                 label: category.category_name,
                                                 value: String(category.id)
@@ -107,15 +109,15 @@ const AuctionPlayersList: React.FC = () => {
                                     <Input
                                         id="auction-player-search"
                                         type="text"
-                                        className="form-control form-control"
-                                        placeholder="Search by player name"
+                                        className="form-control"
+                                        placeholder={ta('players.searchPlaceholder')}
                                         value={playerName}
                                         onChange={e => setPlayerName(e.target.value)}
                                         autoComplete="off"
                                     />
                                 </FormGroup>
                                 <Link className="btn btn-primary btn px-3" href={routes.add} style={{ whiteSpace: 'nowrap' }}>
-                                    <i className="pli-plus me-1" /> Add Players
+                                    <i className="pli-plus me-1" /> {ta('players.addPlayersBtn')}
                                 </Link>
                             </form>
                         </div>
@@ -130,7 +132,7 @@ const AuctionPlayersList: React.FC = () => {
                                     {teamPlayers.length === 0 ? (
                                         <div className="col-12">
                                             <div className="alert alert-warning mb-0">
-                                                No team players found for the selected filters.
+                                                {ta('players.noTeamPlayersFound')}
                                             </div>
                                         </div>
                                     ) : (
@@ -141,7 +143,6 @@ const AuctionPlayersList: React.FC = () => {
                                                 empId={player.employee_id ?? ''}
                                                 categoryName={player.category_name}
                                                 profilePicture={player.profile_picture}
-                                                basePath={basePath}
                                             />
                                         ))
                                     )}
@@ -151,7 +152,7 @@ const AuctionPlayersList: React.FC = () => {
                                 {!manualLoadMore && initialLoadDone && hasNextPage && (
                                     <div className="d-flex justify-content-center pt-3">
                                         <Button className="btn btn-primary px-4" onClick={handleManualLoadMore} disabled={isFetchingMore}>
-                                            {isFetchingMore ? 'Loading...' : 'Load More'}
+                                            {isFetchingMore ? t('common.loading') : ta('players.loadMore')}
                                         </Button>
                                     </div>
                                 )}
@@ -167,7 +168,7 @@ const AuctionPlayersList: React.FC = () => {
 
                                 {!hasNextPage && teamPlayers.length > 0 && (
                                     <p className="text-center text-muted small mt-3 mb-0">
-                                        All {hasKnownTotalCount ? totalCount : teamPlayers.length} players loaded
+                                        {ta('players.allPlayersLoadedPrefix')} {hasKnownTotalCount ? totalCount : teamPlayers.length} {ta('players.allPlayersLoadedSuffix')}
                                     </p>
                                 )}
                             </>
