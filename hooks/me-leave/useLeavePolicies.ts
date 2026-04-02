@@ -2,22 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { getAccessToken } from '@/utils/auth';
-
-// ---------------------------------------------------------------------------
-// Leave Policies
-// ---------------------------------------------------------------------------
-
-export interface LeavePolicyItem {
-  id: number;
-  title: string;
-  leave_type_id: number;
-  content: string;
-}
-
-export interface LeavePoliciesResponse {
-  year: number;
-  policies: LeavePolicyItem[];
-}
+import type { LeavePolicyItem, LeavePoliciesResponse, LeaveBalanceHistoryRow, LeaveBalanceHistoryResponse, LeaveTypePolicyResponse } from './interface/leavePolicyInterface';
+export type { LeavePolicyItem, LeavePoliciesResponse, LeaveBalanceHistoryRow, LeaveBalanceHistoryResponse, LeaveTypePolicyResponse };
 
 export function useLeavePolicies(year?: number) {
   return useQuery<LeavePoliciesResponse>({
@@ -38,20 +24,6 @@ export function useLeavePolicies(year?: number) {
 // ---------------------------------------------------------------------------
 // Leave Balance History
 // ---------------------------------------------------------------------------
-
-export interface LeaveBalanceHistoryRow {
-  transaction_date: string;
-  transaction_date_iso: string;
-  change: number;
-  balance: number;
-  reason: string;
-}
-
-export interface LeaveBalanceHistoryResponse {
-  leave_id: number;
-  year: number;
-  rows: LeaveBalanceHistoryRow[];
-}
 
 export function useLeaveBalanceHistory(leaveId?: number, year?: number, enabled = true) {
   return useQuery<LeaveBalanceHistoryResponse>({
@@ -77,12 +49,6 @@ export function useLeaveBalanceHistory(leaveId?: number, year?: number, enabled 
 // ---------------------------------------------------------------------------
 // Leave Type Policy
 // ---------------------------------------------------------------------------
-
-export interface LeaveTypePolicyResponse {
-  leave_id: number;
-  year: number;
-  policy: LeavePolicyItem | null;
-}
 
 export function useLeaveTypePolicy(leaveId?: number, year?: number, enabled = true) {
   return useQuery<LeaveTypePolicyResponse>({

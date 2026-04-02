@@ -26,6 +26,10 @@ export default function WfhSection({ year, onLoadingChange }: { year: number; on
   const { data, isLoading } = useWfhRequests(params);
 
   useEffect(() => {
+    setPage(0);
+  }, [year]);
+
+  useEffect(() => {
     onLoadingChange?.(isLoading);
   }, [isLoading, onLoadingChange]);
 

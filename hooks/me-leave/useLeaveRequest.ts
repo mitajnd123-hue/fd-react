@@ -2,21 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { encryptIfEnabled, isEncryptionEnabled, fetchLeaveTable, handleUnauthorized, type DataTableResponse } from './leaveUtils';
 import { getAccessToken } from '@/utils/auth';
-
-// ---------------------------------------------------------------------------
-// Partial Day
-// ---------------------------------------------------------------------------
-
-export interface PartialDayPayload {
-  from_date: string;
-  partial_type: 'late' | 'early' | 'intervening';
-  comment: string;
-  late_minutes?: number;
-  early_minutes?: number;
-  intervening_minutes?: number;
-  intervening_start_time?: string;
-  intervening_end_time?: string;
-}
+import type { PartialDayPayload, LeaveRequestPayload, LeaveHistoryParams, LeaveHistoryRow, CancelLeavePayload, UpdateLeavePayload } from './interface/leaveRequestInterface';
+export type { PartialDayPayload, LeaveRequestPayload, LeaveHistoryParams, LeaveHistoryRow, CancelLeavePayload, UpdateLeavePayload };
 
 export function useSavePartialDay() {
   const queryClient = useQueryClient();
@@ -58,16 +45,6 @@ export function useSavePartialDay() {
 // Leave Request (submit)
 // ---------------------------------------------------------------------------
 
-export interface LeaveRequestPayload {
-  from_date: string;
-  to_date: string;
-  leave_type_id: number;
-  leave_reason?: string;
-  duration_type?: string;
-  per_day_data?: string;
-  length_days?: number;
-}
-
 export function useSaveLeaveRequest() {
   const queryClient = useQueryClient();
 
@@ -102,40 +79,6 @@ export function useSaveLeaveRequest() {
 // Leave History table
 // ---------------------------------------------------------------------------
 
-export interface LeaveHistoryParams {
-  draw?: number;
-  start?: number;
-  length?: number;
-  year?: number;
-  leave_type?: number[];
-  status?: number[];
-  'search[value]'?: string;
-  'order[0][column]'?: number;
-  'order[0][dir]'?: 'asc' | 'desc';
-}
-
-export interface LeaveHistoryRow {
-  leave_date: string;
-  leave_type: string;
-  status: string;
-  requested_by: string;
-  applied_on: string;
-  leave_note: string;
-  rejection_reason: string;
-  action_meta?: {
-    type: 'leave';
-    id: number;
-    status: number;
-    can_view: boolean;
-    can_edit: boolean;
-    can_cancel: boolean;
-    view_url: string;
-    edit_url?: string | null;
-    cancel_url?: string | null;
-  };
-  actions: string;
-}
-
 export function useLeaveHistory(params: LeaveHistoryParams) {
   return useQuery<DataTableResponse<LeaveHistoryRow>>({
     queryKey: ['leave-history', params],
@@ -149,11 +92,6 @@ export function useLeaveHistory(params: LeaveHistoryParams) {
 // ---------------------------------------------------------------------------
 // Cancel Leave
 // ---------------------------------------------------------------------------
-
-export interface CancelLeavePayload {
-  leave_id: number;
-  comment?: string;
-}
 
 export function useCancelLeave() {
   const queryClient = useQueryClient();
@@ -184,17 +122,6 @@ export function useCancelLeave() {
 // Update Leave
 // ---------------------------------------------------------------------------
 
-export interface UpdateLeavePayload {
-  leave_id: number;
-  from_date: string;
-  to_date: string;
-  leave_type_id: number;
-  leave_reason: string;
-  duration_type: string;
-  per_day_data: string;
-  length_days: number;
-}
-
 export function useUpdateLeave() {
   const queryClient = useQueryClient();
 
@@ -216,7 +143,7 @@ export function useUpdateLeave() {
       queryClient.invalidateQueries({ queryKey: ['leave-history'] });
       queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
       queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
-      queryClient.invalidateQueries({ queryKey: ['leave-view-detail'] });
+      queryClient.invalidateQueries({ queryKey: ['request-view-detail'] });
     },
   });
 }

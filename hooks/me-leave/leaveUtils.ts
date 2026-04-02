@@ -1,9 +1,10 @@
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
-import type { LeaveType, LeaveBlockedDate } from '@/types/leave.types';
+import type { LeaveType, LeaveBlockedDate } from '@/hooks/me-leave/interface/leaveInterface';
 import { getAccessToken } from '@/utils/auth';
+import type { DaySelection, DataTableResponse } from '@/hooks/me-leave/interface/leaveUtilsInterface';
 
 // Re-export for consumers within this folder and via the barrel
-export type { LeaveType };
+export type { LeaveType, DaySelection, DataTableResponse };
 export type BlockedDate = LeaveBlockedDate;
 export { encryptIfEnabled, isEncryptionEnabled };
 
@@ -29,19 +30,6 @@ export const LEAVE_STATUS_OPTIONS = [
   { value: -1, label: 'Rejected' },
   { value: 0, label: 'Cancelled' },
 ];
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-export type DaySelection = 'full' | 'first' | 'second';
-
-export interface DataTableResponse<T> {
-  draw: number;
-  recordsTotal: number;
-  recordsFiltered: number;
-  data: T[];
-}
 
 // ---------------------------------------------------------------------------
 // Utility functions
@@ -115,7 +103,9 @@ export async function parseApiError(response: Response, fallbackMessage: string)
   try {
     const result = await response.json();
     throw new Error(result?.message ?? fallbackMessage);
-  } catch {
+  } catch (err) {
+    // Re-throw if it's already an Error (e.g. from the line above)
+    if (err instanceof Error) throw err;
     throw new Error(fallbackMessage);
   }
 }

@@ -55,6 +55,10 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
   const { data, isLoading } = useLeaveConversions(params);
 
   useEffect(() => {
+    setPage(0);
+  }, [year]);
+
+  useEffect(() => {
     onLoadingChange?.(isLoading);
   }, [isLoading, onLoadingChange]);
 
@@ -205,7 +209,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
                   ) : viewDetail ? (
                     <ConversionDetailView data={viewDetail} />
                   ) : (
-                    <div className="text-muted text-center py-4">{t('leave.failedToCancel')}</div>
+                    <div className="alert alert-danger py-2 mb-0" role="alert">{t('leave.failedToLoadActionContent')}</div>
                   )}
                 </div>
                 <div className="modal-footer">

@@ -129,7 +129,7 @@ export default function LeaveDashboard() {
 
       <LeaveStatsSection weekly={weeklyStats} monthly={monthlyStats} consumed={consumedTypes} loading={isLoading} />
 
-      <LeaveBalancesSection cards={balances?.data ?? []} loading={isLoading} />
+      <LeaveBalancesSection cards={balances?.data ?? []} loading={isLoading} year={selectedYear} />
 
       <LeaveHistorySection year={selectedYear} onLoadingChange={setHistoryLoading} />
 

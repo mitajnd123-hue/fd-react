@@ -1,12 +1,13 @@
 ﻿'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
+import type { ColDef } from 'ag-grid-community';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import {
   useLeaveHistory, useLeaveTypes, useRequestViewDetail,
-  type LeaveType, type LeaveHistoryParams,
+  type LeaveType, type LeaveHistoryParams, type LeaveHistoryRow,
   AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS,
 } from '@/hooks/me-leave/useLeave';
 import LeaveDetailView from './LeaveDetailView';
@@ -68,7 +69,7 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
     setActionTitle('');
   };
 
-  const openHistoryAction = (mode: 'view' | 'edit' | 'cancel', leaveId: number) => {
+  const openHistoryAction = useCallback((mode: 'view' | 'edit' | 'cancel', leaveId: number) => {
     const titleMap = {
       view: t('leave.leaveDetails'),
       edit: t('leave.editLeaveRequest'),
@@ -77,32 +78,32 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
     setActionMode(mode);
     setActionLeaveId(leaveId);
     setActionTitle(titleMap[mode]);
-  };
+  }, [t]);
 
   const rowData = useMemo(() => rows.map((row, index) => ({ id: index + 1, ...row })), [rows]);
 
-  const columnDefs = useMemo(
+  const columnDefs = useMemo<ColDef<LeaveHistoryRow & { id: number }>[]>(
     () => [
       {
         headerName: t('leave.date'),
         field: 'leave_date',
         flex: 1.4,
         minWidth: 200,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? 'â€”' }} />,
+        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
       },
       {
         headerName: t('leave.leaveType'),
         field: 'leave_type',
         flex: 1.2,
         minWidth: 180,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? 'â€”' }} />,
+        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
       },
       {
         headerName: t('leave.status'),
         field: 'status',
         flex: 1,
         minWidth: 150,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? 'â€”' }} />,
+        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
       },
       { headerName: t('leave.requestedBy'), field: 'requested_by', flex: 1.1, minWidth: 170 },
       { headerName: t('leave.appliedOn'), field: 'applied_on', flex: 1, minWidth: 140 },
@@ -162,7 +163,7 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
         },
       },
     ],
-    [t]
+    [t, openHistoryAction]
   );
 
   const toggleLeaveType = (val: number) => {
@@ -234,7 +235,7 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
             <div className="text-muted text-center py-4">{t('leave.noLeaveHistoryFound')}</div>
           ) : (
             <div className="ag-theme-quartz leave-ag-grid" style={{ width: '100%' }}>
-              <AgGridReact theme="legacy" rowData={rowData} columnDefs={columnDefs as any}
+              <AgGridReact theme="legacy" rowData={rowData} columnDefs={columnDefs}
                 defaultColDef={AG_DEFAULT_COL_DEF} domLayout="autoHeight"
                 pagination={false} animateRows={true} suppressPaginationPanel={true} />
             </div>

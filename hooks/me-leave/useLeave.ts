@@ -15,7 +15,27 @@ export {
   toYmd,
   daySelectionToPayload,
 } from './leaveUtils';
-export type { LeaveType, BlockedDate, DaySelection, DataTableResponse } from './leaveUtils';
+export type { LeaveType, BlockedDate } from './leaveUtils';
+export type { DaySelection, DataTableResponse } from './interface/leaveUtilsInterface';
+
+// Bootstrap types
+export type {
+  LeaveBootstrapData,
+  LeaveSummaryData,
+  PendingLeave,
+  PendingConversion,
+  PendingCompOff,
+  WeeklyStatsData,
+  MonthlyStatsData,
+  ConsumedLeaveType,
+  ConsumedTypesData,
+  ChartSeriesItem,
+  FooterSeriesItem,
+  LeaveChartData,
+  LeaveBalanceCard,
+  LeaveBalancesData,
+  LeaveBlockedDate,
+} from './interface/leaveInterface';
 
 // Bootstrap / dashboard data
 export { useLeaveBootstrap, useLeaveTypes, useBlockedDates } from './useLeaveBootstrap';
@@ -35,7 +55,7 @@ export type {
   LeaveHistoryRow,
   CancelLeavePayload,
   UpdateLeavePayload,
-} from './useLeaveRequest';
+} from './interface/leaveRequestInterface';
 
 // Comp-offs
 export {
@@ -50,7 +70,7 @@ export type {
   CompOffRequestPayload,
   UpdateCompOffPayload,
   CompOffViewDetail,
-} from './useCompOffs';
+} from './interface/compOffInterface';
 
 // Conversions
 export {
@@ -65,11 +85,11 @@ export type {
   ConversionOption,
   ConvertPartialPayload,
   ConversionViewDetail,
-} from './useLeaveConversions';
+} from './interface/leaveConversionInterface';
 
 // Work From Home
 export { useWfhRequests, useSaveWfhRequest } from './useWfh';
-export type { WfhParams, WfhRow, WfhRequestPayload } from './useWfh';
+export type { WfhParams, WfhRow, WfhRequestPayload } from './interface/wfhInterface';
 
 // Leave policies, balance history, leave type policy
 export { useLeavePolicies, useLeaveBalanceHistory, useLeaveTypePolicy } from './useLeavePolicies';
@@ -79,8 +99,9 @@ export type {
   LeaveBalanceHistoryRow,
   LeaveBalanceHistoryResponse,
   LeaveTypePolicyResponse,
-} from './useLeavePolicies';
+} from './interface/leavePolicyInterface';
 
-// Unified request-detail hook + LeaveViewDetail interface
+// Unified request-detail hook + view detail interfaces
 export { useRequestViewDetail } from './useRequestDetail';
-export type { LeaveViewDetail } from './useRequestDetail';
+export type { LeaveViewDetail } from './interface/requestDetailInterface';
+

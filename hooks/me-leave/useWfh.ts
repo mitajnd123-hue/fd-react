@@ -2,28 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { encryptIfEnabled, isEncryptionEnabled, fetchLeaveTable, type DataTableResponse } from './leaveUtils';
 import { getAccessToken } from '@/utils/auth';
-
-// ---------------------------------------------------------------------------
-// WFH Requests table
-// ---------------------------------------------------------------------------
-
-export interface WfhParams {
-  draw?: number;
-  start?: number;
-  length?: number;
-  year?: number;
-  status?: number[];
-  'search[value]'?: string;
-}
-
-export interface WfhRow {
-  requested_on: string;
-  wfh_start_date: string;
-  wfh_end_date: string;
-  reason: string;
-  status_label: string;
-  status_class: string;
-}
+import type { WfhParams, WfhRow, WfhRequestPayload } from './interface/wfhInterface';
+export type { WfhParams, WfhRow, WfhRequestPayload };
 
 export function useWfhRequests(params: WfhParams) {
   return useQuery<DataTableResponse<WfhRow>>({
@@ -38,12 +18,6 @@ export function useWfhRequests(params: WfhParams) {
 // ---------------------------------------------------------------------------
 // WFH Request (submit)
 // ---------------------------------------------------------------------------
-
-export interface WfhRequestPayload {
-  wfh_start_date: string;
-  wfh_end_date: string;
-  reason: string;
-}
 
 export function useSaveWfhRequest() {
   const queryClient = useQueryClient();

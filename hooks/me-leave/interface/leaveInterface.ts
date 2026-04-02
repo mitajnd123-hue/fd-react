@@ -1,5 +1,5 @@
 // ============================================================
-// Leave page types  –  pms-nextjs/types/leave.types.ts
+// Leave module interfaces
 // Mirrors the API contracts returned by api\modules\v1\controllers\LeaveController
 // ============================================================
 

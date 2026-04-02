@@ -3,44 +3,8 @@ import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { encryptIfEnabled, isEncryptionEnabled, fetchLeaveTable, type DataTableResponse } from './leaveUtils';
 import { getAccessToken } from '@/utils/auth';
-
-// ---------------------------------------------------------------------------
-// Leave Conversions table
-// ---------------------------------------------------------------------------
-
-export interface LeaveConversionParams {
-  draw?: number;
-  start?: number;
-  length?: number;
-  year?: number;
-  leave_type?: number[];
-  status?: number[];
-}
-
-export interface LeaveConversionRow {
-  requested_date: string;
-  from_leave_type_name: string;
-  to_leave_type_name: string;
-  leave_used: string;
-  leave_credited: string;
-  status_label: string;
-  status_class: string;
-  requested_by: string;
-  approved_date: string;
-  rejection_reason: string;
-  action_meta?: {
-    type: 'conversion';
-    id: number;
-    status: number;
-    can_view: boolean;
-    can_edit: boolean;
-    can_cancel: boolean;
-    view_url: string;
-    edit_url?: string | null;
-    cancel_url?: string | null;
-  };
-  actions: string;
-}
+import type { LeaveConversionParams, LeaveConversionRow, ConversionOption, ConvertPartialPayload, ConversionViewDetail } from './interface/leaveConversionInterface';
+export type { LeaveConversionParams, LeaveConversionRow, ConversionOption, ConvertPartialPayload, ConversionViewDetail };
 
 export function useLeaveConversions(params: LeaveConversionParams) {
   return useQuery<DataTableResponse<LeaveConversionRow>>({
@@ -55,11 +19,6 @@ export function useLeaveConversions(params: LeaveConversionParams) {
 // ---------------------------------------------------------------------------
 // Conversion Options
 // ---------------------------------------------------------------------------
-
-export interface ConversionOption {
-  value: number;
-  label: string;
-}
 
 export function useConversionOptions() {
   return useQuery<ConversionOption[]>({
@@ -81,10 +40,6 @@ export function useConversionOptions() {
 // ---------------------------------------------------------------------------
 // Convert Partial Leave
 // ---------------------------------------------------------------------------
-
-export interface ConvertPartialPayload {
-  leave_used: number;
-}
 
 export function useConvertPartialLeave() {
   const queryClient = useQueryClient();
@@ -141,21 +96,4 @@ export function useCancelConversion() {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Conversion detail view (interface used by useRequestDetail)
-// ---------------------------------------------------------------------------
 
-export interface ConversionViewDetail {
-  employee: { name: string; job_title: string; profile_pic: string | null };
-  from_leave_type: string;
-  to_leave_type: string;
-  leave_used: number;
-  leave_credited: number;
-  requested_on: string;
-  note: string;
-  status: { code: number; label: string; badge_class: string };
-  action_taken_by: {
-    name: string; job_title: string; profile_pic: string | null;
-    acted_at: string | null; badge_class: string; status: string;
-  } | null;
-}

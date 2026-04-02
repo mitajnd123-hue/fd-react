@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import type { LeaveBootstrapData, LeaveType } from '@/types/leave.types';
+import type { LeaveBootstrapData, LeaveType } from '@/hooks/me-leave/interface/leaveInterface';
 import { fetchLeave, type BlockedDate } from './leaveUtils';
 
 export function useLeaveBootstrap(year?: number) {

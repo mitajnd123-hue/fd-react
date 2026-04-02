@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import Card from '@/themes/nifty/components/ui-element/Card';
-import type { LeaveBalanceCard } from '@/types/leave.types';
+import type { LeaveBalanceCard } from '@/hooks/me-leave/interface/leaveInterface';
 import { useLeaveBalanceHistory, useLeaveTypePolicy } from '@/hooks/me-leave/useLeave';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
@@ -233,9 +233,8 @@ function LeaveBalanceCardComponent({
   );
 }
 
-export default function LeaveBalancesSection({ cards, loading }: { cards: LeaveBalanceCard[]; loading: boolean }) {
+export default function LeaveBalancesSection({ cards, loading, year }: { cards: LeaveBalanceCard[]; loading: boolean; year: number }) {
   const t = useTranslations();
-  const year = new Date().getFullYear();
   const [selectedCard, setSelectedCard] = useState<LeaveBalanceCard | null>(null);
 
   return (

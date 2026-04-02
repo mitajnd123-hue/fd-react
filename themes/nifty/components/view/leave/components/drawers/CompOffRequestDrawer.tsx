@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useSaveCompOffRequest } from '@/hooks/me-leave/useLeave';
+import { useSaveCompOffRequest, type CompOffRequestPayload } from '@/hooks/me-leave/useLeave';
 
 export default function CompOffRequestDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations();
@@ -48,14 +48,7 @@ export default function CompOffRequestDrawer({ open, onClose }: { open: boolean;
     if (fromDate > toDate) return setSubmitError(t('leave.errorFromDateAfterToDate'));
     if (!note.trim()) return setSubmitError(t('leave.errorReasonRequired'));
 
-    const payload: {
-      comp_off_date: string;
-      half_day?: 1;
-      session?: 1 | 2;
-      from_session?: 1 | 2;
-      to_session?: 1 | 2;
-      note: string;
-    } = {
+    const payload: CompOffRequestPayload = {
       comp_off_date: isSingleDay ? fromDate : `${fromDate} to ${toDate}`,
       note: note.trim(),
     };

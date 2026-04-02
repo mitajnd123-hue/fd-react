@@ -4,7 +4,7 @@ import { useMemo, memo } from 'react';
 import dynamic from 'next/dynamic';
 import Card from '../../ui-element/Card';
 import { useLeaveBootstrap, nextAppUrl } from '@/hooks/me-leave/useLeave';
-import type { LeaveBalanceCard } from '@/types/leave.types';
+import type { LeaveBalanceCard } from '@/hooks/me-leave/interface/leaveInterface';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
