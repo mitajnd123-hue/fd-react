@@ -4,6 +4,99 @@ import { EmployeeListUser } from "@/themes/nifty/components/view/org/employee-li
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import { notification_alert } from "@/utils/notifications";
+
+export interface EmployeeCommonData {
+  employeeCode: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  nickName?: string;
+  gender?: string;
+  maritalStatus?: string;
+  dob?: string;
+  joiningDate: string;
+  lastAppraisalDate?: string;
+  nextAppraisalDate?: string;
+  jobTitle?: string;
+  jobCategory?: string;
+  eeoCategoryCode?: string;
+  reportsTo?: string;
+  workStation?: string;
+  streetAddress1?: string;
+  streetAddress2?: string;
+  city?: string;
+  zipCode?: string;
+  country?: string;
+  nationality?: string;
+  state?: string;
+}
+
+export interface EmployeeDetailData extends EmployeeCommonData {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  department: string;
+  designation: string;
+  status: string;
+  workTelephone: string;
+}
+
+const getAuthHeaders = (): Record<string, string> => ({
+  Authorization: `Bearer ${getAccessToken() || ''}`,
+});
+
+const toStringValue = (value: unknown): string => (value == null ? '' : String(value));
+
+const pickFirst = (source: Record<string, unknown>, ...keys: string[]) => {
+  for (const key of keys) {
+    const value = source[key];
+    if (value !== undefined && value !== null && String(value).trim() !== '') {
+      return value;
+    }
+  }
+
+  return '';
+};
+
+const normalizeEmployeeDetail = (raw: unknown): EmployeeDetailData => {
+  const source = (raw ?? {}) as Record<string, unknown>;
+
+  return {
+    id: Number(pickFirst(source, 'id', 'emp_number', 'employee_id')) || 0,
+    fullName: toStringValue(pickFirst(source, 'fullName', 'full_name')),
+    employeeCode: toStringValue(pickFirst(source, 'employeeCode', 'employee_code', 'employee_id', 'emp_number')),
+    firstName: toStringValue(pickFirst(source, 'firstName', 'first_name', 'emp_firstname')),
+    middleName: toStringValue(pickFirst(source, 'middleName', 'middle_name', 'emp_middle_name')),
+    lastName: toStringValue(pickFirst(source, 'lastName', 'last_name', 'emp_lastname')),
+    nickName: toStringValue(pickFirst(source, 'nickName', 'nick_name')),
+    gender: toStringValue(pickFirst(source, 'gender', 'emp_gender')),
+    maritalStatus: toStringValue(pickFirst(source, 'maritalStatus', 'marital_status', 'emp_marital_status')),
+    dob: toStringValue(pickFirst(source, 'dob', 'birth_date', 'emp_birthday')),
+    joiningDate: toStringValue(pickFirst(source, 'joiningDate', 'joined_date', 'join_date')),
+    lastAppraisalDate: toStringValue(pickFirst(source, 'lastAppraisalDate', 'last_appraisal_date')),
+    nextAppraisalDate: toStringValue(pickFirst(source, 'nextAppraisalDate', 'next_appraisal_date')),
+    jobTitle: toStringValue(pickFirst(source, 'jobTitle', 'job_title', 'job_title_code')),
+    jobCategory: toStringValue(pickFirst(source, 'jobCategory', 'job_category', 'eeo_cat_code')),
+    eeoCategoryCode: toStringValue(pickFirst(source, 'eeoCategoryCode', 'eeo_cat_code', 'job_category')),
+    reportsTo: toStringValue(pickFirst(source, 'reportsTo', 'reports_to')),
+    workStation: toStringValue(pickFirst(source, 'workStation', 'work_station', 'work_station_id')),
+    streetAddress1: toStringValue(pickFirst(source, 'streetAddress1', 'street_address_1', 'emp_street1')),
+    streetAddress2: toStringValue(pickFirst(source, 'streetAddress2', 'street_address_2', 'emp_street2')),
+    city: toStringValue(pickFirst(source, 'city', 'city_code')),
+    zipCode: toStringValue(pickFirst(source, 'zipCode', 'zip_code', 'emp_zipcode')),
+    country: toStringValue(pickFirst(source, 'country', 'country_code', 'coun_code')),
+    nationality: toStringValue(pickFirst(source, 'nationality', 'nation_code')),
+    state: toStringValue(pickFirst(source, 'state', 'province_code', 'provin_code')),
+    email: toStringValue(pickFirst(source, 'email', 'workEmail', 'emp_work_email')),
+    phone: toStringValue(pickFirst(source, 'phone', 'mobileNumber', 'emp_mobile')),
+    department: toStringValue(pickFirst(source, 'department', 'dept_name')),
+    designation: toStringValue(pickFirst(source, 'designation', 'job_title_code', 'job_title')),
+    status: toStringValue(pickFirst(source, 'status', 'emp_status', 'current_status')),
+    workTelephone: toStringValue(pickFirst(source, 'workTelephone', 'work_telephone', 'telephone')),
+  };
+};
 
 /**
  * Hook to fetch all employees
@@ -110,9 +203,10 @@ export const useEmployeeById = (id: string | number) => {
   return useQuery<EmployeeDetailData>({
     queryKey: ["employee", id],
     queryFn: async () => {
-      const token = getAccessToken() || '';
-      // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-      const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}`, {
+      if (!id) {
+        throw new Error('Employee ID is required');
+      }
+      const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}/${id}`, {
         headers: {
           ...getAuthHeaders(),
           'Content-Type': 'application/json',
@@ -125,9 +219,12 @@ export const useEmployeeById = (id: string | number) => {
       }
 
       const result = await response.json();
-      const employee = decryptIfEnabled<EmployeeDetailData>(result.data as EmployeeDetailData);
+      const decrypted = decryptIfEnabled<unknown>(result.data as unknown);
+      const employee = normalizeEmployeeDetail(decrypted);
 
-      if (!employee) throw new Error("Employee not found");
+      if (!employee.employeeCode && !employee.firstName && !employee.lastName) {
+        throw new Error("Employee not found");
+      }
 
       return employee;
     },
@@ -161,7 +258,7 @@ export const useUpdateEmployee = () => {
   const queryClient = useQueryClient();
   const [isPending, setIsPending] = useState(false);
 
-  const mutateAsync = useCallback(async ({ id, data }: { id: BigInteger | number; data: EmployeeFormData }) => {
+  const mutateAsync = useCallback(async ({ id, data }: { id: string | number; data: EmployeeFormData }) => {
     setIsPending(true);
     try {
       const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}/${id}`, {
