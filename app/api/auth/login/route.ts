@@ -21,6 +21,7 @@ interface LoginBackendData {
     refresh_token?: string;
   };
   user?: unknown;
+  can_view_dropdown?: boolean;
 }
 
 export interface LoginBackendResponse {
@@ -137,6 +138,8 @@ export async function POST(request: NextRequest) {
         accessToken: responseData.jwt.access_token,
         refreshToken: responseData.jwt.refresh_token,
         user: encryptedUser, // only user encrypted
+        canViewDropdown:
+          responseData.can_view_dropdown === true,
       };
 
       return NextResponse.json(

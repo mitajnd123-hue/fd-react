@@ -7,11 +7,34 @@ export type { MonthItem, MonthTab, PunchEntry, Row, Status } from "./useLogTable
 import { useEffect, useMemo, useRef, useState } from "react";
 import { calculatePopoverPos, useAttendanceLogDetails } from "./useLogDetail";
 import { mapLogToRow, computeStats } from "./useLogTable.utils";
-import type { Row, MonthItem, MonthTab } from "./useLogTable.utils";
+import type { Row, MonthItem, MonthTab, PunchEntry } from "./useLogTable.utils";
 
 type PopoverPos = {
 	top: number;
 	left: number;
+};
+
+const toSecondsOfDay = (time: string): number => {
+	const match = time.trim().match(/^(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)$/i);
+	if (!match) return -1;
+
+	let hours = Number(match[1]);
+	const minutes = Number(match[2]);
+	const seconds = Number(match[3]);
+	const meridiem = match[4].toUpperCase();
+
+	if (hours === 12) {
+		hours = 0;
+	}
+	if (meridiem === "PM") {
+		hours += 12;
+	}
+
+	return hours * 3600 + minutes * 60 + seconds;
+};
+
+const sortPunchEntriesDesc = (entries: PunchEntry[]): PunchEntry[] => {
+	return [...entries].sort((a, b) => toSecondsOfDay(a.inTime) - toSecondsOfDay(b.inTime));
 };
 
 
@@ -157,10 +180,10 @@ export const useAttendanceLogTable = (params: {
 		if (!popoverRowId) return [];
 
 		const row = rows.find((item) => item.id === popoverRowId);
-		if (row?.punches && row.punches.length > 0) return row.punches;
+		if (row?.punches && row.punches.length > 0) return sortPunchEntriesDesc(row.punches);
 
 		// Fallback to API details when row punches are not available locally.
-		if (fetchedDetails?.logs) return fetchedDetails.logs;
+		if (fetchedDetails?.logs) return sortPunchEntriesDesc(fetchedDetails.logs);
 
 		return [];
 	}, [popoverRowId, rows, fetchedDetails]);

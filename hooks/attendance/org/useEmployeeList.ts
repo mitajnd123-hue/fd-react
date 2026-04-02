@@ -10,6 +10,19 @@ import { getAccessToken } from "@/utils/auth";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEES;
 
+const ATTENDANCE_CAN_VIEW_DROPDOWN_KEY = "attendance_can_view_dropdown";
+
+const getStoredCanViewDropdown = (): boolean | null => {
+    if (typeof window === "undefined") {
+        return null;
+    }
+
+    const value = localStorage.getItem(ATTENDANCE_CAN_VIEW_DROPDOWN_KEY);
+    if (value === "true") return true;
+    if (value === "false") return false;
+    return null;
+};
+
 /**
  * Fetches and manages the list of employees for the attendance organization.
  * Handles search query, dropdown visibility, and selection state.
@@ -61,7 +74,7 @@ const toEmployeeList = (payload: unknown): Employee[] => {
     }
 
     if (payload && typeof payload === "object") {
-        return Object.entries(payload as Record<string, any>)
+        return Object.entries(payload as Record<string, unknown>)
             .map(([key, value]) => {
                 const keyText = String(key).trim();
                 const isObjectValue = value !== null && typeof value === "object";
@@ -113,10 +126,14 @@ const unwrapDataEnvelope = (input: unknown, maxDepth = 4): unknown => {
     return unwrapDataEnvelope(record.data, maxDepth - 1);
 };
 
-// Main hook to fetch and manage attendance organization employee list, with flexible payload parsing and permission handling
-export const useAttendanceOrg = () => {
+// Fetch organization employee list only when login permission does not explicitly deny it
+// and when the user has opened the search dropdown (isOpen = true)
+export const useAttendanceOrg = (isOpen: boolean = false) => {
+    const storedCanViewDropdown = getStoredCanViewDropdown();
+    const canFetchEmployeeList = storedCanViewDropdown !== false;
+
     return useQuery<AttendanceOrgListData>({
-        queryKey: ["attendance-org-employee-list"],
+        queryKey: ["attendance-org-employee-list", storedCanViewDropdown],
         queryFn: async (): Promise<AttendanceOrgListData> => {
             const response = await fetch(FETCH_ORG_EMPLOYEE_LIST, {
                 method: "GET",
@@ -136,14 +153,6 @@ export const useAttendanceOrg = () => {
                     ? (rawData as Record<string, unknown>)
                     : null;
 
-            const hasDropdownFlag =
-                typeof rawDataObj?.can_view_dropdown === "boolean" ||
-                typeof rawDataObj?.canViewDropdown === "boolean";
-
-            const canViewDropdown = hasDropdownFlag
-                ? Boolean(rawDataObj?.can_view_dropdown ?? rawDataObj?.canViewDropdown)
-                : false;
-
             const explicitEmployeeList =
                 (Array.isArray(rawDataObj?.employee_list) && rawDataObj.employee_list) ||
                 (rawDataObj?.employee_list && typeof rawDataObj.employee_list === "object" && rawDataObj.employee_list);
@@ -161,6 +170,9 @@ export const useAttendanceOrg = () => {
                 rawData;
 
             const employeeList = toEmployeeList(listPayload);
+
+            const canViewDropdown = storedCanViewDropdown !== false;
+
             const uniqueMap = new Map<string, Employee>();
             employeeList.forEach((emp) => {
                 if (!uniqueMap.has(emp.id)) {
@@ -173,6 +185,7 @@ export const useAttendanceOrg = () => {
                 canViewDropdown,
             };
         },
+        enabled: canFetchEmployeeList && isOpen,
         staleTime: 1000 * 60,
         retry: 1,
     });
@@ -182,10 +195,11 @@ export const useAttendanceOrg = () => {
 export const useAttendanceEmployeeSearch = () => {
     const [query, setQuery] = useState("");
     const [isOpen, setIsOpen] = useState(false);
+    const canViewDropdownFromStorage = getStoredCanViewDropdown();
 
-    const { data, isLoading, isError, isFetched } = useAttendanceOrg();
-    const employees = data?.employees ?? [];
-    const canViewDropdown = data?.canViewDropdown ?? false;
+    // Pass isOpen to useAttendanceOrg so API only loads when dropdown is opened
+    const { data, isLoading, isError } = useAttendanceOrg(isOpen);
+    const employees = useMemo(() => data?.employees ?? [], [data?.employees]);
 
     const { selectedEmployee, setSelectedEmployee, clearSelectedEmployee, initializeSelectedEmployee } = useAttendanceEmployeeStore();
     const router = useRouter();
@@ -229,7 +243,7 @@ export const useAttendanceEmployeeSearch = () => {
     };
 
     const buttonLabel = selectedEmployee?.name ?? "Search Employee";
-    const shouldHideDropdown = isFetched && !isLoading && !isError && !canViewDropdown;
+    const shouldHideDropdown = canViewDropdownFromStorage === false;
 
     return {
         query, setQuery, isOpen, setIsOpen, isLoading, isError, filteredEmployees, selectedEmployee, handleEmployeeSelect, buttonLabel, shouldHideDropdown,

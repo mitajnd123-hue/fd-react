@@ -78,8 +78,8 @@ export default function SearchEmployee() {
                                             {getInitials(employee.name)}
                                         </span>
                                         <div className="text-start flex-grow-1">
-                                            <div className="fw-semibold text-dark text-truncate">{employee.name}</div>
-                                            <small className="text-secondary">ID: {employee.id}</small>
+                                            <div className="fw-semibold text-truncate attn-searchEmployeeName">{employee.name}</div>
+                                            <small className="attn-searchEmployeeId">ID: {employee.id}</small>
                                         </div>
                                         {isSelected && (
                                             <i className="pli-check text-primary small"></i>

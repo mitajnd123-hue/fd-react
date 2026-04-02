@@ -18,6 +18,7 @@ export interface EmployeeDetailViewModel {
     displayEmail: string;
     displayLocation: string;
     displayStatus: string;
+    displayStatusClass: string;
     displayBusinessUnit: string;
     displayDepartment: string;
     displayReportingManager: string;
@@ -63,15 +64,35 @@ export const mapEmployeeDetailToViewModel = (
     const displayDesignation = detail?.job_title ? String(detail.job_title) : "N/A";
     const displayEmail = detail?.emp_work_email ? String(detail.emp_work_email) : "N/A";
     const displayLocation = detail?.emp_city_code ? String(detail.emp_city_code) : "N/A";
-    const displayStatus = detail?.punch_status ? String(detail.punch_status) : "N/A";
+    const rawPunch = String(detail?.punch_status ?? "").trim();
+    let displayStatus = "N/A";
+    if (rawPunch) {
+        const s = rawPunch.toLowerCase();
+        if (s.includes("not in") || /not\s*in/.test(s)) {
+            displayStatus = "Not In Yet";
+        } else if (/\b(in)\b|checked in|clocked in|present/.test(s)) {
+            displayStatus = "In";
+        } else if (/\b(out)\b|checked out|clocked out|absent/.test(s)) {
+            displayStatus = "Out";
+        } else {
+            // Preserve original when it doesn't match known patterns
+            displayStatus = rawPunch;
+        }
+    }
     const displayDepartment = detail?.work_station ? String(detail.work_station) : "N/A";
     const displayReportingManager = detail?.manager_name ? String(detail.manager_name) : "N/A";
     const displayProfilePhoto = String(detail?.profile_picture ?? "").trim();
     const displayManagerPhoto = String(detail?.manager_profile_picture ?? "").trim();
     const profileInitials = getInitials(displayName) || "U";
 
+    const statusLower = displayStatus.toLowerCase();
+    const displayStatusClass =
+        statusLower === "in" ? "bg-success text-white" :
+        statusLower === "out" ? "bg-danger text-white" :
+        "bg-warning text-dark";
+
     return {
-        displayName, displayId, displayDesignation, displayEmail, displayLocation, displayStatus, displayBusinessUnit: "NuWave Communication pvt ltd.", displayDepartment, displayReportingManager, displayProfilePhoto, displayManagerPhoto, profileInitials,
+        displayName, displayId, displayDesignation, displayEmail, displayLocation, displayStatus, displayStatusClass, displayBusinessUnit: "NuWave Communication pvt ltd.", displayDepartment, displayReportingManager, displayProfilePhoto, displayManagerPhoto, profileInitials,
     };
 };
 

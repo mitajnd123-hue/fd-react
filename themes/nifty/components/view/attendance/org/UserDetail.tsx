@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { mapEmployeeDetailToViewModel, type EmployeeDetailData } from "@/hooks/attendance/org/useEmployeeDetail";
 import { USER_DETAIL_TABS } from "@/hooks/attendance/org/useEmployeeDetail";
 
@@ -15,37 +16,36 @@ interface UserDetailProps {
 const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, employeeId, isLoading, error,
 }: UserDetailProps) => {
     const tabs = USER_DETAIL_TABS;
-    const {
-        displayName,
-        displayId,
-        displayDesignation,
-        displayEmail,
-        displayLocation,
-        displayStatus,
-        displayBusinessUnit,
-        displayDepartment,
-        displayReportingManager,
-        displayProfilePhoto,
-        displayManagerPhoto,
-        profileInitials,
+    const { displayName, displayId, displayDesignation, displayEmail, displayLocation, displayStatus, displayStatusClass, displayBusinessUnit, displayDepartment, displayReportingManager, displayProfilePhoto, displayManagerPhoto, profileInitials,
     } = React.useMemo(
         () => mapEmployeeDetailToViewModel(employeeDetail, employeeName),
         [employeeDetail, employeeName]
     );
 
-    const [isImageBroken, setIsImageBroken] = React.useState(false);
+    const [isProfilePhotoBroken, setIsProfilePhotoBroken] = React.useState(false);
+    const [isManagerPhotoBroken, setIsManagerPhotoBroken] = React.useState(false);
 
     React.useEffect(() => {
-        setIsImageBroken(false);
+        setIsProfilePhotoBroken(false);
     }, [displayProfilePhoto]);
 
-    const handleImageError = () => {
-        setIsImageBroken(true);
+    React.useEffect(() => {
+        setIsManagerPhotoBroken(false);
+    }, [displayManagerPhoto]);
+
+    const handleProfileImageError = () => {
+        setIsProfilePhotoBroken(true);
+    };
+
+    const handleManagerImageError = () => {
+        setIsManagerPhotoBroken(true);
     };
 
     const handleTabClick = (tabKey: string) => {
         onTabChange?.(tabKey);
     };
+
+
 
     return (
         <div className="row">
@@ -75,7 +75,9 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                                 <div className="col-12 col-md order-1">
                                     <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
                                         <h4 className="mb-0 fw-bold">{displayName}</h4>
-                                        <span className="badge bg-warning text-dark">{displayStatus}</span>
+                                        <span className={`badge ${displayStatusClass}`}>
+                                            {displayStatus}
+                                        </span>
                                     </div>
 
                                     <div className="d-flex align-items-center gap-2 mb-2 fs-6 fs-md-5">
@@ -95,7 +97,7 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
 
                                     <div className="d-flex align-items-center gap-2 fs-6 fs-md-5">
                                         <i className="pli-id-card text-primary" />
-                                        <span>{displayId}</span>
+                                        <span>{displayId || employeeId}</span>
                                     </div>
                                 </div>
                                 <div className="col-12 col-md order-2">
@@ -119,12 +121,14 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                                         <div className="text-muted small">Reporting Manager</div>
                                         <div className="d-flex align-items-center gap-2">
                                             <div className="fw-semibold fs-6 fs-md-5">{displayReportingManager}</div>
-                                            {displayManagerPhoto && !isImageBroken ? (
-                                                <img
+                                            {displayManagerPhoto && !isManagerPhotoBroken ? (
+                                                <Image
                                                     src={displayManagerPhoto}
                                                     alt={displayReportingManager || "Manager"}
                                                     className="rounded-circle attn-userDetailManagerPhoto"
-                                                    onError={handleImageError}
+                                                    width={40}
+                                                    height={40}
+                                                    onError={handleManagerImageError}
                                                 />
                                             ) : (
                                                 <div
@@ -144,13 +148,14 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                                     </div>
                                 </div>
                                 <div className="col-12 col-md-auto order-3 text-start text-md-end">
-                                    {displayProfilePhoto && !isImageBroken ? (
-                                        <img
+                                    {displayProfilePhoto && !isProfilePhotoBroken ? (
+                                        <Image
                                             src={displayProfilePhoto}
                                             alt={displayName || "User"}
                                             className="hv-oc img-xl rounded-circle border attn-userDetailProfilePhoto"
-                                            loading="lazy"
-                                            onError={handleImageError}
+                                            width={120}
+                                            height={120}
+                                            onError={handleProfileImageError}
                                         />
                                     ) : (
                                         <div

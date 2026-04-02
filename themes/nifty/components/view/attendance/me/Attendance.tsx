@@ -10,6 +10,7 @@ import { useAttendanceEmployeeContext } from "@/hooks/attendance/org/useEmployee
 import AttendanceLogTable from "../common/AttendanceLogTable";
 import AttendanceHeaderInfo from "../common/AttendanceHeaderInfo";
 import AttendanceHeaderTimeLog from "../common/AttendanceHeaderTimeLog";
+import AttendanceMonthOverview from "../common/AttendanceMonthOverview";
 
 const MeAttendance = () => {
     const { initializeSelectedEmployee, clearSelectedEmployee } = useAttendanceEmployeeStore();
@@ -43,11 +44,16 @@ const MeAttendance = () => {
                 ]}
             />
             <AttendanceHeaderSummary onTabChange={setActiveTab} />
+            <AttendanceMonthOverview
+                summary={attendanceData}
+                selectedMonth={selectedMonth}
+                onSelectMonth={setSelectedMonth}
+            />
             <AttendanceSummaryPanel data={attendanceData} />
             <AttendanceHeaderTimeLog data={attendanceData} selectedMonth={selectedMonth} />
             <AttendanceHeaderInfo />
             <AttendanceLogTable
-                months={attendanceData?.months as any}
+                months={attendanceData?.months || []}
                 selectedMonth={selectedMonth}
                 onMonthChange={setSelectedMonth}
                 summary={attendanceData}

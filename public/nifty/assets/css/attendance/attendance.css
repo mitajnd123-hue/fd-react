@@ -289,6 +289,14 @@
   font-size: 0.85rem;
 }
 
+.attn-searchEmployeeName {
+  color: var(--bs-body-color);
+}
+
+.attn-searchEmployeeId {
+  color: var(--bs-secondary-color);
+}
+
 .attn-userDetailManagerPhoto {
   width: 32px;
   height: 32px;
