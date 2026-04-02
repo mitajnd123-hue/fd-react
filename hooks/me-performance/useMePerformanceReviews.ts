@@ -190,18 +190,31 @@ export const useMePerformanceReviews = (
         const safeFilters = filters && typeof filters === 'object' ? filters : {};
         const params = buildReviewsQueryParams(safePage, safePageSize, sortField, sortOrder, safeFilters);
 
-        const response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
+        let response: Response;
         let result: any = null;
+
         try {
-          result = await response.json();
-        } catch {
-          result = null;
+          response = await fetchWithAuthGuard(`${reviewsEndpoint}?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }, { showNotification: false });
+          
+          try {
+            result = await response.json();
+          } catch {
+            result = null;
+          }
+        } catch (error: any) {
+          if (isNoDataMessage(error.message)) {
+            return {
+              reviews: [],
+              totalCount: 0,
+              message: error.message,
+            };
+          }
+          throw error;
         }
 
         if (!response.ok) {
@@ -316,20 +329,29 @@ export const useMePerformanceReviewDetail = (reviewId: number, enabled: boolean 
           throw new Error('Me Performance review detail endpoint is not configured');
         }
 
-        const response = await fetchWithAuthGuard(reviewViewEndpoint, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ rid: reviewId }),
-        });
-
+        let response: Response;
         let result: any = null;
+
         try {
-          result = await response.json();
-        } catch {
-          result = null;
+          response = await fetchWithAuthGuard(reviewViewEndpoint, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ rid: reviewId }),
+          }, { showNotification: false });
+
+          try {
+            result = await response.json();
+          } catch {
+            result = null;
+          }
+        } catch (error: any) {
+          if (isNoDataMessage(error.message)) {
+            return null;
+          }
+          throw error;
         }
 
         if (!response.ok) {

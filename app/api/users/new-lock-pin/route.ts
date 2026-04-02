@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse, parseValidationErrors } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 export interface NewLockPinRequestBody {
   newPin: string;
@@ -47,16 +48,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Call backend API to set a new lock PIN
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || '';
-    
-    // if (!token) {
-    //     return NextResponse.json(
-    //         errorResponse('Authentication required', 200),
-    //         { status: 200 }
-    //     );
-    // }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const data = await httpClient.post<NewLockPinBackendResponse>(
       BACKEND_API_ENDPOINTS.AUTH.NEW_LOCK_PIN,
@@ -77,17 +70,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Defensive: Handle backend edge cases where success text is returned in message/error
-    if (
-      (typeof data.message === 'string' && data.message.toLowerCase().includes('lock pin set successfully')) ||
-      (typeof data.error === 'string' && data.error.toLowerCase().includes('lock pin set successfully'))
-    ) {
-      return NextResponse.json(
-        successResponse(data.data, data.message || data.error || 'New lock PIN set successfully'),
-        { status: 200 }
-      );
-    }
-
     // Always return status 200 for errors, with success: false in body
     return NextResponse.json(
       errorResponse(data.error || data.message || 'Failed to set new lock PIN', 200, data.errors),
@@ -95,8 +77,9 @@ export async function POST(request: NextRequest) {
     );
 
   } catch (error) {
-    if (error instanceof ApiError) {
-      const errorMessage = parseValidationErrors(error.errors) || error.message;
+    return handleApiError(error, 'Failed to set new lock PIN');
+  }
+}
       
       // Always return status 200 for API errors
       return NextResponse.json(

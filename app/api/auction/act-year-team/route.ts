@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
+import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface BackendApiResponse {
 	status: string;
@@ -16,35 +17,14 @@ type ActYearTeamRequestBody = {
 	year?: string;
 };
 
-const getToken = (request: NextRequest): string | null => {
-	const authHeader = request.headers.get('authorization');
-	const bearer = authHeader?.replace('Bearer ', '').trim();
-	const cookieToken = request.cookies.get('access_token')?.value;
-	return bearer || cookieToken || null;
-};
-
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-
-const handleApiError = (error: unknown, fallbackMessage: string) => {
-	if (error instanceof ApiError) {
-		return NextResponse.json(
-			errorResponse(error.message, error.statusCode, error.errors),
-			{ status: error.statusCode || 500 }
-		);
-	}
-
-	return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
-};
 
 export async function GET(request: NextRequest) {
 	try {
-		const token = getToken(request) || '';
+		const { token, errorResponse: authError } = validateAuth(request);
+		if (authError) return authError;
 
-		// if (!token) {
-		// 	return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		// }
-
-		const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM, { token });
+		const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM, { token: token || '' });
 
 		return NextResponse.json(
 			successResponse(encryptIfEnabled(backendResponse.data), 'Activity year team fetched successfully'),
@@ -57,11 +37,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
 	try {
-		const token = getToken(request) || '';
-
-		// if (!token) {
-		// 	return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		// }
+		const { token, errorResponse: authError } = validateAuth(request);
+		if (authError) return authError;
 
 		const body = (await request.json()) as ActYearTeamRequestBody;
 
@@ -94,7 +71,7 @@ export async function POST(request: NextRequest) {
 			? `${BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM}?${backendParams.toString()}`
 			: BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM;
 
-		const backendResponse = await httpClient.get<BackendApiResponse>(endpoint, { token });
+		const backendResponse = await httpClient.get<BackendApiResponse>(endpoint, { token: token || '' });
 
 		return NextResponse.json(
 			successResponse(encryptIfEnabled(backendResponse.data), 'Activity year team fetched successfully'),
@@ -107,11 +84,8 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
 	try {
-		const token = getToken(request) || '';
-
-		// if (!token) {
-		// 	return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		// }
+		const { token, errorResponse: authError } = validateAuth(request);
+		if (authError) return authError;
 
 		const body = (await request.json()) as ActYearTeamRequestBody;
 		const encryptionEnabled = isEncryptionEnabled();

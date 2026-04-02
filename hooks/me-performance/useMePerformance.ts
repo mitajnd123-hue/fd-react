@@ -80,18 +80,13 @@ export const useMePerformance = (
 
         const response = await fetchWithAuthGuard(API_ENDPOINTS.MEPERFORMANCE.GET_KPIS, {
           method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
+        }, { showNotification: false }).catch(err => {
+          if (isNoDataMessage(err.message)) return { ok: true, json: () => Promise.resolve({ data: [] }) } as any;
+          throw err;
         });
 
-        let result: any = null;
-        try {
-          result = await response.json();
-        } catch {
-          result = null;
-        }
-
+        const result = await response.json();
         if (!response.ok) {
           const apiMessage =
             result?.message ||

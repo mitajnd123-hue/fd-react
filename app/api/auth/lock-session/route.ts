@@ -5,6 +5,7 @@ const COOKIE_LOCKED_STATE = 'lock_session_state';
 
 type LockPayload = {
   locked: boolean;
+  userId: string | null;
   username: string | null;
   redirectPath: string;
 };
@@ -51,6 +52,7 @@ function decodeLockState(cookieValue: string | undefined): LockPayload | null {
     const parsed = JSON.parse(fromBase64Url(part)) as Partial<LockPayload>;
     return {
       locked: parsed.locked === true,
+      userId: typeof parsed.userId === 'string' && parsed.userId ? parsed.userId : null,
       username: typeof parsed.username === 'string' && parsed.username ? parsed.username : null,
       redirectPath:
         typeof parsed.redirectPath === 'string' && parsed.redirectPath.trim().length > 0
@@ -77,12 +79,14 @@ export async function GET(request: NextRequest) {
 
   // Fail-safe: if a lock cookie exists but signature is invalid, keep session locked.
   const locked = decoded ? decoded.locked : Boolean(rawCookie);
+  const userId = decoded?.userId ?? null;
   const username = decoded?.username ?? null;
   const redirectPath = decoded?.redirectPath || '/';
 
   return NextResponse.json({
     success: true,
     locked,
+    userId,
     username,
     redirectPath,
   });
@@ -91,6 +95,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
   const locked = body?.locked === true;
+  const userId = typeof body?.userId === 'string' ? body.userId : '';
   const username = typeof body?.username === 'string' ? body.username : '';
   const redirectPath = typeof body?.redirectPath === 'string' ? body.redirectPath : '/';
 
@@ -100,6 +105,7 @@ export async function POST(request: NextRequest) {
   if (locked) {
     const signedValue = encodeLockState({
       locked: true,
+      userId: userId || null,
       username: username || null,
       redirectPath: redirectPath || '/',
     });

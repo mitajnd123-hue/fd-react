@@ -3,11 +3,13 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError, API_BASE_URL } from '@/utils/httpClient';
+import { httpClient, API_BASE_URL } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import type { UserProfile } from '@/services/userService';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
+import { slugify } from '@/utils/formatters';
 import path from 'path';
 import fs from 'fs';
 
@@ -15,17 +17,6 @@ interface BackendApiResponse {
   status: string;
   data: UserProfile;
   message?: string;
-}
-
-/**
- * Mirrors PHP's preg_replace('/[^a-z0-9]+/i', '-', ...) folder-slug logic
- * used in HsHrEmpPicture::showPictureNext()
- */
-function slugify(str: string): string {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 }
 
 /**
@@ -53,16 +44,12 @@ function getEmployeeFolders(employee: UserProfile['employee']): { nameFolder: st
  */
 export async function GET(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || '';
-
-    // if (!token) {
-    //   return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    // }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const backendResponse = await httpClient.get<BackendApiResponse>(
       BACKEND_API_ENDPOINTS.USER.USER_PROFILE,
-      { token, showNotification: false }
+      { token: token || '', showNotification: false }
     );
     const userData = backendResponse.data;
     const employee = userData?.employee;
@@ -84,13 +71,7 @@ export async function GET(request: NextRequest) {
       successResponse(encryptIfEnabled(userData), 'User details fetched successfully')
     );
   } catch (error) {
-    if (error instanceof ApiError) {
-      return NextResponse.json(
-        errorResponse(error.message, error.statusCode, error.errors),
-        { status: error.statusCode || 500 }
-      );
-    }
-    return NextResponse.json(errorResponse('Failed to fetch user details', 500), { status: 500 });
+    return handleApiError(error, 'Failed to fetch user details');
   }
 }
 

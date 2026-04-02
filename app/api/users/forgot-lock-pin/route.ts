@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse, parseValidationErrors } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 export interface ForgotLockPinRequestBody {
   newPin: string;
@@ -47,16 +48,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Call backend API for forgot lock PIN reset flow
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || '';
-    
-    // if (!token) {
-    //     return NextResponse.json(
-    //         errorResponse('Authentication required', 200),
-    //         { status: 200 }
-    //     );
-    // }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const data = await httpClient.post<ForgotLockPinBackendResponse>(
       BACKEND_API_ENDPOINTS.AUTH.FORGOT_LOCK_PIN,
@@ -77,38 +70,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Defensive: If backend returns success wording in message/error, treat as success
-    if (
-      (typeof data.message === 'string' && data.message.toLowerCase().includes('lock pin reset successfully')) ||
-      (typeof data.error === 'string' && data.error.toLowerCase().includes('lock pin reset successfully'))
-    ) {
-      return NextResponse.json(
-        successResponse(data.data, data.message || data.error || 'Lock PIN reset successfully'),
-        { status: 200 }
-      );
-    }
-
-    // Always return status 200 for errors, with success: false in body
     return NextResponse.json(
       errorResponse(data.error || data.message || 'Failed to reset lock PIN', 200, data.errors),
       { status: 200 }
     );
 
   } catch (error) {
-    if (error instanceof ApiError) {
-      const errorMessage = parseValidationErrors(error.errors) || error.message;
-      
-      // Always return status 200 for API errors
-      return NextResponse.json(
-        errorResponse(errorMessage, 200, error.errors),
-        { status: 200 }
-      );
-    }
-    console.error('Forgot lock PIN error:', error);
-    // Always return status 200 for unexpected errors
-    return NextResponse.json(
-      errorResponse('An unexpected error occurred', 200),
-      { status: 200 }
-    );
+    return handleApiError(error, 'Failed to reset lock PIN');
   }
 }

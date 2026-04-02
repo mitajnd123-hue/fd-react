@@ -25,14 +25,29 @@ const LEGACY_TEMP_REFRESH_TOKEN_KEY = '__auth_refresh_token__';
 let runtimeAccessTokenSnapshot: string | null = null;
 let runtimeRefreshTokenSnapshot: string | null = null;
 let runtimeSessionLocked = false;
+let runtimeLockedUserId: string | null = null;
 let runtimeLockedUsername: string | null = null;
 let runtimeLockedRedirectPath = '/';
 
 type LockSessionSyncPayload = {
   locked: boolean;
+  userId?: string;
   username?: string;
   redirectPath?: string;
 };
+
+function normalizeIdentityValue(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : null;
+  }
+
+  return null;
+}
 
 function getLockSessionApiUrl(): string {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
@@ -558,12 +573,18 @@ export function isAuthenticated(): boolean {
 export function lockSession(username?: string, redirectPath?: string): void {
   if (!isClient()) return;
 
-  const fallbackUsername = getUser<{ username?: string }>()?.username;
+  const fallbackUser = getUser<{ id?: unknown; user_id?: unknown; userId?: unknown; username?: string }>();
+  const fallbackUsername = fallbackUser?.username;
+  const fallbackUserId = normalizeIdentityValue(
+    fallbackUser?.id ?? fallbackUser?.user_id ?? fallbackUser?.userId,
+  );
   runtimeSessionLocked = true;
+  runtimeLockedUserId = fallbackUserId;
   runtimeLockedUsername = username ?? fallbackUsername ?? null;
   runtimeLockedRedirectPath = redirectPath || '/';
   persistLockSessionState({
     locked: true,
+    userId: runtimeLockedUserId ?? undefined,
     username: runtimeLockedUsername ?? undefined,
     redirectPath: runtimeLockedRedirectPath,
   });
@@ -580,6 +601,7 @@ export function unlockSession(): void {
   if (!isClient()) return;
 
   runtimeSessionLocked = false;
+  runtimeLockedUserId = null;
   runtimeLockedUsername = null;
   runtimeLockedRedirectPath = '/';
   persistLockSessionState({ locked: false });
@@ -604,6 +626,12 @@ export function getLockedUsername(): string | null {
   return runtimeLockedUsername;
 }
 
+// Get the user ID associated with the locked session (if any)
+export function getLockedUserId(): string | null {
+  if (!isClient()) return null;
+  return runtimeLockedUserId;
+}
+
 // Get the redirect path to navigate to after unlocking (if any)
 export function getLockedRedirectPath(): string {
   if (!isClient()) return '/';
@@ -625,6 +653,7 @@ export async function hydrateSessionLockState(): Promise<boolean> {
 
     const data = await response.json().catch(() => ({} as Record<string, unknown>));
     runtimeSessionLocked = data?.locked === true;
+    runtimeLockedUserId = normalizeIdentityValue(data?.userId);
     runtimeLockedUsername = typeof data?.username === 'string' && data.username
       ? data.username
       : null;

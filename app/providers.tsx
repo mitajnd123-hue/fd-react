@@ -4,7 +4,7 @@
 import { useEffect, ReactNode, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { syncSwitchBridgeAuth } from '@/legacy-bridge';
+import { decodeIncomingSwitchToken, syncSwitchBridgeAuth } from '@/legacy-bridge';
 import { useIdleLogout } from '@/hooks/auth/logout/useIdleLogout';
 import { useUserStore } from '@/stores/useUserStore';
 import { appQueryClient } from '@/app/providers/queryClient';
@@ -16,6 +16,8 @@ import {
   consumeNewLockPinPrompt,
   getAccessToken,
   getJwtRemainingTimeMs,
+  getLockedUserId,
+  getLockedUsername,
   getLockedRedirectPath,
   hydrateSessionLockState,
   hasActiveClientSession,
@@ -32,6 +34,19 @@ import ForgotLockPin from '@/themes/nifty/components/view/login/ForgotLockPin';
 
 import { LoadingProvider } from '@/themes/nifty/context/LoadingContext';
 import LoadingScreen from '@/themes/nifty/components/common/LoadingScreen';
+
+function normalizeIdentityValue(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : null;
+  }
+
+  return null;
+}
 
 export function Providers({ children }: { children: ReactNode }) {
 
@@ -135,7 +150,7 @@ export function Providers({ children }: { children: ReactNode }) {
     }
 
     const fullPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    lockSession(undefined, fullPath);
+    lockSession(user?.username, fullPath);
   };
 
   window.addEventListener('keydown', handleLockShortcut);
@@ -152,8 +167,43 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true;
 
+    const reconcileLockStateForIncomingSwitch = () => {
+      if (typeof window === 'undefined' || !isSessionLocked()) {
+        return;
+      }
+
+      const incomingToken = new URLSearchParams(window.location.search).get('token');
+      if (!incomingToken) {
+        return;
+      }
+
+      const payload = decodeIncomingSwitchToken(incomingToken);
+      if (!payload) {
+        return;
+      }
+
+      const lockedUserId = normalizeIdentityValue(getLockedUserId()) ?? normalizeIdentityValue(user?.id);
+      const incomingUserId = normalizeIdentityValue(payload.user_id);
+      const lockedUsername = (getLockedUsername() || user?.username || '').trim().toLowerCase();
+      const incomingUsername = (payload.username || '').trim().toLowerCase();
+
+      const isDifferentById = Boolean(
+        lockedUserId && incomingUserId && lockedUserId !== incomingUserId,
+      );
+
+      const isDifferentByUsername = Boolean(
+        !isDifferentById && (!lockedUserId || !incomingUserId) &&
+        lockedUsername && incomingUsername && lockedUsername !== incomingUsername,
+      );
+
+      if (isDifferentById || isDifferentByUsername) {
+        unlockSession();
+      }
+    };
+
     const hydrateAndSyncLockedState = async () => {
       await hydrateSessionLockState();
+      reconcileLockStateForIncomingSwitch();
       if (!isMounted) return;
       setLocked(isSessionLocked());
       setIsLockStateReady(true);
@@ -166,6 +216,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
     const syncLockedStateFromServer = async () => {
       await hydrateSessionLockState();
+      reconcileLockStateForIncomingSwitch();
       if (!isMounted) return;
       setLocked(isSessionLocked());
     };
@@ -199,7 +250,7 @@ export function Providers({ children }: { children: ReactNode }) {
       window.removeEventListener('storage', handleStorage);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, []);
+  }, [user?.id, user?.username]);
 
   useEffect(() => {
     if (!isLockStateReady || !locked) {

@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { getAccessToken } from "@/utils/auth";
 import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { getNumber } from "@/utils/formatters";
 import { AttendanceHeaderTab, AttendanceSummaryMetrics, AttendanceTimeSummary, AttendanceSummaryCardViewModel, AttendanceTimeCardViewModel, CustomPunchFormState, Status, Row, MonthItem, MonthTab, SummaryMetricConfig, TimeMetricConfig, UnknownRecord, CustomPunchPayload, PopoverPos } from "./interface/attendanceInterface";
 
 
@@ -26,11 +27,6 @@ const TIMELOG_FIELD_KEYS: ReadonlyArray<TimeMetricConfig> = [
     { key: "effectiveHours", label: "Effective Hours", icon: "pli-clock", tone: "info" },
     { key: "remainingHours", label: "Remaining Hours", icon: "pli-receipt-4", tone: "secondary" },
 ];
-
-const getNumber = (value: unknown): number => {
-    const num = Number(value);
-    return Number.isFinite(num) ? num : 0;
-};
 
 export const getAttendanceHeaderTabs = (canViewEmployeeDropdown: boolean): AttendanceHeaderTab[] => {
     return [

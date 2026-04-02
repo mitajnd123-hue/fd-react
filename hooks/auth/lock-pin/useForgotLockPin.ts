@@ -61,21 +61,25 @@ export function useForgotLockPin() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(requestBody),
-      });
+      }, { showNotification: false });
 
       const result = await response.json().catch(() => null);
 
-      if (result && (result.success === true || result.success === 'true' || result.status === 'success')) {
+      const isSuccess = result && (
+        result.success === true || 
+        result.success === 'true' || 
+        result.status === 'success' || 
+        result.code === 200 ||
+        (result.message && result.message.toLowerCase().includes('successfully'))
+      );
+
+      if (isSuccess) {
         notification_alert('success', result.message || 'Request submitted successfully.');
         setNewPin('');
         setConfirmPin('');
-        lockSession();
-        const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-        const storedPath = getLockedRedirectPath();
-        const cleanPath = basePath && storedPath.startsWith(basePath)
-          ? (storedPath.slice(basePath.length) || '/')
-          : storedPath;
-        void router.replace(cleanPath || '/');
+        // No need to call lockSession() here, as it's already locked
+        // We just redirect to the lock screen where the user can enter their new PIN
+        void router.replace('/lock-screen');
         return;
       }
 

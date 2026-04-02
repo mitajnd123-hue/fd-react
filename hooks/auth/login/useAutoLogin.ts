@@ -8,7 +8,7 @@ import type { User } from '@/types/auth.types';
 import { applyAuthenticatedSession } from '@/hooks/auth/login/useLogin';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { setNewLockPinPromptPending } from '@/utils/auth';
+import { getLockedUserId, getLockedUsername, isSessionLocked, setNewLockPinPromptPending, unlockSession } from '@/utils/auth';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 // Token lifetime with grace period for network delays.
@@ -22,6 +22,19 @@ function getTtlSeconds(): number {
 
 function getTtlGraceSeconds(): number {
   return 30; // Grace period for clock skew and slow redirect chains
+}
+
+function normalizeIdentityValue(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : null;
+  }
+
+  return null;
 }
 
 // Creates a minimal User object when switch token does not include full profile.
@@ -142,6 +155,26 @@ export function useAutoLogin() {
         console.warn('[useAutoLogin] Token missing access_token');
         redirectToLogin();
         return;
+      }
+
+      // Keep lock only for same identity. Different identity should bypass lock after switch.
+      if (isSessionLocked()) {
+        const lockedUserId = normalizeIdentityValue(getLockedUserId());
+        const incomingUserId = normalizeIdentityValue(payload.user_id);
+        const lockedUsername = getLockedUsername()?.trim().toLowerCase() || null;
+        const incomingUsername = payload.username.trim().toLowerCase() || null;
+
+        const isDifferentById = Boolean(
+          lockedUserId && incomingUserId && lockedUserId !== incomingUserId,
+        );
+        const isDifferentByUsername = Boolean(
+          !isDifferentById && (!lockedUserId || !incomingUserId) &&
+          lockedUsername && incomingUsername && lockedUsername !== incomingUsername,
+        );
+
+        if (isDifferentById || isDifferentByUsername) {
+          unlockSession();
+        }
       }
 
       const accessToken = payload.access_token;

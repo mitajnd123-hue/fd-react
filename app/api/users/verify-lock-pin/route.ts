@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
-import { successResponse, errorResponse, parseValidationErrors } from '@/utils/apiResponseHelpers';
+import { httpClient } from '@/utils/httpClient';
+import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
 
 interface VerifyLockPinRequestBody {
   pin?: string | number;
@@ -20,31 +21,24 @@ interface VerifyLockPinBackendResponse {
 
 export async function POST(request: NextRequest) {
   try {
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
+
     const body: VerifyLockPinRequestBody = await request.json();
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || '';
-
-    // if (!token) {
-    //   return NextResponse.json(
-    //     errorResponse('Authentication required', 200),
-    //     { status: 200 },
-    //   );
-    // }
-
     const encryptionEnabled = isEncryptionEnabled();
 
     if (encryptionEnabled) {
       if (!body || typeof body !== 'object' || !body.payload) {
         return NextResponse.json(
-          errorResponse('Missing encrypted payload', 200),
-          { status: 200 },
+          errorResponse('Missing encrypted payload', 400),
+          { status: 400 },
         );
       }
     } else {
       if (body.pin === undefined || body.pin === null || `${body.pin}`.trim() === '') {
         return NextResponse.json(
-          errorResponse('Lock PIN is required', 200),
-          { status: 200 },
+          errorResponse('Lock PIN is required', 400),
+          { status: 400 },
         );
       }
     }
@@ -69,25 +63,13 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       errorResponse(
-        parseValidationErrors(data.errors) || data.message || 'PIN verification failed',
+        data.message || 'PIN verification failed',
         200,
         data.errors,
       ),
       { status: 200 },
     );
   } catch (error) {
-    if (error instanceof ApiError) {
-      const errorMessage = parseValidationErrors(error.errors) || error.message;
-      return NextResponse.json(
-        errorResponse(errorMessage, 200, error.errors),
-        { status: 200 },
-      );
-    }
-
-    console.error('Verify lock PIN error:', error);
-    return NextResponse.json(
-      errorResponse('An unexpected error occurred', 200),
-      { status: 200 },
-    );
+    return handleApiError(error, 'PIN verification failed');
   }
 }
