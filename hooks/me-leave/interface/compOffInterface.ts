@@ -16,7 +16,7 @@ export interface CompOffRow {
   status_label: string;
   status_class: string;
   reason: string;
-  attendance_verified: string;
+  attendance_verified: boolean;
   rejection_reason: string;
   // Raw fields for edit pre-fill
   from_date_raw?: string;
@@ -32,11 +32,7 @@ export interface CompOffRow {
     can_view: boolean;
     can_edit: boolean;
     can_cancel: boolean;
-    view_url: string;
-    edit_url?: string | null;
-    cancel_url?: string | null;
   };
-  actions: string;
 }
 
 export interface CompOffRequestPayload {

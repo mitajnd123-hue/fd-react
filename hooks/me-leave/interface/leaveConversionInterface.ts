@@ -27,11 +27,7 @@ export interface LeaveConversionRow {
     can_view: boolean;
     can_edit: boolean;
     can_cancel: boolean;
-    view_url: string;
-    edit_url?: string | null;
-    cancel_url?: string | null;
   };
-  actions: string;
 }
 
 export interface ConversionOption {

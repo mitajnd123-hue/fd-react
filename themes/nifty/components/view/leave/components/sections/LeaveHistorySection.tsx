@@ -89,21 +89,23 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
         field: 'leave_date',
         flex: 1.4,
         minWidth: 200,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
       },
       {
         headerName: t('leave.leaveType'),
         field: 'leave_type',
         flex: 1.2,
         minWidth: 180,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
       },
       {
         headerName: t('leave.status'),
-        field: 'status',
+        field: 'status_label',
         flex: 1,
         minWidth: 150,
-        cellRenderer: (params: { value?: string }) => <span dangerouslySetInnerHTML={{ __html: params.value ?? '—' }} />,
+        cellRenderer: (params: { data?: { status_label?: string; status_class?: string } }) => (
+          <span className={`badge ${params.data?.status_class ?? 'bg-secondary'}`}>
+            {params.data?.status_label ?? '—'}
+          </span>
+        ),
       },
       { headerName: t('leave.requestedBy'), field: 'requested_by', flex: 1.1, minWidth: 170 },
       { headerName: t('leave.appliedOn'), field: 'applied_on', flex: 1, minWidth: 140 },
@@ -119,45 +121,42 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
         cellStyle: { overflow: 'visible' },
         cellRenderer: (params: {
           data?: {
-            status?: string;
+            status_label?: string;
             action_meta?: {
               id: number;
               status?: number;
               can_view?: boolean;
               can_edit?: boolean;
               can_cancel?: boolean;
-              view_url?: string;
-              edit_url?: string | null;
-              cancel_url?: string | null;
             };
           };
         }) => {
           const meta = params.data?.action_meta;
           if (!meta) return <span className="text-muted"></span>;
-          const isPendingRow = /pending/i.test(String(params.data?.status ?? ''));// note: its an regex pattern test to check if status contains "pending" (case-insensitive), as there might be multiple pending-related statuses like "Pending Approval", "Pending Cancellation", etc.
+          const isPendingRow = meta.status === 1;
           return (
             <div className="d-flex flex-nowrap align-items-center gap-1">
-              {meta.can_view && meta.view_url ? (
+              {meta.can_view && (
                 <button type="button" className="btn btn-sm btn-outline-primary text-nowrap"
                   style={ACTION_BTN_STYLE}
                   onClick={() => openHistoryAction('view', meta.id)}>
                   {t('leave.viewRequest')}
                 </button>
-              ) : null}
-              {isPendingRow && meta.can_edit && meta.edit_url ? (
+              )}
+              {isPendingRow && meta.can_edit && (
                 <button type="button" className="btn btn-sm btn-outline-secondary text-nowrap"
                   style={ACTION_BTN_STYLE}
                   onClick={() => openHistoryAction('edit', meta.id)}>
                   {t('leave.edit')}
                 </button>
-              ) : null}
-              {isPendingRow && meta.can_cancel ? (
+              )}
+              {isPendingRow && meta.can_cancel && (
                 <button type="button" className="btn btn-sm btn-outline-danger text-nowrap"
                   style={ACTION_BTN_STYLE}
                   onClick={() => openHistoryAction('cancel', meta.id)}>
                   {t('leave.cancelDelete')}
                 </button>
-              ) : null}
+              )}
             </div>
           );
         },

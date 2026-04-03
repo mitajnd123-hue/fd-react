@@ -36,7 +36,8 @@ export interface LeaveHistoryParams {
 export interface LeaveHistoryRow {
   leave_date: string;
   leave_type: string;
-  status: string;
+  status_label: string;
+  status_class: string;
   requested_by: string;
   applied_on: string;
   leave_note: string;
@@ -48,11 +49,7 @@ export interface LeaveHistoryRow {
     can_view: boolean;
     can_edit: boolean;
     can_cancel: boolean;
-    view_url: string;
-    edit_url?: string | null;
-    cancel_url?: string | null;
   };
-  actions: string;
 }
 
 export interface CancelLeavePayload {
