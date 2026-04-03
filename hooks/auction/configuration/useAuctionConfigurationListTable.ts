@@ -7,6 +7,7 @@ import { useAuctionConfiguration } from '@/hooks/auction/configuration/useAuctio
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
 import { getColumns } from '@/themes/nifty/components/view/auction/configuration/columns';
 
+// ==================== HELPER FUNCTIONS ====================
 const renderNumber = (value: number | null) => (value === null ? '-' : value);
 
 export const useAuctionConfigurationListTable = () => {
@@ -24,6 +25,7 @@ export const useAuctionConfigurationListTable = () => {
     totalCount,
     isLoading,
     error,
+    routes,
   } = useAuctionConfiguration();
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -36,9 +38,9 @@ export const useAuctionConfigurationListTable = () => {
   const goToEdit = useCallback(
     (id: number) => {
       setContext({ auctionId: id });
-      router.push('/auction/config/edit');
+      router.push(routes.edit);
     },
-    [router, setContext]
+    [router, setContext, routes.edit]
   );
 
   const columnDefs = useMemo<ColDef[]>(

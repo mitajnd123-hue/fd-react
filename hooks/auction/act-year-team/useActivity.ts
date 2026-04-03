@@ -1,8 +1,5 @@
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
-import { parseValidationErrors } from '@/utils/apiResponseHelpers';
-import { getAccessToken } from '@/utils/auth';
-import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import {
   ActivityTeamDetails,
@@ -15,9 +12,8 @@ import {
   UpdateActivityTeamLeadershipResponse,
   DeleteActivityTeamResponse,
   BackendResponse,
-  MixedApiResponse
 } from './interface/activityInterface';
-
+import { buildEncryptedBody, getAuctionApiErrorMessage, getAuctionHeaders } from '@/hooks/auction/auctionHookUtils';
 
 // Shared React Query keys for activity endpoints.
 const ACTIVITY_QUERY_KEYS = {
@@ -27,28 +23,23 @@ const ACTIVITY_QUERY_KEYS = {
   teamDetails: (team: string, year?: string, mode: 'edit' | 'view' = 'view') => ['activity', 'team-details', team.trim(), year || '', mode] as const,
 };
 
-// Extracts error message from response object
-function getErrorMsg(result: unknown, fallback: string): string {
-  if (!result || typeof result !== 'object') return fallback;
-  const obj = result as Partial<ApiResponse<unknown>> & Partial<BackendResponse<unknown>>;
-  return parseValidationErrors(obj.errors) || obj.message || fallback;
-}
-
+// ==================== HELPER FUNCTIONS ====================
 // Extracts and decrypts data from mixed response formats
-function extractData<T>(result: MixedApiResponse<T>, fallback: string): T {
+function extractData<T>(result: unknown, fallback: string): T {
   if (result && typeof result === 'object') {
     const wrapped = result as Partial<ApiResponse<T> & BackendResponse<T>>;
     const isSuccess = typeof wrapped.success === 'boolean' ? wrapped.success : wrapped.code === 200;
     const hasData = wrapped.data !== undefined && wrapped.data !== null;
     
     if (!isSuccess || !hasData) {
-      throw new Error(getErrorMsg(wrapped, fallback));
+      throw new Error(getAuctionApiErrorMessage(wrapped, fallback));
     }
     return decryptIfEnabled(wrapped.data) as T;
   }
   return decryptIfEnabled(result) as T;
 }
 
+// ==================== API FUNCTIONS ====================
 // Generic request handler with encryption, error handling, and decryption
 async function makeApiRequest<T>(
   endpoint: string,
@@ -56,34 +47,21 @@ async function makeApiRequest<T>(
   payload?: unknown,
   mode?: 'edit' | 'view'
 ): Promise<T> {
-  const encryptionEnabled = isEncryptionEnabled();
   const obj = (typeof payload === 'object' && payload ? payload : {}) as Record<string, unknown>;
   const final = mode ? { ...obj, mode } : obj;
-  const encrypted = encryptionEnabled ? encryptIfEnabled(final) : final;
-  
-  if (encryptionEnabled && typeof encrypted !== 'string') {
-    throw new Error('Encryption failed');
-  }
-
-  const getHeaders = () => {
-    const token = getAccessToken() || '';
-    return {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    };
-  };
+  const body = buildEncryptedBody(final, 'activity payload');
 
   const response = await fetch(endpoint, {
     method,
     credentials: 'include',
-    headers: getHeaders(),
-    body: method !== 'GET' ? JSON.stringify(encryptionEnabled ? { payload: encrypted } : final) : undefined,
+    headers: getAuctionHeaders(),
+    body: method !== 'GET' ? JSON.stringify(body) : undefined,
     cache: 'no-store',
   });
 
   const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(getErrorMsg(result, `Request failed (${response.status})`));
-  return extractData<T>(result as MixedApiResponse<T>, 'Invalid response');
+  if (!response.ok) throw new Error(getAuctionApiErrorMessage(result, `Request failed (${response.status})`));
+  return extractData<T>(result, 'Invalid response');
 }
 
 // Normalizes team rows from multiple backend response shapes.
@@ -156,6 +134,8 @@ async function deleteActivityTeam(payload: DeleteActivityTeamPayload): Promise<D
   const data = await makeApiRequest<DeleteActivityTeamResponse>(API_ENDPOINTS.AUCTION.ACT_YEAR_TEAM, 'DELETE', payload);
   return data ?? { success: true };
 }
+
+// ==================== EXPORTED HOOKS ====================
 
 // Query hook for activity team listing.
 export function useActivityTeams(year?: string): UseQueryResult<ActivityTeamsListResponse, Error> {

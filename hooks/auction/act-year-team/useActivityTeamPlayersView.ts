@@ -3,13 +3,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useActivityTeamDetails } from "@/hooks/auction/act-year-team/useActivity";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { TeamPlayerViewRow } from "./interface/activityTeamPlayersViewInterface";
-
-const ACTIVITY_TEAM_ROUTES = {
-  list: '/act-year-team',
-} as const;
 export function useActivityTeamPlayersView() {
   const router = useRouter();
   const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();
@@ -37,7 +34,7 @@ export function useActivityTeamPlayersView() {
       return;
     }
 
-    const message = error instanceof Error ? error.message : "Failed to load team data";
+    const message = getAuctionMessage(error, 'Failed to load team data');
     if (message === lastErrorRef.current) return;
 
     lastErrorRef.current = message;

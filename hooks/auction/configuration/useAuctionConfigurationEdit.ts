@@ -11,18 +11,8 @@ import {
 } from '@/hooks/auction/configuration/useAuctionConfiguration';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
 import { notification_alert } from '@/utils/notifications';
+import { convertToNullableNumber, AUCTION_CONFIGURATION_ROUTES, getAuctionMessage } from '@/hooks/auction/auctionHookUtils';
 import {AuctionConfigurationItem} from './interface/auctionConfigurationInterface';
-
-const AUCTION_CONFIGURATION_ROUTES = {
-  list: '/auction/config',
-} as const;
-
-const toNullableNumber = (value: string): number | null => {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
-};
 
 export function useAuctionConfigurationEdit() {
   const router = useRouter();
@@ -54,7 +44,7 @@ export function useAuctionConfigurationEdit() {
     // No valid id after initialization → alert once and redirect.
     if (!auctionId || auctionId <= 0) {
       notification_alert('danger', 'Invalid configuration id');
-      router.replace('/auction/config');
+      router.replace(AUCTION_CONFIGURATION_ROUTES.list);
       return;
     }
 
@@ -72,7 +62,7 @@ export function useAuctionConfigurationEdit() {
       })
       .catch((error) => {
         if (ignore) return;
-        notification_alert('danger', error instanceof Error ? error.message : 'Failed to load configuration');
+        notification_alert('danger', getAuctionMessage(error, 'Failed to load configuration'));
       })
       .finally(() => {
         if (ignore) return;
@@ -136,7 +126,7 @@ export function useAuctionConfigurationEdit() {
 
   const setNumberField = useCallback(
     <K extends keyof AuctionConfigurationItem>(field: K, value: string) => {
-      setField(field, toNullableNumber(value) as AuctionConfigurationItem[K]);
+      setField(field, convertToNullableNumber(value) as AuctionConfigurationItem[K]);
     },
     [setField]
   );
@@ -167,7 +157,7 @@ export function useAuctionConfigurationEdit() {
       clearContext();
       return true;
     } catch (error) {
-      notification_alert('danger', error instanceof Error ? error.message : 'Failed to update configuration');
+      notification_alert('danger', getAuctionMessage(error, 'Failed to update configuration'));
       return false;
     } finally {
       setIsSaving(false);

@@ -5,104 +5,31 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { getAccessToken } from '@/utils/auth';
 import { notification_alert } from '@/utils/notifications';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { useAuctionCategoryStore } from '@/stores/useAuctionCategoryStore';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
-import type { CategoryForm,HookMode,ListData,DetailData, ProxySuccess, AuctionCategoryItem, AuctionOption, AuctionYearOption,BackendResponse,MixedApiResponse,SuccessResponse } from './interface/auctionCategoryInterface';
+import type { CategoryForm, HookMode, ListData, DetailData, ProxySuccess } from './interface/auctionCategoryInterface';
+import { getAuctionHeaders, getAuctionErrorMessage, normalizeYearForBackend, convertToNullableNumber, buildEncryptedBody, extractAuctionCleanData, AUCTION_CATEGORY_ROUTES, getAuctionMessage } from '@/hooks/auction/auctionHookUtils';
 
-const AUCTION_CATEGORY_ROUTES = {
-  list: '/act-category',
-  create: '/act-category/create',
-  view: '/act-category/view',
-  update: '/act-category/update',
-} as const;
+// ==================== API CALLER ====================
 
-
-const getHeaders = () => {
-  const token = getAccessToken() || '';
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  };
-};
-// ==================== HELPER FUNCTIONS ====================
-
-const convertToNumberOrNull = (value: string): number | null => {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
-};
-
-const normalizeYearForBackend = (value: string): string => {
-  const year = value.trim();
-  const match = year.match(/^(\d{4})-(\d{4})$/);
-  if (match) {
-    return `${match[1]}${match[2].slice(2)}`;
-  }
-  return year;
-};
-
-const getErrorMessageFromResponse = async (response: Response, fallback: string): Promise<string> => {
-  try {
-    const json = await response.json();
-    return json?.message || fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-const extractCleanData = <T>(json: MixedApiResponse<T>): T => {
-  const successWrapped = json as Partial<SuccessResponse<T>>;
-  if (typeof successWrapped.success === 'boolean') {
-    if (!successWrapped.success || successWrapped.data === undefined || successWrapped.data === null) {
-      throw new Error(successWrapped.message || 'Request failed');
-    }
-
-    return decryptIfEnabled(successWrapped.data) as T;
-  }
-
-  const wrapped = json as Partial<BackendResponse<T>>;
-  if (typeof wrapped.code === 'number') {
-    if (wrapped.code !== 200 || wrapped.data === undefined || wrapped.data === null) {
-      throw new Error(wrapped.message || 'Request failed');
-    }
-    return decryptIfEnabled(wrapped.data) as T;
-  }
-
-  return decryptIfEnabled(json) as T;
-};
-
-// ==================== COMMON API CALLER ====================
-
-const callCategoryApi = async (payload: any, method: 'POST' | 'PUT' = 'POST') => {
-  const encryptionEnabled = isEncryptionEnabled();
-  const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt auction category payload');
-  }
-
-  const requestBody = encryptionEnabled 
-    ? { payload: encryptedPayload } 
-    : payload;
+const callCategoryApi = async <T>(payload: unknown, method: 'POST' | 'PUT' = 'POST'): Promise<T> => {
+  const body = buildEncryptedBody(payload, 'auction category payload');
 
   const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CATEGORY, {
     method,
     credentials: 'include',
     cache: 'no-store',
-    headers: getHeaders(),
-    body: JSON.stringify(requestBody),
+    headers: getAuctionHeaders(),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
-    throw new Error(await getErrorMessageFromResponse(response, 'Request failed'));
+    throw new Error(await getAuctionErrorMessage(response, 'Request failed'));
   }
 
   const json = await response.json();
-  return extractCleanData(json);
+  return extractAuctionCleanData<T>(json as Record<string, unknown>);
 };
 
 // ==================== MAIN HOOK ====================
@@ -155,7 +82,7 @@ export function useAuctionCategory({
   useEffect(() => {
     if (isInitialized && (mode === 'view' || mode === 'update') && !resolvedCategoryId) {
       notification_alert('warning', 'Session expired or invalid page access. Please select a category again.');
-      router.replace('/act-category');
+      router.replace(AUCTION_CATEGORY_ROUTES.list);
     }
   }, [isInitialized, mode, resolvedCategoryId, router]);
 
@@ -171,7 +98,7 @@ export function useAuctionCategory({
   const listQuery = useQuery<ListData, Error>({
     queryKey: ['auction-category', 'list', page, pageSize, selectedYear],
     enabled: mode === 'list',
-    queryFn: () => callCategoryApi({ page, pageSize, year: selectedYear.trim() || undefined }),
+    queryFn: () => callCategoryApi<ListData>({ page, pageSize, year: selectedYear.trim() || undefined }),
     ...queryConfig,
     refetchOnMount: true,
   });
@@ -179,14 +106,14 @@ export function useAuctionCategory({
   const detailQuery = useQuery<DetailData, Error>({
     queryKey: ['auction-category', 'detail', resolvedCategoryId],
     enabled: (mode === 'view' || mode === 'update') && !!resolvedCategoryId,
-    queryFn: () => callCategoryApi({ category_id: resolvedCategoryId }),
+    queryFn: () => callCategoryApi<DetailData>({ category_id: resolvedCategoryId }),
     ...queryConfig,
   });
 
   const createMetaQuery = useQuery<ListData, Error>({
     queryKey: ['auction-category', 'meta'],
     enabled: mode === 'create',
-    queryFn: () => callCategoryApi({ page: 1, pageSize: 1 }),
+    queryFn: () => callCategoryApi<ListData>({ page: 1, pageSize: 1 }),
     ...queryConfig,
   });
 
@@ -197,7 +124,8 @@ export function useAuctionCategory({
       lastErrorRef.current = '';
       return;
     }
-    const message = error.message || 'Something went wrong';
+
+    const message = getAuctionMessage(error, 'Something went wrong');
     if (lastErrorRef.current === message) return;
     lastErrorRef.current = message;
     notification_alert('danger', message);
@@ -228,23 +156,23 @@ export function useAuctionCategory({
       auction_id: Number(formData.auction_id),
       year: normalizeYearForBackend(formData.year),
       category_name: formData.category_name.trim(),
-      min_player: convertToNumberOrNull(formData.min_player),
-      max_player: convertToNumberOrNull(formData.max_player),
-      min_bid: convertToNumberOrNull(formData.min_bid),
-      increment: convertToNumberOrNull(formData.increment),
+      min_player: convertToNullableNumber(formData.min_player),
+      max_player: convertToNullableNumber(formData.max_player),
+      min_bid: convertToNullableNumber(formData.min_bid),
+      increment: convertToNullableNumber(formData.increment),
     };
 
-    const json = await callCategoryApi(payload, isUpdate ? 'PUT' : 'POST');
+    const json = await callCategoryApi<Record<string, unknown>>(payload, isUpdate ? 'PUT' : 'POST');
 
     // Support both old backend (plain object) and new {success: true} format
-    if (json && typeof json.success === 'boolean' && !json.success) {
-      throw new Error(json.message || 'Failed to save');
+    if (json && typeof (json as { success?: boolean }).success === 'boolean' && !(json as { success: boolean }).success) {
+      throw new Error((json as { message?: string }).message || 'Failed to save');
     }
 
     return {
       success: true,
-      message: isUpdate 
-        ? 'Auction category updated successfully' 
+      message: isUpdate
+        ? 'Auction category updated successfully'
         : 'Auction category created successfully',
       data: json,
     } as ProxySuccess<any>;
@@ -254,18 +182,18 @@ export function useAuctionCategory({
     mutationFn: (formData: CategoryForm) => performSave(formData, false),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['auction-category'] });
-      notification_alert('success', result.message);
+      notification_alert('success', result.message || 'Auction category created successfully');
     },
-    onError: (error: Error) => notification_alert('danger', error.message),
+    onError: (error: Error) => notification_alert('danger', getAuctionMessage(error, 'Failed to save category')),
   });
 
   const updateMutation = useMutation({
     mutationFn: (formData: CategoryForm) => performSave(formData, true),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['auction-category'] });
-      notification_alert('success', result.message);
+      notification_alert('success', result.message || 'Auction category updated successfully');
     },
-    onError: (error: Error) => notification_alert('danger', error.message),
+    onError: (error: Error) => notification_alert('danger', getAuctionMessage(error, 'Failed to save category')),
   });
 
   // ---------- Computed Values ----------
@@ -314,10 +242,10 @@ export function useAuctionCategory({
   const canSubmit = useMemo(() => {
     if (!form.category_name.trim() || !form.auction_id.trim() || !form.year.trim()) return false;
 
-    const minP = convertToNumberOrNull(form.min_player);
-    const maxP = convertToNumberOrNull(form.max_player);
-    const minB = convertToNumberOrNull(form.min_bid);
-    const inc  = convertToNumberOrNull(form.increment);
+    const minP = convertToNullableNumber(form.min_player);
+    const maxP = convertToNullableNumber(form.max_player);
+    const minB = convertToNullableNumber(form.min_bid);
+    const inc = convertToNullableNumber(form.increment);
 
     if (minP !== null && minP <= 0) return false;
     if (maxP !== null && maxP <= 0) return false;

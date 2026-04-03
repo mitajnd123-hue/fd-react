@@ -166,5 +166,3 @@ export interface BackendResponse<T> {
   message?: string;
   errors?: Record<string, string[]>;
 }
-
-export type MixedApiResponse<T> = ApiResponse<T> | BackendResponse<T> | T;

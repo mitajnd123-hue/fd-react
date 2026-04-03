@@ -2,19 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useActivityTeams, useDeleteActivityTeam } from "@/hooks/auction/act-year-team/useActivity";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage } from "@/hooks/auction/auctionHookUtils";
 import { notification_alert } from "@/utils/notifications";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { ActivityYearTeamRow } from "./interface/activityInterface";
 import { TeamCardData } from "./interface/activityTeamListViewInterface";
-import { ASSET_BASE } from "@/themes/nifty/utils/assets";
+import { ASSET_BASE } from "@/themes/nifty/utils/assets"; 
 
 type YearFilter = string;
-
-const ACTIVITY_TEAM_ROUTES = {
-  list: '/act-year-team',
-  players: '/act-year-team/players',
-  edit: '/act-year-team/edit',
-} as const;
 
 function resolveCaptainAvatar(profilePicture: string | undefined, fallbackIndex: number): string {
   if (!profilePicture) {
@@ -127,7 +122,7 @@ export function useActivityTeamListView() {
       return;
     }
 
-    const message = error instanceof Error ? error.message : "Failed to load teams";
+    const message = getAuctionMessage(error, 'Failed to load teams');
     if (lastErrorRef.current === message) return;
 
     lastErrorRef.current = message;
@@ -167,8 +162,7 @@ export function useActivityTeamListView() {
       });
       notification_alert("success", `${team.team} deleted successfully`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to delete team";
-      notification_alert("danger", message);
+      notification_alert("danger", getAuctionMessage(err, 'Failed to delete team'));
     } finally {
       closeDeleteModal();
     }

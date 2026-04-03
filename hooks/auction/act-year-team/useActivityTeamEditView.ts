@@ -3,14 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useActivityTeamDetails, useUpdateActivityTeamLeadership } from "@/hooks/auction/act-year-team/useActivity";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { SelectOption } from "./interface/activityTeamEditViewInterface";
-
-
-const ACTIVITY_TEAM_ROUTES = {
-  list: '/act-year-team',
-} as const;
 
 export function useActivityTeamEditView() {
   const router = useRouter();
@@ -39,7 +35,7 @@ export function useActivityTeamEditView() {
       return;
     }
 
-    const message = error instanceof Error ? error.message : "Failed to load team data";
+    const message = getAuctionMessage(error, 'Failed to load team data');
     if (lastErrorRef.current === message) return;
 
     lastErrorRef.current = message;
@@ -104,8 +100,7 @@ export function useActivityTeamEditView() {
 
       notification_alert("success", "Team leadership updated successfully");
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to update team leadership";
-      notification_alert("danger", message);
+      notification_alert("danger", getAuctionMessage(err, 'Failed to update team leadership'));
     }
   };
 
