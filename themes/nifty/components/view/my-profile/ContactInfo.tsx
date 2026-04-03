@@ -1,4 +1,5 @@
 import type { ContactInfoProps } from '@/hooks/profile/interface/userProfileInterface';
+import { useTranslations } from 'next-intl';
 
 
 const DetailItem = ({ label, value, icon, className = "col-md-6", subValue }: { label: string; value: string | number; icon?: string; className?: string; subValue?: string }) => (
@@ -21,6 +22,9 @@ const DetailItem = ({ label, value, icon, className = "col-md-6", subValue }: { 
 );
 
 export default function ContactInfo({ data }: ContactInfoProps) {
+
+    const t = useTranslations();
+    
     return (
         <div className="card shadow-sm border-0 h-100">
             <div className="card-body p-4">
@@ -28,18 +32,18 @@ export default function ContactInfo({ data }: ContactInfoProps) {
                     <span className="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle" style={{ width: '40px', height: '40px' }}>
                         <i className="pli-phone fs-4"></i>
                     </span>
-                    Contact Information
+                    {t("profile.menu.profileData.contactInformation.title")}
                 </h5>
                 <div className="row g-4">
-                    <DetailItem label="Personal Email" value={data.personalEmail} icon="pli-mail" />
-                    <DetailItem label="Phone Number" value={data.phone} icon="pli-phone" />
+                    <DetailItem label={t("profile.menu.profileData.contactInformation.personalEmail")} value={data.personalEmail} icon="pli-mail" />
+                    <DetailItem label={t("profile.menu.profileData.contactInformation.phoneNumber")} value={data.phone} icon="pli-phone" />
                     <DetailItem
-                        label="Emergency Contact"
+                        label={t("profile.menu.profileData.contactInformation.emergencyContact")}
                         value={data.emergencyContactName}
                         subValue={data.emergencyContact}
                         icon="pli-bell"
                     />
-                    <DetailItem label="Current Address" value={data.currentAddress} icon="pli-home" />
+                    <DetailItem label={t("profile.menu.profileData.contactInformation.currentAddress")} value={data.currentAddress} icon="pli-home" />
                 </div>
             </div>
         </div>

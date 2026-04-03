@@ -5,6 +5,7 @@ import Image from "next/image";
 import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
 import { WorkAnniversariesProps } from "@/hooks/dashboard/interface/dashboardInterface";
+import { useTranslations } from "next-intl";
 
 function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
@@ -30,6 +31,9 @@ function WorkAnniversaries({
         isExpandedAnniversaries,
         onToggle,
 }: WorkAnniversariesProps) {
+
+    const t = useTranslations();
+    
     return (
         <Card className={anniversariesCardClass}>
             <div className="card-header border-bottom py-3 px-4">
@@ -39,12 +43,12 @@ function WorkAnniversaries({
                             <i className="pli-star text-white fs-5"></i>
                         </div>
                         <div>
-                            <h5 className="mb-0 fw-bold">Work Anniversaries</h5>
-                            <small className="text-muted">Milestones achieved</small>
+                            <h5 className="mb-0 fw-bold">{t('dashboard.workAnniversaries.title')}</h5>
+                            <small className="text-muted">{t('dashboard.workAnniversaries.milestonesAchieved')}</small>
                         </div>
                     </div>
                     <div className="d-flex align-items-center gap-2">
-                        <span className="badge text-bg-success bg-opacity-10 text-success px-3 py-2 dashboardBadgeFont">Today ({anniversaries.length})</span>
+                        <span className="badge text-bg-success bg-opacity-10 text-success px-3 py-2 dashboardBadgeFont">{t('common.today')} ({anniversaries.length})</span>
                         <button 
                             className="btn btn-sm btn-icon btn-hover rounded-circle p-0 dashboardToggleBtn" 
                             type="button"
@@ -67,7 +71,7 @@ function WorkAnniversaries({
                                 <div className="mb-3 mx-auto d-flex align-items-center justify-content-center bg-body-secondary rounded-circle dashboardEmptyStateCircle">
                                     <i className="pli-star fs-1 text-muted opacity-25"></i>
                                 </div>
-                                <p className="text-muted small mb-0">No anniversaries today</p>
+                                <p className="text-muted small mb-0">{t('dashboard.workAnniversaries.noAnniversaries')}</p>
                             </div>
                         ) : (
                             <div>
@@ -95,7 +99,7 @@ function WorkAnniversaries({
                                                 </h6>
                                                 <div className="d-flex align-items-center gap-2 flex-wrap">
                                                     <span className="badge text-bg-success bg-opacity-10 text-success dashboardBadgeFont">
-                                                        🎉 {person.yearsCompleted} {person.yearsCompleted === 1 ? 'year' : 'years'} completed
+                                                        🎉 {person.yearsCompleted} {person.yearsCompleted === 1 ? 'year' : 'years'} {t('common.completed')}
                                                     </span>
                                                 </div>
                                                 <small className="text-muted d-block mt-1">
@@ -118,7 +122,7 @@ function WorkAnniversaries({
             {isExpandedAnniversaries && upcomingAnniversaries.length > 0 && (
                 <>
                     <div className="px-4 py-3 border-top">
-                        <h6 className="mb-3">Upcoming Anniversaries</h6>
+                        <h6 className="mb-3">{t('dashboard.workAnniversaries.upcomingAnniversaries')}</h6>
                         <div className="d-flex gap-3 overflow-auto pb-2 dashboardUpcomingRow">
                             {upcomingAnniversaries.map((person: any, idx: number) => (
                                 <div 

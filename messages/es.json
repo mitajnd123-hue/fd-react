@@ -18,7 +18,9 @@
         "address": "Dirección",
         "city": "Ciudad",
         "state": "Estado",
-        "zip": "Código postal"
+        "zip": "Código postal",
+        "today": "Hoy",
+        "completed": "Completado"
     },
     "navigation": {
         "home": "Inicio",
@@ -62,7 +64,12 @@
         "newOrdersDesc": "Tienes nuevos pedidos",
         "todayEarning": "Ganancia de hoy",
         "tax": "Impuesto",
-        "totalEarning": "Ganancia total"
+        "totalEarning": "Ganancia total",
+        "findEmployee": "Buscar empleado",
+        "loadingEmployees": "Cargando empleados...",
+        "failedToLoadEmployees": "Error al cargar los empleados",
+        "noEmployeeFound": "No se encontró ningún empleado",
+        "tryDifferentSearchTerm": "Intente con otro término de búsqueda"
     },
     "megaMenu": {
         "dataBackup": "Copia de seguridad",
@@ -106,7 +113,37 @@
     },
     "dashboard": {
         "welcome": "Bienvenido de nuevo al Tablero.",
-        "description": "Esta página demuestra el sistema dinámico de migas de pan y encabezado de página."
+        "description": "Esta página demuestra el sistema dinámico de navegación (breadcrumb) y encabezado de página.",
+        "totalEmployees": "Total de empleados",
+        "maleEmployees": "Empleados masculinos",
+        "femaleEmployees": "Empleadas femeninas",
+        "grossHours": "Horas brutas",
+        "breakHours": "Horas de descanso",
+        "effectiveHours": "Horas estimadas",
+        "estimatedTimeLeft": "Tiempo restante estimado",
+        "punchStatus": "Estado de marcación",
+        "note": "Nota",
+        "noteSummary": "Puede haber una variación de 1-2 minutos debido a la sincronización del sistema. Ajuste y complete el tiempo según sea necesario.",
+        "punchStatusSummary": "Por favor registre entrada/salida para controlar la asistencia",
+        "newJoinees": {
+            "title": "Nuevos ingresos",
+            "recentAdditions": "Adiciones recientes",
+            "noNewJoinees": "No hay nuevos ingresos hoy",
+            "recentJoinees": "Ingresos recientes"
+        },
+        "birthdays": {
+            "title": "Cumpleaños",
+            "celebrateToday": "Celebrar hoy",
+            "noBirthdays": "No hay cumpleaños hoy",
+            "happyBirthday": "¡Feliz cumpleaños!",
+            "upcomingBirthdays": "Próximos cumpleaños"
+        },
+        "workAnniversaries": {
+            "title": "Aniversarios laborales",
+            "milestonesAchieved": "Hitos alcanzados",
+            "noAnniversaries": "No hay aniversarios hoy",
+            "upcomingAnniversaries": "Próximos aniversarios"
+        }
     },
     "login": {
         "title": "Inicio de Sesión",
@@ -206,9 +243,31 @@
             "aps": "APS"
         },
         "org": {
-            "title": "ORG",
-            "employeeAgTable": "Tabla AG de Empleados",
-            "employeeTanStackTable": "Tabla TanStack de Empleados"
+            "title": "Organización",
+            "employeeAgTable": {
+                "title": "Tabla de empleados",
+                "no": "N°",
+                "employeeId": "ID de empleado",
+                "name": "Nombre",
+                "gender": "Género",
+                "joinDate": "Fecha de incorporación",
+                "workEmail": "Correo laboral",
+                "phone": "Teléfono",
+                "dob": "Fecha de nacimiento",
+                "reportsTo": "Reporta a"
+            },
+            "employeeTanStackTable": {
+                "title": "Tabla de empleados",
+                "no": "N°",
+                "employeeId": "ID de empleado",
+                "name": "Nombre",
+                "gender": "Género",
+                "joinDate": "Fecha de incorporación",
+                "workEmail": "Correo laboral",
+                "phone": "Teléfono",
+                "dob": "Fecha de nacimiento",
+                "reportsTo": "Reporta a"
+            }
         },
         "time-attend": "Tiempo y Asistencia",
         "timesheet": "Hoja de tiempo",
@@ -221,7 +280,7 @@
             "configuration": "Configuración",
             "year": "Año"
         },
-          "event": {
+        "event": {
             "title": "Evento",
             "games": "Juegos",
             "teams": "Mis Equipos"
@@ -246,5 +305,76 @@
     },
     "charts": {
         "chartsDashboardTitle": "Tablero de Gráficos"
+    },
+    "profile": {
+        "businessUnit": "Unidad de negocio",
+        "department": "Departamento",
+        "reportingManager": "Responsable directo",
+        "menu": {
+            "about": {
+                "title": "Acerca de",
+                "summary": "Resumen",
+                "timeline": {
+                    "title": "Cronología",
+                    "careerTimeline": "Trayectoria profesional"
+                }
+            },
+            "profileData": {
+                "title": "Perfil",
+                "employmentInformation": {
+                    "title": "Información laboral",
+                    "dateOfJoining": "Fecha de incorporación",
+                    "totalExperience": "Experiencia total",
+                    "designation": "Puesto",
+                    "employmentType": "Tipo de empleo",
+                    "workLocation": "Ubicación de trabajo",
+                    "probationStatus": "Estado de prueba",
+                    "confirmationDate": "Fecha de confirmación"
+                },
+                "personalInformation": {
+                    "title": "Información personal",
+                    "dateOfBirth": "Fecha de nacimiento",
+                    "gender": "Género",
+                    "maritalStatus": "Estado civil",
+                    "nationality": "Nacionalidad"
+                },
+                "contactInformation": {
+                    "title": "Información de contacto",
+                    "personalEmail": "Correo personal",
+                    "phoneNumber": "Número de teléfono",
+                    "emergencyContact": "Contacto de emergencia",
+                    "currentAddress": "Dirección actual"
+                }
+            },
+            "job": {
+                "title": "Trabajo",
+                "jobDetails": {
+                    "title": "Detalles del trabajo",
+                    "employeeNumber": "Número de empleado",
+                    "dateOfJoining": "Fecha de incorporación",
+                    "jobTitle": "Título del puesto",
+                    "inProbation": "¿En período de prueba?",
+                    "noticePeriod": "Período de aviso",
+                    "workerType": "Tipo de trabajador",
+                    "timeType": "Tipo de tiempo",
+                    "contractStatus": "Estado del contrato",
+                    "payBand": "Banda salarial",
+                    "payGrade": "Nivel salarial"
+                },
+                "organization": {
+                    "title": "Organización",
+                    "businessUnit": "Unidad de negocio",
+                    "department": "Departamento",
+                    "location": "Ubicación",
+                    "costCenter": "Centro de costos",
+                    "legalEntity": "Entidad legal",
+                    "directReports": "Subordinados directos",
+                    "dottedLineManager": "Responsable indirecto"
+                }
+            }
+        }
+    },
+    "Preference": {
+        "title": "Preferencia"
     }
 }

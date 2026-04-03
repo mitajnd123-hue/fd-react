@@ -2,10 +2,13 @@
 "use client";
 
 import { getAvatarColor, getInitials, useAttendanceEmployeeSearch } from "@/hooks/attendance/useAttendanceOrg";
+import { useTranslations } from "next-intl";
 
 export default function SearchEmployee() {
     const { query, setQuery, isOpen, setIsOpen, isLoading, isError, filteredEmployees, selectedEmployee, handleEmployeeSelect, buttonLabel, shouldHideDropdown,
     } = useAttendanceEmployeeSearch();
+
+    const t = useTranslations();
 
     if (shouldHideDropdown) {
         return null;
@@ -31,7 +34,7 @@ export default function SearchEmployee() {
                 >
                     <li className="p-3 border-bottom">
                         <div className="d-flex align-items-center justify-content-between mb-3">
-                            <h6 className="mb-0 fw-bold">Find Employee</h6>
+                            <h6 className="mb-0 fw-bold">{t('header.findEmployee')}</h6>
                             <span className="badge bg-primary rounded-circle d-flex align-items-center justify-content-center attn-searchCountBadge">
                                 {filteredEmployees.length}
                             </span>
@@ -53,9 +56,9 @@ export default function SearchEmployee() {
                     </li>
 
                     {isLoading ? (
-                        <li className="text-center py-4 text-body-secondary">Loading employees...</li>
+                        <li className="text-center py-4 text-body-secondary">{t('header.loadingEmployees')}</li>
                     ) : isError ? (
-                        <li className="text-center py-4 text-danger">Failed to load employees</li>
+                        <li className="text-center py-4 text-danger">{t('header.failedToLoadEmployees')}</li>
                     ) : filteredEmployees.length > 0 ? (
                         <li className="py-2">
                             {filteredEmployees.map((employee, index) => {
@@ -93,8 +96,8 @@ export default function SearchEmployee() {
                             <div className="mb-2">
                                 <i className="psi-magnifi-glass fs-3 text-secondary-subtle opacity-50"></i>
                             </div>
-                            <div className="text-secondary fw-500">No employee found</div>
-                            <small className="text-secondary-subtle">Try a different search term</small>
+                            <div className="text-secondary fw-500">{t('header.noEmployeeFound')}</div>
+                            <small className="text-secondary-subtle">{t('header.tryDifferentSearchTerm')}</small>
                         </li>
                     )}
                 </ul>

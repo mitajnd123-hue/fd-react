@@ -18,7 +18,9 @@
         "address": "पता",
         "city": "शहर",
         "state": "राज्य",
-        "zip": "पिन कोड"
+        "zip": "पिन कोड",
+        "today": "आज",
+        "completed": "पूरा हुआ"
     },
     "navigation": {
         "home": "होम",
@@ -62,7 +64,12 @@
         "newOrdersDesc": "आपके पास नए ऑर्डर हैं",
         "todayEarning": "आज की कमाई",
         "tax": "टैक्स",
-        "totalEarning": "कुल कमाई"
+        "totalEarning": "कुल कमाई",
+        "findEmployee": "कर्मचारी खोजें",
+        "loadingEmployees": "कर्मचारियों को लोड किया जा रहा है...",
+        "failedToLoadEmployees": "कर्मचारियों को लोड करने में विफल",
+        "noEmployeeFound": "कोई कर्मचारी नहीं मिला",
+        "tryDifferentSearchTerm": "एक अलग खोज शब्द आज़माएं"
     },
     "megaMenu": {
         "dataBackup": "डेटा बैकअप",
@@ -106,7 +113,37 @@
     },
     "dashboard": {
         "welcome": "डैशबोर्ड पर आपका स्वागत है।",
-        "description": "यह पृष्ठ गतिशील ब्रेडक्रंब और पृष्ठ शीर्षक प्रणाली को प्रदर्शित करता है।"
+        "description": "यह पृष्ठ गतिशील ब्रेडक्रंब और पृष्ठ शीर्षक प्रणाली को प्रदर्शित करता है।",
+        "totalEmployees": "कुल कर्मचारी",
+        "maleEmployees": "पुरुष कर्मचारी",
+        "femaleEmployees": "महिला कर्मचारी",
+        "grossHours": "सकल घंटे",
+        "breakHours": "ब्रेक घंटे",
+        "effectiveHours": "अनुमानित घंटे",
+        "estimatedTimeLeft": "अनुमानित समय बचा है",
+        "punchStatus": "पंच स्थिति",
+        "note": "नोट",
+        "noteSummary": "सिस्टम सिंक के कारण 1-2 मिनट का अंतर हो सकता है। कृपया आवश्यकतानुसार समय समायोजित करें और पूरा करें।",
+        "punchStatusSummary": "कृपया उपस्थिति को ट्रैक करने के लिए पंच इन/आउट करें",
+        "newJoinees": {
+            "title": "नए जॉइनर्स",
+            "recentAdditions": "हाल की जोड़ियां",
+            "noNewJoinees": "आज कोई नए जॉइनर्स नहीं",
+            "recentJoinees": "हाल के जॉइनर्स"
+        },
+        "birthdays": {
+            "title": "जन्मदिन",
+            "celebrateToday": "आज के जन्मदिन मनाएं",
+            "noBirthdays": "आज कोई जन्मदिन नहीं",
+            "happyBirthday": "जन्मदिन की शुभकामनाएं!",
+            "upcomingBirthdays": "आगामी जन्मदिन"
+        },
+        "workAnniversaries": {
+            "title": "कार्य वर्षगाँठ",
+            "milestonesAchieved": "उपलब्धियाँ प्राप्त की",
+            "noAnniversaries": "आज कोई वर्षगाँठ नहीं है",
+            "upcomingAnniversaries": "आगामी वर्षगाँठ"
+        }
     },
     "login": {
         "title": "खाता लॉगिन",
@@ -207,8 +244,30 @@
         },
         "org": {
             "title": "ORG",
-            "employeeAgTable": "कर्मचारी सूची",
-            "employeeTanStackTable": "कर्मचारी सूची टैनस्टैक"
+            "employeeAgTable": {
+                "title": "कर्मचारी तालिका",
+                "no": "क्रमांक",
+                "employeeId": "कर्मचारी आईडी",
+                "name": "नाम",
+                "gender": "लिंग",
+                "joinDate": "जॉइनिंग तिथि",
+                "workEmail": "कार्य ईमेल",
+                "phone": "फ़ोन",
+                "dob": "जन्म तिथि",
+                "reportsTo": "रिपोर्ट करता है"
+            },
+            "employeeTanStackTable": {
+                "title": "कर्मचारी तालिका",
+                "no": "क्रमांक",
+                "employeeId": "कर्मचारी आईडी",
+                "name": "नाम",
+                "gender": "लिंग",
+                "joinDate": "जॉइनिंग तिथि",
+                "workEmail": "कार्य ईमेल",
+                "phone": "फ़ोन",
+                "dob": "जन्म तिथि",
+                "reportsTo": "किसे रिपोर्ट करता है"
+            }
         },
         "time-attend": "समय और उपस्थिति",
         "timesheet": "टाइमशीट",
@@ -221,7 +280,7 @@
             "configuration": "विन्यास",
             "year": "वर्ष"
         },
-          "event": {
+        "event": {
             "title": "इवेंट",
             "games": "खेल",
             "teams": "मेरी टीमें"
@@ -246,5 +305,73 @@
     },
     "charts": {
         "chartsDashboardTitle": "चार्ट डैशबोर्ड"
+    },
+    "profile": {
+        "businessUnit": "व्यापार इकाई",
+        "department": "विभाग",
+        "reportingManager": "रिपोर्टिंग प्रबंधक",
+        "menu": {
+            "about": {
+                "title": "के बारे में",
+                "summary": "सारांश",
+                "timeline": {
+                    "title": "टाइमलाइन",
+                    "careerTimeline": "कैरियर टाइमलाइन"
+                }
+            },
+            "profileData": {
+                "title": "प्रोफ़ाइल",
+                "employmentInformation": {
+                    "title": "रोजगार जानकारी",
+                    "dateOfJoining": "ज्वाइनिंग की तारीख",
+                    "totalExperience": "कुल अनुभव",
+                    "designation": "पदनाम",
+                    "employmentType": "रोजगार प्रकार",
+                    "workLocation": "कार्य स्थान",
+                    "probationStatus": "प्रोबेशन स्थिति",
+                    "confirmationDate": "पुष्टिकरण की तारीख"
+                },
+                "personalInformation": {
+                    "title": "व्यक्तिगत जानकारी",
+                    "dateOfBirth": "जन्म तिथि",
+                    "gender": "लिंग",
+                    "maritalStatus": "वैवाहिक स्थिति",
+                    "nationality": "राष्ट्रीयता"
+                },
+                "contactInformation": {
+                    "title": "संपर्क जानकारी",
+                    "personalEmail": "व्यक्तिगत ईमेल",
+                    "phoneNumber": "फ़ोन नंबर",
+                    "emergencyContact": "आपातकालीन संपर्क",
+                    "currentAddress": "वर्तमान पता"
+                }
+            },
+            "job": {
+                "title": "नौकरी विवरण",
+                "jobDetails": {
+                    "title": "नौकरी विवरण",
+                    "employeeNumber": "कर्मचारी संख्या",
+                    "dateOfJoining": "जॉइनिंग की तारीख",
+                    "jobTitle": "पद का नाम",
+                    "inProbation": "प्रोबेशन में है?",
+                    "noticePeriod": "नोटिस अवधि",
+                    "workerType": "कर्मचारी प्रकार",
+                    "timeType": "समय प्रकार",
+                    "contractStatus": "अनुबंध स्थिति",
+                    "payBand": "वेतन बैंड",
+                    "payGrade": "वेतन ग्रेड"
+                },
+                "organization": {
+                    "title": "संगठन",
+                    "businessUnit": "व्यवसाय इकाई",
+                    "department": "विभाग",
+                    "location": "स्थान",
+                    "costCenter": "लागत केंद्र",
+                    "legalEntity": "कानूनी इकाई",
+                    "directReports": "प्रत्यक्ष रिपोर्ट",
+                    "dottedLineManager": "डॉटेड लाइन प्रबंधक"
+                }
+            }
+        }
     }
 }

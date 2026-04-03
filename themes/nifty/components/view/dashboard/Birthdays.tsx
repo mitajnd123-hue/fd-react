@@ -5,6 +5,7 @@ import Image from "next/image";
 import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
 import { BirthdaysProps } from "@/hooks/dashboard/interface/dashboardInterface";
+import { useTranslations } from "next-intl";
 
 function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
@@ -29,6 +30,9 @@ function Birthdays({
         isExpandedBirthdays,
         onToggle,
 }: BirthdaysProps) {
+
+    const t = useTranslations();
+    
     return (
         <Card className={birthdaysCardClass}>
             <div className="card-header border-bottom py-3 px-4">
@@ -38,12 +42,12 @@ function Birthdays({
                             <i className="pli-calendar text-white fs-5"></i>
                         </div>
                         <div>
-                            <h5 className="mb-0 fw-bold">Birthdays</h5>
-                            <small className="text-muted">Celebrate today</small>
+                            <h5 className="mb-0 fw-bold">{t('dashboard.birthdays.title')}</h5>
+                            <small className="text-muted">{t('dashboard.birthdays.celebrateToday')}</small>
                         </div>
                     </div>
                     <div className="d-flex align-items-center gap-2">
-                        <span className="badge text-bg-danger bg-opacity-10 text-danger px-3 py-2 dashboardBadgeFont">Today ({birthdays.length})</span>
+                        <span className="badge text-bg-danger bg-opacity-10 text-danger px-3 py-2 dashboardBadgeFont">{t('common.today')} ({birthdays.length})</span>
                         <button 
                             className="btn btn-sm btn-icon btn-hover rounded-circle p-0 dashboardToggleBtn"
                             type="button"
@@ -66,7 +70,7 @@ function Birthdays({
                                 <div className="mb-3 mx-auto d-flex align-items-center justify-content-center bg-body-secondary rounded-circle dashboardEmptyStateCircle">
                                     <i className="pli-calendar fs-1 text-muted opacity-25"></i>
                                 </div>
-                                <p className="text-muted small mb-0">No birthdays today</p>
+                                <p className="text-muted small mb-0">{t('dashboard.birthdays.noBirthdays')}</p>
                             </div>
                         ) : (
                             <div>
@@ -94,7 +98,7 @@ function Birthdays({
                                                 </h6>
                                                 <div className="d-flex align-items-center gap-2 flex-wrap">
                                                     <span className="badge text-bg-danger bg-opacity-10 text-danger dashboardBadgeFont">
-                                                        🎉 Happy Birthday!
+                                                        🎉 {t('dashboard.birthdays.happyBirthday')}
                                                     </span>
                                                     
                                                 </div>
@@ -119,7 +123,7 @@ function Birthdays({
             {isExpandedBirthdays && upcomingBirthdays.length > 0 && (
                 <>
                     <div className="px-4 py-3 border-top">
-                        <h6 className="mb-3">Upcoming Birthdays</h6>
+                        <h6 className="mb-3">{t('dashboard.birthdays.upcomingBirthdays')}</h6>
                         <div className="d-flex gap-3 overflow-auto pb-2 dashboardUpcomingRow">
                             {upcomingBirthdays.map((person: any, idx: number) => (
                                 <div 

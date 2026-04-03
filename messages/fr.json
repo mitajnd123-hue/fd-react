@@ -18,7 +18,9 @@
         "address": "Adresse",
         "city": "Ville",
         "state": "État",
-        "zip": "Code postal"
+        "zip": "Code postal",
+        "today": "Aujourd’hui",
+        "completed": "Terminé"
     },
     "navigation": {
         "home": "Accueil",
@@ -40,7 +42,9 @@
         "news": "Actualités",
         "browseGallery": "Explorer la galerie",
         "settings": "Paramètres",
-        "preference": "Préférence",        "encryptDecryptTool": "Outil de chiffrement / déchiffrement",        "demo": "Démo",
+        "preference": "Préférence",
+        "encryptDecryptTool": "Outil de chiffrement / déchiffrement",
+        "demo": "Démo",
         "demo1": "Démo 1",
         "charts": "Graphiques"
     },
@@ -60,7 +64,12 @@
         "newOrdersDesc": "Vous avez de nouvelles commandes",
         "todayEarning": "Gains du jour",
         "tax": "Taxe",
-        "totalEarning": "Total des gains"
+        "totalEarning": "Gain total",
+        "findEmployee": "Rechercher un employé",
+        "loadingEmployees": "Chargement des employés...",
+        "failedToLoadEmployees": "Échec du chargement des employés",
+        "noEmployeeFound": "Aucun employé trouvé",
+        "tryDifferentSearchTerm": "Essayez un autre terme de recherche"
     },
     "megaMenu": {
         "dataBackup": "Sauvegarde des données",
@@ -104,7 +113,37 @@
     },
     "dashboard": {
         "welcome": "Bon retour sur le tableau de bord.",
-        "description": "Cette page présente le système de fil d'Ariane dynamique et de titres de pages."
+        "description": "Cette page démontre le système dynamique de fil d’Ariane et de titre de page.",
+        "totalEmployees": "Nombre total d’employés",
+        "maleEmployees": "Employés masculins",
+        "femaleEmployees": "Employées féminines",
+        "grossHours": "Heures brutes",
+        "breakHours": "Heures de pause",
+        "effectiveHours": "Heures estimées",
+        "estimatedTimeLeft": "Temps restant estimé",
+        "punchStatus": "Statut de pointage",
+        "note": "Remarque",
+        "noteSummary": "Une variation de 1 à 2 minutes peut se produire en raison de la synchronisation du système. Veuillez ajuster et compléter le temps si nécessaire.",
+        "punchStatusSummary": "Veuillez pointer l’entrée/sortie pour suivre la présence",
+        "newJoinees": {
+            "title": "Nouveaux arrivants",
+            "recentAdditions": "Ajouts récents",
+            "noNewJoinees": "Aucun nouvel arrivant aujourd’hui",
+            "recentJoinees": "Arrivants récents"
+        },
+        "birthdays": {
+            "title": "Anniversaires",
+            "celebrateToday": "À célébrer aujourd’hui",
+            "noBirthdays": "Aucun anniversaire aujourd’hui",
+            "happyBirthday": "Joyeux anniversaire !",
+            "upcomingBirthdays": "Anniversaires à venir"
+        },
+        "workAnniversaries": {
+            "title": "Anniversaires de travail",
+            "milestonesAchieved": "Étapes franchies",
+            "noAnniversaries": "Aucun anniversaire aujourd’hui",
+            "upcomingAnniversaries": "Anniversaires à venir"
+        }
     },
     "login": {
         "title": "Connexion",
@@ -204,9 +243,31 @@
             "aps": "APS"
         },
         "org": {
-            "title": "ORG",
-            "employeeAgTable": "Tableau AG d'Employé",
-            "employeeTanStackTable": "Tableau TanStack d'Employé"
+            "title": "Organisation",
+            "employeeAgTable": {
+                "title": "Tableau des employés",
+                "no": "N°",
+                "employeeId": "ID employé",
+                "name": "Nom",
+                "gender": "Genre",
+                "joinDate": "Date d’embauche",
+                "workEmail": "E-mail professionnel",
+                "phone": "Téléphone",
+                "dob": "Date de naissance",
+                "reportsTo": "Supérieur hiérarchique"
+            },
+            "employeeTanStackTable": {
+                "title": "Tableau des employés",
+                "no": "N°",
+                "employeeId": "ID employé",
+                "name": "Nom",
+                "gender": "Genre",
+                "joinDate": "Date d’embauche",
+                "workEmail": "E-mail professionnel",
+                "phone": "Téléphone",
+                "dob": "Date de naissance",
+                "reportsTo": "Supérieur hiérarchique"
+            }
         },
         "time-attend": "Temps et Présence",
         "timesheet": "Feuille de temps",
@@ -219,7 +280,7 @@
             "configuration": "Configuration",
             "year": "Année"
         },
-          "event": {
+        "event": {
             "title": "Événement",
             "games": "Jeux",
             "teams": "Mes Équipes"
@@ -244,5 +305,76 @@
     },
     "charts": {
         "chartsDashboardTitle": "Tableau de bord des graphiques"
+    },
+    "profile": {
+        "businessUnit": "Unité commerciale",
+        "department": "Département",
+        "reportingManager": "Responsable hiérarchique",
+        "menu": {
+            "about": {
+                "title": "À propos",
+                "summary": "Résumé",
+                "timeline": {
+                    "title": "Chronologie",
+                    "careerTimeline": "Parcours professionnel"
+                }
+            },
+            "profileData": {
+                "title": "Profil",
+                "employmentInformation": {
+                    "title": "Informations professionnelles",
+                    "dateOfJoining": "Date d’embauche",
+                    "totalExperience": "Expérience totale",
+                    "designation": "Poste",
+                    "employmentType": "Type d’emploi",
+                    "workLocation": "Lieu de travail",
+                    "probationStatus": "Statut de période d’essai",
+                    "confirmationDate": "Date de confirmation"
+                },
+                "personalInformation": {
+                    "title": "Informations personnelles",
+                    "dateOfBirth": "Date de naissance",
+                    "gender": "Genre",
+                    "maritalStatus": "Statut matrimonial",
+                    "nationality": "Nationalité"
+                },
+                "contactInformation": {
+                    "title": "Informations de contact",
+                    "personalEmail": "E-mail personnel",
+                    "phoneNumber": "Numéro de téléphone",
+                    "emergencyContact": "Contact d’urgence",
+                    "currentAddress": "Adresse actuelle"
+                }
+            },
+            "job": {
+                "title": "Poste",
+                "jobDetails": {
+                    "title": "Détails du poste",
+                    "employeeNumber": "Numéro d’employé",
+                    "dateOfJoining": "Date d’embauche",
+                    "jobTitle": "Intitulé du poste",
+                    "inProbation": "En période d’essai ?",
+                    "noticePeriod": "Préavis",
+                    "workerType": "Type de travailleur",
+                    "timeType": "Type de temps",
+                    "contractStatus": "Statut du contrat",
+                    "payBand": "Bande salariale",
+                    "payGrade": "Niveau salarial"
+                },
+                "organization": {
+                    "title": "Organisation",
+                    "businessUnit": "Unité commerciale",
+                    "department": "Département",
+                    "location": "Lieu",
+                    "costCenter": "Centre de coûts",
+                    "legalEntity": "Entité juridique",
+                    "directReports": "Subordonnés directs",
+                    "dottedLineManager": "Responsable indirect"
+                }
+            }
+        }
+    },
+    "Preference": {
+        "title": "Préférence"
     }
 }

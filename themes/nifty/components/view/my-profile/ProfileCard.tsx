@@ -5,10 +5,14 @@ import { useState } from "react";
 import ProfileAvatar from "./ProfileAvatar";
 import type { ProfileCardProps } from '@/hooks/profile/interface/userProfileInterface';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
+import { useTranslations } from "next-intl";
 
 
 
 export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdating, photoPreviewSrc, onProfilePhotoChange }: ProfileCardProps) {
+
+    const t = useTranslations();
+
     const hasReportingManager = Boolean(
         employeeData.reportingManager?.name?.trim()
     );
@@ -72,16 +76,16 @@ export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdat
                         {/* Additional Info Row */}
                         <div className="row g-4 mt-3 pt-3 border-top">
                             <div className="col-md-4">
-                                <div className="text-muted small mb-1">Business Unit</div>
+                                <div className="text-muted small mb-1">{t("profile.businessUnit")}</div>
                                 <div className="fw-bold">{employeeData.businessUnit}</div>
                             </div>
                             <div className="col-md-4">
-                                <div className="text-muted small mb-1">Department</div>
+                                <div className="text-muted small mb-1">{t("profile.department")}</div>
                                 <div className="fw-bold">{employeeData.department}</div>
                             </div>
                             {hasReportingManager && (
                                 <div className="col-md-4">
-                                    <div className="text-muted small mb-1">Reporting Manager</div>
+                                    <div className="text-muted small mb-1">{t("profile.reportingManager")}</div>
                                     <div className="d-flex align-items-center gap-2">
                                         <Image
                                             src={managerAvatarSrc}

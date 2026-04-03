@@ -1,4 +1,5 @@
 import type { PersonalInfoProps } from '@/hooks/profile/interface/userProfileInterface';
+import { useTranslations } from 'next-intl';
 
 
 
@@ -21,6 +22,9 @@ const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: str
 );
 
 export default function PersonalInfo({ data }: PersonalInfoProps) {
+
+    const t = useTranslations();
+    
     return (
         <div className="card shadow-sm border-0 h-100">
             <div className="card-body p-4">
@@ -28,14 +32,14 @@ export default function PersonalInfo({ data }: PersonalInfoProps) {
                     <span className="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle" style={{ width: '40px', height: '40px' }}>
                         <i className="pli-male fs-4"></i>
                     </span>
-                    Personal Information
+                    {t("profile.menu.profileData.personalInformation.title")}
                 </h5>
                 <div className="row g-4">
-                    <DetailItem label="Date of Birth" value={data.dateOfBirth} icon="pli-calendar-4" />
-                    <DetailItem label="Gender" value={data.gender} icon="pli-male" />
-                    <DetailItem label="Marital Status" value={data.maritalStatus} icon="pli-heart-2" />
-                    {/* <DetailItem label="Blood Group" value={data.bloodGroup} icon="pli-first-aid" /> */}
-                    <DetailItem label="Nationality" value={data.nationality} icon="pli-flag-2" />
+                    <DetailItem label={t("profile.menu.profileData.personalInformation.dateOfBirth")} value={data.dateOfBirth} icon="pli-calendar-4" />
+                    <DetailItem label={t("profile.menu.profileData.personalInformation.gender")} value={data.gender} icon="pli-male" />
+                    <DetailItem label={t("profile.menu.profileData.personalInformation.maritalStatus")} value={data.maritalStatus} icon="pli-heart-2" />
+                    {/* <DetailItem label={t("profile.menu.profileData.personalInformation.bloodGroup")} value={data.bloodGroup} icon="pli-first-aid" /> */}
+                    <DetailItem label={t("profile.menu.profileData.personalInformation.nationality")} value={data.nationality} icon="pli-flag-2" />
                     {/* <div className="col-12">
                         <div className="d-flex align-items-start gap-3">
                             <div className="flex-shrink-0 mt-1">

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Button from "../../ui-element/Button";
 import { PROFILE_FALLBACK_IMAGE, getFallbackImage } from "@/hooks/dashboard/useDashboard";
 import type { OrganizationDetailsProps,ProfileManagerInfo } from '@/hooks/profile/interface/userProfileInterface';
+import { useTranslations } from "next-intl";
 
 
 
@@ -172,6 +173,9 @@ export default function OrganizationDetails({ orgData }: OrganizationDetailsProp
     const hasReportingManager = Boolean(
         orgData.directReportingManager?.name?.trim()
     );
+
+    const t = useTranslations();
+    
     return (
         <div className="card shadow-sm border-0">
             <div className="card-body px-4 pt-4 pb-2">
@@ -179,16 +183,16 @@ export default function OrganizationDetails({ orgData }: OrganizationDetailsProp
                     <span className="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle" style={{ width: '40px', height: '40px' }}>
                         <i className="pli-building fs-4"></i>
                     </span>
-                    Organization
+                    {t("profile.menu.job.organization.title")}
                 </h5>
 
                 <div className="row g-4 mb-3">
-                    <DetailItem label="Business Unit" value={orgData.businessUnit} icon="pli-building" />
-                    <DetailItem label="Department" value={orgData.department} icon="pli-conference" />
-                    <DetailItem label="Location" value={orgData.location} icon="pli-map-marker" />
-                    <DetailItem label="Cost Center" value={orgData.costCenter} icon="pli-money-bag" />
-                    <DetailItem label="Legal Entity" value={orgData.legalEntity} icon="pli-receipt-4" />
-                    <DetailItem label="Direct Reports" value={orgData.directReports} icon="pli-male" />
+                    <DetailItem label={t("profile.menu.job.organization.businessUnit")} value={orgData.businessUnit} icon="pli-building" />
+                    <DetailItem label={t("profile.menu.job.organization.department")} value={orgData.department} icon="pli-conference" />
+                    <DetailItem label={t("profile.menu.job.organization.location")} value={orgData.location} icon="pli-map-marker" />
+                    <DetailItem label={t("profile.menu.job.organization.costCenter")} value={orgData.costCenter} icon="pli-money-bag" />
+                    <DetailItem label={t("profile.menu.job.organization.legalEntity")} value={orgData.legalEntity} icon="pli-receipt-4" />
+                    <DetailItem label={t("profile.menu.job.organization.directReports")} value={orgData.directReports} icon="pli-male" />
                     <div className="col-12">
                         <div className="d-flex align-items-start gap-3">
                             <div className="flex-shrink-0 mt-1">
@@ -197,7 +201,7 @@ export default function OrganizationDetails({ orgData }: OrganizationDetailsProp
                                 </div>
                             </div>
                             <div>
-                                <div className="text-muted small mb-1">Dotted Line Manager</div>
+                                <div className="text-muted small mb-1">{t("profile.menu.job.organization.dottedLineManager")}</div>
                                 <div className="fw-semibold">{orgData.dottedLineManager || 'None'}</div>
                             </div>
                         </div>

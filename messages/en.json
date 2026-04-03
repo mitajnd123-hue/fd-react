@@ -18,7 +18,9 @@
         "address": "Address",
         "city": "City",
         "state": "State",
-        "zip": "Zip"
+        "zip": "Zip",
+        "today": "Today",
+        "completed": "Completed"
     },
     "navigation": {
         "home": "Home",
@@ -62,7 +64,12 @@
         "newOrdersDesc": "You have new orders",
         "todayEarning": "Today Earning",
         "tax": "Tax",
-        "totalEarning": "Total Earning"
+        "totalEarning": "Total Earning",
+        "findEmployee": "Find Employee",
+        "loadingEmployees": "Loading employees...",
+        "failedToLoadEmployees": "Failed to load employees",
+        "noEmployeeFound": "No employee found",
+        "tryDifferentSearchTerm": "Try a different search term"
     },
     "megaMenu": {
         "dataBackup": "Data Backup",
@@ -106,7 +113,37 @@
     },
     "dashboard": {
         "welcome": "Welcome back to the Dashboard.",
-        "description": "This page demonstrates the dynamic breadcrumb and page heading system."
+        "description": "This page demonstrates the dynamic breadcrumb and page heading system.",
+        "totalEmployees": "Total Employees",
+        "maleEmployees": "Male Employees",
+        "femaleEmployees": "Female Employees",
+        "grossHours": "Gross Hours",
+        "breakHours": "Break Hours",
+        "effectiveHours": "Estimated Hours",
+        "estimatedTimeLeft": "Estimated Time Left",
+        "punchStatus": "Punch Status",
+        "note": "Note",
+        "noteSummary": "A 1-2 minute variance may occur due to system sync. Please adjust and complete the time as needed.",
+        "punchStatusSummary": "Please punch in/out to track attendance",
+        "newJoinees": {
+            "title": "New Joinees",
+            "recentAdditions": "Recent additions",
+            "noNewJoinees": "No new joinees today",
+            "recentJoinees": "Recent Joinees"
+        },
+        "birthdays": {
+            "title": "Birthdays",
+            "celebrateToday": "Celebrate today",
+            "noBirthdays": "No birthdays today",
+            "happyBirthday": "Happy Birthday!",
+            "upcomingBirthdays": "Upcoming Birthdays"
+        },
+        "workAnniversaries": {
+            "title": "Work Anniversaries",
+            "milestonesAchieved": "Milestones achieved",
+            "noAnniversaries": "No anniversaries today",
+            "upcomingAnniversaries": "Upcoming Anniversaries"
+        }
     },
     "login": {
         "title": "Account Login",
@@ -208,8 +245,30 @@
         },
         "org": {
             "title": "ORG",
-            "employeeAgTable": "Employee Ag Table",
-            "employeeTanStackTable": "Employee TanStack Table"
+            "employeeAgTable": {
+                "title": "Employee Ag Table",
+                "no": "No.",
+                "employeeId": "Employee ID",
+                "name": "Name",
+                "gender": "Gender",
+                "joinDate": "Join Date",
+                "workEmail": "Work Email",
+                "phone": "Phone",
+                "dob": "DOB",
+                "reportsTo": "Reports To"
+            },
+            "employeeTanStackTable": {
+                "title": "Employee TanStack Table",
+                "no": "No.",
+                "employeeId": "Employee ID",
+                "name": "Name",
+                "gender": "Gender",
+                "joinDate": "Join Date",
+                "workEmail": "Work Email",
+                "phone": "Phone",
+                "dob": "DOB",
+                "reportsTo": "Reports To"
+            }
         },
         "time-attend": "Time Attend",
         "timesheet": "Timesheet",
@@ -247,5 +306,76 @@
     },
     "charts": {
         "chartsDashboardTitle": "Charts Dashboard"
+    },
+    "profile": {
+        "businessUnit": "Business Unit",
+        "department": "Department",
+        "reportingManager": "Reporting Manager",
+        "menu":{
+            "about": {
+                "title": "About",
+                "summary": "Summary",
+                "timeline": {
+                    "title": "Timeline",
+                    "careerTimeline": "Career Timeline"
+                }
+            },
+            "profileData": {
+                "title": "Profile",
+                "employmentInformation": {
+                    "title": "Employment Information",
+                    "dateOfJoining": "Date of Joining",
+                    "totalExperience": "Total Experience",
+                    "designation": "Designation",
+                    "employmentType": "Employment Type",
+                    "workLocation": "Work Location",
+                    "probationStatus": "Probation Status",
+                    "confirmationDate": "Confirmation Date"
+                },
+                "personalInformation": {
+                    "title": "Personal Information",
+                    "dateOfBirth": "Date of Birth",
+                    "gender": "Gender",
+                    "maritalStatus": "Marital Status",
+                    "nationality": "Nationality"
+                },
+                "contactInformation": {
+                    "title": "Contact Information",
+                    "personalEmail": "Personal Email",
+                    "phoneNumber": "Phone Number",
+                    "emergencyContact": "Emergency Contact",
+                    "currentAddress": "Current Address"
+                }
+            },
+            "job": {
+                "title": "Job",
+                "jobDetails": {
+                    "title": "Job Details",
+                    "employeeNumber": "Employee Number",
+                    "dateOfJoining": "Date of Joining",
+                    "jobTitle": "Job Title",
+                    "inProbation": "In Probation?",
+                    "noticePeriod": "Notice Period",
+                    "workerType": "Worker Type",
+                    "timeType": "Time Type",
+                    "contractStatus": "Contract Status",
+                    "payBand": "Pay Band",
+                    "payGrade": "Pay Grade"
+                },
+                "organization": {
+                    "title": "Organization",
+                    "businessUnit": "Business Unit",
+                    "department": "Department",
+                    "location": "Location",
+                    "costCenter": "Cost Center",
+                    "legalEntity": "Legal Entity",
+                    "directReports": "Direct Reports",
+                    "dottedLineManager": "Dotted Line Manager"
+                }
+            }
+        }
+    },
+    "Preference":{
+        "title": "Preference"
     }
 }

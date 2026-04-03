@@ -16,7 +16,7 @@ import Card from '../../../ui-element/Card';
 import Button from '../../../ui-element/Button';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useTranslations } from 'next-intl';
-import { columns } from './columns';
+import { getColumns } from './columns';
 import { useEmployee } from '@/hooks/employee/useEmployee';
 import QueryProvider from '@/app/providers/QueryProvider';
 
@@ -61,7 +61,7 @@ const EmployeeTanStackTablesContent: React.FC = () => {
     const totalRecords = data?.totalCount || 0;
     const pageCount = Math.ceil(totalRecords / pageSize);
 
-    const tableColumns = useMemo(() => columns.map(col => {
+    const tableColumns = useMemo(() => getColumns(t).map(col => {
         if ('accessorKey' in col && col.accessorKey === 'id') {
             return {
                 ...col,
