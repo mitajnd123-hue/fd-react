@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { EmployeeAgTableUser } from "@/themes/nifty/components/view/org/employee-ag/columns";
+import { EmployeeAgTableUser } from "./interface/employeeInterface";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";

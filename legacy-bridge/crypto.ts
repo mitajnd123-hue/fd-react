@@ -11,11 +11,10 @@ export interface SwitchTokenPayload {
 }
 
 const CIPHER_IV_BYTES = 16;
-const SWITCH_SHARED_SECRET = 'my-super-secret-32-char-key!!';
 
 // Isolated accessor so secret-source can be changed later without touching crypto flow.
 function getSecret(): string {
-  return SWITCH_SHARED_SECRET;
+  return process.env.NEXT_PUBLIC_API_CRYPTO_KEY || '';
 }
 
 // Derives fixed AES key material from shared secret.

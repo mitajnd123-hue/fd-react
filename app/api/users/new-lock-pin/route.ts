@@ -80,18 +80,3 @@ export async function POST(request: NextRequest) {
     return handleApiError(error, 'Failed to set new lock PIN');
   }
 }
-      
-      // Always return status 200 for API errors
-      return NextResponse.json(
-        errorResponse(errorMessage, 200, error.errors),
-        { status: 200 }
-      );
-    }
-    console.error('Set new lock PIN error:', error);
-    // Always return status 200 for unexpected errors
-    return NextResponse.json(
-      errorResponse('An unexpected error occurred', 200),
-      { status: 200 }
-    );
-  }
-}
