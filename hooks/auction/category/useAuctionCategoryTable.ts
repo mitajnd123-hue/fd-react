@@ -78,14 +78,14 @@ export const useAuctionCategoryTable = () => {
     };
 
     return React.createElement(
-      'div',
-      { className: 'd-flex align-items-center h-100' },
+      React.Fragment,
+      null,
       React.createElement(
         'button',
         {
           type: 'button',
-          className: 'btn btn-sm btn-outline-info rounded-1 px-2 py-1 me-2',
-          title: t('common.edit'),
+          className: 'btn btn-sm btn-outline-info rounded-1 px-2 py-1 me-2 mb-1',
+          title: t('common.view'),
           onClick: handleViewClick,
         },
         React.createElement('i', { className: 'pli-eye me-1' }),
@@ -95,7 +95,7 @@ export const useAuctionCategoryTable = () => {
         'button',
         {
           type: 'button',
-          className: 'btn btn-sm btn-outline-primary rounded-1 px-2 py-1',
+          className: 'btn btn-sm btn-outline-primary rounded-1 px-2 py-1 mb-1',
           title: t('common.edit'),
           onClick: handleUpdateClick,
         },

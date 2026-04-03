@@ -21,6 +21,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
         year,
         data,
         isLoading,
+        isGuardChecking,
         players,
         totalBudget,
         totalSpent,
@@ -35,7 +36,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
 
     const formatAmount = (v: number) => v.toLocaleString('en-IN');
 
-    if (isLoading) {
+    if (isGuardChecking || isLoading) {
         return (
             <div className="min-vh-100 d-flex align-items-center justify-content-center">
                 <BallSpinLoading />
@@ -55,7 +56,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
                 ]}
             />
             <Card className={`min-vh-100 py-3 py-lg-4 bg-body-tertiary bg-opacity-50 rounded-5 rounded-sm-2 shadow-sm atc-${team.toLowerCase()}`}>
-                <div className="container">
+                <div className="m-1">
                     <div className="row g-4">
                         <aside className="col-12 col-lg-4 p-1 px-3 px-md-4 px-lg-5">
                             <div className="position-sticky" style={{ top: '2rem' }}>

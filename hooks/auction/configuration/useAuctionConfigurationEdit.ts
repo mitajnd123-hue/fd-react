@@ -11,7 +11,7 @@ import {
 } from '@/hooks/auction/configuration/useAuctionConfiguration';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
 import { notification_alert } from '@/utils/notifications';
-import { convertToNullableNumber, AUCTION_CONFIGURATION_ROUTES, getAuctionMessage } from '@/hooks/auction/auctionHookUtils';
+import { convertToNullableNumber, AUCTION_CONFIGURATION_ROUTES, getAuctionMessage, setAuctionGuardAlert, AUCTION_INVALID_ACCESS_MSG } from '@/hooks/auction/auctionHookUtils';
 import {AuctionConfigurationItem} from './interface/auctionConfigurationInterface';
 
 export function useAuctionConfigurationEdit() {
@@ -43,7 +43,7 @@ export function useAuctionConfigurationEdit() {
 
     // No valid id after initialization → alert once and redirect.
     if (!auctionId || auctionId <= 0) {
-      notification_alert('danger', 'Invalid configuration id');
+      setAuctionGuardAlert(AUCTION_INVALID_ACCESS_MSG);
       router.replace(AUCTION_CONFIGURATION_ROUTES.list);
       return;
     }

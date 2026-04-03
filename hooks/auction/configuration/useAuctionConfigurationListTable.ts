@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
 import { useTranslations } from 'next-intl';
@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useAuctionConfiguration } from '@/hooks/auction/configuration/useAuctionConfiguration';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
 import { getColumns } from '@/themes/nifty/components/view/auction/configuration/columns';
+import { consumeAuctionGuardAlert } from '@/hooks/auction/auctionHookUtils';
+import { notification_alert } from '@/utils/notifications';
 
 // ==================== HELPER FUNCTIONS ====================
 const renderNumber = (value: number | null) => (value === null ? '-' : value);
@@ -31,6 +33,12 @@ export const useAuctionConfigurationListTable = () => {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   const agTableData = useMemo(() => list, [list]);
+
+  useEffect(() => {
+    const pendingAlert = consumeAuctionGuardAlert();
+    if (pendingAlert) notification_alert('warning', pendingAlert);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fromRecord = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
   const toRecord = Math.min(page * pageSize, totalCount);
@@ -90,10 +98,11 @@ export const useAuctionConfigurationListTable = () => {
                 'button',
                 {
                   type: 'button',
-                  className: 'btn btn-sm btn-outline-primary',
+                  className: 'btn btn-sm btn-outline-primary rounded-1 px-2 py-1 mb-1',
                   onClick: () => goToEdit(id),
                   disabled: !id,
                 },
+                React.createElement('i', { className: 'pli-pen-5 me-1' }),
                 t('common.edit')
               );
             },

@@ -29,6 +29,40 @@ export const ACTIVITY_TEAM_ROUTES = {
   edit: '/act-year-team/edit',
 } as const;
 
+// ==================== DIRECT-ACCESS GUARD ====================
+
+/** Single message shown whenever a user lands on a guarded page without valid context. */
+export const AUCTION_INVALID_ACCESS_MSG =
+  'Invalid page access. Please use the action buttons to navigate.';
+
+const AUCTION_GUARD_ALERT_KEY = '__auction_guard_alert__';
+
+/**
+ * Persists a guard alert message in sessionStorage so it survives the
+ * client-side navigation and can be displayed on the landing list page.
+ */
+export function setAuctionGuardAlert(message: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(AUCTION_GUARD_ALERT_KEY, message);
+  } catch { /* ignore */ }
+}
+
+/**
+ * Reads and removes the pending guard alert from sessionStorage.
+ * Returns null when nothing is stored.
+ */
+export function consumeAuctionGuardAlert(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const msg = sessionStorage.getItem(AUCTION_GUARD_ALERT_KEY);
+    if (msg) sessionStorage.removeItem(AUCTION_GUARD_ALERT_KEY);
+    return msg;
+  } catch {
+    return null;
+  }
+}
+
 // ==================== AUTH HELPERS ====================
 
 /** Builds standard auth headers for auction API requests. */

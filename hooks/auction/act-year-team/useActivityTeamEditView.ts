@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useActivityTeamDetails, useUpdateActivityTeamLeadership } from "@/hooks/auction/act-year-team/useActivity";
-import { ACTIVITY_TEAM_ROUTES, getAuctionMessage } from "@/hooks/auction/auctionHookUtils";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert, AUCTION_INVALID_ACCESS_MSG } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { SelectOption } from "./interface/activityTeamEditViewInterface";
@@ -23,7 +23,7 @@ export function useActivityTeamEditView() {
 
   useEffect(() => {
     if (!isInitialized || team) return;
-    notification_alert("warning", "Invalid page access. Please select a team again.");
+    setAuctionGuardAlert(AUCTION_INVALID_ACCESS_MSG);
     router.replace(ACTIVITY_TEAM_ROUTES.list);
   }, [isInitialized, team, router]);
 
@@ -105,6 +105,7 @@ export function useActivityTeamEditView() {
   };
 
   return {
+    isGuardChecking: !isInitialized,
     team,
     isLoading,
     playerOptions,

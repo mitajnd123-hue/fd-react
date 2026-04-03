@@ -99,6 +99,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
     }
 
+    if (input.name !== undefined) {
+      const payload = isEncryptionEnabled() && body.payload
+        ? { payload: body.payload }
+        : {
+            id: Number(input.id),
+            name: toTrimmedString(input.name),
+            year: normalizeYearForBackend(toTrimmedString(input.year)),
+            point_per_team: toNullableNumberValue(input.point_per_team),
+            min_bid: toNullableNumberValue(input.min_bid),
+            bid_increase_by: toNullableNumberValue(input.bid_increase_by),
+            max_player_per_team: toNullableIntValue(input.max_player_per_team),
+            min_player_per_team: toNullableIntValue(input.min_player_per_team),
+            min_female_player_per_team: toNullableIntValue(input.min_female_player_per_team),
+            min_male_player_per_team: toNullableIntValue(input.min_male_player_per_team),
+            status: toTrimmedString(input.status),
+            current_status: toTrimmedString(input.current_status),
+          };
+      const backendResponse = await httpClient.post<BackendApiResponse>(BACKEND_API_ENDPOINTS.AUCTION.UPDATE_AUCTION, payload, { token });
+      return NextResponse.json(
+        successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction configuration updated successfully'),
+        { status: 200 }
+      );
+    }
+
     const params = buildParams(input);
     const isSingle = params.has('id');
 
@@ -121,43 +145,5 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     return handleApiError(error, 'Failed to process auction configuration request');
-  }
-}
-
-export async function PUT(request: NextRequest) {
-  try {
-    const { token, errorResponse: authError } = validateAuth(request);
-    if (authError) return authError;
-
-    const body = (await request.json()) as AuctionConfigurationRequestBody;
-    const input = parseBodyInput(body);
-    if (!input) {
-      return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
-    }
-
-    const payload = isEncryptionEnabled() && body.payload
-      ? { payload: body.payload }
-      : {
-          id: Number(input.id),
-          name: toTrimmedString(input.name),
-          year: normalizeYearForBackend(toTrimmedString(input.year)),
-          point_per_team: toNullableNumberValue(input.point_per_team),
-          min_bid: toNullableNumberValue(input.min_bid),
-          bid_increase_by: toNullableNumberValue(input.bid_increase_by),
-          max_player_per_team: toNullableIntValue(input.max_player_per_team),
-          min_player_per_team: toNullableIntValue(input.min_player_per_team),
-          min_female_player_per_team: toNullableIntValue(input.min_female_player_per_team),
-          min_male_player_per_team: toNullableIntValue(input.min_male_player_per_team),
-          status: toTrimmedString(input.status),
-          current_status: toTrimmedString(input.current_status),
-        };
-
-    const backendResponse = await httpClient.put<BackendApiResponse>(BACKEND_API_ENDPOINTS.AUCTION.UPDATE_AUCTION, payload, { token });
-    return NextResponse.json(
-      successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction configuration updated successfully'),
-      { status: 200 }
-    );
-  } catch (error) {
-    return handleApiError(error, 'Failed to update auction configuration');
   }
 }

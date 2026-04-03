@@ -105,6 +105,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
     }
 
+    const categoryRecordId = toOptionalNumber(input.id);
     const categoryId = toOptionalNumber(input.id ?? input.category_id);
     const auctionId = toOptionalNumber(input.auction_id ?? input.auctionId);
     const categoryName = toTrimmedString(input.category_name);
@@ -112,7 +113,31 @@ export async function POST(request: NextRequest) {
 
     let endpoint = '';
 
-    if (auctionId && categoryName && yearCode) {
+    if (categoryRecordId && categoryName) {
+      endpoint = BACKEND_API_ENDPOINTS.AUCTION.UPDATE_CATEGORY;
+      const payload = isEncryptionEnabled() && body.payload
+        ? { payload: body.payload }
+        : {
+            ...input,
+            id: categoryRecordId,
+            auction_id: toOptionalNumber(input.auction_id ?? input.auctionId),
+            category_name: categoryName,
+            year: yearCode,
+            min_player: toNullableNumber(input.min_player),
+            max_player: toNullableNumber(input.max_player),
+            min_bid: toNullableNumber(input.min_bid),
+            increment: toNullableNumber(input.increment),
+          };
+      const backendResponse = await httpClient.post<BackendApiResponse>(
+        endpoint,
+        payload,
+        { token, showNotification: false }
+      );
+      return NextResponse.json(
+        successResponse(encryptIfEnabled(backendResponse?.data || {}), backendResponse.message || 'Auction category updated successfully'),
+        { status: 200 }
+      );
+    } else if (auctionId && categoryName && yearCode) {
       endpoint = BACKEND_API_ENDPOINTS.AUCTION.CREATE_CATEGORY;
       const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
@@ -156,43 +181,5 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     return handleApiError(error, 'Failed to process auction category request');
-  }
-}
-
-export async function PUT(request: NextRequest) {
-  try {
-    const { token, errorResponse: authError } = validateAuth(request);
-    if (authError) return authError;
-
-    const body = (await request.json()) as AuctionCategoryRequestBody;
-    const input = parseBodyInput(body);
-    if (!input) {
-      return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
-    }
-    const endpoint = BACKEND_API_ENDPOINTS.AUCTION.UPDATE_CATEGORY;
-    const payload = isEncryptionEnabled() && body.payload
-      ? { payload: body.payload }
-      : {
-          ...input,
-          id: toOptionalNumber(input.id),
-          auction_id: toOptionalNumber(input.auction_id ?? input.auctionId),
-          category_name: toTrimmedString(input.category_name),
-          year: normalizeYearForBackend(toTrimmedString(input.year)),
-          min_player: toNullableNumber(input.min_player),
-          max_player: toNullableNumber(input.max_player),
-          min_bid: toNullableNumber(input.min_bid),
-          increment: toNullableNumber(input.increment),
-        };
-    const backendResponse = await httpClient.put<BackendApiResponse>(
-      endpoint,
-      payload,
-      { token, showNotification: false }
-    );
-    return NextResponse.json(
-      successResponse(encryptIfEnabled(backendResponse?.data || {}), backendResponse.message || 'Auction category updated successfully'),
-      { status: 200 }
-    );
-  } catch (error) {
-    return handleApiError(error, 'Failed to update auction category');
   }
 }

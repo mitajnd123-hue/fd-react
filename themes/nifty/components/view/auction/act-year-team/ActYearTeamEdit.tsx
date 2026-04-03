@@ -15,6 +15,7 @@ export default function ActivityYearTeamEditView() {
     const {
         team,
         isLoading,
+        isGuardChecking,
         playerOptions,
         mentorOptions,
         captain,
@@ -27,6 +28,14 @@ export default function ActivityYearTeamEditView() {
         saveLeadership,
         routes,
     } = useActivityTeamEditView();
+
+    if (isGuardChecking) {
+        return (
+            <div className="min-vh-100 d-flex align-items-center justify-content-center">
+                <BallSpinLoading />
+            </div>
+        );
+    }
 
     if (!team) {
         return (

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useActivityTeamDetails } from "@/hooks/auction/act-year-team/useActivity";
-import { ACTIVITY_TEAM_ROUTES, getAuctionMessage } from "@/hooks/auction/auctionHookUtils";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert, AUCTION_INVALID_ACCESS_MSG } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { TeamPlayerViewRow } from "./interface/activityTeamPlayersViewInterface";
@@ -24,7 +24,7 @@ export function useActivityTeamPlayersView() {
 
   useEffect(() => {
     if (!isInitialized || team) return;
-    notification_alert("warning", "Session expired or invalid page access. Please select a team again.");
+    setAuctionGuardAlert(AUCTION_INVALID_ACCESS_MSG);
     router.replace(ACTIVITY_TEAM_ROUTES.list);
   }, [isInitialized, team, router]);
 
@@ -82,6 +82,7 @@ export function useActivityTeamPlayersView() {
   const mentorProfilePicture = (data?.selected_team_mentor as { profile_picture?: string } | undefined)?.profile_picture;
 
   return {
+    isGuardChecking: !isInitialized,
     team,
     year,
     data,

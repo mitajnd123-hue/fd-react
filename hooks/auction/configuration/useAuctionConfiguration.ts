@@ -104,7 +104,7 @@ export async function updateAuctionConfiguration(payload: AuctionConfigurationIt
 
   const body = buildEncryptedBody(requestPayload, 'auction configuration update payload');
   const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
-    method: 'PUT',
+    method: 'POST',
     credentials: 'include',
     cache: 'no-store',
     headers: getAuctionHeaders(),

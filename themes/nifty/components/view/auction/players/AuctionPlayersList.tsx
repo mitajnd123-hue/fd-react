@@ -61,7 +61,7 @@ const AuctionPlayersList: React.FC = () => {
             />
 
             <Card className="shadow-sm bg-body-tertiary bg-opacity-50 rounded-4 border-0">
-                <div className="card-body top-5 sticky">
+                <div className="card-body p-2 p-md-3 top-5 sticky">
                     <div className="mb-3">
                         <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 gap-md-4">
                             <div className="text-muted mb-2 mb-md-0">

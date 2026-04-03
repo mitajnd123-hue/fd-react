@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useActivityTeams, useDeleteActivityTeam } from "@/hooks/auction/act-year-team/useActivity";
-import { ACTIVITY_TEAM_ROUTES, getAuctionMessage } from "@/hooks/auction/auctionHookUtils";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, consumeAuctionGuardAlert } from "@/hooks/auction/auctionHookUtils";
 import { notification_alert } from "@/utils/notifications";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { ActivityYearTeamRow } from "./interface/activityInterface";
@@ -79,6 +79,12 @@ export function useActivityTeamListView() {
   useEffect(() => {
     clearContext();
   }, [clearContext]);
+
+  useEffect(() => {
+    const pendingAlert = consumeAuctionGuardAlert();
+    if (pendingAlert) notification_alert('warning', pendingAlert);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const yearOptions = useMemo(() => {
     const yearsFromMaster = (data?.years || [])
