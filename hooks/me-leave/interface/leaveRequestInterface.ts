@@ -41,7 +41,6 @@ export interface LeaveHistoryRow {
   requested_by: string;
   applied_on: string;
   leave_note: string;
-  rejection_reason: string;
   action_meta?: {
     type: 'leave';
     id: number;
