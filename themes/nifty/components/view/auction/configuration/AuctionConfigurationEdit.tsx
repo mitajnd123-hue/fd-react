@@ -20,7 +20,7 @@ const AuctionConfigurationEdit: React.FC = () => {
   const router = useRouter();
   const t = useTranslations();
   const ta = useTranslations('auction');
-  const { isLoading, isSaving, form, setField, setNumberField, touchField, onCancel, onSave, getValidationErrors, routes } = useAuctionConfigurationEdit();
+  const { isGuardChecking, shouldBlockRender, isLoading, isSaving, form, setField, setNumberField, touchField, onCancel, onSave, getValidationErrors, routes } = useAuctionConfigurationEdit();
 
   const handleSave = async () => {
     const shouldNavigate = await onSave();
@@ -29,7 +29,7 @@ const AuctionConfigurationEdit: React.FC = () => {
     }
   };
 
-  if (isLoading || !form) {
+  if (isGuardChecking || shouldBlockRender || isLoading || !form) {
     return (
       <div className="py-5 d-flex justify-content-center align-items-center">
         <BallSpinLoading />

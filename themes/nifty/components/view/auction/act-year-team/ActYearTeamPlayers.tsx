@@ -22,6 +22,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
         data,
         isLoading,
         isGuardChecking,
+        shouldBlockRender,
         players,
         totalBudget,
         totalSpent,
@@ -36,7 +37,7 @@ const ActivityYearTeamPlayersView: React.FC = () => {
 
     const formatAmount = (v: number) => v.toLocaleString('en-IN');
 
-    if (isGuardChecking || isLoading) {
+    if (isGuardChecking || shouldBlockRender || isLoading) {
         return (
             <div className="min-vh-100 d-flex align-items-center justify-content-center">
                 <BallSpinLoading />

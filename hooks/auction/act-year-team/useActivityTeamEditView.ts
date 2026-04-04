@@ -22,12 +22,14 @@ export function useActivityTeamEditView() {
 
   const team = context?.team?.trim() || "";
   const year = context?.year?.trim() || "";
+  const hasValidContext = Boolean(team);
+  const shouldRedirect = isInitialized && !hasValidContext;
 
   useEffect(() => {
-    if (!isInitialized || team) return;
+    if (!shouldRedirect) return;
     setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
     router.replace(ACTIVITY_TEAM_ROUTES.list);
-  }, [isInitialized, team, router, t]);
+  }, [shouldRedirect, router, t]);
 
   const { data, isLoading, isError, error } = useActivityTeamDetails(team, year || undefined, 'edit');
 
@@ -108,6 +110,7 @@ export function useActivityTeamEditView() {
 
   return {
     isGuardChecking: !isInitialized,
+    shouldBlockRender: shouldRedirect,
     team,
     isLoading,
     playerOptions,

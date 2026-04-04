@@ -17,9 +17,9 @@ const ViewAuctionCategory: React.FC = () => {
     const router = useRouter();
     const t = useTranslations();
     const ta = useTranslations('auction');
-    const { category, isDetailLoading, isGuardChecking, routes, setCategoryContextById } = useAuctionCategory({ mode: 'view' });
+    const { category, isDetailLoading, isGuardChecking, shouldBlockRender, routes, setCategoryContextById } = useAuctionCategory({ mode: 'view' });
 
-    if (isGuardChecking) {
+    if (isGuardChecking || shouldBlockRender) {
         return (
             <div className="vh-50 d-flex justify-content-center align-items-center"><BallSpinLoading /></div>
         );

@@ -20,6 +20,7 @@ const UpdateAuctionCategory: React.FC = () => {
     auctions,
     isDetailLoading,
     isGuardChecking,
+    shouldBlockRender,
     isUpdating,
     form,
     canSubmit,
@@ -30,7 +31,7 @@ const UpdateAuctionCategory: React.FC = () => {
     routes,
   } = useAuctionCategory({ mode: "update" });
 
-  if (isGuardChecking || isDetailLoading) {
+  if (isGuardChecking || shouldBlockRender || isDetailLoading) {
     return (
       <div className="vh-100 d-flex flex-column justify-content-center align-items-center bg-light">
         <BallSpinLoading />

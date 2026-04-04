@@ -16,6 +16,7 @@ export default function ActivityYearTeamEditView() {
         team,
         isLoading,
         isGuardChecking,
+        shouldBlockRender,
         playerOptions,
         mentorOptions,
         captain,
@@ -29,25 +30,11 @@ export default function ActivityYearTeamEditView() {
         routes,
     } = useActivityTeamEditView();
 
-    if (isGuardChecking) {
+    if (isGuardChecking || shouldBlockRender) {
         return (
             <div className="min-vh-100 d-flex align-items-center justify-content-center">
                 <BallSpinLoading />
             </div>
-        );
-    }
-
-    if (!team) {
-        return (
-            <Card className="border-0 shadow-sm rounded-3 mb-4 atc-red">
-                <div className="p-4 text-danger">{ta('actYearTeam.teamNotFound')}</div>
-                <Link
-                    href={routes.list}
-                    className="btn btn-link btn-sm text-body-secondary fw-bold p-0"
-                >
-                    {t('common.back')}
-                </Link>
-            </Card>
         );
     }
 

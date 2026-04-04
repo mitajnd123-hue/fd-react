@@ -30,6 +30,8 @@ export function useAuctionConfigurationEdit() {
   const [form, setForm] = useState<AuctionConfigurationItem | null>(null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Partial<Record<keyof AuctionConfigurationItem, boolean>>>({});
+  const hasValidContext = Number(context?.auctionId || 0) > 0;
+  const shouldRedirect = isInitialized && !isLeavingRef.current && !hasValidContext;
 
   useEffect(() => {
     // If not yet initialized, read from localStorage and re-run.
@@ -44,7 +46,7 @@ export function useAuctionConfigurationEdit() {
     const auctionId = Number(context?.auctionId || 0);
 
     // No valid id after initialization → alert once and redirect.
-    if (!auctionId || auctionId <= 0) {
+    if (shouldRedirect) {
       setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
       router.replace(AUCTION_CONFIGURATION_ROUTES.list);
       return;
@@ -75,7 +77,7 @@ export function useAuctionConfigurationEdit() {
       ignore = true;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [context?.auctionId, isInitialized]);
+  }, [context?.auctionId, isInitialized, shouldRedirect]);
 
   const canSubmit = useMemo(() => {
     if (!form) return false;
@@ -168,6 +170,8 @@ export function useAuctionConfigurationEdit() {
   }, [form, canSubmit, validationErrors, clearContext, queryClient, t]);
 
   return {
+    isGuardChecking: !isInitialized,
+    shouldBlockRender: shouldRedirect,
     isLoading,
     isSaving,
     form,

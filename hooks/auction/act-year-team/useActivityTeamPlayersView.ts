@@ -21,14 +21,16 @@ export function useActivityTeamPlayersView() {
 
   const team = context?.team?.trim() || "";
   const year = context?.year?.trim() || undefined;
+  const hasValidContext = Boolean(team);
+  const shouldRedirect = isInitialized && !hasValidContext;
 
   const { data, isLoading, error } = useActivityTeamDetails(team, year);
 
   useEffect(() => {
-    if (!isInitialized || team) return;
+    if (!shouldRedirect) return;
     setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
     router.replace(ACTIVITY_TEAM_ROUTES.list);
-  }, [isInitialized, team, router, t]);
+  }, [shouldRedirect, router, t]);
 
   useEffect(() => {
     if (!error) {
@@ -85,6 +87,7 @@ export function useActivityTeamPlayersView() {
 
   return {
     isGuardChecking: !isInitialized,
+    shouldBlockRender: shouldRedirect,
     team,
     year,
     data,

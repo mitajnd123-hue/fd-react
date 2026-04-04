@@ -50,6 +50,8 @@ export function useAuctionCategory({
 
   const { context, isInitialized, initializeContext, setContext } = useAuctionCategoryStore();
   const resolvedCategoryId = categoryId ?? context?.categoryId ?? null;
+  const isProtectedMode = mode === 'view' || mode === 'update';
+  const shouldRedirect = isInitialized && isProtectedMode && !resolvedCategoryId;
 
   // ---------- State ----------
   const [page, setPage] = useState(1);
@@ -84,11 +86,10 @@ export function useAuctionCategory({
 
   // Redirect if trying to view/update without ID
   useEffect(() => {
-    if (isInitialized && (mode === 'view' || mode === 'update') && !resolvedCategoryId) {
-      setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
-      router.replace(AUCTION_CATEGORY_ROUTES.list);
-    }
-  }, [isInitialized, mode, resolvedCategoryId, router]);
+    if (!shouldRedirect) return;
+    setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
+    router.replace(AUCTION_CATEGORY_ROUTES.list);
+  }, [shouldRedirect, router, t]);
 
   // ---------- Queries ----------
   const queryConfig = {
@@ -318,6 +319,7 @@ export function useAuctionCategory({
     isUpdating: updateMutation.isPending,
 
     isGuardChecking: !isInitialized && (mode === 'view' || mode === 'update'),
+    shouldBlockRender: shouldRedirect,
 
     refreshList: () => listQuery.refetch(),
     routes: AUCTION_CATEGORY_ROUTES,
