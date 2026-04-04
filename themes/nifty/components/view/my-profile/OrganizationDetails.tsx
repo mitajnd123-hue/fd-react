@@ -34,10 +34,24 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
     const fallback = getFallbackImage(manager.gender);
     const [imgSrc, setImgSrc] = useState<string>(manager.avatar || fallback);
 
+    const t = useTranslations();
+
     useEffect(() => {
         const nextFallback = getFallbackImage(manager.gender);
         setImgSrc(manager.avatar || nextFallback);
     }, [manager.avatar, manager.gender]);
+
+    // Close dropdown when user scrolls
+    useEffect(() => {
+        if (!showDropdown) return;
+
+        const handleScroll = () => {
+            setShowDropdown(false);
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [showDropdown]);
 
     const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -93,7 +107,7 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                                 className="btn-icon btn-sm btn-outline-secondary rounded-circle shadow-sm"
                                 type="button"
                                 onClick={handleButtonClick}
-                                title="View Details"
+                                title={t("common.viewDetails")}
                             >
                                 <i className="pli-dot-horizontal fs-5"></i>
                             </Button>
@@ -155,11 +169,11 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                             </div>
 
                             <div className="row g-4">
-                                <DetailItem className="col-12" label="Business Unit" value={manager.businessUnit || "N/A"} icon="pli-building" />
-                                <DetailItem className="col-6" label="Email" value={manager.email || "N/A"} icon="pli-mail-send" />
-                                <DetailItem className="col-6" label="Location" value={manager.location || "N/A"} icon="pli-map-marker" />
-                                <DetailItem className="col-6" label="Department" value={manager.department || "N/A"} icon="pli-conference" />
-                                <DetailItem className="col-6" label="Secondary Job Title" value={manager.secondaryJobTitle || "N/A"} icon="pli-suitcase" />
+                                <DetailItem className="col-12" label={t("profile.menu.job.organization.reportingStructure.businessUnit")} value={manager.businessUnit || "N/A"} icon="pli-building" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.email")} value={manager.email || "N/A"} icon="pli-mail-send" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.location")} value={manager.location || "N/A"} icon="pli-map-marker" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.department")} value={manager.department || "N/A"} icon="pli-conference" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.secondaryJobTitle")} value={manager.secondaryJobTitle || "N/A"} icon="pli-suitcase" />
                             </div>
                         </div>
                     </div>

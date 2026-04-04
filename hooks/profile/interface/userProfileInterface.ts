@@ -37,6 +37,10 @@ export interface ProfileEmploymentInfo {
 }
 
 export interface ProfilePersonalInfo {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  displayName: string;
   dateOfBirth: string;
   gender: string;
   maritalStatus: string;
@@ -97,6 +101,11 @@ export interface ProfileJobDetails {
   contractStatus: string;
   payBand: string;
   payGrade: string;
+  experience: string;
+  employmentType: string;
+  workLocation: string;
+  probationPeriod: string;
+  confirmationDate: string;
 }
 
 export interface ProfileEmployeeData extends ProfileCardData {

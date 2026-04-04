@@ -162,7 +162,7 @@ export function useUserProfile() {
 
   const userLocation = viewUser?.employee?.city_code && viewUser?.employee?.provin_code
     ? `${viewUser.employee.city_code}, ${viewUser.employee.provin_code}`
-    : viewUser?.employee?.city_code || viewUser?.employee?.provin_code || 'N/A';
+    : 'Ahmedabad, GJ';
 
   const userGender = viewUser?.employee?.emp_gender === 1 ? 'Male' : viewUser?.employee?.emp_gender === 2 ? 'Female' : 'N/A';
 
@@ -213,6 +213,10 @@ export function useUserProfile() {
       bloodGroup: 'O+',
       nationality: viewUser?.employee?.nation_code || 'N/A',
       languages: ['English', 'Hindi', 'Gujarati'],
+      firstName: viewUser?.employee?.emp_firstname || 'N/A',
+      middleName: viewUser?.employee?.emp_middlename || 'N/A',
+      lastName: viewUser?.employee?.emp_lastname || 'N/A',
+      displayName: displayName,
     },
     contactInfo: {
       personalEmail: viewUser?.email || 'N/A',
@@ -282,6 +286,11 @@ export function useUserProfile() {
       contractStatus: 'Not Applicable',
       payBand: 'Not Set',
       payGrade: '-',
+      experience: viewUser?.employee?.experience || 'N/A',
+      employmentType: 'Full Time',
+      workLocation: viewUser?.employee?.city_code ? `${viewUser.employee.city_code} Office` : 'Ahmedabad Office',
+      probationPeriod: 'Completed',
+      confirmationDate: 'N/A',
     }
   };
 

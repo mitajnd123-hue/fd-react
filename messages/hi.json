@@ -20,7 +20,8 @@
         "state": "राज्य",
         "zip": "पिन कोड",
         "today": "आज",
-        "completed": "पूरा हुआ"
+        "completed": "पूरा हुआ",
+        "viewDetails": "विवरण देखें"
     },
     "navigation": {
         "home": "होम",
@@ -333,6 +334,10 @@
                 },
                 "personalInformation": {
                     "title": "व्यक्तिगत जानकारी",
+                    "firstName": "पहला नाम",
+                    "middleName": "मध्य नाम",
+                    "lastName": "अंतिम नाम",
+                    "displayName": "प्रदर्शन नाम",
                     "dateOfBirth": "जन्म तिथि",
                     "gender": "लिंग",
                     "maritalStatus": "वैवाहिक स्थिति",
@@ -359,7 +364,12 @@
                     "timeType": "समय प्रकार",
                     "contractStatus": "अनुबंध स्थिति",
                     "payBand": "वेतन बैंड",
-                    "payGrade": "वेतन ग्रेड"
+                    "payGrade": "वेतन ग्रेड",
+                    "totalExperience": "कुल अनुभव",
+                    "employmentType": "रोजगार प्रकार",
+                    "workLocation": "कार्य स्थान",
+                    "confirmationDate": "पुष्टिकरण की तारीख",
+                    "probationStatus": "प्रोबेशन स्थिति"
                 },
                 "organization": {
                     "title": "संगठन",
@@ -369,7 +379,15 @@
                     "costCenter": "लागत केंद्र",
                     "legalEntity": "कानूनी इकाई",
                     "directReports": "प्रत्यक्ष रिपोर्ट",
-                    "dottedLineManager": "डॉटेड लाइन प्रबंधक"
+                    "dottedLineManager": "डॉटेड लाइन प्रबंधक",
+                    "reportingStructure": {
+                        "title": "रिपोर्टिंग संरचना",
+                        "businessUnit": "व्यवसाय इकाई",
+                        "department": "विभाग",
+                        "location": "स्थान",
+                        "email": "ईमेल",
+                        "secondaryJobTitle": "द्वितीयक नौकरी का शीर्षक"
+                    }
                 }
             }
         }

@@ -56,13 +56,13 @@ export default function Profile() {
 
             {activeMainTab === "profile" && (
                 <div className="row g-4">
-                    <div className="col-md-6">
+                    {/* <div className="col-md-6">
                         <EmploymentInfo data={employeeData.summary} />
-                    </div>
+                    </div> */}
                     <div className="col-md-6">
                         <PersonalInfo data={employeeData.personalInfo} />
                     </div>
-                    <div className="col-12">
+                    <div className="col-md-6">
                         <ContactInfo data={employeeData.contactInfo} />
                     </div>
                 </div>

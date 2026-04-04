@@ -20,7 +20,8 @@
         "state": "État",
         "zip": "Code postal",
         "today": "Aujourd’hui",
-        "completed": "Terminé"
+        "completed": "Terminé",
+        "viewDetails": "Voir les détails"
     },
     "navigation": {
         "home": "Accueil",
@@ -333,6 +334,10 @@
                 },
                 "personalInformation": {
                     "title": "Informations personnelles",
+                    "firstName": "Prénom",
+                    "middleName": "Deuxième nom",
+                    "lastName": "Nom de famille",
+                    "displayName": "Nom d'affichage",
                     "dateOfBirth": "Date de naissance",
                     "gender": "Genre",
                     "maritalStatus": "Statut matrimonial",
@@ -359,7 +364,12 @@
                     "timeType": "Type de temps",
                     "contractStatus": "Statut du contrat",
                     "payBand": "Bande salariale",
-                    "payGrade": "Niveau salarial"
+                    "payGrade": "Niveau salarial",
+                    "totalExperience": "Expérience totale",
+                    "employmentType": "Type d’emploi",
+                    "workLocation": "Lieu de travail",
+                    "confirmationDate": "Date de confirmation",
+                    "probationStatus": "Statut de période d’essai"
                 },
                 "organization": {
                     "title": "Organisation",
@@ -369,7 +379,15 @@
                     "costCenter": "Centre de coûts",
                     "legalEntity": "Entité juridique",
                     "directReports": "Subordonnés directs",
-                    "dottedLineManager": "Responsable indirect"
+                    "dottedLineManager": "Responsable indirect",
+                    "reportingStructure": {
+                        "title": "Structure hiérarchique",
+                        "businessUnit": "Unité commerciale",
+                        "department": "Département",
+                        "location": "Lieu",
+                        "email": "E-mail",
+                        "secondaryJobTitle": "Intitulé de poste secondaire"
+                    }
                 }
             }
         }

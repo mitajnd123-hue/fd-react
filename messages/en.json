@@ -20,7 +20,8 @@
         "state": "State",
         "zip": "Zip",
         "today": "Today",
-        "completed": "Completed"
+        "completed": "Completed",
+        "viewDetails": "View Details"
     },
     "navigation": {
         "home": "Home",
@@ -334,6 +335,10 @@
                 },
                 "personalInformation": {
                     "title": "Personal Information",
+                    "firstName": "First Name",
+                    "middleName": "Middle Name",
+                    "lastName": "Last Name",
+                    "displayName": "Display Name",
                     "dateOfBirth": "Date of Birth",
                     "gender": "Gender",
                     "maritalStatus": "Marital Status",
@@ -360,7 +365,12 @@
                     "timeType": "Time Type",
                     "contractStatus": "Contract Status",
                     "payBand": "Pay Band",
-                    "payGrade": "Pay Grade"
+                    "payGrade": "Pay Grade",
+                    "totalExperience": "Total Experience",
+                    "employmentType": "Employment Type",
+                    "workLocation": "Work Location",
+                    "confirmationDate": "Confirmation Date",
+                    "probationStatus": "Probation Status"
                 },
                 "organization": {
                     "title": "Organization",
@@ -370,7 +380,15 @@
                     "costCenter": "Cost Center",
                     "legalEntity": "Legal Entity",
                     "directReports": "Direct Reports",
-                    "dottedLineManager": "Dotted Line Manager"
+                    "dottedLineManager": "Dotted Line Manager",
+                    "reportingStructure": {
+                        "title": "Reporting Structure",
+                        "businessUnit": "Business Unit",
+                        "department": "Department",
+                        "location": "Location",
+                        "email": "Email",
+                        "secondaryJobTitle": "Secondary Job Title"
+                    }
                 }
             }
         }

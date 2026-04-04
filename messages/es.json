@@ -20,7 +20,8 @@
         "state": "Estado",
         "zip": "Código postal",
         "today": "Hoy",
-        "completed": "Completado"
+        "completed": "Completado",
+        "viewDetails": "Ver detalles"
     },
     "navigation": {
         "home": "Inicio",
@@ -333,6 +334,10 @@
                 },
                 "personalInformation": {
                     "title": "Información personal",
+                    "firstName": "Nombre",
+                    "middleName": "Segundo nombre",
+                    "lastName": "Apellido",
+                    "displayName": "Nombre para mostrar",
                     "dateOfBirth": "Fecha de nacimiento",
                     "gender": "Género",
                     "maritalStatus": "Estado civil",
@@ -359,7 +364,12 @@
                     "timeType": "Tipo de tiempo",
                     "contractStatus": "Estado del contrato",
                     "payBand": "Banda salarial",
-                    "payGrade": "Nivel salarial"
+                    "payGrade": "Nivel salarial",
+                    "totalExperience": "Experiencia total",
+                    "employmentType": "Tipo de empleo",
+                    "workLocation": "Ubicación de trabajo",
+                    "confirmationDate": "Fecha de confirmación",
+                    "probationStatus": "Estado de prueba"
                 },
                 "organization": {
                     "title": "Organización",
@@ -369,7 +379,15 @@
                     "costCenter": "Centro de costos",
                     "legalEntity": "Entidad legal",
                     "directReports": "Subordinados directos",
-                    "dottedLineManager": "Responsable indirecto"
+                    "dottedLineManager": "Responsable indirecto",
+                    "reportingStructure": {
+                        "title": "Estructura de reporte",
+                        "businessUnit": "Unidad de negocio",
+                        "department": "Departamento",
+                        "location": "Ubicación",
+                        "email": "Correo electrónico",
+                        "secondaryJobTitle": "Título de puesto secundario"
+                    }
                 }
             }
         }
