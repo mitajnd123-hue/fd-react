@@ -14,7 +14,7 @@ export default function OptInStatusPanel({ status, message, loading = false, onR
 
   const isRequired = status === 'OPT_IN_REQUIRED';
   const defaultMessage = isRequired
-    ? 'You must request opt-in approval before accessing EWF dashboard and loans.'
+    ? 'To participate and enjoy benefits such as emergency loans, please send a request to opt-in.'
     : 'Your opt-in request is pending for approval.';
 
   return (
@@ -29,8 +29,13 @@ export default function OptInStatusPanel({ status, message, loading = false, onR
               <i className={`fs-2 text-white ${isRequired ? 'ti-alert' : 'ti-timer'}`}></i>
             </div>
             <div>
-              <h5 className="fw-bold mb-1 text-dark">EWF Access Required</h5>
-              <p className="text-muted mb-2">{message || defaultMessage}</p>
+              <h5 className="fw-bold mb-1 text-dark">
+                {isRequired ? "You're not yet part of the Employee Welfare Fund" : 'EWF Access Pending'}
+              </h5>
+              <p className="text-muted mb-1">{message || defaultMessage}</p>
+              {isRequired && (
+                <p className="text-muted mb-2">Click the button to send your OPT-IN request.</p>
+              )}
               <span className={`badge ${isRequired ? 'bg-warning text-dark' : 'bg-info text-white'}`}>
                 {isRequired ? 'Not Requested' : 'Pending Approval'}
               </span>
@@ -53,7 +58,7 @@ export default function OptInStatusPanel({ status, message, loading = false, onR
                 ) : (
                   <>
                     <i className="ti-check me-2"></i>
-                    Request Opt-In
+                    Send OPT-IN Request
                   </>
                 )}
               </button>

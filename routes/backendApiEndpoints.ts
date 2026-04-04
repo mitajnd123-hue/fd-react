@@ -34,6 +34,7 @@ export const BACKEND_API_ENDPOINTS = {
     MY_INDEX: `/v1/ewf/my/index`,
     MY_LOAN: `/v1/ewf/my/loan`,
     MY_LOAN_REQUEST: `/v1/ewf/my/loan-request`,
+    MY_LOAN_DETAIL: `/v1/ewf/my/loan-detail`,
     MY_OPT_IN_REQUEST: `/v1/ewf/my/opt-in-request`,
   },
 

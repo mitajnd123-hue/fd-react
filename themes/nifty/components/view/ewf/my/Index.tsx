@@ -8,7 +8,7 @@ import EwfTabNavigation from "./TabNavigation";
 import { useEwfMyDashboard } from "@/hooks/ewf/useEwfMyDashboard";
 import OptInStatusPanel from "./OptInStatusPanel";
 import withQueryProvider from "@/app/providers/withQueryProvider";
-import "@/public/nifty/assets/css/dashboard/dashboard.css";
+// import "@/public/nifty/assets/css/dashboard/dashboard.css";
 
 const currency = (value: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
@@ -96,7 +96,7 @@ function EwfMyIndex() {
                     >
                       <i className="pli-male fs-2"></i>
                     </div>
-                    <span className="badge badge-super rounded-pill bg-success p-1">
+                    <span className=" badge-super rounded-pill bg-success p-1">
                       <span className="visually-hidden">
                         {t("ewf.active")} {t("ewf.members")}
                       </span>
@@ -104,10 +104,10 @@ function EwfMyIndex() {
                   </span>
                   <div>
                     <div className="text-uppercase fw-semibold text-body-emphasis mb-1">
-                      {t("ewf.active")}
+                      {t("ewf.active")} {t("ewf.members")}
                     </div>
-                    <div className="h5 fw-bold mb-0 text-body-emphasis">
-                      {activeMembers} {t("ewf.members")}
+                    <div className="h4 fw-bold mb-0 text-body-emphasis">
+                      {activeMembers}
                     </div>
                   </div>
                 </div>
@@ -116,65 +116,15 @@ function EwfMyIndex() {
           )}
           {canViewDashboard && (
             <div className="row g-3">
-              <div className="col-12 col-md-4">
-                <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardBlue">
-                  <div className="card-body p-4">
-                    <div className="d-flex align-items-center justify-content-between">
-                      <div>
-                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.current")} ${t("ewf.balance")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(balance)}</div>
-                      </div>
-                      <div className="d-flex align-items-center justify-content-center attendanceIconBlue">
-                        <i className="pli-bank fs-4 text-info"></i>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="attendanceFooterBlue"></div>
-                </div>
-              </div>
-
-              <div className="col-12 col-md-4">
-                <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardIndigo">
-                  <div className="card-body p-4">
-                    <div className="d-flex align-items-center justify-content-between">
-                      <div>
-                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.total")} ${t("ewf.fund")} ${t("ewf.value")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(totalFundValue)}</div>
-                        <div className="small text-body-emphasis mb-0">{t("ewf.includes")} {t("ewf.contributions")} + {t("ewf.profit")}</div>
-                      </div>
-                      <div className="d-flex align-items-center justify-content-center attendanceIconIndigo">
-                        <i className="pli-money-bag fs-4"></i>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="attendanceFooterIndigo"></div>
-                </div>
-              </div>
-
-              <div className="col-12 col-md-4">
-                <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardAmber">
-                  <div className="card-body p-4">
-                    <div className="d-flex align-items-center justify-content-between">
-                      <div>
-                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.loan")} ${t("ewf.outstanding")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(loanOutstanding)}</div>
-                      </div>
-                      <div className="d-flex align-items-center justify-content-center attendanceIconAmber">
-                        <i className="pli-coins fs-4"></i>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="attendanceFooterAmber"></div>
-                </div>
-              </div>
-
               <div className="col-12 col-lg-4">
                 <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardGreen">
                   <div className="card-body p-4">
                     <div className="d-flex align-items-center justify-content-between">
                       <div>
                         <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.my")} ${t("ewf.contributions")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(totalMyContribution)}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(totalMyContribution)}
+                        </div>
                       </div>
                       <div className="d-flex align-items-center justify-content-center attendanceIconGreen">
                         <i className="pli-wallet-2 fs-4"></i>
@@ -184,14 +134,20 @@ function EwfMyIndex() {
                   <div className="attendanceFooterGreen"></div>
                 </div>
               </div>
-
               <div className="col-12 col-lg-4">
                 <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardBlue">
                   <div className="card-body p-4">
                     <div className="d-flex align-items-center justify-content-between">
                       <div>
                         <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.profit")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(profitShare)}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(profitShare)}
+                          {profitShare < 0 ? (
+                            <i className="ti-stats-down fs-4 text-danger ms-2"></i>
+                          ) : (
+                            <i className="ti-stats-up fs-4 text-success ms-2"></i>
+                          )}
+                        </div>
                         <div className="small text-body-emphasis mb-0">
                           <span
                             className={`badge ${
@@ -214,14 +170,15 @@ function EwfMyIndex() {
                   <div className="attendanceFooterBlue"></div>
                 </div>
               </div>
-
               <div className="col-12 col-lg-4">
                 <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardIndigo">
                   <div className="card-body p-4">
                     <div className="d-flex align-items-center justify-content-between">
                       <div>
                         <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.eligible")} ${t("ewf.loan")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(eligibleLoanAmount)}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(eligibleLoanAmount)}
+                        </div>
                       </div>
                       <div className="d-flex align-items-center justify-content-center attendanceIconIndigo">
                         <i className="ti-receipt fs-4"></i>
@@ -231,6 +188,71 @@ function EwfMyIndex() {
                   <div className="attendanceFooterIndigo"></div>
                 </div>
               </div>
+              <div className="col-12 col-md-4">
+                <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardBlue">
+                  <div className="card-body p-4">
+                    <div className="d-flex align-items-center justify-content-between">
+                      <div>
+                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.current")} ${t("ewf.balance")}`}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(balance)}
+                          {balance < 0 ? (
+                            <i className="ti-stats-down fs-4 text-danger ms-2"></i>
+                          ) : (
+                            <i className="ti-stats-up fs-4 text-success ms-2"></i>
+                          )}
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center justify-content-center attendanceIconBlue">
+                        <i className="pli-bank fs-4 text-info"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="attendanceFooterBlue"></div>
+                </div>
+              </div>
+
+              <div className="col-12 col-md-4">
+                <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardIndigo">
+                  <div className="card-body p-4">
+                    <div className="d-flex align-items-center justify-content-between">
+                      <div>
+                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.total")} ${t("ewf.fund")} ${t("ewf.value")}`}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(totalFundValue)}
+                        </div>
+                        <div className="small text-body-emphasis mb-0">
+                          {t("ewf.includes")} {t("ewf.contributions")} +{" "}
+                          {t("ewf.profit")}
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center justify-content-center attendanceIconIndigo">
+                        <i className="pli-money-bag fs-4"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="attendanceFooterIndigo"></div>
+                </div>
+              </div>
+
+              <div className="col-12 col-md-4">
+                <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardAmber">
+                  <div className="card-body p-4">
+                    <div className="d-flex align-items-center justify-content-between">
+                      <div>
+                        <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.loan")} ${t("ewf.outstanding")}`}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(loanOutstanding)}
+                        </div>
+                      </div>
+                      <div className="d-flex align-items-center justify-content-center attendanceIconAmber">
+                        <i className="pli-coins fs-4"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="attendanceFooterAmber"></div>
+                </div>
+              </div>
 
               <div className="col-12 col-lg-6">
                 <div className="card shadow-sm border-0 h-100 overflow-hidden attendanceCardIndigo">
@@ -238,15 +260,19 @@ function EwfMyIndex() {
                     <div className="d-flex align-items-center justify-content-between">
                       <div>
                         <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.total")} ${t("ewf.contributions")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(fundValue)}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(fundValue)}
+                        </div>
                         <div className="text-body-emphasis small">
                           <div className="mb-1">
                             <i className="ti-user me-2"></i>
-                            {t("ewf.employee")}: {currency(employeeContribution)}
+                            {t("ewf.employee")}:{" "}
+                            {currency(employeeContribution)}
                           </div>
                           <div>
                             <i className="ti-home me-2"></i>
-                            {t("ewf.employer")}: {currency(employerContribution)}
+                            {t("ewf.employer")}:{" "}
+                            {currency(employerContribution)}
                           </div>
                         </div>
                       </div>
@@ -265,18 +291,27 @@ function EwfMyIndex() {
                     <div className="d-flex align-items-center justify-content-between">
                       <div>
                         <div className="text-uppercase fw-semibold text-body-emphasis mb-1">{`${t("ewf.fund")} ${t("ewf.profit")}`}</div>
-                        <div className="fw-bold fs-2 text-body-emphasis text-break">{currency(fundProfit)}</div>
+                        <div className="fw-bold fs-2 text-body-emphasis text-break">
+                          {currency(fundProfit)}
+                        </div>
                         <div className="small text-body-emphasis mb-0">
                           {profitPercentage ? (
-                            <span className="badge bg-success">{profitPercentage}%</span>
+                            <span className="badge bg-success">
+                              {profitPercentage}%
+                            </span>
                           ) : (
                             "0%"
                           )}{" "}
-                          {t("ewf.of")} {t("ewf.total")} {t("ewf.contributions")}.
+                          {t("ewf.of")} {t("ewf.total")}{" "}
+                          {t("ewf.contributions")}.
                         </div>
                       </div>
                       <div className="d-flex align-items-center justify-content-center attendanceIconGreen">
-                        <i className="ti-stats-up fs-4 text-success"></i>
+                        {fundProfit < 0 ? (
+                          <i className="ti-stats-down fs-4 text-danger"></i>
+                        ) : (
+                          <i className="ti-stats-up fs-4 text-success"></i>
+                        )}
                       </div>
                     </div>
                   </div>

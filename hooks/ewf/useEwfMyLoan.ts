@@ -1,14 +1,13 @@
 ﻿import React, { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import type { Loan, LoanApiResponse, LoanSummary } from '@/themes/nifty/components/view/ewf/my/loan/columns';
-import { formatCurrencyINR } from '@/themes/nifty/components/view/ewf/my/loan/columns';
+import type { Loan, LoanApiResponse, LoanSummary, LoanRequestFormData } from '@/themes/nifty/components/view/ewf/my/loan/columns';
+import { formatCurrencyINR } from '@/utils/formatters';
 import { useTranslations } from 'next-intl';
 import { notification_alert } from '@/utils/notifications';
 import { useEwfOptInRequest } from './useEwfOptInRequest';
 import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
-import type { LoanRequestFormData } from '@/themes/nifty/components/view/ewf/my/loan/columns';
 
 type LoanQueryData = {
   optInStatus: 'OPT_IN_REQUIRED' | 'OPT_IN_PENDING' | 'APPROVED';
@@ -27,6 +26,9 @@ const EMPTY_FORM: LoanRequestFormData = {
   emi_start_date: '',
   rate_of_interest: '6',
 };
+
+const toMonthFirst = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
 
 export function useEwfMyLoan() {
   const t = useTranslations();
@@ -114,7 +116,7 @@ export function useEwfMyLoan() {
       return { message: result.message };
     },
     onSuccess: (result) => {
-      notification_alert('success', result.message || 'Loan request created successfully!');
+      notification_alert('success', result.message || 'Loan request submitted successfully. Awaiting admin approval.');
       // Invalidate all ewf-my-loan queries (all sub-tabs) so the table refreshes
       queryClient.invalidateQueries({ queryKey: ['ewf-my-loan'] });
       closeLoanModal();
@@ -129,16 +131,18 @@ export function useEwfMyLoan() {
   const summary = query.data?.summary ?? null;
   const loans = query.data?.loans ?? [];
   const statusMessage = query.data?.statusMessage ?? '';
+  const hasOutstandingLoan = (summary?.ongoing_loans_count ?? 0) > 0;
+  const hasPendingLoan = (summary?.requested_loans_count ?? 0) > 0;
 
   useEffect(() => {
     if (!showLoanModal) return;
     const today = new Date();
-    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
     setFormData((prev) => ({
       ...prev,
-      disbursal_date: firstDayOfMonth.toISOString().split('T')[0],
-      emi_start_date: lastDayOfMonth.toISOString().split('T')[0],
+      disbursal_date: toMonthFirst(new Date(today.getFullYear(), today.getMonth(), 1)),
+      emi_start_date: toMonthFirst(new Date(today.getFullYear(), today.getMonth() + 1, 1)),
+      rate_of_interest: '6',
+      disbursal_mode: 'Payroll',
     }));
   }, [showLoanModal]);
 
@@ -190,13 +194,12 @@ export function useEwfMyLoan() {
   };
 
   const tabTitle =
-    activeSubTab === 'outstanding'
-      ? `${t('ewf.outstanding')} ${t('ewf.loans')}`
-      : activeSubTab === 'cleared'
-        ? `${t('ewf.cleared')} ${t('ewf.loans')}`
-        : activeSubTab === 'request'
-          ? `${t('ewf.request')} ${t('ewf.loans')}`
-          : 'Loans';
+    ({
+      outstanding: `${t('ewf.outstanding')} ${t('ewf.loans')}`,
+      cleared:     `${t('ewf.cleared')} ${t('ewf.loans')}`,
+      request:     `${t('ewf.request')} ${t('ewf.loans')}`,
+      rejected:    `${t('ewf.rejected')} ${t('ewf.loans')}`,
+    } as Record<string, string>)[activeSubTab] ?? 'Loans';
 
   const summaryCards = summary
     ? [
@@ -266,8 +269,10 @@ export function useEwfMyLoan() {
     handleFormChange,
     submitLoanRequest,
     closeLoanModal,
-    handleRequestOptIn,
+    handleRequestOptIn: requestOptIn,
     tabTitle,
     summaryCards,
+    hasOutstandingLoan,
+    hasPendingLoan,
   };
 }

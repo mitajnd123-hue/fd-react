@@ -23,9 +23,11 @@ interface LoanTableProps {
     tabTitle?: string;
     // Optional slot rendered on the right side of the toolbar (e.g. "New Request Loan" button)
     newLoanSlot?: React.ReactNode;
+    // Called when the View button is clicked in the Action column
+    onView?: (loan: Loan) => void;
 }
 
-export default function LoanTable({ loans, loading, resetKey, tabTitle, newLoanSlot }: LoanTableProps) {
+export default function LoanTable({ loans, loading, resetKey, tabTitle, newLoanSlot, onView }: LoanTableProps) {
     const t = useTranslations();
 
     const {
@@ -104,6 +106,7 @@ export default function LoanTable({ loans, loading, resetKey, tabTitle, newLoanS
                     enableCellTextSelection: true,
                     suppressNoRowsOverlay: true,
                     loading: false,
+                    context: { onView },
                 }}
             />
 

@@ -4,14 +4,16 @@ import React from 'react';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import { useTranslations } from 'next-intl';
 import LoanRequestModal from './LoanRequestModal';
+import LoanDetailPanel from './LoanDetailPanel';
 import LoanTable from './table';
 import { useEwfMyLoan } from '@/hooks/ewf/useEwfMyLoan';
 import OptInStatusPanel from '../OptInStatusPanel';
 import withQueryProvider from '@/app/providers/withQueryProvider';
-import '@/public/nifty/assets/css/dashboard/dashboard.css';
+// import '@/public/nifty/assets/css/dashboard/dashboard.css';
 
 function LoanContent() {
     const t = useTranslations();
+    const [selectedLoanId, setSelectedLoanId] = React.useState<number | null>(null);
     const {
         activeSubTab,
         setActiveSubTab,
@@ -35,23 +37,42 @@ function LoanContent() {
         handleRequestOptIn,
         tabTitle,
         summaryCards,
+        hasOutstandingLoan,
+        hasPendingLoan,
     } = useEwfMyLoan();
 
     const subTabs = [
         { key: 'outstanding', label: `${t('ewf.outstanding')} ${t('ewf.loans')}` },
         { key: 'cleared', label: `${t('ewf.cleared')} ${t('ewf.loans')}` },
         { key: 'request', label: `${t('ewf.request')} ${t('ewf.loans')}` },
+        { key: 'rejected', label: `${t('ewf.rejected')} ${t('ewf.loans')}` },
     ];
 
     // "New Request Loan" button — passed into the table toolbar's right slot
+    const loanBlocked = hasOutstandingLoan || hasPendingLoan;
+    const loanBlockedMessage = hasOutstandingLoan
+        ? 'You already have an outstanding loan. New request not allowed.'
+        : 'You already have a pending loan request/disbursement. You cannot request a new loan.';
+
     const newLoanSlot = activeSubTab === 'request' ? (
-        <button
-            className="btn btn-sm btn-success"
-            onClick={() => setShowLoanModal(true)}
-        >
-            <i className="ti-plus me-1"></i>
-            {t('ewf.new')} {t('ewf.request')} {t('ewf.loan')}
-        </button>
+        <div className="d-flex flex-column align-items-end gap-1">
+           {loanBlocked && (
+                <span className="text-danger small">
+                    <i className="ti-info-alt me-1"></i>
+                    {loanBlockedMessage}
+                </span>
+            )}
+            <button
+                className={`btn btn-sm ${loanBlocked ? 'btn-danger' : 'btn-success'}`}
+                onClick={() => !loanBlocked && setShowLoanModal(true)}
+                disabled={loanBlocked}
+                title={loanBlocked ? loanBlockedMessage : ''}
+            >
+                <i className="ti-plus me-1"></i>
+                {t('ewf.new')} {t('ewf.request')} {t('ewf.loan')}
+            </button>
+            
+        </div>
     ) : undefined;
 
     return (
@@ -113,7 +134,7 @@ function LoanContent() {
                                                     ? 'active bg-primary text-white border-primary'
                                                     : 'text-body-secondary border-light-subtle'
                                             }`}
-                                            onClick={() => setActiveSubTab(tab.key)}
+                                            onClick={() => { setActiveSubTab(tab.key); setSelectedLoanId(null); }}
                                         >
                                             {tab.label}
                                         </button>
@@ -123,13 +144,21 @@ function LoanContent() {
                         </div>
                     )}
 
-                    {canAccessLoans && (
+                    {canAccessLoans && selectedLoanId === null && (
                         <LoanTable
                             loans={loans}
                             loading={tableLoading}
                             resetKey={activeSubTab}
                             tabTitle={tabTitle}
                             newLoanSlot={newLoanSlot}
+                            onView={(loan) => loan.id && setSelectedLoanId(loan.id)}
+                        />
+                    )}
+
+                    {canAccessLoans && selectedLoanId !== null && (
+                        <LoanDetailPanel
+                            loanId={selectedLoanId}
+                            onBack={() => setSelectedLoanId(null)}
                         />
                     )}
                 </div>

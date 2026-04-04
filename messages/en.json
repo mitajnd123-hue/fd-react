@@ -278,6 +278,7 @@
         "request": "Request",
         "new": "New",
         "noLoans": "No loans found.",
-        "cleared": "Cleared" 
+        "cleared": "Cleared",
+        "rejected": "Rejected"
     }
 }

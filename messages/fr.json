@@ -275,6 +275,7 @@
         "request": "Demande",
         "new": "Nouveau",
         "noLoans": "Aucun prêt trouvé.",
-        "cleared": "Liquidé"
+        "cleared": "Liquidé",
+        "rejected": "Rejeté"
     }
 }
