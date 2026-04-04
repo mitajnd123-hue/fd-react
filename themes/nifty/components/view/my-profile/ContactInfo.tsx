@@ -37,10 +37,15 @@ export default function ContactInfo({ data }: ContactInfoProps) {
                 <div className="row g-4">
                     <DetailItem label={t("profile.menu.profileData.contactInformation.personalEmail")} value={data.personalEmail} icon="pli-mail" />
                     <DetailItem label={t("profile.menu.profileData.contactInformation.phoneNumber")} value={data.phone} icon="pli-phone" />
-                    <DetailItem
+                    {/* <DetailItem
                         label={t("profile.menu.profileData.contactInformation.emergencyContact")}
                         value={data.emergencyContactName}
                         subValue={data.emergencyContact}
+                        icon="pli-bell"
+                    /> */}
+                    <DetailItem
+                        label={t("profile.menu.profileData.contactInformation.emergencyContact")}
+                        value={data.phone}
                         icon="pli-bell"
                     />
                     <DetailItem label={t("profile.menu.profileData.contactInformation.currentAddress")} value={data.currentAddress} icon="pli-home" />
