@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
 import { useTranslations } from 'next-intl';
 
@@ -12,10 +12,13 @@ import { getColumns } from '@/themes/nifty/components/view/org/employee-ag/colum
 import type { EmployeeAgTableUser } from '@/hooks/employee/interface/employeeInterface';
 
 export const useEmployeeAgTable = () => {
+  
+  const [totalRecordsForController, setTotalRecordsForController] = useState(0);
   const t = useTranslations();
   const {
     currentPage,
     pageSize,
+    totalPages,
     gridRef,
     numberFormatter,
     csvDateStamp,
@@ -29,12 +32,18 @@ export const useEmployeeAgTable = () => {
     handlePageSizeChange,
   } = useAgTableController<EmployeeAgTableUser>({
     initialPageSize: 100,
+    minTotalPages: 1,
+    totalRecords: totalRecordsForController,
   });
 
   const { data, isLoading: dataLoading, error: dataError } = useEmployee(currentPage, pageSize);
   const agTableData = data?.employees || [];
   const totalRecords = data?.totalCount || 0;
-  const effectiveTotalPages = Math.ceil(totalRecords / pageSize);
+  const effectiveTotalPages = totalPages;
+
+  useEffect(() => {
+    setTotalRecordsForController(totalRecords);
+  }, [totalRecords]);
 
   const onBtnExport = useCallback(() => {
     exportCsv({
@@ -96,3 +105,4 @@ export const useEmployeeAgTable = () => {
     handlePageSizeChange,
   };
 };
+ 
