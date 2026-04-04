@@ -3,29 +3,21 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError, API_BASE_URL } from '@/utils/httpClient';
+import { httpClient, API_BASE_URL } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import type { UserProfile } from '@/services/userService';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
+import { slugify } from '@/utils/formatters';
 import path from 'path';
 import fs from 'fs';
+import { fileTypeFromBuffer } from 'file-type';
 
 interface BackendApiResponse {
   status: string;
   data: UserProfile;
   message?: string;
-}
-
-/**
- * Mirrors PHP's preg_replace('/[^a-z0-9]+/i', '-', ...) folder-slug logic
- * used in HsHrEmpPicture::showPictureNext()
- */
-function slugify(str: string): string {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 }
 
 /**
@@ -53,16 +45,12 @@ function getEmployeeFolders(employee: UserProfile['employee']): { nameFolder: st
  */
 export async function GET(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
-
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    const { token, errorResponse: authError } = validateAuth(request);
+    if (authError) return authError;
 
     const backendResponse = await httpClient.get<BackendApiResponse>(
       BACKEND_API_ENDPOINTS.USER.USER_PROFILE,
-      { token, showNotification: false }
+      { token: token || '', showNotification: false }
     );
     const userData = backendResponse.data;
     const employee = userData?.employee;
@@ -84,13 +72,7 @@ export async function GET(request: NextRequest) {
       successResponse(encryptIfEnabled(userData), 'User details fetched successfully')
     );
   } catch (error) {
-    if (error instanceof ApiError) {
-      return NextResponse.json(
-        errorResponse(error.message, error.statusCode, error.errors),
-        { status: error.statusCode || 500 }
-      );
-    }
-    return NextResponse.json(errorResponse('Failed to fetch user details', 500), { status: 500 });
+    return handleApiError(error, 'Failed to fetch user details');
   }
 }
 
@@ -105,11 +87,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '') || null;
+    const token = authHeader?.replace('Bearer ', '') || '';
 
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
+    // if (!token) {
+    //   return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
+    // }
 
     const formData = await request.formData();
     const photo = formData.get('photo');
@@ -166,10 +148,36 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Write new photo to disk
+    // Read file bytes first — needed for real file-type detection below
     const arrayBuffer = await photo.arrayBuffer();
+    const bytes = Buffer.from(arrayBuffer);
+
+    // -- OLD: manual magic bytes check (commented out) --
+    // const isJpeg = bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+    // const isPng =
+    //   bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47 &&
+    //   bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A;
+    // if (!isJpeg && !isPng) {
+    //   return NextResponse.json(
+    //     errorResponse('Invalid image file. Only real JPG and PNG images are allowed.', 400),
+    //     { status: 400 }
+    //   );
+    // }
+
+    // Detect real file type from content bytes (ignores extension and browser-reported MIME)
+    const detectedType = await fileTypeFromBuffer(bytes);
+    const allowedMimeTypes = ['image/jpeg', 'image/png','image/jpg','image/svg+xml'];
+
+    if (!detectedType || !allowedMimeTypes.includes(detectedType.mime)) {
+      return NextResponse.json(
+        errorResponse('Invalid image file. Only real JPG and PNG images are allowed.', 400),
+        { status: 400 }
+      );
+    }
+
+    // Write new photo to disk
     const localFilePath = path.join(uploadDir, filename);
-    fs.writeFileSync(localFilePath, Buffer.from(arrayBuffer));
+    fs.writeFileSync(localFilePath, bytes);
 
     // Notify backend: only the filename is stored in the DB
     const backendResponse = await fetch(`${API_BASE_URL}${BACKEND_API_ENDPOINTS.USER.UPDATE_PHOTO}`, {

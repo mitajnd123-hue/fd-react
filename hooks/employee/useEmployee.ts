@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { EmployeeAgTableUser } from "@/themes/nifty/components/view/org/employee-ag/columns";
+import { EmployeeAgTableUser } from "./interface/employeeInterface";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 
 /**
  * Hook to fetch all employees
@@ -35,7 +36,7 @@ export const useEmployee = (
         });
 
         const url = `${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}?${params.toString()}`;
-        const response = await fetch(url, {
+        const response = await fetchWithAuthGuard(url, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -72,7 +73,7 @@ export const useEmployeeById = (id: number) => {
     queryFn: async () => {
       const token = getAccessToken() || '';
       // const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-      const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}`, {
+      const response = await fetchWithAuthGuard(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

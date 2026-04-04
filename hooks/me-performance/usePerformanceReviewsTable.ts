@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   ColDef,
   ICellRendererParams,
-  ProcessCellForExportParams,
   ValueFormatterParams,
   ValueGetterParams,
 } from 'ag-grid-community';
@@ -12,8 +11,9 @@ import { useRouter } from 'next/navigation';
 import { usePerformanceReviewStore } from '@/stores/usePerformanceReviewStore';
 import { useMePerformanceReviews } from '@/hooks/me-performance/useMePerformanceReviews';
 import { useCurrentUser } from '@/stores/useUserStore';
+import { PerformanceReviews } from './interface/mePerformanceReviewsInterface';
 import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
-import { columns, type PerformanceReviews } from '@/themes/nifty/components/view/me/performance/reviews/columns';
+import { columns } from '@/themes/nifty/components/view/me/performance/reviews/columns';
 
 const ViewActionCell = (params: ICellRendererParams<PerformanceReviews>) => {
   const router = useRouter();
@@ -55,6 +55,7 @@ const ViewActionCell = (params: ICellRendererParams<PerformanceReviews>) => {
 
 export const usePerformanceReviewsTable = () => {
   const currentUser = useCurrentUser();
+  const [totalRecordsForController, setTotalRecordsForController] = useState(0);
 
   const {
     currentPage,
@@ -72,6 +73,7 @@ export const usePerformanceReviewsTable = () => {
   } = useAgTableController<PerformanceReviews>({
     initialPageSize: 100,
     minTotalPages: 1,
+    totalRecords: totalRecordsForController,
   });
 
   const jobTitle = useMemo(() => {
@@ -101,6 +103,10 @@ export const usePerformanceReviewsTable = () => {
   }, [data?.reviews]);
 
   const totalRecords = data?.totalCount || 0;
+  useEffect(() => {
+    setTotalRecordsForController(totalRecords);
+  }, [totalRecords]);
+
   const hasRecords = totalRecords > 0;
   const showNoRecordsMessage = !dataLoading && !dataError && agTableData.length === 0;
   const emptyStateMessage = data?.message || 'No performance reviews found.';
@@ -258,3 +264,5 @@ export const usePerformanceReviewsTable = () => {
     fitColumnsToWidth,
   };
 };
+
+ 

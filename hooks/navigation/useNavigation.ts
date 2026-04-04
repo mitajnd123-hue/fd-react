@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import type { NavigationContext, UseNavigationParams } from "./interface/navigationInterface";
 /**
  * Hook to fetch navigation context for sidebar visibility and active state.
@@ -14,9 +15,9 @@ export const useNavigation = ({ path, returnUrl }: UseNavigationParams = {}) => 
     queryFn: async () => {
       const token = getAccessToken() || "";
 
-      if (!token) {
-        throw new Error("Authentication required");
-      }
+      // if (!token) {
+      //   throw new Error("Authentication required");
+      // }
 
       const params = new URLSearchParams();
       if (path) params.append("path", path);
@@ -26,7 +27,7 @@ export const useNavigation = ({ path, returnUrl }: UseNavigationParams = {}) => 
         ? `${API_ENDPOINTS.NAVIGATION.CONTEXT}?${params.toString()}`
         : API_ENDPOINTS.NAVIGATION.CONTEXT;
 
-      const response = await fetch(url, {
+      const response = await fetchWithAuthGuard(url, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

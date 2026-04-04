@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { useLoading } from "@/themes/nifty/context/LoadingContext";
 import { useRouter } from "next/navigation";
 import { getAccessToken } from "@/utils/auth";
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import type { UserPreferences, HeaderModeOption } from "./interface/preferencesInterface";
 
 
@@ -28,7 +29,7 @@ export const usePreferences = () => {
     return useQuery<UserPreferences>({
         queryKey: ["user-preferences"],
         queryFn: async () => {
-            const response = await fetch(API_PATH, {
+            const response = await fetchWithAuthGuard(API_PATH, {
                 headers: getHeaders(),
             });
 
@@ -54,7 +55,7 @@ export const useUpdateSinglePreference = () => {
     return useMutation({
         mutationFn: async ({ key, value }: { key: keyof UserPreferences; value: unknown }) => {
             const encryptedBody = encryptIfEnabled({ key, value });
-            const response = await fetch(API_PATH, {
+            const response = await fetchWithAuthGuard(API_PATH, {
                 method: "POST",
                 headers: getHeaders(),
                 body: JSON.stringify(encryptedBody),

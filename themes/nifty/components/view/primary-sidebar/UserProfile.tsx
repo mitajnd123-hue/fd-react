@@ -43,6 +43,9 @@ export default function UserProfile() {
   //       ? `${user.firstName} ${user.lastName}`
   //       : user.username))
   //   : 'Guest User';
+  const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
+  const imgSrc =
+    parsedUser?.employee?.profile_picture || fallbackImage;
   const displayName = parsedUser
     ? (
       parsedUser.employee?.full_name ||
@@ -54,17 +57,11 @@ export default function UserProfile() {
   // const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
   //   ? parsedUser.employee.profile_picture
   //   : `${ASSET_BASE}/img/profile-photos/4.png`;
-  const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
-  const [imgSrc, setImgSrc] = useState<string>(
-    parsedUser?.employee?.profile_picture || fallbackImage
-  );
-  const [imgLoaded, setImgLoaded] = useState(false);
+  
 
-  useEffect(() => {
-    if (parsedUser?.employee?.profile_picture) {
-      setImgSrc(parsedUser.employee.profile_picture);
-    }
-  }, [parsedUser?.employee?.profile_picture]);
+  // useEffect(() => {
+  //   setImgSrc(parsedUser?.employee?.profile_picture || fallbackImage);
+  // }, [parsedUser?.employee?.profile_picture]);
 
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
   const displayEmail = parsedUser?.employee?.emp_work_email || parsedUser?.email || '';
@@ -81,24 +78,17 @@ export default function UserProfile() {
     >
       {/* Profile picture  */}
       <div className="mininav-toggle text-center py-2">
-        {!imgLoaded && (
-          <Image
-            className="mainnav__avatar img-md rounded-circle hv-oc"
-            src={fallbackImage}
-            alt="Profile Picture"
-            width={48}
-            height={48}
-          />
-        )}
         <Image
           className="mainnav__avatar img-md rounded-circle hv-oc"
           src={imgSrc}
           alt="Profile Picture"
           width={48}
           height={48}
-          style={!imgLoaded ? { display: 'none' } : {}}
-          onLoad={() => setImgLoaded(true)}
-          onError={() => { setImgSrc(fallbackImage); setImgLoaded(true); }}
+          loading="lazy"
+          onError={(e) => {
+            const target = e.currentTarget as HTMLImageElement;
+            target.src = fallbackImage;
+          }}
         />
       </div>
       <div className="mininav-content collapse d-mn-max">

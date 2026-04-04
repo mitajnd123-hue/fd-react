@@ -1,4 +1,5 @@
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
+import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 /**
  * Authentication Utilities
  * Handles token storage and user session management
@@ -12,6 +13,7 @@ const LOCKED_USERNAME_KEY = 'locked_username';
 const LOCKED_REDIRECT_PATH_KEY = 'locked_redirect_path';
 const NEW_LOCK_PIN_PROMPT_KEY = 'new_lock_pin_prompt';
 const LOGOUT_IN_PROGRESS_KEY = 'logout_in_progress';
+const LOCK_SESSION_SYNC_KEY = 'lock_session_sync';
 const TOKEN_INTEGRITY_MARKER_KEY = 'auth_token_integrity_marker';
 const SESSION_LOCK_CHANGED_EVENT = 'session-lock-changed';
 const AUTH_STATE_CHANGED_EVENT = 'auth-state-changed';
@@ -23,12 +25,143 @@ const LEGACY_TEMP_REFRESH_TOKEN_KEY = '__auth_refresh_token__';
 
 let runtimeAccessTokenSnapshot: string | null = null;
 let runtimeRefreshTokenSnapshot: string | null = null;
+let runtimeSessionLocked = false;
+let runtimeLockedUserId: string | null = null;
+let runtimeLockedUsername: string | null = null;
+let runtimeLockedRedirectPath = '/';
+
+type LockSessionSyncPayload = {
+  locked: boolean;
+  userId?: string;
+  username?: string;
+  redirectPath?: string;
+};
+
+type LockSessionSyncEnvelope = {
+  encrypted: boolean;
+  payload: string | LockSessionSyncPayload;
+  ts: number;
+};
+
+let hasHydratedLockStateFromServer = false;
+
+function normalizeIdentityValue(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : null;
+  }
+
+  return null;
+}
+
+function getLockSessionApiUrl(): string {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  return `${basePath}/api/auth/lock-session`;
+}
+
+function persistLockSessionState(payload: LockSessionSyncPayload): void {
+  if (!isClient()) return;
+
+  const encryptionEnabled = isEncryptionEnabled();
+  const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
+  const requestBody =
+    encryptionEnabled && typeof encryptedPayload === 'string'
+      ? { payload: encryptedPayload }
+      : payload;
+
+  void fetch(getLockSessionApiUrl(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    credentials: 'include',
+    body: JSON.stringify(requestBody),
+  }).catch(() => {
+    // Ignore persistence failures; runtime lock state remains source of truth in-tab.
+  });
+}
 
 /**
  * Check if code is running on client side
  */
 function isClient(): boolean {
   return typeof window !== 'undefined';
+}
+
+async function runBestEffort(task: () => void | Promise<void>): Promise<void> {
+  try {
+    await task();
+  } catch {
+    // ignore intentionally: storage cleanup is best-effort
+  }
+}
+
+export async function clearAllBrowserStorage(): Promise<void> {
+  if (!isClient()) return;
+
+  await runBestEffort(async () => {
+    localStorage.clear();
+  });
+
+  await runBestEffort(async () => {
+    sessionStorage.clear();
+  });
+
+  // Clear JS-accessible cookies for current host/path.
+  await runBestEffort(async () => {
+    const cookies = document.cookie ? document.cookie.split(';') : [];
+    for (const cookie of cookies) {
+      const key = cookie.split('=')[0]?.trim();
+      if (!key) continue;
+      document.cookie = `${key}=; path=/; max-age=0`;
+      document.cookie = `${key}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+    }
+  });
+
+  // Clear Cache Storage (used by service workers / fetch caching).
+  await runBestEffort(async () => {
+    if ('caches' in window) {
+      const cacheKeys = await caches.keys();
+      await Promise.allSettled(cacheKeys.map((key) => caches.delete(key)));
+    }
+  });
+
+  // Clear IndexedDB databases.
+  await runBestEffort(async () => {
+    if (typeof indexedDB !== 'undefined') {
+      const deleteDb = (name: string) => new Promise<void>((resolve) => {
+        try {
+          const request = indexedDB.deleteDatabase(name);
+          request.onsuccess = () => resolve();
+          request.onerror = () => resolve();
+          request.onblocked = () => resolve();
+        } catch {
+          resolve();
+        }
+      });
+
+      if (typeof indexedDB.databases === 'function') {
+        const dbs = await indexedDB.databases();
+        const names = dbs
+          .map((db) => db.name)
+          .filter((name): name is string => Boolean(name));
+        await Promise.allSettled(names.map((name) => deleteDb(name)));
+      }
+    }
+  });
+
+  // Unregister service workers so they do not repopulate client caches.
+  await runBestEffort(async () => {
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.allSettled(registrations.map((registration) => registration.unregister()));
+    }
+  });
 }
 
 function emitSessionLockChanged(): void {
@@ -39,6 +172,47 @@ function emitSessionLockChanged(): void {
 function emitAuthStateChanged(): void {
   if (!isClient()) return;
   window.dispatchEvent(new Event(AUTH_STATE_CHANGED_EVENT));
+}
+
+function emitLockSessionSyncSignal(payload: LockSessionSyncPayload): void {
+  if (!isClient()) return;
+
+  try {
+    const encryptionEnabled = isEncryptionEnabled();
+    const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
+
+    const syncValue: LockSessionSyncEnvelope | (LockSessionSyncPayload & { ts: number }) =
+      encryptionEnabled && typeof encryptedPayload === 'string'
+        ? {
+          encrypted: true,
+          payload: encryptedPayload,
+          ts: Date.now(),
+        }
+        : {
+          ...payload,
+          ts: Date.now(),
+        };
+
+    localStorage.setItem(
+      LOCK_SESSION_SYNC_KEY,
+      JSON.stringify(syncValue),
+    );
+  } catch {
+    // ignore
+  }
+}
+
+function applyLockStatePayload(payload: Partial<LockSessionSyncPayload>): void {
+  runtimeSessionLocked = payload.locked === true;
+  runtimeLockedUserId = normalizeIdentityValue(payload.userId);
+  runtimeLockedUsername =
+    typeof payload.username === 'string' && payload.username.trim().length > 0
+      ? payload.username
+      : null;
+  runtimeLockedRedirectPath =
+    typeof payload.redirectPath === 'string' && payload.redirectPath.trim().length > 0
+      ? payload.redirectPath
+      : '/';
 }
 
 function normalizeJwtToken(token: string): string {
@@ -86,44 +260,6 @@ function isStoredTokenIntegrityValid(accessToken: string, refreshToken: string |
   }
 
   return storedMarker === currentMarker;
-}
-
-function getIdentityFromJwtPayload(payload: Record<string, unknown>): string | null {
-  const identityKeys = ['sub', 'user_id', 'id', 'uid', 'employee_id', 'username', 'email'];
-
-  for (const key of identityKeys) {
-    const value = payload[key];
-    if (typeof value === 'string') {
-      const normalized = value.trim();
-      if (normalized.length > 0) {
-        return normalized;
-      }
-    }
-
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      return String(value);
-    }
-  }
-
-  return null;
-}
-
-function areJwtIdentitiesCompatible(accessToken: string, refreshToken: string): boolean {
-  const accessPayload = decodeJwtPayload(normalizeJwtToken(accessToken));
-  const refreshPayload = decodeJwtPayload(normalizeJwtToken(refreshToken));
-  if (!accessPayload || !refreshPayload) {
-    return false;
-  }
-
-  const accessIdentity = getIdentityFromJwtPayload(accessPayload);
-  const refreshIdentity = getIdentityFromJwtPayload(refreshPayload);
-
-  // If either token has no standard identity claim, keep compatibility permissive.
-  if (!accessIdentity || !refreshIdentity) {
-    return true;
-  }
-
-  return accessIdentity === refreshIdentity;
 }
 
 function isStoredTokenSetValid(accessToken: string | null, refreshToken: string | null): boolean {
@@ -334,6 +470,7 @@ export function clearAuth(): void {
   if (!isClient()) return;
 
   clearAuthTokens();
+  unlockSession();
   localStorage.removeItem(USER_KEY);
   emitAuthStateChanged();
 }
@@ -442,19 +579,49 @@ export function isAuthenticated(): boolean {
 export function lockSession(username?: string, redirectPath?: string): void {
   if (!isClient()) return;
 
-  sessionStorage.setItem(LOCKED_SESSION_KEY, 'true');
-  if (username) {
-    sessionStorage.setItem(LOCKED_USERNAME_KEY, username);
-  }
-  if (redirectPath) {
-    sessionStorage.setItem(LOCKED_REDIRECT_PATH_KEY, redirectPath);
-  }
+  const fallbackUser = getUser<{ id?: unknown; user_id?: unknown; userId?: unknown; username?: string }>();
+  const fallbackUsername = fallbackUser?.username;
+  const fallbackUserId = normalizeIdentityValue(
+    fallbackUser?.id ?? fallbackUser?.user_id ?? fallbackUser?.userId,
+  );
+  runtimeSessionLocked = true;
+  runtimeLockedUserId = fallbackUserId;
+  runtimeLockedUsername = username ?? fallbackUsername ?? null;
+  runtimeLockedRedirectPath = redirectPath || '/';
+  persistLockSessionState({
+    locked: true,
+    userId: runtimeLockedUserId ?? undefined,
+    username: runtimeLockedUsername ?? undefined,
+    redirectPath: runtimeLockedRedirectPath,
+  });
+  emitLockSessionSyncSignal({
+    locked: true,
+    userId: runtimeLockedUserId ?? undefined,
+    username: runtimeLockedUsername ?? undefined,
+    redirectPath: runtimeLockedRedirectPath,
+  });
+
+  // Backward compatibility cleanup for old storage-backed lock implementation.
+  sessionStorage.removeItem(LOCKED_SESSION_KEY);
+  sessionStorage.removeItem(LOCKED_USERNAME_KEY);
+  sessionStorage.removeItem(LOCKED_REDIRECT_PATH_KEY);
   emitSessionLockChanged();
 }
 // clear session lock without clearing auth tokens (used for lock screen)
 export function unlockSession(): void {
   if (!isClient()) return;
 
+  runtimeSessionLocked = false;
+  runtimeLockedUserId = null;
+  runtimeLockedUsername = null;
+  runtimeLockedRedirectPath = '/';
+  persistLockSessionState({ locked: false });
+  emitLockSessionSyncSignal({
+    locked: false,
+    redirectPath: '/',
+  });
+
+  // Backward compatibility cleanup for old storage-backed lock implementation.
   sessionStorage.removeItem(LOCKED_SESSION_KEY);
   sessionStorage.removeItem(LOCKED_USERNAME_KEY);
   sessionStorage.removeItem(LOCKED_REDIRECT_PATH_KEY);
@@ -464,19 +631,106 @@ export function unlockSession(): void {
 // Check if session is currently locked
 export function isSessionLocked(): boolean {
   if (!isClient()) return false;
-  return sessionStorage.getItem(LOCKED_SESSION_KEY) === 'true';
+  return runtimeSessionLocked;
 }
 
 // Get the username associated with the locked session (if any)
 export function getLockedUsername(): string | null {
   if (!isClient()) return null;
-  return sessionStorage.getItem(LOCKED_USERNAME_KEY);
+  return runtimeLockedUsername;
+}
+
+// Get the user ID associated with the locked session (if any)
+export function getLockedUserId(): string | null {
+  if (!isClient()) return null;
+  return runtimeLockedUserId;
 }
 
 // Get the redirect path to navigate to after unlocking (if any)
 export function getLockedRedirectPath(): string {
   if (!isClient()) return '/';
-  return sessionStorage.getItem(LOCKED_REDIRECT_PATH_KEY) || '/';
+  return runtimeLockedRedirectPath || '/';
+}
+
+export async function hydrateSessionLockState(): Promise<boolean> {
+  if (!isClient()) return false;
+
+  if (hasHydratedLockStateFromServer) {
+    emitSessionLockChanged();
+    return runtimeSessionLocked;
+  }
+
+  try {
+    const response = await fetch(getLockSessionApiUrl(), {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      cache: 'no-store',
+    });
+
+    const data = await response.json().catch(() => ({} as Record<string, unknown>));
+    const resolvedData =
+      isEncryptionEnabled() && typeof data?.payload === 'string'
+        ? decryptIfEnabled<Record<string, unknown>>(data.payload)
+        : data;
+
+    const lockData = resolvedData && typeof resolvedData === 'object'
+      ? resolvedData
+      : data;
+
+    applyLockStatePayload({
+      locked: lockData?.locked === true,
+      userId: normalizeIdentityValue(lockData?.userId) ?? undefined,
+      username: typeof lockData?.username === 'string' ? lockData.username : undefined,
+      redirectPath: typeof lockData?.redirectPath === 'string' ? lockData.redirectPath : '/',
+    });
+  } catch {
+    // Keep existing runtime value on hydration failures.
+  } finally {
+    hasHydratedLockStateFromServer = true;
+  }
+
+  emitSessionLockChanged();
+  return runtimeSessionLocked;
+}
+
+export function applyLockSessionSyncPayload(rawPayload: unknown): boolean {
+  if (!isClient() || !rawPayload || typeof rawPayload !== 'object') {
+    return false;
+  }
+
+  const rawRecord = rawPayload as Record<string, unknown>;
+
+  let payload: Partial<LockSessionSyncPayload> | null = null;
+
+  if (rawRecord.encrypted === true && typeof rawRecord.payload === 'string') {
+    try {
+      const decryptedPayload = decryptIfEnabled<unknown>(rawRecord.payload);
+      payload = decryptedPayload && typeof decryptedPayload === 'object'
+        ? decryptedPayload
+        : null;
+    } catch {
+      payload = null;
+    }
+  } else if (rawRecord.payload && typeof rawRecord.payload === 'object') {
+    payload = rawRecord.payload as Partial<LockSessionSyncPayload>;
+  } else {
+    payload = rawRecord as Partial<LockSessionSyncPayload>;
+  }
+
+  if (!payload) {
+    return false;
+  }
+
+  if (typeof payload.locked !== 'boolean') {
+    return false;
+  }
+
+  applyLockStatePayload(payload);
+  emitSessionLockChanged();
+  return true;
 }
 
 export function setNewLockPinPromptPending(isPending: boolean): void {
@@ -525,6 +779,7 @@ export function isLogoutInProgress(): boolean {
 // overlay so reacts immediately to lock state changes without waiting for next render cycle of Providers
 export const SESSION_LOCK_EVENT_NAME = SESSION_LOCK_CHANGED_EVENT;
 export const AUTH_STATE_CHANGED_EVENT_NAME = AUTH_STATE_CHANGED_EVENT;
+export const LOCK_SESSION_SYNC_EVENT_KEY = LOCK_SESSION_SYNC_KEY;
 
 export function syncAuthCookies(): void {
   if (!isClient()) return;

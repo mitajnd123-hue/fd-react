@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColDef, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
-
+import { PerformanceKpis } from './interface/mePerformanceReviewsInterface';
 import { useMePerformance } from '@/hooks/me-performance/useMePerformance';
 import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
-import { columns, type PerformanceKpis } from '@/themes/nifty/components/view/me/performance/kpis/columns';
+import { columns } from '@/themes/nifty/components/view/me/performance/kpis/columns';
 
 export const usePerformanceKpisTable = () => {
+  const [totalRecordsForController, setTotalRecordsForController] = useState(0);
+
   const {
     currentPage,
     pageSize,
@@ -22,6 +24,7 @@ export const usePerformanceKpisTable = () => {
   } = useAgTableController<PerformanceKpis>({
     initialPageSize: 100,
     minTotalPages: 1,
+    totalRecords: totalRecordsForController,
   });
 
   const { data, isLoading: dataLoading, error: dataError } = useMePerformance(
@@ -36,6 +39,10 @@ export const usePerformanceKpisTable = () => {
   }, [data?.employees]);
 
   const totalRecords = data?.totalCount || 0;
+  useEffect(() => {
+    setTotalRecordsForController(totalRecords);
+  }, [totalRecords]);
+
   const hasRecords = totalRecords > 0;
   const showNoRecordsMessage = !dataLoading && !dataError && agTableData.length === 0;
   const emptyStateMessage = data?.message || 'No KPI records found.';
@@ -131,3 +138,4 @@ export const usePerformanceKpisTable = () => {
     fitColumnsToWidth,
   };
 };
+ 
