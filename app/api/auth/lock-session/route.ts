@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
+import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 
 const COOKIE_LOCKED_STATE = 'lock_session_state';
 
@@ -73,6 +74,23 @@ function getCookieOptions() {
   };
 }
 
+function jsonResponse(payload: Record<string, unknown>) {
+  if (!isEncryptionEnabled()) {
+    return NextResponse.json(payload);
+  }
+
+  const encryptedPayload = encryptIfEnabled(payload);
+
+  if (typeof encryptedPayload !== 'string') {
+    return NextResponse.json(payload);
+  }
+
+  return NextResponse.json({
+    success: true,
+    payload: encryptedPayload,
+  });
+}
+
 export async function GET(request: NextRequest) {
   const rawCookie = request.cookies.get(COOKIE_LOCKED_STATE)?.value;
   const decoded = decodeLockState(rawCookie);
@@ -83,7 +101,7 @@ export async function GET(request: NextRequest) {
   const username = decoded?.username ?? null;
   const redirectPath = decoded?.redirectPath || '/';
 
-  return NextResponse.json({
+  return jsonResponse({
     success: true,
     locked,
     userId,
@@ -94,12 +112,27 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({} as Record<string, unknown>));
-  const locked = body?.locked === true;
-  const userId = typeof body?.userId === 'string' ? body.userId : '';
-  const username = typeof body?.username === 'string' ? body.username : '';
-  const redirectPath = typeof body?.redirectPath === 'string' ? body.redirectPath : '/';
+  const encryptionEnabled = isEncryptionEnabled();
 
-  const response = NextResponse.json({ success: true, locked });
+  let requestData = body;
+
+  if (encryptionEnabled && typeof body?.payload === 'string') {
+    try {
+      const decrypted = decryptIfEnabled<Record<string, unknown>>(body.payload);
+      if (decrypted && typeof decrypted === 'object') {
+        requestData = decrypted;
+      }
+    } catch {
+      requestData = {} as Record<string, unknown>;
+    }
+  }
+
+  const locked = requestData?.locked === true;
+  const userId = typeof requestData?.userId === 'string' ? requestData.userId : '';
+  const username = typeof requestData?.username === 'string' ? requestData.username : '';
+  const redirectPath = typeof requestData?.redirectPath === 'string' ? requestData.redirectPath : '/';
+
+  const response = jsonResponse({ success: true, locked });
   const cookieOptions = getCookieOptions();
 
   if (locked) {

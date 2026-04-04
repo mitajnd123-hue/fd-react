@@ -69,9 +69,14 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
       });
 
       const result = await response.json().catch(() => null);
+      const responseMessage =
+        typeof result?.message === 'string' ? result.message.toLowerCase() : '';
       const isSuccess =
         !!result &&
-        (result.success === true || result.success === 'true' || result.status === 'success');
+        (
+          result.status === 'success' ||
+          (!result.error && !result.errors && responseMessage.includes(''))
+        );
 
       if (!isSuccess) {
         const message =
@@ -83,7 +88,7 @@ export function useNewLockPin(options: UseNewLockPinOptions = {}) {
         return;
       }
 
-      notification_alert('success', result?.message || 'Lock PIN set successfully', 'Success');
+      notification_alert('success', result?.message || 'Lock PIN set successfully');
       consumeNewLockPinPrompt();
       updateUser({ has_lock_pin: true });
       setNewPin('');

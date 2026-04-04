@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
 
 import { useEmployee } from '@/hooks/employee/useEmployee';
@@ -6,12 +6,16 @@ import {
   createDefaultColDef,
   useAgTableController,
 } from '@/themes/nifty/components/common/ag-grid';
-import { columns, type EmployeeAgTableUser } from '@/themes/nifty/components/view/org/employee-ag/columns';
+import { columns } from '@/themes/nifty/components/view/org/employee-ag/columns';
+import type { EmployeeAgTableUser } from '@/hooks/employee/interface/employeeInterface';
 
 export const useEmployeeAgTable = () => {
+  const [totalRecordsForController, setTotalRecordsForController] = useState(0);
+
   const {
     currentPage,
     pageSize,
+    totalPages,
     gridRef,
     numberFormatter,
     csvDateStamp,
@@ -25,12 +29,18 @@ export const useEmployeeAgTable = () => {
     handlePageSizeChange,
   } = useAgTableController<EmployeeAgTableUser>({
     initialPageSize: 100,
+    minTotalPages: 1,
+    totalRecords: totalRecordsForController,
   });
 
   const { data, isLoading: dataLoading, error: dataError } = useEmployee(currentPage, pageSize);
   const agTableData = data?.employees || [];
   const totalRecords = data?.totalCount || 0;
-  const effectiveTotalPages = Math.ceil(totalRecords / pageSize);
+  const effectiveTotalPages = totalPages;
+
+  useEffect(() => {
+    setTotalRecordsForController(totalRecords);
+  }, [totalRecords]);
 
   const onBtnExport = useCallback(() => {
     exportCsv({
@@ -92,3 +102,4 @@ export const useEmployeeAgTable = () => {
     handlePageSizeChange,
   };
 };
+ 

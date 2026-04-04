@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Button from "../../ui-element/Button";
-import { usePreferences, useUpdateSinglePreference, type UserPreferences } from '@/hooks/preferences/usePreferences';
+import { usePreferences, useUpdateSinglePreference } from '@/hooks/preferences/usePreferences';
+import { UserPreferences } from '@/hooks/preferences/interface/preferencesInterface';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
