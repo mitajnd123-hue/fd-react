@@ -32,8 +32,7 @@ export const ACTIVITY_TEAM_ROUTES = {
 // ==================== DIRECT-ACCESS GUARD ====================
 
 /** Single message shown whenever a user lands on a guarded page without valid context. */
-export const AUCTION_INVALID_ACCESS_MSG =
-  'Invalid page access. Please use the action buttons to navigate.';
+export const AUCTION_INVALID_ACCESS_MSG = 'Invalid page access. Please use the action buttons to navigate.';
 
 const AUCTION_GUARD_ALERT_KEY = '__auction_guard_alert__';
 

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
@@ -43,6 +44,7 @@ export function useAuctionCategory({
   categoryId?: number | null;
   initialPageSize?: number;
 }) {
+  const t = useTranslations();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -83,7 +85,7 @@ export function useAuctionCategory({
   // Redirect if trying to view/update without ID
   useEffect(() => {
     if (isInitialized && (mode === 'view' || mode === 'update') && !resolvedCategoryId) {
-      setAuctionGuardAlert(AUCTION_INVALID_ACCESS_MSG);
+      setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
       router.replace(AUCTION_CATEGORY_ROUTES.list);
     }
   }, [isInitialized, mode, resolvedCategoryId, router]);
@@ -168,14 +170,14 @@ export function useAuctionCategory({
 
     // Support both old backend (plain object) and new {success: true} format
     if (json && typeof (json as { success?: boolean }).success === 'boolean' && !(json as { success: boolean }).success) {
-      throw new Error((json as { message?: string }).message || 'Failed to save');
+      throw new Error((json as { message?: string }).message || t('auction.notifications.error.categorySaveFailed'));
     }
 
     return {
       success: true,
       message: isUpdate
-        ? 'Auction category updated successfully'
-        : 'Auction category created successfully',
+        ? t('auction.notifications.success.categoryUpdateSuccess')
+        : t('auction.notifications.success.categoryCreateSuccess'),
       data: json,
     } as ProxySuccess<any>;
   };
@@ -184,18 +186,18 @@ export function useAuctionCategory({
     mutationFn: (formData: CategoryForm) => performSave(formData, false),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['auction-category'] });
-      notification_alert('success', result.message || 'Auction category created successfully');
+      notification_alert('success', result.message || t('auction.notifications.success.categoryCreateSuccess'));
     },
-    onError: (error: Error) => notification_alert('danger', getAuctionMessage(error, 'Failed to save category')),
+    onError: (error: Error) => notification_alert('danger', getAuctionMessage(error, t('auction.notifications.error.categorySaveFailed'))),
   });
 
   const updateMutation = useMutation({
     mutationFn: (formData: CategoryForm) => performSave(formData, true),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['auction-category'] });
-      notification_alert('success', result.message || 'Auction category updated successfully');
+      notification_alert('success', result.message || t('auction.notifications.success.categoryUpdateSuccess'));
     },
-    onError: (error: Error) => notification_alert('danger', getAuctionMessage(error, 'Failed to save category')),
+    onError: (error: Error) => notification_alert('danger', getAuctionMessage(error, t('auction.notifications.error.categorySaveFailed'))),
   });
 
   // ---------- Computed Values ----------
@@ -216,9 +218,9 @@ export function useAuctionCategory({
 
   const validationErrors = useMemo(() => {
     const errors: Record<string, string> = {};
-    if (!form.category_name.trim()) errors.category_name = 'Category Name cannot be blank.';
-    if (!form.auction_id.trim()) errors.auction_id = 'Auction ID cannot be blank.';
-    if (!form.year.trim()) errors.year = 'Year cannot be blank.';
+    if (!form.category_name.trim()) errors.category_name = t('auction.validation.categoryNameRequired');
+    if (!form.auction_id.trim()) errors.auction_id = t('auction.validation.auctionIdRequired');
+    if (!form.year.trim()) errors.year = t('auction.validation.yearRequired');
     return errors;
   }, [form]);
 
@@ -271,7 +273,7 @@ export function useAuctionCategory({
 
     if (!canSubmit) {
       const firstError = Object.values(validationErrors)[0] || 'Please fill required fields.';
-      notification_alert('danger', firstError);
+      notification_alert('danger', firstError, t('auction.notifications.error.error'));
       throw new Error(firstError);
     }
 

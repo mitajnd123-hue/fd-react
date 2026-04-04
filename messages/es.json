@@ -224,7 +224,7 @@
             "configuration": "Configuración",
             "year": "Año"
         },
-          "event": {
+        "event": {
             "title": "Evento",
             "games": "Juegos",
             "teams": "Mis Equipos"
@@ -251,6 +251,16 @@
         "chartsDashboardTitle": "Tablero de Gráficos"
     },
     "auction": {
+        "validation": {
+            "nameRequired": "El nombre no puede estar en blanco.",
+            "yearRequired": "El año no puede estar en blanco.",
+            "pointPerTeamRequired": "El puntaje por equipo no puede estar en blanco.",
+            "minBidRequired": "La puja mínima no puede estar en blanco.",
+            "bidIncreaseByRequired": "El incremento de puja no puede estar en blanco.",
+            "statusRequired": "El estado no puede estar en blanco.",
+            "categoryNameRequired": "El nombre de la categoría no puede estar en blanco.",
+            "auctionIdRequired": "El ID de la subasta no puede estar en blanco."
+        },
         "players": {
             "title": "Jugadores de Subasta",
             "empCategory": "Categoría de Empleado",
@@ -398,6 +408,31 @@
             "deleteTeamTitle": "Eliminar Equipo",
             "deleteTeamConfirm": "¿Estás seguro de que deseas eliminar el equipo",
             "teamPrefix": "Equipo"
+        },
+        "notifications": {
+            "success": {
+                "categoryCreateSuccess": "Categoría de subasta creada exitosamente",
+                "categoryUpdateSuccess": "Categoría de subasta actualizada exitosamente",
+                "configurationUpdateSuccess": "Configuración actualizada exitosamente",
+                "teamLeadershipUpdateSuccess": "Liderazgo del equipo actualizado exitosamente",
+                "teamDeleteSuccess": "Equipo eliminado exitosamente"
+            },
+            "error": {
+                "error": "Error",
+                "categorySaveFailed": "Error al guardar la categoría",
+                "teamLeadershipUpdateFailed": "Error al actualizar el liderazgo del equipo",
+                "teamDeleteFailed": "Error al eliminar el equipo",
+                "configurationUpdateFailed": "Error al actualizar la configuración",
+                "noCaptainSelected": "Por favor selecciona un capitán",
+                "sameCaptainViceCaptain": "El capitán y el vicecapitán no pueden ser el mismo jugador",
+                "failedToLoadTeams": "Error al cargar equipos",
+                "failedToLoadTeamData": "Error al cargar datos del equipo",
+                "somethingWentWrong": "Algo salió mal",
+                "invalidPageAccess": "Acceso a la página inválido. Por favor usa los botones de acción para navegar."
+            },
+            "warning": {
+                "warning": "Advertencia"
+            }
         }
     }
 }

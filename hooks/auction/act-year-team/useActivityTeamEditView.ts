@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useActivityTeamDetails, useUpdateActivityTeamLeadership } from "@/hooks/auction/act-year-team/useActivity";
-import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert, AUCTION_INVALID_ACCESS_MSG } from "@/hooks/auction/auctionHookUtils";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { SelectOption } from "./interface/activityTeamEditViewInterface";
 
 export function useActivityTeamEditView() {
+  const t = useTranslations();
   const router = useRouter();
   const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();
   const lastErrorRef = useRef<string>("");
@@ -23,9 +25,9 @@ export function useActivityTeamEditView() {
 
   useEffect(() => {
     if (!isInitialized || team) return;
-    setAuctionGuardAlert(AUCTION_INVALID_ACCESS_MSG);
+    setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
     router.replace(ACTIVITY_TEAM_ROUTES.list);
-  }, [isInitialized, team, router]);
+  }, [isInitialized, team, router, t]);
 
   const { data, isLoading, isError, error } = useActivityTeamDetails(team, year || undefined, 'edit');
 
@@ -35,7 +37,7 @@ export function useActivityTeamEditView() {
       return;
     }
 
-    const message = getAuctionMessage(error, 'Failed to load team data');
+    const message = getAuctionMessage(error, t('auction.notifications.error.failedToLoadTeamData'));
     if (lastErrorRef.current === message) return;
 
     lastErrorRef.current = message;
@@ -49,8 +51,8 @@ export function useActivityTeamEditView() {
         value: player.emp_number ? String(player.emp_number) : "",
       })) || [];
 
-    return [{ label: "Select player", value: "" }, ...options];
-  }, [data]);
+    return [{ label: `${t('form.choose')} ${t('auction.actYearTeam.players')}`, value: "" }, ...options];
+  }, [data, t]);
 
   const mentorOptions = useMemo<SelectOption[]>(() => {
     const options = (data?.all_mentors || []).map((mentor) => ({
@@ -58,8 +60,8 @@ export function useActivityTeamEditView() {
       value: mentor.emp_number ? String(mentor.emp_number) : "",
     }));
 
-    return [{ label: "Select mentor", value: "" }, ...options];
-  }, [data]);
+    return [{ label: `${t('form.choose')} ${t('auction.actYearTeam.mentor')}`, value: "" }, ...options];
+  }, [data, t]);
 
   const [captain, setCaptain] = useState("");
   const [viceCaptain, setViceCaptain] = useState("");
@@ -80,12 +82,12 @@ export function useActivityTeamEditView() {
     if (isSaving) return;
 
     if (!captain) {
-      notification_alert("danger", "Please select a captain");
+      notification_alert("danger", t('auction.notifications.error.noCaptainSelected'));
       return;
     }
 
     if (captain && viceCaptain && captain === viceCaptain) {
-      notification_alert("danger", "Captain and vice captain cannot be the same player");
+      notification_alert("danger", t('auction.notifications.error.sameCaptainViceCaptain'));
       return;
     }
 
@@ -98,9 +100,9 @@ export function useActivityTeamEditView() {
         mentor_emp_number: mentor ? Number(mentor) : null,
       });
 
-      notification_alert("success", "Team leadership updated successfully");
+      notification_alert("success", t('auction.notifications.success.teamLeadershipUpdateSuccess'));
     } catch (err) {
-      notification_alert("danger", getAuctionMessage(err, 'Failed to update team leadership'));
+      notification_alert("danger", getAuctionMessage(err, t('auction.notifications.error.teamLeadershipUpdateFailed')));
     }
   };
 

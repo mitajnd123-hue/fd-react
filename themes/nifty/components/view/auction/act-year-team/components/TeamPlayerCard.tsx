@@ -15,7 +15,8 @@ export default function TeamPlayerCard({
 }: TeamPlayerCardProps) {
     const isActive = activeStatus.trim() === 'active';
     const ta = useTranslations('auction');
-    
+    const roleLabel = role === 'CAPTAIN' ? ta('actYearTeam.captain') : role === 'VICE CAPTAIN' ? ta('actYearTeam.viceCaptain') : ta('actYearTeam.players');
+
     return (
         <Card key={id} className="col-12 col-xl-6 bg-transparent shadow-none border-0">
             <div className="card border rounded-4 h-100 shadow-none">
@@ -23,14 +24,14 @@ export default function TeamPlayerCard({
                     <div className="row g-3 align-items-center flex-nowrap">
                         <div className="col-auto">
                             <div className="position-relative rounded-4 flex-shrink-0">
-                        <Image
-                            width={130}
-                            height={130}
-                            src={profilePicture || `${basePath}/nifty/assets/img/profile-photos/9.png`}
-                            alt={name}
-                            className="rounded-4 img-fluid"
-                            style={{ objectFit: 'cover', width: 'clamp(64px, 22vw, 110px)', aspectRatio: '1 / 1' }}
-                        />
+                                <Image
+                                    width={130}
+                                    height={130}
+                                    src={profilePicture || `${basePath}/nifty/assets/img/profile-photos/9.png`}
+                                    alt={name}
+                                    className="rounded-4 img-fluid"
+                                    style={{ objectFit: 'cover', width: 'clamp(64px, 22vw, 110px)', aspectRatio: '1 / 1' }}
+                                />
                             </div>
                         </div>
 
@@ -38,7 +39,7 @@ export default function TeamPlayerCard({
                             <div>
                                 <h6 className="mb-1 fw-bold text-break">{name}</h6>
                                 <span className={`badge text-uppercase ${role === 'CAPTAIN' ? 'text-bg-danger' : role === 'VICE CAPTAIN' ? 'text-bg-warning text-dark' : 'text-bg-secondary'}`}>
-                                    {role}
+                                    {roleLabel}
                                 </span>
                             </div>
                             <div className="d-flex justify-content-between align-items-end gap-2 mt-2">

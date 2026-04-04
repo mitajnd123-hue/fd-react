@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from 'next-intl';
 import { useActivityTeamDetails } from "@/hooks/auction/act-year-team/useActivity";
-import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert, AUCTION_INVALID_ACCESS_MSG } from "@/hooks/auction/auctionHookUtils";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { TeamPlayerViewRow } from "./interface/activityTeamPlayersViewInterface";
 export function useActivityTeamPlayersView() {
+  const t = useTranslations();
   const router = useRouter();
   const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();
   const lastErrorRef = useRef("");
@@ -24,9 +26,9 @@ export function useActivityTeamPlayersView() {
 
   useEffect(() => {
     if (!isInitialized || team) return;
-    setAuctionGuardAlert(AUCTION_INVALID_ACCESS_MSG);
+    setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
     router.replace(ACTIVITY_TEAM_ROUTES.list);
-  }, [isInitialized, team, router]);
+  }, [isInitialized, team, router, t]);
 
   useEffect(() => {
     if (!error) {
@@ -34,7 +36,7 @@ export function useActivityTeamPlayersView() {
       return;
     }
 
-    const message = getAuctionMessage(error, 'Failed to load team data');
+    const message = getAuctionMessage(error, t('auction.notifications.error.failedToLoadTeamData'));
     if (message === lastErrorRef.current) return;
 
     lastErrorRef.current = message;

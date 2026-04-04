@@ -224,7 +224,7 @@
             "configuration": "विन्यास",
             "year": "वर्ष"
         },
-          "event": {
+        "event": {
             "title": "इवेंट",
             "games": "खेल",
             "teams": "मेरी टीमें"
@@ -251,6 +251,16 @@
         "chartsDashboardTitle": "चार्ट डैशबोर्ड"
     },
     "auction": {
+        "validation": {
+            "nameRequired": "नाम खाली नहीं हो सकता।",
+            "yearRequired": "वर्ष खाली नहीं हो सकता।",
+            "pointPerTeamRequired": "टीम प्रति अंक खाली नहीं हो सकता।",
+            "minBidRequired": "न्यूनतम बोली खाली नहीं हो सकती।",
+            "bidIncreaseByRequired": "बोली वृद्धि खाली नहीं हो सकती।",
+            "statusRequired": "स्थिति खाली नहीं हो सकती।",
+            "categoryNameRequired": "श्रेणी का नाम खाली नहीं हो सकता।",
+            "auctionIdRequired": "नीलामी आईडी खाली नहीं हो सकती।"
+        },
         "players": {
             "title": "नीलाम खिलाड़़ी",
             "empCategory": "कर्मचारी श्रेणी",
@@ -398,6 +408,31 @@
             "deleteTeamTitle": "टीम हटाएं",
             "deleteTeamConfirm": "क्या आप टीम हटाना चाहते हैं",
             "teamPrefix": "टीम"
+        },
+        "notifications": {
+            "success": {
+                "categoryCreateSuccess": "नीलाम श्रेणी सफलतापूर्वक बनाई गई",
+                "categoryUpdateSuccess": "नीलाम श्रेणी सफलतापूर्वक अपडेट की गई",
+                "configurationUpdateSuccess": "कॉनफ़िगरेशन सफलतापूर्वक अपडेट किया गया",
+                "teamLeadershipUpdateSuccess": "टीम नेतृत्व सफलतापूर्वक अपडेट किया गया",
+                "teamDeleteSuccess": "टीम सफलतापूर्वक हटाई गई"
+            },
+            "error": {
+                "error": "त्रुटि",
+                "categorySaveFailed": "श्रेणी को सहेजने में विफल",
+                "teamLeadershipUpdateFailed": "टीम नेतृत्व अपडेट करने में विफल",
+                "teamDeleteFailed": "टीम को हटाने में विफल",
+                "configurationUpdateFailed": "कॉनफ़िगरेशन अपडेट करने में विफल",
+                "noCaptainSelected": "कृपया एक कप्तान का चयन करें",
+                "sameCaptainViceCaptain": "कप्तान और उपकप्तान एक ही खिलाड़ी नहीं हो सकते हैं",
+                "failedToLoadTeams": "टीम लोड करने में विफल",
+                "failedToLoadTeamData": "टीम डेटा लोड करने में विफल",
+                "somethingWentWrong": "कुछ गलत हो गया",
+                "invalidPageAccess": "पृष्ठ एक्सेस अमान्य है। कृपया नेविगेट करने के लिए क्रिया बटन का उपयोग करें।"
+            },
+            "warning": {
+                "warning": "चेतावनी"
+            }
         }
     }
 }

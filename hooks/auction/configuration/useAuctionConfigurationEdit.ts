@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import {
   getAuctionConfigurationById,
@@ -15,6 +16,7 @@ import { convertToNullableNumber, AUCTION_CONFIGURATION_ROUTES, getAuctionMessag
 import {AuctionConfigurationItem} from './interface/auctionConfigurationInterface';
 
 export function useAuctionConfigurationEdit() {
+  const t = useTranslations();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { context, isInitialized, initializeContext, clearContext } = useAuctionConfigurationStore();
@@ -43,7 +45,7 @@ export function useAuctionConfigurationEdit() {
 
     // No valid id after initialization → alert once and redirect.
     if (!auctionId || auctionId <= 0) {
-      setAuctionGuardAlert(AUCTION_INVALID_ACCESS_MSG);
+      setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
       router.replace(AUCTION_CONFIGURATION_ROUTES.list);
       return;
     }
@@ -51,7 +53,7 @@ export function useAuctionConfigurationEdit() {
     let ignore = false;
     setIsLoading(true);
 
-    getAuctionConfigurationById(auctionId)
+      getAuctionConfigurationById(auctionId)
       .then((item) => {
         if (ignore) return;
         setForm({
@@ -62,7 +64,7 @@ export function useAuctionConfigurationEdit() {
       })
       .catch((error) => {
         if (ignore) return;
-        notification_alert('danger', getAuctionMessage(error, 'Failed to load configuration'));
+          notification_alert('danger', getAuctionMessage(error, t('auction.notifications.error.configurationUpdateFailed')));
       })
       .finally(() => {
         if (ignore) return;
@@ -88,12 +90,12 @@ export function useAuctionConfigurationEdit() {
 
   const validationErrors = useMemo(() => {
     const errors: Record<string, string> = {};
-    if (!form?.name?.trim()) errors.name = 'Name cannot be blank.';
-    if (!form?.year?.trim()) errors.year = 'Year cannot be blank.';
-    if (form?.point_per_team === null) errors.point_per_team = 'Point Per Team cannot be blank.';
-    if (form?.min_bid === null) errors.min_bid = 'Min Bid cannot be blank.';
-    if (form?.bid_increase_by === null) errors.bid_increase_by = 'Bid Increase By cannot be blank.';
-    if (!form?.status?.trim()) errors.status = 'Status cannot be blank.';
+    if (!form?.name?.trim()) errors.name = t('auction.validation.nameRequired');
+    if (!form?.year?.trim()) errors.year = t('auction.validation.yearRequired');
+    if (form?.point_per_team === null) errors.point_per_team = t('auction.validation.pointPerTeamRequired');
+    if (form?.min_bid === null) errors.min_bid = t('auction.validation.minBidRequired');
+    if (form?.bid_increase_by === null) errors.bid_increase_by = t('auction.validation.bidIncreaseByRequired');
+    if (!form?.status?.trim()) errors.status = t('auction.validation.statusRequired');
     return errors;
   }, [form]);
 
@@ -145,24 +147,25 @@ export function useAuctionConfigurationEdit() {
 
     if (!form || !canSubmit) {
       const firstError = Object.values(validationErrors)[0] || 'Please fill required fields';
-      notification_alert('danger', firstError);
+      notification_alert('danger', firstError, t('auction.notifications.error.error'));
       return;
     }
 
     try {
       setIsSaving(true);
       await updateAuctionConfiguration(form);
+      notification_alert('success', t('auction.notifications.success.configurationUpdateSuccess'));
       queryClient.invalidateQueries({ queryKey: ['auction-configuration'] });
       isLeavingRef.current = true;
       clearContext();
       return true;
     } catch (error) {
-      notification_alert('danger', getAuctionMessage(error, 'Failed to update configuration'));
+      notification_alert('danger', getAuctionMessage(error, t('auction.notifications.error.configurationUpdateFailed')));
       return false;
     } finally {
       setIsSaving(false);
     }
-  }, [form, canSubmit, validationErrors, clearContext]);
+  }, [form, canSubmit, validationErrors, clearContext, queryClient, t]);
 
   return {
     isLoading,

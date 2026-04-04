@@ -43,7 +43,9 @@
         "news": "Actualités",
         "browseGallery": "Explorer la galerie",
         "settings": "Paramètres",
-        "preference": "Préférence",        "encryptDecryptTool": "Outil de chiffrement / déchiffrement",        "demo": "Démo",
+        "preference": "Préférence",
+        "encryptDecryptTool": "Outil de chiffrement / déchiffrement",
+        "demo": "Démo",
         "demo1": "Démo 1",
         "charts": "Graphiques"
     },
@@ -222,7 +224,7 @@
             "configuration": "Configuration",
             "year": "Année"
         },
-          "event": {
+        "event": {
             "title": "Événement",
             "games": "Jeux",
             "teams": "Mes Équipes"
@@ -249,6 +251,16 @@
         "chartsDashboardTitle": "Tableau de bord des graphiques"
     },
     "auction": {
+        "validation": {
+            "nameRequired": "Le nom ne peut pas être vide.",
+            "yearRequired": "L'année ne peut pas être vide.",
+            "pointPerTeamRequired": "Le score par équipe ne peut pas être vide.",
+            "minBidRequired": "L'enchère minimale ne peut pas être vide.",
+            "bidIncreaseByRequired": "L'incrément d'enchère ne peut pas être vide.",
+            "statusRequired": "Le statut ne peut pas être vide.",
+            "categoryNameRequired": "Le nom de la catégorie ne peut pas être vide.",
+            "auctionIdRequired": "L'ID de l'enchère ne peut pas être vide."
+        },
         "players": {
             "title": "Joueurs de l'Enchère",
             "empCategory": "Catégorie d'Employé",
@@ -396,6 +408,31 @@
             "deleteTeamTitle": "Supprimer l'Équipe",
             "deleteTeamConfirm": "Êtes-vous sûr de vouloir supprimer l'équipe",
             "teamPrefix": "Équipe"
+        },
+        "notifications": {
+            "success": {
+                "categoryCreateSuccess": "Catégorie d'enchère créée avec succès",
+                "categoryUpdateSuccess": "Catégorie d'enchère mise à jour avec succès",
+                "configurationUpdateSuccess": "Configuration mise à jour avec succès",
+                "teamLeadershipUpdateSuccess": "Direction de l'équipe mise à jour avec succès",
+                "teamDeleteSuccess": "Équipe supprimée avec succès"
+            },
+            "error": {
+                "error": "Erreur",
+                "categorySaveFailed": "Événement de sauvegarde catégorie échoué",
+                "teamLeadershipUpdateFailed": "Mise à jour de la direction de l'équipe échouée",
+                "teamDeleteFailed": "Suppression de l'équipe échouée",
+                "configurationUpdateFailed": "Mise à jour de la configuration échouée",
+                "noCaptainSelected": "Veuillez sélectionner un capitaine",
+                "sameCaptainViceCaptain": "Le capitaine et le vice-capitaine ne peuvent pas être le même joueur",
+                "failedToLoadTeams": "Échec du chargement des équipes",
+                "failedToLoadTeamData": "Échec du chargement des données de l'équipe",
+                "somethingWentWrong": "Quelque chose a mal tourné",
+                "invalidPageAccess": "Accès à la page invalide. Veuillez utiliser les boutons d'action pour naviguer."
+            },
+            "warning": {
+                "warning": "Avertissement"
+            }
         }
     }
 }

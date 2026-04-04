@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
-import { notification_alert } from '@/utils/notifications';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
 import { AuctionConfigurationResponseData, AuctionConfigurationItem } from './interface/auctionConfigurationInterface';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
@@ -115,7 +114,6 @@ export async function updateAuctionConfiguration(payload: AuctionConfigurationIt
     throw new Error(await getAuctionErrorMessage(response, 'Failed to update auction configuration'));
   }
 
-  notification_alert('success', 'Configuration updated successfully');
 }
 
 // ==================== EXPORTED HOOK ====================

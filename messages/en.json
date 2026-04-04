@@ -252,6 +252,16 @@
         "chartsDashboardTitle": "Charts Dashboard"
     },
     "auction": {
+        "validation": {
+            "nameRequired": "Name cannot be blank.",
+            "yearRequired": "Year cannot be blank.",
+            "pointPerTeamRequired": "Point Per Team cannot be blank.",
+            "minBidRequired": "Min Bid cannot be blank.",
+            "bidIncreaseByRequired": "Bid Increase By cannot be blank.",
+            "statusRequired": "Status cannot be blank.",
+            "categoryNameRequired": "Category Name cannot be blank.",
+            "auctionIdRequired": "Auction ID cannot be blank."
+        },
         "players": {
             "title": "Auction Players",
             "empCategory": "Emp Category",
@@ -399,6 +409,31 @@
             "deleteTeamTitle": "Delete Team",
             "deleteTeamConfirm": "Are you sure you want to delete team",
             "teamPrefix": "Team"
+        },
+        "notifications": {
+            "success": {
+                "categoryCreateSuccess": "Auction category created successfully",
+                "categoryUpdateSuccess": "Auction category updated successfully",
+                "configurationUpdateSuccess": "Configuration updated successfully",
+                "teamLeadershipUpdateSuccess": "Team leadership updated successfully",
+                "teamDeleteSuccess": "Team deleted successfully"
+            },
+            "error": {
+                "error": "Error",
+                "categorySaveFailed": "Failed to save category",
+                "teamLeadershipUpdateFailed": "Failed to update team leadership",
+                "teamDeleteFailed": "Failed to delete team",
+                "configurationUpdateFailed": "Failed to update configuration",
+                "noCaptainSelected": "Please select a captain",
+                    "sameCaptainViceCaptain": "Captain and vice captain cannot be the same player",
+                    "failedToLoadTeams": "Failed to load teams",
+                    "failedToLoadTeamData": "Failed to load team data",
+                    "somethingWentWrong": "Something went wrong",
+                    "invalidPageAccess": "Invalid page access. Please use the action buttons to navigate."
+            },
+            "warning": {
+                "warning": "Warning"
+            }
         }
     }
 }

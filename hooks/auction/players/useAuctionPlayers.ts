@@ -213,7 +213,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
       return;
     }
 
-    const message = getAuctionMessage(error, 'Something went wrong');
+    const message = getAuctionMessage(error, ta('notifications.error.somethingWentWrong'));
     if (message === lastErrorRef.current) return;
     lastErrorRef.current = message;
     notification_alert('danger', message);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useActivityTeams, useDeleteActivityTeam } from "@/hooks/auction/act-year-team/useActivity";
 import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, consumeAuctionGuardAlert } from "@/hooks/auction/auctionHookUtils";
 import { notification_alert } from "@/utils/notifications";
@@ -67,6 +68,7 @@ function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
 }
 
 export function useActivityTeamListView() {
+  const t = useTranslations();
   const setContext = useActivityTeamStore((state) => state.setContext);
   const clearContext = useActivityTeamStore((state) => state.clearContext);
   const [selectedYear, setSelectedYear] = useState<YearFilter>("");
@@ -83,7 +85,6 @@ export function useActivityTeamListView() {
   useEffect(() => {
     const pendingAlert = consumeAuctionGuardAlert();
     if (pendingAlert) notification_alert('warning', pendingAlert);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const yearOptions = useMemo(() => {
@@ -128,7 +129,7 @@ export function useActivityTeamListView() {
       return;
     }
 
-    const message = getAuctionMessage(error, 'Failed to load teams');
+    const message = getAuctionMessage(error, t('auction.notifications.error.failedToLoadTeams'));
     if (lastErrorRef.current === message) return;
 
     lastErrorRef.current = message;
@@ -166,9 +167,9 @@ export function useActivityTeamListView() {
         team: team.team,
         year: team.year,
       });
-      notification_alert("success", `${team.team} deleted successfully`);
+      notification_alert("success", t('auction.notifications.success.teamDeleteSuccess'));
     } catch (err) {
-      notification_alert("danger", getAuctionMessage(err, 'Failed to delete team'));
+      notification_alert("danger", getAuctionMessage(err, t('auction.notifications.error.teamDeleteFailed')));
     } finally {
       closeDeleteModal();
     }
