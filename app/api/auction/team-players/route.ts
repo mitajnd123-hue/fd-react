@@ -24,7 +24,7 @@ type TeamPlayersRequestBody = {
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
 const toOptionalEmployeeNumber = (value: unknown): number => {
-	if (value === undefined || value === null || value === '') {
+	if (value === undefined) {
 		return 0;
 	}
 
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 			mentor_emp_number?: number | string;
 		};
 
-		let decryptedBody: DecryptedBody | null = null;
+		let decryptedBody: DecryptedBody;
 		if (encryptionEnabled && body?.payload) {
 			try {
 				const decrypted = decryptIfEnabled(body.payload);
@@ -60,6 +60,8 @@ export async function POST(request: NextRequest) {
 			} catch {
 				return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 			}
+		}else {
+			decryptedBody = body;
 		}
 
 		const input = encryptionEnabled ? (decryptedBody || {}) : body;
@@ -67,8 +69,7 @@ export async function POST(request: NextRequest) {
 		const year = toTrimmedString(input.year);
 		const mode = input.mode;
 		const captainEmpNumber = input.captain_emp_number;
-		const isFetchRequest = !!team && (captainEmpNumber === undefined || captainEmpNumber === null || captainEmpNumber === '');
-
+		const isFetchRequest = !!team && !captainEmpNumber;
 		if (isFetchRequest) {
 			const backendPayload = encryptionEnabled
 				? { payload: body.payload as string }
@@ -110,19 +111,21 @@ export async function POST(request: NextRequest) {
 			if (!team) {
 				return NextResponse.json(errorResponse('Team is required', 400), { status: 400 });
 			}
-
+			const hasValue = (value: any): boolean => {
+			return value !== '';
+			};
 			const captain = toOptionalEmployeeNumber(captainEmpNumber);
 			if (captain === 0) {
 				return NextResponse.json(errorResponse('Captain is required', 400), { status: 400 });
 			}
 
 			const viceCaptain = toOptionalEmployeeNumber(input.vice_captain_emp_number);
-			if (input.vice_captain_emp_number !== undefined && input.vice_captain_emp_number !== null && input.vice_captain_emp_number !== '' && viceCaptain === 0) {
+			if (hasValue(input.vice_captain_emp_number) && viceCaptain === 0) {
 				return NextResponse.json(errorResponse('Vice captain must be a valid number', 400), { status: 400 });
 			}
 
 			const mentor = toOptionalEmployeeNumber(input.mentor_emp_number);
-			if (input.mentor_emp_number !== undefined && input.mentor_emp_number !== null && input.mentor_emp_number !== '' && mentor === 0) {
+			if (hasValue(input.mentor_emp_number) && mentor === 0) {
 				return NextResponse.json(errorResponse('Mentor must be a valid number', 400), { status: 400 });
 			}
 

@@ -43,7 +43,7 @@ const toOptionalNumber = (value: any): number => {
 };
 
 const toNullableNumber = (value: any): number => {
-  if (value === '' || value === null || value === undefined) return 0;
+  if (value == null) return 0;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return 0;
   return parsed;
@@ -168,10 +168,10 @@ export async function POST(request: NextRequest) {
       const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
         : {
-            year: yearCode ?? '',
+            year: yearCode,
             page: input.page,
             pageSize: input.pageSize,
-            auction_id: normalizedAuctionId ?? '',
+            auction_id: normalizedAuctionId || '',
           };
       const backendResponse = await httpClient.post<BackendApiResponse>(endpoint, payload, { token });
       return NextResponse.json(

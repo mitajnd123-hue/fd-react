@@ -130,7 +130,7 @@ export const getAuctionApiErrorMessage = (result: unknown, fallback: string): st
 export function extractAuctionCleanData<T>(json: Record<string, unknown>): T {
   if (typeof (json as { success?: boolean }).success === 'boolean') {
     const wrapped = json as { success: boolean; data?: unknown; message?: string };
-    if (!wrapped.success || wrapped.data === undefined || wrapped.data === null) {
+    if (!wrapped.success || wrapped.data == null) {
       throw new Error(wrapped.message || 'Request failed');
     }
     return decryptIfEnabled(wrapped.data) as T;
@@ -138,7 +138,7 @@ export function extractAuctionCleanData<T>(json: Record<string, unknown>): T {
 
   if (typeof (json as { code?: number }).code === 'number') {
     const wrapped = json as { code: number; data?: unknown; message?: string };
-    if (wrapped.code !== 200 || wrapped.data === undefined || wrapped.data === null) {
+    if (wrapped.code !== 200 || wrapped.data == null) {
       throw new Error(wrapped.message || 'Request failed');
     }
     return decryptIfEnabled(wrapped.data) as T;

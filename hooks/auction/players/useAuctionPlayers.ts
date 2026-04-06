@@ -258,7 +258,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   // Add page logic
   const availablePlayers = useMemo(
     () => unsoldPlayers.filter(
-      (p) => p.employee_id !== null && p.employee_id !== undefined && !selectedEmployeeIds.includes(String(p.employee_id)),
+      (p) => p.employee_id != null && !selectedEmployeeIds.includes(String(p.employee_id)),
     ),
     [unsoldPlayers, selectedEmployeeIds],
   );

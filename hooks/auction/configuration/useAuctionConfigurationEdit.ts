@@ -83,9 +83,9 @@ export function useAuctionConfigurationEdit() {
     if (!form) return false;
     if (!form.name?.trim()) return false;
     if (!form.year?.trim()) return false;
-    if (form.point_per_team === null) return false;
-    if (form.min_bid === null) return false;
-    if (form.bid_increase_by === null) return false;
+    if (form.point_per_team == null) return false;
+    if (form.min_bid == null) return false;
+    if (form.bid_increase_by == null) return false;
     if (!form.status?.trim()) return false;
     return true;
   }, [form]);
@@ -94,9 +94,9 @@ export function useAuctionConfigurationEdit() {
     const errors: Record<string, string> = {};
     if (!form?.name?.trim()) errors.name = t('auction.validation.nameRequired');
     if (!form?.year?.trim()) errors.year = t('auction.validation.yearRequired');
-    if (form?.point_per_team === null) errors.point_per_team = t('auction.validation.pointPerTeamRequired');
-    if (form?.min_bid === null) errors.min_bid = t('auction.validation.minBidRequired');
-    if (form?.bid_increase_by === null) errors.bid_increase_by = t('auction.validation.bidIncreaseByRequired');
+    if (form?.point_per_team == null) errors.point_per_team = t('auction.validation.pointPerTeamRequired');
+    if (form?.min_bid == null) errors.min_bid = t('auction.validation.minBidRequired');
+    if (form?.bid_increase_by == null) errors.bid_increase_by = t('auction.validation.bidIncreaseByRequired');
     if (!form?.status?.trim()) errors.status = t('auction.validation.statusRequired');
     return errors;
   }, [form]);

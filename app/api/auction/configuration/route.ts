@@ -11,7 +11,7 @@ interface BackendApiResponse {
   message: string;
   timestamp: string;
   code: number;
-  data: unknown;
+  data: any;
 }
 
 type AuctionConfigurationRequestBody = {
@@ -32,21 +32,21 @@ type AuctionConfigurationRequestBody = {
   current_status?: string;
 };
 
-const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
 
-const toNullableNumberValue = (value: unknown): number => {
-  if (value === null || value === undefined || value === '') return 0;
+const toNullableNumberValue = (value: any): number => {
+  if (value == null) return 0;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const toNullableIntValue = (value: unknown): number => {
+const toNullableIntValue = (value: any): number => {
   const parsed = toNullableNumberValue(value);
   if (parsed === null) return 0;
   return Math.trunc(parsed);
 };
 
-const toOptionalPositiveIntString = (value: unknown): string => {
+const toOptionalPositiveIntString = (value: any): string => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return '';
   return String(Math.trunc(parsed));
@@ -74,17 +74,16 @@ const parseBodyInput = (body: AuctionConfigurationRequestBody): AuctionConfigura
   return decrypted as AuctionConfigurationRequestBody;
 };
 
-const buildParams = (input: AuctionConfigurationRequestBody): URLSearchParams => {
-  const params = new URLSearchParams();
+const buildListPayload = (input: AuctionConfigurationRequestBody) => {
   const id = toOptionalPositiveIntString(input.id);
   const page = toOptionalPositiveIntString(input.page);
   const pageSize = toOptionalPositiveIntString(input.pageSize);
 
-  if (id) params.set('id', id);
-  if (page) params.set('page', page);
-  if (pageSize) params.set('pageSize', pageSize);
-
-  return params;
+  return {
+    id: id,
+    page: page,
+    pageSize: pageSize,
+  };
 };
 
 export async function POST(request: NextRequest) {
@@ -99,7 +98,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
     }
 
-    if (input.name !== undefined) {
+    if (input.name != null) {
       const payload = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
         : {
@@ -123,16 +122,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const params = buildParams(input);
-    const isSingle = params.has('id');
+    const listPayload = buildListPayload(input);
+    const isSingle = !!listPayload.id;
 
     const backendPayload = isEncryptionEnabled() && body.payload
       ? { payload: body.payload }
-      : {
-          id: params.get('id') ?? null,
-          page: params.get('page') ?? null,
-          pageSize: params.get('pageSize') ?? null,
-        };
+      : listPayload;
 
     const endpoint = isSingle
       ? BACKEND_API_ENDPOINTS.AUCTION.GET_AUCTION

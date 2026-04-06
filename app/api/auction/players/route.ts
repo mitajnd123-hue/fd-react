@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
+import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
@@ -10,7 +10,7 @@ interface BackendApiResponse {
   message: string;
   timestamp: string;
   code: number;
-  data: unknown;
+  data: any;
 }
 
 type AuctionPlayersRequestBody = {
@@ -27,9 +27,9 @@ type AuctionPlayersRequestBody = {
   employee_id?: any;
 };
 
-const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
 
-const toOptionalPositiveIntString = (value: unknown): string => {
+const toOptionalPositiveIntString = (value: any): string => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return '';
   return String(Math.trunc(parsed));
@@ -53,8 +53,7 @@ const parseBodyInput = (body: AuctionPlayersRequestBody): AuctionPlayersRequestB
   return decrypted as AuctionPlayersRequestBody;
 };
 
-const buildListParams = (input: AuctionPlayersRequestBody): URLSearchParams => {
-  const params = new URLSearchParams();
+const buildListPayload = (input: AuctionPlayersRequestBody) => {
   const mode = toTrimmedString(input.mode || 'team').toLowerCase();
   const year = normalizeYearForBackend(toTrimmedString(input.year));
   const team = toTrimmedString(input.team).toUpperCase();
@@ -64,23 +63,16 @@ const buildListParams = (input: AuctionPlayersRequestBody): URLSearchParams => {
   const page = toOptionalPositiveIntString(input.page);
   const pageSize = toOptionalPositiveIntString(input.pageSize);
 
-  if (mode === 'unsold') {
-    params.set('mode', 'unsold');
-  } else if (mode === 'add') {
-    params.set('mode', 'add');
-  } else {
-    params.set('mode', 'team');
-  }
-
-  if (year) params.set('year', year);
-  if (team) params.set('team', team);
-  if (categoryId) params.set('category_id', categoryId);
-  if (playerName) params.set('player_name', playerName);
-  if (auctionId) params.set('auction_id', auctionId);
-  if (page) params.set('page', page);
-  if (pageSize) params.set('pageSize', pageSize);
-
-  return params;
+  return {
+    mode: mode === 'unsold' ? 'unsold' : mode === 'add' ? 'add' : 'team',
+    year,
+    team,
+    category_id: categoryId,
+    player_name: playerName,
+    auction_id: auctionId,
+    page,
+    pageSize,
+  };
 };
 
 export async function POST(request: NextRequest) {
@@ -95,19 +87,22 @@ export async function POST(request: NextRequest) {
     }
 
     const rawEmployeeIds = input.employee_ids ?? input.employee_id;
-    const categoryId = String(input.category_id ?? '').trim();
-    const hasCreateIntent = rawEmployeeIds !== undefined && (
-      !!toTrimmedString(input.team) || !!categoryId
+    const normalizedTeam = toTrimmedString(input.team).toUpperCase();
+    const normalizedCategoryId = toOptionalPositiveIntString(input.category_id);
+    const normalizedYear = normalizeYearForBackend(toTrimmedString(input.year));
+    const normalizedAuctionId = toTrimmedString(input.auction_id);
+    const hasCreateIntent = rawEmployeeIds != null && (
+      !!normalizedTeam || !!normalizedCategoryId
     );
 
     if (hasCreateIntent) {
       const payload: AuctionPlayersRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
         : {
-          team: toTrimmedString(input.team).toUpperCase(),
-          category_id: categoryId,
-          year: normalizeYearForBackend(toTrimmedString(input.year)),
-          auction_id: toTrimmedString(input.auction_id),
+          team: normalizedTeam,
+          category_id: normalizedCategoryId,
+          year: normalizedYear,
+          auction_id: normalizedAuctionId,
           employee_ids: Array.isArray(rawEmployeeIds) ? rawEmployeeIds : [rawEmployeeIds],
         };
 
@@ -118,30 +113,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const params = buildListParams(input);
+    const listPayload = buildListPayload(input);
     const backendPayload = isEncryptionEnabled() && body.payload
       ? { payload: body.payload }
-      : (() => {
-        const mode = params.get('mode');
-        const year = params.get('year');
-        const team = params.get('team');
-        const categoryId = params.get('category_id');
-        const playerName = params.get('player_name');
-        const auctionId = params.get('auction_id');
-        const page = params.get('page');
-        const pageSize = params.get('pageSize');
-
-        return {
-          mode: mode ?? '',
-          year: year ?? '',
-          team: team ?? '',
-          category_id: categoryId ?? '',
-          player_name: playerName ?? '',
-          auction_id: auctionId ?? '',
-          page: page ?? '',
-          pageSize: pageSize ?? '',
-        };
-      })();
+      : listPayload;
     const backendResponse = await httpClient.post<BackendApiResponse>(
       BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS,
       backendPayload,

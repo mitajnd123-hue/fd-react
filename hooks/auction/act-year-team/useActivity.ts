@@ -29,7 +29,7 @@ function extractData<T>(result: unknown, fallback: string): T {
   if (result && typeof result === 'object') {
     const wrapped = result as Partial<ApiResponse<T> & BackendResponse<T>>;
     const isSuccess = typeof wrapped.success === 'boolean' ? wrapped.success : wrapped.code === 200;
-    const hasData = wrapped.data !== undefined && wrapped.data !== null;
+    const hasData = wrapped.data != null;
     
     if (!isSuccess || !hasData) {
       throw new Error(getAuctionApiErrorMessage(wrapped, fallback));

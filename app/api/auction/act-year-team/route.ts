@@ -17,9 +17,9 @@ type ActYearTeamRequestBody = {
 	year?: string;
 };
 
-const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
 
-const handleApiError = (error: unknown, fallbackMessage: string) => {
+const handleApiError = (error: any, fallbackMessage: string) => {
 	if (error instanceof ApiError) {
 		return NextResponse.json(
 			errorResponse(error.message, error.statusCode, error.errors),
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 					return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 				}
 
-				year = toTrimmedString((decrypted as { year?: unknown })?.year);
+				year = toTrimmedString((decrypted as { year?: any })?.year);
 			} catch {
 				return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 			}
