@@ -2,10 +2,15 @@
 "use client";
 
 import { getAvatarColor, getInitials, useAttendanceEmployeeSearch } from "@/hooks/attendance/org/useEmployeeList";
+import { useDynamicStylesheet } from "@/hooks/useDynamicStylesheet";
+
+const ATTENDANCE_STYLESHEET_PATH = "/nifty/assets/css/attendance/attendance.css";
 
 export default function SearchEmployee() {
     const { query, setQuery, isOpen, setIsOpen, isLoading, isError, filteredEmployees, selectedEmployee, handleEmployeeSelect, buttonLabel, shouldHideDropdown,
     } = useAttendanceEmployeeSearch();
+
+    useDynamicStylesheet(ATTENDANCE_STYLESHEET_PATH);
 
     if (shouldHideDropdown) {
         return null;

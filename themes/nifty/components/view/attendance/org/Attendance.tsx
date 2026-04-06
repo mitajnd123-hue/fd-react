@@ -1,3 +1,4 @@
+"use client";
 import React, { useEffect } from "react";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 import { usePathname } from "next/navigation";
@@ -13,10 +14,16 @@ import AttendanceHeaderInfo from "../common/AttendanceHeaderInfo";
 import AttendanceHeaderTimeLog from "../common/AttendanceHeaderTimeLog";
 import UserDetail from "./UserDetail";
 import AttendanceMonthOverview from "../common/AttendanceMonthOverview";
+import { useDynamicStylesheet } from "@/hooks/useDynamicStylesheet";
+
+const ATTENDANCE_STYLESHEET_PATH = "/nifty/assets/css/attendance/attendance.css";
 
 const OrgAttendance = () => {
     const { initializeSelectedEmployee, clearSelectedEmployee } = useAttendanceEmployeeStore();
     const pathname = usePathname();
+
+    useDynamicStylesheet(ATTENDANCE_STYLESHEET_PATH);
+
     // On mount, initialize from localStorage. On route change away from attendance, clear selection.
     useEffect(() => {
         initializeSelectedEmployee();
