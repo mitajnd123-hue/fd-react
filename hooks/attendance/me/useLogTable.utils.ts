@@ -119,7 +119,6 @@ export const mapLogToRow = (
 
     const safeDate = log.date ? new Date(`${log.date}T00:00:00`) : null;
     const rawBreak = log.breakHours ?? (log.isWorking ? options?.summaryBreakHours : undefined);
-    console.log("Mapping log to row:", { log, status, displayHint, shouldHideHours, rawBreak });
 
     const explicitBreak = normalizeHourDisplay(rawBreak);
     const totalMinutes = explicitBreak ? parseDurationToMinutes(explicitBreak) : null;
