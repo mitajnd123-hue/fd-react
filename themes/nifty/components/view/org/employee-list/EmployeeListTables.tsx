@@ -12,7 +12,9 @@ import { useTranslations } from 'next-intl';
 import { columns, EmployeeListUser } from './columns';
 import { useEmployee } from '@/hooks/employee/useEmployee';
 
+// @ts-ignore - Side-effect CSS import is valid at runtime in Next.js.
 import "ag-grid-community/styles/ag-grid.css";
+// @ts-ignore - Side-effect CSS import is valid at runtime in Next.js.
 import "ag-grid-community/styles/ag-theme-quartz.css";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
