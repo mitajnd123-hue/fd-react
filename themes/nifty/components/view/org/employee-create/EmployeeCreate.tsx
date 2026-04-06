@@ -158,18 +158,6 @@ export default function EmployeeCreate() {
                         </div>
                     )}
 
-                    {submitSuccess && (
-                        <div className="alert alert-success alert-dismissible fade show" role="alert">
-                            <strong>Success:</strong> {submitSuccess}
-                            <button
-                                type="button"
-                                className="btn-close"
-                                onClick={() => setSubmitSuccess('')}
-                                aria-label="Close"
-                            ></button>
-                        </div>
-                    )}
-
                     <form onSubmit={handleSubmit}>
                         <div className="row g-3">
                             <div className="col-md-6">
