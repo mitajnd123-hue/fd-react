@@ -4,8 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { ensureAgGridSetup } from '@/themes/nifty/components/common/ag-grid';
-
-ensureAgGridSetup();
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import { useLeaveBootstrap } from '@/hooks/me-leave/useLeave';
 import PendingRequestsSection from './components/sections/PendingRequestsSection';
@@ -21,6 +19,8 @@ import ConvertPartialLeaveDrawer from './components/drawers/ConvertPartialLeaveD
 import CompOffRequestDrawer from './components/drawers/CompOffRequestDrawer';
 import WfhRequestDrawer from './components/drawers/WfhRequestDrawer';
 import LeavePolicyDrawer from './components/drawers/LeavePolicyDrawer';
+
+ensureAgGridSetup();
 
 export default function LeaveDashboard() {
   const t = useTranslations();

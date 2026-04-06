@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
 import type { ColDef } from 'ag-grid-community';
+import { AgTableGrid } from '@/themes/nifty/components/common/ag-grid';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import { useCompOffs, useCancelCompOff, useRequestViewDetail, type CompOffParams, type CompOffRow } from '@/hooks/me-leave/useLeave';
 import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/me-leave/useLeave';
@@ -175,23 +175,17 @@ export default function CompOffSection({ year, onLoadingChange }: { year: number
             </div>
           </div>
 
-          {isLoading ? (
-            <div className="text-muted text-center py-4">{t('leave.loading')}</div>
-          ) : rows.length === 0 ? (
+          {!isLoading && rows.length === 0 ? (
             <div className="text-muted text-center py-4">{t('leave.noCompOffRequestsFound')}</div>
           ) : (
-            <div className="ag-theme-quartz leave-ag-grid" style={{ width: '100%' }}>
-              <AgGridReact
-                theme="legacy"
-                rowData={rowData}
-                columnDefs={columnDefs}
-                defaultColDef={AG_DEFAULT_COL_DEF}
-                domLayout="autoHeight"
-                pagination={false}
-                animateRows={true}
-                suppressPaginationPanel={true}
-              />
-            </div>
+            <AgTableGrid
+              rowData={rowData}
+              columnDefs={columnDefs}
+              defaultColDef={AG_DEFAULT_COL_DEF}
+              isLoading={isLoading}
+              className="ag-theme-quartz leave-ag-grid"
+              gridProps={{ pagination: false, animateRows: true, suppressPaginationPanel: true }}
+            />
           )}
 
           <div className="d-flex justify-content-between align-items-center mt-2">

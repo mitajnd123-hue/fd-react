@@ -1,9 +1,9 @@
 ﻿'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AgGridReact } from 'ag-grid-react';
 import { useTranslations } from 'next-intl';
 import type { ColDef } from 'ag-grid-community';
+import { AgTableGrid } from '@/themes/nifty/components/common/ag-grid';
 import Card from '@/themes/nifty/components/ui-element/Card';
 import {
   useLeaveHistory, useLeaveTypes, useRequestViewDetail,
@@ -228,16 +228,17 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
 
           {isError && <div className="alert alert-danger py-2" role="alert">{t('leave.failedToLoadLeaveHistory')}</div>}
 
-          {sectionLoading ? (
-            <div className="text-muted text-center py-4">{t('leave.loading')}</div>
-          ) : rows.length === 0 ? (
+          {!sectionLoading && rows.length === 0 ? (
             <div className="text-muted text-center py-4">{t('leave.noLeaveHistoryFound')}</div>
           ) : (
-            <div className="ag-theme-quartz leave-ag-grid" style={{ width: '100%' }}>
-              <AgGridReact theme="legacy" rowData={rowData} columnDefs={columnDefs}
-                defaultColDef={AG_DEFAULT_COL_DEF} domLayout="autoHeight"
-                pagination={false} animateRows={true} suppressPaginationPanel={true} />
-            </div>
+            <AgTableGrid
+              rowData={rowData}
+              columnDefs={columnDefs}
+              defaultColDef={AG_DEFAULT_COL_DEF}
+              isLoading={sectionLoading}
+              className="ag-theme-quartz leave-ag-grid"
+              gridProps={{ pagination: false, animateRows: true, suppressPaginationPanel: true }}
+            />
           )}
 
           <div className="d-flex justify-content-between align-items-center mt-2">
