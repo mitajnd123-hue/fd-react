@@ -1,4 +1,5 @@
 import { syncSwitchBridgeAuth } from '@/legacy-bridge';
+import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 /**
  * Authentication Utilities
  * Handles token storage and user session management
@@ -36,6 +37,14 @@ type LockSessionSyncPayload = {
   redirectPath?: string;
 };
 
+type LockSessionSyncEnvelope = {
+  encrypted: boolean;
+  payload: string | LockSessionSyncPayload;
+  ts: number;
+};
+
+let hasHydratedLockStateFromServer = false;
+
 function normalizeIdentityValue(value: unknown): string | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return String(value);
@@ -57,6 +66,13 @@ function getLockSessionApiUrl(): string {
 function persistLockSessionState(payload: LockSessionSyncPayload): void {
   if (!isClient()) return;
 
+  const encryptionEnabled = isEncryptionEnabled();
+  const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
+  const requestBody =
+    encryptionEnabled && typeof encryptedPayload === 'string'
+      ? { payload: encryptedPayload }
+      : payload;
+
   void fetch(getLockSessionApiUrl(), {
     method: 'POST',
     headers: {
@@ -64,7 +80,7 @@ function persistLockSessionState(payload: LockSessionSyncPayload): void {
       'X-Requested-With': 'XMLHttpRequest',
     },
     credentials: 'include',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(requestBody),
   }).catch(() => {
     // Ignore persistence failures; runtime lock state remains source of truth in-tab.
   });
@@ -158,17 +174,45 @@ function emitAuthStateChanged(): void {
   window.dispatchEvent(new Event(AUTH_STATE_CHANGED_EVENT));
 }
 
-function emitLockSessionSyncSignal(locked: boolean): void {
+function emitLockSessionSyncSignal(payload: LockSessionSyncPayload): void {
   if (!isClient()) return;
 
   try {
+    const encryptionEnabled = isEncryptionEnabled();
+    const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
+
+    const syncValue: LockSessionSyncEnvelope | (LockSessionSyncPayload & { ts: number }) =
+      encryptionEnabled && typeof encryptedPayload === 'string'
+        ? {
+          encrypted: true,
+          payload: encryptedPayload,
+          ts: Date.now(),
+        }
+        : {
+          ...payload,
+          ts: Date.now(),
+        };
+
     localStorage.setItem(
       LOCK_SESSION_SYNC_KEY,
-      JSON.stringify({ locked, ts: Date.now() }),
+      JSON.stringify(syncValue),
     );
   } catch {
     // ignore
   }
+}
+
+function applyLockStatePayload(payload: Partial<LockSessionSyncPayload>): void {
+  runtimeSessionLocked = payload.locked === true;
+  runtimeLockedUserId = normalizeIdentityValue(payload.userId);
+  runtimeLockedUsername =
+    typeof payload.username === 'string' && payload.username.trim().length > 0
+      ? payload.username
+      : null;
+  runtimeLockedRedirectPath =
+    typeof payload.redirectPath === 'string' && payload.redirectPath.trim().length > 0
+      ? payload.redirectPath
+      : '/';
 }
 
 function normalizeJwtToken(token: string): string {
@@ -216,44 +260,6 @@ function isStoredTokenIntegrityValid(accessToken: string, refreshToken: string |
   }
 
   return storedMarker === currentMarker;
-}
-
-function getIdentityFromJwtPayload(payload: Record<string, unknown>): string | null {
-  const identityKeys = ['sub', 'user_id', 'id', 'uid', 'employee_id', 'username', 'email'];
-
-  for (const key of identityKeys) {
-    const value = payload[key];
-    if (typeof value === 'string') {
-      const normalized = value.trim();
-      if (normalized.length > 0) {
-        return normalized;
-      }
-    }
-
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      return String(value);
-    }
-  }
-
-  return null;
-}
-
-function areJwtIdentitiesCompatible(accessToken: string, refreshToken: string): boolean {
-  const accessPayload = decodeJwtPayload(normalizeJwtToken(accessToken));
-  const refreshPayload = decodeJwtPayload(normalizeJwtToken(refreshToken));
-  if (!accessPayload || !refreshPayload) {
-    return false;
-  }
-
-  const accessIdentity = getIdentityFromJwtPayload(accessPayload);
-  const refreshIdentity = getIdentityFromJwtPayload(refreshPayload);
-
-  // If either token has no standard identity claim, keep compatibility permissive.
-  if (!accessIdentity || !refreshIdentity) {
-    return true;
-  }
-
-  return accessIdentity === refreshIdentity;
 }
 
 function isStoredTokenSetValid(accessToken: string | null, refreshToken: string | null): boolean {
@@ -588,7 +594,12 @@ export function lockSession(username?: string, redirectPath?: string): void {
     username: runtimeLockedUsername ?? undefined,
     redirectPath: runtimeLockedRedirectPath,
   });
-  emitLockSessionSyncSignal(true);
+  emitLockSessionSyncSignal({
+    locked: true,
+    userId: runtimeLockedUserId ?? undefined,
+    username: runtimeLockedUsername ?? undefined,
+    redirectPath: runtimeLockedRedirectPath,
+  });
 
   // Backward compatibility cleanup for old storage-backed lock implementation.
   sessionStorage.removeItem(LOCKED_SESSION_KEY);
@@ -605,7 +616,10 @@ export function unlockSession(): void {
   runtimeLockedUsername = null;
   runtimeLockedRedirectPath = '/';
   persistLockSessionState({ locked: false });
-  emitLockSessionSyncSignal(false);
+  emitLockSessionSyncSignal({
+    locked: false,
+    redirectPath: '/',
+  });
 
   // Backward compatibility cleanup for old storage-backed lock implementation.
   sessionStorage.removeItem(LOCKED_SESSION_KEY);
@@ -641,6 +655,11 @@ export function getLockedRedirectPath(): string {
 export async function hydrateSessionLockState(): Promise<boolean> {
   if (!isClient()) return false;
 
+  if (hasHydratedLockStateFromServer) {
+    emitSessionLockChanged();
+    return runtimeSessionLocked;
+  }
+
   try {
     const response = await fetch(getLockSessionApiUrl(), {
       method: 'GET',
@@ -652,20 +671,66 @@ export async function hydrateSessionLockState(): Promise<boolean> {
     });
 
     const data = await response.json().catch(() => ({} as Record<string, unknown>));
-    runtimeSessionLocked = data?.locked === true;
-    runtimeLockedUserId = normalizeIdentityValue(data?.userId);
-    runtimeLockedUsername = typeof data?.username === 'string' && data.username
-      ? data.username
-      : null;
-    runtimeLockedRedirectPath = typeof data?.redirectPath === 'string' && data.redirectPath
-      ? data.redirectPath
-      : '/';
+    const resolvedData =
+      isEncryptionEnabled() && typeof data?.payload === 'string'
+        ? decryptIfEnabled<Record<string, unknown>>(data.payload)
+        : data;
+
+    const lockData = resolvedData && typeof resolvedData === 'object'
+      ? resolvedData
+      : data;
+
+    applyLockStatePayload({
+      locked: lockData?.locked === true,
+      userId: normalizeIdentityValue(lockData?.userId) ?? undefined,
+      username: typeof lockData?.username === 'string' ? lockData.username : undefined,
+      redirectPath: typeof lockData?.redirectPath === 'string' ? lockData.redirectPath : '/',
+    });
   } catch {
     // Keep existing runtime value on hydration failures.
+  } finally {
+    hasHydratedLockStateFromServer = true;
   }
 
   emitSessionLockChanged();
   return runtimeSessionLocked;
+}
+
+export function applyLockSessionSyncPayload(rawPayload: unknown): boolean {
+  if (!isClient() || !rawPayload || typeof rawPayload !== 'object') {
+    return false;
+  }
+
+  const rawRecord = rawPayload as Record<string, unknown>;
+
+  let payload: Partial<LockSessionSyncPayload> | null = null;
+
+  if (rawRecord.encrypted === true && typeof rawRecord.payload === 'string') {
+    try {
+      const decryptedPayload = decryptIfEnabled<unknown>(rawRecord.payload);
+      payload = decryptedPayload && typeof decryptedPayload === 'object'
+        ? decryptedPayload
+        : null;
+    } catch {
+      payload = null;
+    }
+  } else if (rawRecord.payload && typeof rawRecord.payload === 'object') {
+    payload = rawRecord.payload as Partial<LockSessionSyncPayload>;
+  } else {
+    payload = rawRecord as Partial<LockSessionSyncPayload>;
+  }
+
+  if (!payload) {
+    return false;
+  }
+
+  if (typeof payload.locked !== 'boolean') {
+    return false;
+  }
+
+  applyLockStatePayload(payload);
+  emitSessionLockChanged();
+  return true;
 }
 
 export function setNewLockPinPromptPending(isPending: boolean): void {

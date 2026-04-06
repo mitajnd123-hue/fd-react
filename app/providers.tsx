@@ -10,6 +10,7 @@ import { useUserStore } from '@/stores/useUserStore';
 import { appQueryClient } from '@/app/providers/queryClient';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import {
+  applyLockSessionSyncPayload,
   AUTH_STATE_CHANGED_EVENT_NAME,
   clearAuth,
   clearAllBrowserStorage,
@@ -167,6 +168,14 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true;
 
+    if (isAuthPage && !isSessionLocked()) {
+      setLocked(false);
+      setIsLockStateReady(true);
+      return () => {
+        isMounted = false;
+      };
+    }
+
     const reconcileLockStateForIncomingSwitch = () => {
       if (typeof window === 'undefined' || !isSessionLocked()) {
         return;
@@ -223,34 +232,38 @@ export function Providers({ children }: { children: ReactNode }) {
 
     const handleStorage = (event: StorageEvent) => {
       if (event.key === LOCK_SESSION_SYNC_EVENT_KEY) {
-        void syncLockedStateFromServer();
-      }
-    };
+        if (!event.newValue) {
+          void syncLockedStateFromServer();
+          return;
+        }
 
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        void syncLockedStateFromServer();
-      }
-    };
+        try {
+          const payload = JSON.parse(event.newValue) as Record<string, unknown>;
+          const applied = applyLockSessionSyncPayload(payload);
+          if (!applied) {
+            void syncLockedStateFromServer();
+            return;
+          }
 
-    const handleFocus = () => {
-      void syncLockedStateFromServer();
+          reconcileLockStateForIncomingSwitch();
+          if (!isMounted) return;
+          setLocked(isSessionLocked());
+        } catch {
+          void syncLockedStateFromServer();
+        }
+      }
     };
 
     void hydrateAndSyncLockedState();
     window.addEventListener(SESSION_LOCK_EVENT_NAME, syncLockedState);
-    window.addEventListener('focus', handleFocus);
     window.addEventListener('storage', handleStorage);
-    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       isMounted = false;
       window.removeEventListener(SESSION_LOCK_EVENT_NAME, syncLockedState);
-      window.removeEventListener('focus', handleFocus);
       window.removeEventListener('storage', handleStorage);
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [user?.id, user?.username]);
+  }, [isAuthPage, user?.id, user?.username]);
 
   useEffect(() => {
     if (!isLockStateReady || !locked) {

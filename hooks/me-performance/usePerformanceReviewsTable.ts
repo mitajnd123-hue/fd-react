@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   ColDef,
   ICellRendererParams,
@@ -55,6 +55,7 @@ const ViewActionCell = (params: ICellRendererParams<PerformanceReviews>) => {
 
 export const usePerformanceReviewsTable = () => {
   const currentUser = useCurrentUser();
+  const [totalRecordsForController, setTotalRecordsForController] = useState(0);
 
   const {
     currentPage,
@@ -72,6 +73,7 @@ export const usePerformanceReviewsTable = () => {
   } = useAgTableController<PerformanceReviews>({
     initialPageSize: 100,
     minTotalPages: 1,
+    totalRecords: totalRecordsForController,
   });
 
   const jobTitle = useMemo(() => {
@@ -101,6 +103,10 @@ export const usePerformanceReviewsTable = () => {
   }, [data?.reviews]);
 
   const totalRecords = data?.totalCount || 0;
+  useEffect(() => {
+    setTotalRecordsForController(totalRecords);
+  }, [totalRecords]);
+
   const hasRecords = totalRecords > 0;
   const showNoRecordsMessage = !dataLoading && !dataError && agTableData.length === 0;
   const emptyStateMessage = data?.message || 'No performance reviews found.';
@@ -258,3 +264,5 @@ export const usePerformanceReviewsTable = () => {
     fitColumnsToWidth,
   };
 };
+
+ 

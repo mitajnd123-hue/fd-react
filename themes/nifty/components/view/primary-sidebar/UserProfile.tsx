@@ -43,6 +43,9 @@ export default function UserProfile() {
   //       ? `${user.firstName} ${user.lastName}`
   //       : user.username))
   //   : 'Guest User';
+  const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
+  const imgSrc =
+    parsedUser?.employee?.profile_picture || fallbackImage;
   const displayName = parsedUser
     ? (
       parsedUser.employee?.full_name ||
@@ -54,14 +57,11 @@ export default function UserProfile() {
   // const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
   //   ? parsedUser.employee.profile_picture
   //   : `${ASSET_BASE}/img/profile-photos/4.png`;
-  const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
-  const [imgSrc, setImgSrc] = useState<string>(
-    parsedUser?.employee?.profile_picture || fallbackImage
-  );
+  
 
-  useEffect(() => {
-    setImgSrc(parsedUser?.employee?.profile_picture || fallbackImage);
-  }, [parsedUser?.employee?.profile_picture]);
+  // useEffect(() => {
+  //   setImgSrc(parsedUser?.employee?.profile_picture || fallbackImage);
+  // }, [parsedUser?.employee?.profile_picture]);
 
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
   const displayEmail = parsedUser?.employee?.emp_work_email || parsedUser?.email || '';
@@ -84,7 +84,11 @@ export default function UserProfile() {
           alt="Profile Picture"
           width={48}
           height={48}
-          onError={() => setImgSrc(fallbackImage)}
+          loading="lazy"
+          onError={(e) => {
+            const target = e.currentTarget as HTMLImageElement;
+            target.src = fallbackImage;
+          }}
         />
       </div>
       <div className="mininav-content collapse d-mn-max">
