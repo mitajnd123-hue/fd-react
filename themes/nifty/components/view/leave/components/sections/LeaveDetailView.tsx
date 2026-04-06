@@ -1,7 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { PROFILE_FALLBACK_IMAGE } from '@/hooks/dashboard/useDashboard';
 import type { LeaveViewDetail } from '@/hooks/me-leave/useLeave';
 
 const STATUS_COLOR: Record<string, string> = {
@@ -11,7 +13,24 @@ const STATUS_COLOR: Record<string, string> = {
   CANCELLED: '#dc3545',
 };
 
-const DEFAULT_AVATAR = '/themes/vexel/assets/images/no-user-male.png';
+function ApprovalAvatar({ src, alt, borderColor, extraClass }: { src: string | null; alt: string; borderColor: string; extraClass?: string }) {
+  const [imgSrc, setImgSrc] = useState(src || PROFILE_FALLBACK_IMAGE);
+  useEffect(() => { setImgSrc(src || PROFILE_FALLBACK_IMAGE); }, [src]);
+  const backendUrl = (process.env.NEXT_PUBLIC_BACKEND_URL || '').replace(/\/$/, '');
+  const resolvedSrc = imgSrc.startsWith('/') ? `${backendUrl}${imgSrc}` : imgSrc;
+
+  return (
+    <Image
+      src={resolvedSrc}
+      alt={alt}
+      width={50}
+      height={50}
+      className={`rounded-circle shadow-sm mb-1${extraClass ? ` ${extraClass}` : ''}`}
+      style={{ objectFit: 'cover', border: `2px solid ${borderColor}` }}
+      onError={() => setImgSrc(PROFILE_FALLBACK_IMAGE)}
+    />
+  );
+}
 
 function fmt(d: string | null | undefined): string {
   if (!d) return '—';
@@ -38,12 +57,11 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
   return (
     <div className="p-1">
       <div className="d-flex align-items-center mb-4">
-        <img
-          src={employee.profile_pic || DEFAULT_AVATAR}
+        <ApprovalAvatar
+          src={employee.profile_pic}
           alt={employee.name}
-          className="rounded-circle border shadow-sm me-3 flex-shrink-0"
-          style={{ width: 55, height: 55, objectFit: 'cover' }}
-          onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_AVATAR; }}
+          borderColor="#dee2e6"
+          extraClass="me-3 flex-shrink-0"
         />
         <div>
           <h6 className="mb-0 fw-bold">{employee.name}</h6>
@@ -104,25 +122,14 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
                   step.status === 'REJECTED' ? 'bg-danger' :
                   step.status === 'PENDING' ? 'bg-warning' :
                   step.status === 'CANCELLED' ? 'bg-danger' : 'bg-secondary';
-                const initial = step.name.trim().charAt(0).toUpperCase();
                 return (
                   <React.Fragment key={idx}>
                     <div className="d-flex flex-column align-items-center text-center mx-md-3 my-2">
-                      {step.picture_blob ? (
-                        <img
-                          src={`data:${step.epic_type};base64,${step.picture_blob}`}
-                          alt={step.name}
-                          className="rounded-circle shadow-sm mb-1"
-                          style={{ width: 50, height: 50, objectFit: 'cover', border: `2px solid ${borderColor}` }}
-                        />
-                      ) : (
-                        <div
-                          className="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center shadow-sm mb-1"
-                          style={{ width: 50, height: 50, border: `2px solid ${borderColor}`, backgroundColor: '#adb5bd' }}
-                        >
-                          {initial}
-                        </div>
-                      )}
+                      <ApprovalAvatar
+                        src={step.picture_url}
+                        alt={step.name}
+                        borderColor={borderColor}
+                      />
                       <small className="fw-bold">{step.name}</small>
                       <small className="text-muted">{step.role}</small>
                       <span className={`badge mt-1 ${badgeCls}`}>{step.status}</span>

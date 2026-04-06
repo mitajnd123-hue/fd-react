@@ -9,7 +9,7 @@ export interface LeaveViewDetail {
     details: Array<{ date: string; duration_label: string; length_days: number; length_hours: number }>;
   };
   status: { code: number; label: string; badge_class: string };
-  approval_chain: Array<{ name: string; role: string; status: string; acted_at: string | null; picture_blob: string | null; epic_type: string | null }>;
+  approval_chain: Array<{ name: string; role: string; status: string; acted_at: string | null; picture_url: string | null }>;
   latest_comment: string | null;
   latest_comment_by: string | null;
 }
