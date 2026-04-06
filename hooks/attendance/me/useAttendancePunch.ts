@@ -3,23 +3,11 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 import { useAttendanceLogDetails } from "./useLogDetail";
+import type { CustomPunchFormState, CustomPunchPayload } from "./interface/attendancePunchInterface";
+import { getAccessToken } from "@/utils/auth";
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
 const CUSTOM_PUNCH_API_PATH = API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT;
-import { getAccessToken } from "@/utils/auth";
-export interface CustomPunchFormState {
-	punchType: "in" | "out";
-	date: string;
-	time: string;
-	message: string;
-	isPending: boolean;
-}
-
-export type CustomPunchPayload = {
-	punchType: "in" | "out";
-	date: string;
-	time: string;
-};
 
 const getHeaders = () => {
 	const token = getAccessToken() || "";

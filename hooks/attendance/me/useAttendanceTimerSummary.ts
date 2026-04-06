@@ -1,252 +1,265 @@
 
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useRef } from "react";
 import { useStopwatch } from "react-timer-hook";
+import type { TimeSummary } from "./interface/attendanceTimeInterface";
 
-export type TimeSummary = {
-    grossHours: string;
-    breakHours: string;
-    effectiveHours: string;
-    remainingHours: string;
-};
+const D_GROSS = "00:00:00";
+const D_REM   = "08:30:00";
+const REQ_SEC = 8 * 3600 + 30 * 60;
 
-const D_GROSS = "00:00:00", D_REM = "08:30:00", REQ_SEC = 8 * 3600 + 30 * 60, MAX_DRIFT = 120;
 const EMPTY: TimeSummary = { grossHours: D_GROSS, breakHours: D_GROSS, effectiveHours: D_GROSS, remainingHours: D_GROSS };
 
-const normalizeTime = (t?: string) => {
-    if (!t) return undefined;
-    const s = String(t).trim();
-    if (s === "-" || s === "" || s.toLowerCase() === "null") return undefined;
-    return /^\d{2}:\d{2}$/.test(s) ? `${s}:00` : s;
+const normalizeTime = (timeStr?: string): string | undefined => {
+    if (!timeStr) return undefined;
+    const trimmed = timeStr.trim();
+    if (!trimmed || trimmed === "-" || trimmed.toLowerCase() === "null") return undefined;
+    return /^\d{1,2}:\d{2}$/.test(trimmed) ? `${trimmed}:00` : trimmed;
 };
 
-const durationToSeconds = (v?: string): number => {
-    const r = String(v ?? "").trim();
-    const h = +(r.match(/(\d+)\s*h/i)?.[1] ?? 0), m = +(r.match(/(\d+)\s*m/i)?.[1] ?? 0), s = +(r.match(/(\d+)\s*s/i)?.[1] ?? 0);
-    const total = h * 3600 + m * 60 + s;
-    if (total > 0) return total;
-    const n = Number(r);
-    return Number.isFinite(n) ? Math.max(0, n) : 0;
+const parseSeconds = (v?: string): number => {
+    const input = String(v ?? "").trim();
+    if (!input) return 0;
+    const colon = input.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (colon) return +colon[1] * 3600 + +colon[2] * 60 + +(colon[3] ?? 0);
+    const hours = +(input.match(/(\d+)\s*h/i)?.[1] ?? 0);
+    const minutes = +(input.match(/(\d+)\s*m/i)?.[1] ?? 0);
+    const seconds = +(input.match(/(\d+)\s*s/i)?.[1] ?? 0);
+    const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+    if (totalSeconds > 0) return totalSeconds;
+    const numValue = Number(input);
+    return Number.isFinite(numValue) ? Math.max(0, numValue) : 0;
 };
 
-const secondsToTime = (s: number) => {
-    s = Math.max(0, s);
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+const secondsToTime = (totalSecs: number): string => {
+    totalSecs = Math.max(0, totalSecs);
+    return [Math.floor(totalSecs / 3600), Math.floor((totalSecs % 3600) / 60), totalSecs % 60]
+        .map(num => String(num).padStart(2, "0"))
+        .join(":");
 };
 
 const normalizeDateToYmd = (v: unknown): string | null => {
-    const r = String(v ?? "").trim();
-    if (!r) return null;
-    const ymd = r.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const rawStr = String(v ?? "").trim();
+    if (!rawStr) return null;
+    const ymd = rawStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (ymd) return `${ymd[1]}-${ymd[2]}-${ymd[3]}`;
-    const dmy = r.match(/^(\d{2})-(\d{2})-(\d{4})/);
+    const dmy = rawStr.match(/^(\d{2})-(\d{2})-(\d{4})/);
     if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
-    const d = new Date(r.replace(" ", "T"));
-    if (Number.isNaN(d.getTime())) return null;
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const dateObj = new Date(rawStr.replace(" ", "T"));
+    return Number.isNaN(dateObj.getTime())
+        ? null
+        : `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+};
+
+const todayYmd = (): string => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
 const toDateFromLogTime = (dateText: string, timeText?: unknown): Date | null => {
-    const raw = String(timeText ?? "").trim();
-    if (!raw) return null;
-    if (/\d{4}-\d{2}-\d{2}/.test(raw) || raw.includes("T")) {
-        const dt = new Date(raw.replace(" ", "T"));
+    const rawTime = String(timeText ?? "").trim();
+    if (!rawTime) return null;
+    if (/\d{4}-\d{2}-\d{2}/.test(rawTime) || rawTime.includes("T")) {
+        const dt = new Date(rawTime.replace(" ", "T"));
         if (!Number.isNaN(dt.getTime())) return dt;
     }
-    const token = raw.match(/(\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM|am|pm)?)/)?.[1] ?? raw;
-    const norm = normalizeTime(token);
-    if (!norm) return null;
-    let hhmmss = norm;
-    const ampm = norm.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM|am|pm)$/);
-    if (ampm) {
-        let hh = +ampm[1], mm = +ampm[2], ss = +ampm[3] || 0, ap = ampm[4].toUpperCase();
-        if (ap === "PM" && hh !== 12) hh += 12;
-        if (ap === "AM" && hh === 12) hh = 0;
-        hhmmss = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+    const timeComponent = rawTime.match(/(\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)/i)?.[1] ?? rawTime;
+    const normalized = normalizeTime(timeComponent);
+    if (!normalized) return null;
+    let timeStr = normalized;
+    const ampmMatch = normalized.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)$/i);
+    if (ampmMatch) {
+        let hours = +ampmMatch[1], minutes = +ampmMatch[2], seconds = +(ampmMatch[3] ?? 0), meridiem = ampmMatch[4].toUpperCase();
+        if (meridiem === "PM" && hours !== 12) hours += 12;
+        if (meridiem === "AM" && hours === 12) hours = 0;
+        timeStr = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
     }
-    const match = hhmmss.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-    if (!match) return null;
-    const h = +match[1], m = +match[2], s = +match[3] || 0;
-    if (![h, m, s].every(Number.isFinite)) return null;
+    const timeMatch = timeStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (!timeMatch) return null;
     const ymd = normalizeDateToYmd(dateText);
     if (!ymd) return null;
-    const d = new Date(`${ymd}T00:00:00`);
-    if (Number.isNaN(d.getTime())) return null;
-    d.setHours(h, m, s, 0);
-    return d;
+    const dateObj = new Date(`${ymd}T00:00:00`);
+    if (Number.isNaN(dateObj.getTime())) return null;
+    dateObj.setHours(+timeMatch[1], +timeMatch[2], +(timeMatch[3] ?? 0), 0);
+    return dateObj;
 };
 
 const getTodayLog = (data: any) => {
     if (!Array.isArray(data?.logs) || !data.logs.length) return undefined;
-    const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const today = todayYmd();
     return data.logs.find((log: any) => normalizeDateToYmd(log?.date) === today);
 };
 
-const isOutTimeFilled = (v: unknown) => {
+const getTodayPunches = (data: any): any[] => {
+    const todayLog = getTodayLog(data);
+    return Array.isArray(todayLog?.punches) ? todayLog.punches : [];
+};
+
+const getOpenPunchFromLog = (todayLog: any) => {
+    const punches = Array.isArray(todayLog?.punches) ? todayLog.punches : [];
+    return punches.find((punchEntry: any) => {
+        const inTime = String(punchEntry?.inTime ?? punchEntry?.in_time ?? "").trim();
+        return !!inTime && !isOutTimeFilled(punchEntry?.outTime ?? punchEntry?.out_time);
+    });
+};
+
+const isOutTimeFilled = (v: unknown): boolean => {
     const n = String(v ?? "").trim().toLowerCase();
     return !!n && !["active", "ongoing", "null", "undefined"].includes(n);
 };
 
-const getPunchDrivenSummary = (data: any): TimeSummary | null => {
-    const todayLog = getTodayLog(data), dateText = normalizeDateToYmd(todayLog?.date) ?? "", punches = Array.isArray(todayLog?.punches) ? todayLog.punches : [];
-    if (!dateText || !punches.length) return null;
-    const now = new Date();
-    let eff = 0, brk = 0, prevOut: Date | null = null;
-    const sessions = punches.map((e: any) => {
-        const inDate = toDateFromLogTime(dateText, e?.inTime ?? e?.in_time);
-        if (!inDate) return null;
-        const rawOut = e?.outTime ?? e?.out_time, closed = isOutTimeFilled(rawOut);
-        const outDate = closed ? toDateFromLogTime(dateText, rawOut) : now;
-        if (!outDate) return null;
-        return { inDate, outDate, closed };
-    }).filter(Boolean).sort((a: any, b: any) => a.inDate.getTime() - b.inDate.getTime());
-    if (!sessions.length) return null;
-    for (const s of sessions) {
-        if (!s.closed && Math.floor((s.inDate.getTime() - now.getTime()) / 1000) > MAX_DRIFT) return null;
-        if (prevOut && s.inDate.getTime() > prevOut.getTime()) brk += Math.floor((s.inDate.getTime() - prevOut.getTime()) / 1000);
-        const sec = Math.floor((s.outDate.getTime() - s.inDate.getTime()) / 1000);
-        if (sec > 0) eff += sec;
-        prevOut = s.closed ? s.outDate : null;
-    }
-    const safeEff = Math.max(0, eff), safeBrk = Math.max(0, brk), safeGross = safeEff + safeBrk;
-    return {
-        grossHours: secondsToTime(safeGross),
-        breakHours: secondsToTime(safeBrk),
-        effectiveHours: secondsToTime(safeEff),
-        remainingHours: secondsToTime(Math.max(0, REQ_SEC - safeEff)),
-    };
-};
+const hasOpenPunchSession = (data: any): boolean =>
+    getTodayPunches(data).some((punchEntry: any) => {
+        const inTime = String(punchEntry?.inTime ?? punchEntry?.in_time ?? "").trim();
+        return !!inTime && !isOutTimeFilled(punchEntry?.outTime ?? punchEntry?.out_time);
+    });
 
-const normalizeMonthKey = (month?: string) => month ? (/^\d{4}-\d{2}-\d{2}$/.test(month) ? month.slice(0, 7) : month) : undefined;
+const normalizeMonthKey = (month?: string): string | undefined =>
+    month ? (/^\d{4}-\d{2}-\d{2}$/.test(month) ? month.slice(0, 7) : month) : undefined;
 
-const hasLogsForMonth = (data: any, monthKey?: string) => {
+const hasLogsForMonth = (data: any, monthKey?: string): boolean => {
     if (!monthKey) return true;
     if (!Array.isArray(data?.logs) || !data.logs.length) return false;
     return data.logs.some((log: any) => {
-        const n = normalizeDateToYmd(log?.date);
-        return !!n && n.startsWith(monthKey);
-    });
-};
-
-const hasOpenPunchSession = (data: any) => {
-    const todayLog = getTodayLog(data), punches = Array.isArray(todayLog?.punches) ? todayLog.punches : [];
-    return punches.length > 0 && punches.some((e: any) => {
-        const inTime = String(e?.inTime ?? e?.in_time ?? "").trim(), outTime = e?.outTime ?? e?.out_time;
-        return !!inTime && !isOutTimeFilled(outTime);
+        const logDate = normalizeDateToYmd(log?.date);
+        return !!logDate && logDate.startsWith(monthKey);
     });
 };
 
 const getTimeSummary = (data: any): TimeSummary => {
-    const todayLog = getTodayLog(data), rawBreak = todayLog?.break_hours ?? todayLog?.breakHours ?? data?.breakHours ?? data?.break_hours;
-    const norm = (v?: any, d: string = D_GROSS) => {
-        const n = normalizeTime(v);
-        return n ? secondsToTime(durationToSeconds(n)) : d;
+    const todayLog = getTodayLog(data);
+    const normalizeValue = (value?: any, fallback: string = D_GROSS): string => {
+        const normalized = normalizeTime(value);
+        return normalized ? secondsToTime(parseSeconds(normalized)) : fallback;
     };
     return {
-        grossHours: norm(todayLog?.gross_hours ?? todayLog?.grossHours ?? data?.grossHours ?? data?.gross_hours, D_GROSS),
-        breakHours: norm(rawBreak ?? D_GROSS, D_GROSS),
-        effectiveHours: norm(todayLog?.effective_hours ?? todayLog?.effectiveHours ?? data?.effectiveHours ?? data?.effective_hours, D_GROSS),
-        remainingHours: norm(todayLog?.remaining_hours ?? todayLog?.remainingHours ?? data?.remainingHours ?? data?.remaining_hours, D_REM),
+        grossHours:     normalizeValue(todayLog?.gross_hours     ?? todayLog?.grossHours     ?? data?.grossHours     ?? data?.gross_hours),
+        breakHours:     normalizeValue(todayLog?.break_hours     ?? todayLog?.breakHours     ?? data?.breakHours     ?? data?.break_hours),
+        effectiveHours: normalizeValue(todayLog?.effective_hours ?? todayLog?.effectiveHours ?? data?.effectiveHours ?? data?.effective_hours),
+        remainingHours: normalizeValue(todayLog?.remaining_hours ?? todayLog?.remainingHours ?? data?.remainingHours ?? data?.remaining_hours, D_REM),
     };
 };
 
-const isTimerRunning = (data: any) => {
-    const open = hasOpenPunchSession(data);
-    if (typeof data?.isPunchedIn === "boolean") return data.isPunchedIn || open;
-    if (typeof data?.is_punched_in === "boolean") return data.is_punched_in || open;
-    const status = String(
-        data?.lastStatus ?? data?.last_status ?? data?.status ?? data?.currentStatus ?? data?.punch_out_user_time_status ?? data?.attendance_status ?? ""
+const getTimeSummaryFromLog = (todayLog: any): TimeSummary => {
+    const normalizeValue = (value?: any, fallback: string = D_GROSS): string => {
+        const normalized = normalizeTime(value);
+        return normalized ? secondsToTime(parseSeconds(normalized)) : fallback;
+    };
+    return {
+        grossHours: normalizeValue(todayLog?.gross_hours ?? todayLog?.grossHours),
+        breakHours: normalizeValue(todayLog?.break_hours ?? todayLog?.breakHours),
+        effectiveHours: normalizeValue(todayLog?.effective_hours ?? todayLog?.effectiveHours),
+        remainingHours: normalizeValue(todayLog?.remaining_hours ?? todayLog?.remainingHours, D_REM),
+    };
+};
+
+const isEmptySummary = (summary: TimeSummary): boolean =>
+    summary.grossHours === D_GROSS &&
+    summary.breakHours === D_GROSS &&
+    summary.effectiveHours === D_GROSS &&
+    summary.remainingHours === D_GROSS;
+
+const isTimerRunning = (data: any): boolean => {
+    const openSession = hasOpenPunchSession(data);
+    if (typeof data?.isPunchedIn      === "boolean") return data.isPunchedIn      || openSession;
+    if (typeof data?.is_punched_in    === "boolean") return data.is_punched_in    || openSession;
+    const statusText = String(
+        data?.lastStatus ?? data?.last_status ?? data?.status ?? data?.currentStatus ??
+        data?.punch_out_user_time_status ?? data?.attendance_status ?? ""
     ).trim().toLowerCase();
-    if (!status) return open;
-    if ((status.includes("punch") || status.includes("clock")) && status.includes("in")) return true;
-    if (status === "in") return true;
-    if (status.includes("out")) return false;
-    return open;
+    if (!statusText) return openSession;
+    if ((statusText.includes("punch") || statusText.includes("clock")) && statusText.includes("in")) return true;
+    if (statusText === "in")          return true;
+    if (statusText.includes("out"))   return false;
+    return openSession;
+};
+
+const computePunchSummary = (todayLog: any): TimeSummary | null => {
+    if (!todayLog) return null;
+    const dateText = normalizeDateToYmd(todayLog.date) ?? "";
+    const punches  = Array.isArray(todayLog.punches) ? todayLog.punches : [];
+    if (!dateText || !punches.length) return null;
+
+    const now = new Date();
+    const sessions = punches
+        .map((punchEntry: any) => {
+            const inDate = toDateFromLogTime(dateText, punchEntry?.inTime ?? punchEntry?.in_time);
+            if (!inDate) return null;
+            const rawOut  = punchEntry?.outTime ?? punchEntry?.out_time;
+            const outDate = isOutTimeFilled(rawOut)
+                ? (toDateFromLogTime(dateText, rawOut) ?? inDate)
+                : now;
+            return { inDate, outDate };
+        })
+        .filter(Boolean)
+        .sort((a: any, b: any) => a.inDate.getTime() - b.inDate.getTime());
+
+    if (!sessions.length) return null;
+
+    let effectiveSeconds = 0, breakSeconds = 0;
+    for (let idx = 0; idx < sessions.length; idx++) {
+        const session = sessions[idx];
+        effectiveSeconds += Math.max(0, Math.floor((session.outDate.getTime() - session.inDate.getTime()) / 1000));
+        if (idx > 0) {
+            breakSeconds += Math.max(0, Math.floor((session.inDate.getTime() - sessions[idx - 1].outDate.getTime()) / 1000));
+        }
+    }
+
+    return {
+        grossHours:     secondsToTime(effectiveSeconds + breakSeconds),
+        breakHours:     secondsToTime(breakSeconds),
+        effectiveHours: secondsToTime(effectiveSeconds),
+        remainingHours: secondsToTime(Math.max(0, REQ_SEC - effectiveSeconds)),
+    };
 };
 
 export const useAttendanceTimerSummary = (data: any, selectedMonth?: string) => {
     const monthKey = useMemo(() => normalizeMonthKey(selectedMonth), [selectedMonth]);
-    const hasData = useMemo(() => hasLogsForMonth(data, monthKey), [data, monthKey]);
-    const base = useMemo(() => (hasData ? getTimeSummary(data) : EMPTY), [data, hasData]);
-    const running = useMemo(() => hasData && isTimerRunning(data), [data, hasData]);
+    const hasData  = useMemo(() => hasLogsForMonth(data, monthKey), [data, monthKey]);
+    const base     = useMemo(() => (hasData ? getTimeSummary(data) : EMPTY), [data, hasData]);
 
+    const todayLog = useMemo(() => getTodayLog(data), [data]);
+    const cachedTodayLogRef = useRef<any>(null);
+    const cachedRunningRef = useRef(false);
+    const cachedSummaryRef = useRef<TimeSummary>(EMPTY);
 
-    // Use a key that changes when punch session state changes, to force stopwatch reset
-    const punchSessionKey = useMemo(() => {
-        if (!hasData) return 'no-data';
-        const todayLog = getTodayLog(data);
-        const punches = Array.isArray(todayLog?.punches) ? todayLog.punches : [];
-        const openPunch = punches.find((e: any) => {
-            const inTime = String(e?.inTime ?? e?.in_time ?? '').trim();
-            const outTime = e?.outTime ?? e?.out_time;
-            return !!inTime && !isOutTimeFilled(outTime);
-        });
-        if (openPunch) {
-            return String(openPunch.inTime ?? openPunch.in_time ?? '') || 'open';
-        }
-        return 'stopped';
-    }, [data, hasData, running]);
+    useEffect(() => {
+        if (todayLog) cachedTodayLogRef.current = todayLog;
+    }, [todayLog]);
 
-    // Use useStopwatch for per-second updates
+    const timerLog = todayLog ?? cachedTodayLogRef.current;
+    const currentRunning = useMemo(() => !!todayLog && isTimerRunning(data), [data, todayLog]);
+
+    useEffect(() => {
+        if (todayLog) cachedRunningRef.current = currentRunning;
+    }, [todayLog, currentRunning]);
+
+    const running = todayLog ? currentRunning : cachedRunningRef.current;
+
     const { totalSeconds, reset } = useStopwatch({ autoStart: running, interval: 1000 });
 
-    // Reset stopwatch when punchSessionKey changes (i.e., new punch-in or punch-out)
-    useEffect(() => {
-        reset();
-    }, [punchSessionKey, reset]);
+    const punchSessionKey = useMemo(() => {
+        if (!timerLog) return "no-current-log";
+        const openPunch = getOpenPunchFromLog(timerLog);
+        return openPunch ? String(openPunch.inTime ?? openPunch.in_time ?? "") || "open" : "stopped";
+    }, [timerLog]);
 
-    // Helper to get punch-driven summary, optionally with live update for open session
-    const punchSummary = useMemo(() => {
-        if (!hasData) return null;
-        // Get today's log and punches
-        const todayLog = getTodayLog(data);
-        const dateText = normalizeDateToYmd(todayLog?.date) ?? "";
-        const punches = Array.isArray(todayLog?.punches) ? todayLog.punches : [];
-        if (!dateText || !punches.length) return null;
-        let eff = 0, brk = 0;
-        const now = new Date();
-        // Build sessions with in/out times
-        const sessions = punches.map((e: any) => {
-            const inDate = toDateFromLogTime(dateText, e?.inTime ?? e?.in_time);
-            if (!inDate) return null;
-            const rawOut = e?.outTime ?? e?.out_time;
-            const closed = isOutTimeFilled(rawOut);
-            let outDate: Date;
-            if (closed) {
-                outDate = toDateFromLogTime(dateText, rawOut) ?? inDate;
-            } else {
-                outDate = now;
-            }
-            return { inDate, outDate, closed };
-        }).filter(Boolean).sort((a: any, b: any) => a.inDate.getTime() - b.inDate.getTime());
-        if (!sessions.length) return null;
-        // Calculate effective and break time
-        for (let i = 0; i < sessions.length; i++) {
-            const s = sessions[i];
-            // Effective time: session duration
-            let sec = Math.floor((s.outDate.getTime() - s.inDate.getTime()) / 1000);
-            if (sec > 0) eff += sec;
-            // Break time: gap between previous out and current in
-            if (i > 0) {
-                const prev = sessions[i - 1];
-                const gap = Math.floor((s.inDate.getTime() - prev.outDate.getTime()) / 1000);
-                if (gap > 0) brk += gap;
-            }
-        }
-        const safeEff = Math.max(0, eff), safeBrk = Math.max(0, brk), safeGross = safeEff + safeBrk;
-        return {
-            grossHours: secondsToTime(safeGross),
-            breakHours: secondsToTime(safeBrk),
-            effectiveHours: secondsToTime(safeEff),
-            remainingHours: secondsToTime(Math.max(0, REQ_SEC - safeEff)),
-        };
-    }, [data, hasData, running, totalSeconds]);
+    useEffect(() => { reset(); }, [punchSessionKey, reset]);
 
-    // If punchSummary exists, use it. If not running, use base summary.
+    const punchSummary = useMemo(() => (timerLog ? computePunchSummary(timerLog) : null), [timerLog, running, totalSeconds]);
+    const timerBaseSummary = useMemo(() => (timerLog ? getTimeSummaryFromLog(timerLog) : null), [timerLog]);
+
     const liveSummary = useMemo<TimeSummary>(() => {
-        if (punchSummary) return punchSummary;
+        if (punchSummary) {
+            cachedSummaryRef.current = punchSummary;
+            return punchSummary;
+        }
+        if (timerBaseSummary) {
+            cachedSummaryRef.current = timerBaseSummary;
+            return timerBaseSummary;
+        }
+        if (!isEmptySummary(cachedSummaryRef.current)) return cachedSummaryRef.current;
         return base;
-    }, [punchSummary, base]);
+    }, [punchSummary, timerBaseSummary, base]);
 
     return { liveSummary };
 };

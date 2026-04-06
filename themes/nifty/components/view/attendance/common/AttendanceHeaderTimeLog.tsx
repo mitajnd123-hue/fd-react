@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useAttendanceTimerSummary } from "@/hooks/attendance/me/useAttendanceTimerSummary";
-import { mapAttendanceTimeCards } from "@/hooks/attendance/me/attendanceTimeCards";
+import { mapAttendanceHeaderCards } from "@/hooks/attendance/me/useAttendanceTimeCards";
 import AttendanceCard from "../../../ui-element/AttendanceCard";
 
 export default function AttendanceHeaderTimeLog({
@@ -13,12 +13,12 @@ export default function AttendanceHeaderTimeLog({
     selectedMonth?: string;
 }) {
     const { liveSummary } = useAttendanceTimerSummary(data, selectedMonth);
-    const cards = useMemo(() => mapAttendanceTimeCards(liveSummary), [liveSummary]);
+    const headerCards = useMemo(() => mapAttendanceHeaderCards(liveSummary), [liveSummary]);
 
     return (
-        <div className="row g-3 mb-4">
-            {cards.map((card) => (
-                <div className={card.colClass} key={card.key}>
+        <div className="row row-cols-1 row-cols-md-2 row-cols-lg-5 g-3 mb-4">
+            {headerCards.map((card) => (
+                <div className="col" key={card.key}>
                     <AttendanceCard className="shadow-sm border-0 h-100">
                         <div className="card-body p-4">
                             <div className="d-flex align-items-center justify-content-between mb-3">

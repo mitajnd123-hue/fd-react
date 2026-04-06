@@ -19,12 +19,10 @@ const MeAttendance = () => {
     useEffect(() => {
         initializeSelectedEmployee();
         return () => {
-            // If navigating away from attendance module, clear selection
             if (!pathname.includes("attendance")) {
                 clearSelectedEmployee();
             }
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pathname]);
     const t = useTranslations();
     const { setActiveTab } = useAttendanceTab();

@@ -1,11 +1,7 @@
 "use client";
 
 import React from "react";
-
-type PunchEntry = {
-    inTime: string;
-    outTime?: string;
-};
+import type { PunchEntry } from "@/hooks/attendance/me/interface/attendanceLogInterface";
 
 type Props = {
     isOpen: boolean;
@@ -27,6 +23,8 @@ const AttendanceLogModal: React.FC<Props> = ({ isOpen, pos, entries, onClose, ke
             style={{
                 top: pos.top,
                 left: pos.left,
+                width: 360,
+                zIndex: 9999,
             }}
             onMouseEnter={keepOpen}
             onMouseLeave={onClose}
@@ -74,8 +72,8 @@ const AttendanceLogModal: React.FC<Props> = ({ isOpen, pos, entries, onClose, ke
                                 <div className="flex-grow-1">OUT TIME</div>
                             </div>
 
-                            {/* Scrollable Rows */}
-                            <div className="attn-customScroll">
+                            {/* Scrollable Rows — shows 3 at a time, scrolls for more */}
+                            <div className="attn-customScroll" style={{ maxHeight: 228, overflowY: "auto" }}>
                                 {entries.map((entry, index) => (
                                     <div
                                         key={index}

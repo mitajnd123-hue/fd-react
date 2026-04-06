@@ -12,7 +12,7 @@ const normalizeMonth = (month?: string) => {
 };
 
 const getHeaders = () => {
-   const token = getAccessToken() || "";
+    const token = getAccessToken() || "";
     return {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
@@ -38,7 +38,6 @@ export const useAttendanceMonthSelection = () => {
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     });
-
     return {
         selectedMonth,
         setSelectedMonth,
@@ -89,10 +88,8 @@ export const useResolvedAttendanceData = (params: {
 
     const attendanceData = useMemo(() => {
         if (isEmployeeView) {
-            // Keep previous/available summary visible while loading next month.
             return employeeAttendanceSummary;
         }
-
         return data;
     }, [data, employeeAttendanceSummary, isEmployeeView]);
 

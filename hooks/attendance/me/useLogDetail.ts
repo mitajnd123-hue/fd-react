@@ -2,6 +2,7 @@ import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { useQuery } from "@tanstack/react-query";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import type { PopoverPos } from "./interface/attendanceLogInterface";
 
 const LOG_DETAILS_API_PATH = API_ENDPOINTS.ATTENDANCE.LOG_DETAILS;
 
@@ -13,38 +14,48 @@ const getHeaders = () => {
 	};
 };
 
-type PopoverPos = {
-	top: number;
-	left: number;
+type CalculatePopoverPosOptions = {
+	preferLeft?: boolean;
+	width?: number;
+	gap?: number;
+	margin?: number;
 };
 
-// Keep popover inside viewport while preferring right-side placement.
-export const calculatePopoverPos = (rect: DOMRect, entriesCount: number): PopoverPos => {
-	const gap = 12;
-	const width = 360;
+// Keep popover inside viewport while supporting side preference near the eye trigger.
+export const calculatePopoverPos = (
+	rect: DOMRect,
+	entriesCount: number,
+	options?: CalculatePopoverPosOptions
+): PopoverPos => {
+	const gap = options?.gap ?? 12;
+	const width = options?.width ?? 360;
+	const margin = options?.margin ?? 8;
+	const preferLeft = options?.preferLeft ?? false;
 
 	const viewportHeight = window.innerHeight;
-	const maxAllowedHeight = Math.max(200, viewportHeight - 24);
-	const estimatedHeight = Math.min(Math.max(220, 150 + entriesCount * 62), maxAllowedHeight);
+	const viewportWidth = window.innerWidth;
+	const MODAL_HEIGHT = 392;
+	const estimatedHeight = Math.min(MODAL_HEIGHT, viewportHeight - 24);
+	const leftCandidate = rect.left - gap - width;
+	const rightCandidate = rect.right + gap;
 
-	let left = rect.right + gap;
-	if (left + width > window.innerWidth - 8) {
-		left = rect.left - gap - width;
-	}
-	left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-
-	const maxTop = viewportHeight - estimatedHeight - 8;
-	const spaceBelow = viewportHeight - rect.bottom - 8;
-	const spaceAbove = rect.top - 8;
-
-	let top: number;
-	if (spaceBelow >= estimatedHeight || spaceBelow >= spaceAbove) {
-		top = rect.top + rect.height / 2 - estimatedHeight / 2;
+	let left: number;
+	if (preferLeft && leftCandidate >= margin) {
+		left = leftCandidate;
+	} else if (rightCandidate + width <= viewportWidth - margin) {
+		left = rightCandidate;
 	} else {
-		top = rect.top - gap - estimatedHeight;
+		left = leftCandidate >= margin ? leftCandidate : rightCandidate;
 	}
-	top = Math.max(8, Math.min(top, maxTop));
 
+	left = Math.max(margin, Math.min(left, viewportWidth - width - margin));
+	const spaceBelow = viewportHeight - rect.bottom - margin;
+	const hasTightBottomSpace = spaceBelow < estimatedHeight * 0.4;
+	const preferredTop = hasTightBottomSpace
+		? rect.bottom - estimatedHeight - gap
+		: rect.top - 12;
+	const maxTop = viewportHeight - estimatedHeight - margin;
+	const top = Math.max(margin, Math.min(preferredTop, maxTop));
 	return { top, left };
 };
 

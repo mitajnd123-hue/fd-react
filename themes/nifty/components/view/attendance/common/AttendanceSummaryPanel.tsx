@@ -1,12 +1,10 @@
 import React, { useMemo } from 'react';
-import { mapAttendanceSummaryCards } from '@/hooks/attendance/me/attendanceSummaryCards';
+import { mapAttendanceSummaryCards } from '@/hooks/attendance/me/useAttendanceSummaryCards';
+import type { AttendanceSummaryPanelProps, RawRecord } from '@/hooks/attendance/me/interface/attendanceSummaryCardInterface';
 import AttendanceCard from '../../../ui-element/AttendanceCard';
 
-interface Props {
-    data: any;
-}
-const AttendanceSummaryPanel: React.FC<Props> = ({ data }) => {
-    const headerSummaryCards = useMemo(() => mapAttendanceSummaryCards(data), [data]);
+const AttendanceSummaryPanel: React.FC<AttendanceSummaryPanelProps> = ({ data }) => {
+    const headerSummaryCards = useMemo(() => mapAttendanceSummaryCards(data as RawRecord | null | undefined), [data]);
     return (
         <>
             <div className="row g-3 mb-4">

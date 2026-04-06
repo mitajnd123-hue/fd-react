@@ -1,39 +1,31 @@
-
 import type { CSSProperties } from "react";
+import type { Status, Row, PunchEntry } from "./interface/attendanceLogInterface";
 
-export type Status = | "PRESENT" | "ABSENT" | "WEEK_OFF" | "PAID_LEAVE" | "UNPAID_LEAVE" | "HOLIDAY" | "LEAVE";
+export const toSecondsOfDay = (time: string): number => {
+    const match = time.trim().match(/^([0-9]{1,2}):([0-9]{2}):([0-9]{2})\s*(AM|PM)$/i);
+    if (!match) return -1;
 
-export type PunchEntry = {
-    inTime: string;
-    outTime?: string;
+    let hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const seconds = Number(match[3]);
+    const meridiem = match[4].toUpperCase();
+
+    if (hours === 12) hours = 0;
+    if (meridiem === "PM") hours += 12;
+
+    return hours * 3600 + minutes * 60 + seconds;
 };
 
-export type Row = {
-    id: string;
-    date: string;
-    dateLabel: string;
-    status: Status;
-    effective?: string;
-    gross?: string;
-    break?: string;
-    hint?: string;
-    punches?: PunchEntry[];
+// Cache parsed seconds per PunchEntry object to avoid reparsing time strings
+const secondsCache: WeakMap<PunchEntry, number> = new WeakMap();
+export const getSecondsForEntry = (entry: PunchEntry): number => {
+    const cached = secondsCache.get(entry);
+    if (cached !== undefined) return cached;
+    const secs = toSecondsOfDay(entry.inTime);
+    secondsCache.set(entry, secs);
+    return secs;
 };
 
-export type MonthItem = {
-    startDate: string;
-    endDate: string;
-    monthYear: string;
-    month: string;
-    year: string;
-    monthName: string;
-};
-
-export type MonthTab = {
-    value: string;
-    label: string;
-    title: string;
-};
 export const normalizeHourDisplay = (value: unknown): string | undefined => {
     const normalized = String(value ?? "").trim();
     if (!normalized || normalized === "-" || normalized === "--" || normalized.toLowerCase() === "null") {
@@ -77,7 +69,11 @@ export const formatMinutesAsHm = (totalMinutes: number): string => {
 };
 
 // Convert raw API log into a UI-safe row object used by attendance timeline.
-export const mapLogToRow = (log: any, index: number): Row => {
+export const mapLogToRow = (
+    log: any,
+    index: number,
+    options?: { summaryBreakHours?: unknown }
+): Row => {
     let status: Status = "PRESENT";
     const label = String(log.label || "").toUpperCase();
     const leaveTypeStr = String(log.leaveType || "");
@@ -122,20 +118,19 @@ export const mapLogToRow = (log: any, index: number): Row => {
     }
 
     const safeDate = log.date ? new Date(`${log.date}T00:00:00`) : null;
-    const rawBreak = log.break_hours;
+    const rawBreak = log.breakHours ?? (log.isWorking ? options?.summaryBreakHours : undefined);
+    console.log("Mapping log to row:", { log, status, displayHint, shouldHideHours, rawBreak });
 
-    const resolvedBreak = (() => {
-        const explicitBreak = normalizeHourDisplay(rawBreak);
-        if (explicitBreak) return explicitBreak;
-
-        const grossMinutes = parseDurationToMinutes(log.gross_hours);
-        const effectiveMinutes = parseDurationToMinutes(log.effective_hours);
-
-        if (grossMinutes === null || effectiveMinutes === null) return undefined;
-        if (grossMinutes < effectiveMinutes) return undefined;
-
-        return formatMinutesAsHm(grossMinutes - effectiveMinutes);
-    })();
+    const explicitBreak = normalizeHourDisplay(rawBreak);
+    const totalMinutes = explicitBreak ? parseDurationToMinutes(explicitBreak) : null;
+    let resolvedBreak: string | undefined;
+    if (explicitBreak) {
+        resolvedBreak = totalMinutes === null
+            ? explicitBreak
+            : totalMinutes > 0
+                ? formatMinutesAsHm(totalMinutes)
+                : undefined;
+    }
 
     return {
         id: log.date || String(index),

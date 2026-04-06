@@ -1,10 +1,6 @@
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import { useTranslations } from "next-intl";
-import {
-    getCurrentLocalDateTime, toInputTime, useAttendanceCustomPunch, useAttendanceCustomPunchForm, type CustomPunchFormState,
-    type CustomPunchPayload,
-} from "@/hooks/attendance/me/useAttendancePunch";
-
+import { useAttendanceCustomPunchForm } from "@/hooks/attendance/me/useAttendancePunch";
 
 export default function AttendanceCustomPunchInOut() {
     const t = useTranslations();

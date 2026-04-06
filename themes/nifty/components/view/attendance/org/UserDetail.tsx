@@ -1,7 +1,8 @@
 import React from "react";
 import Image from "next/image";
-import { mapEmployeeDetailToViewModel, type EmployeeDetailData } from "@/hooks/attendance/org/useEmployeeDetail";
+import { mapEmployeeDetailToViewModel } from "@/hooks/attendance/org/useEmployeeDetail";
 import { USER_DETAIL_TABS } from "@/hooks/attendance/org/useEmployeeDetail";
+import type { EmployeeDetailData } from "@/hooks/attendance/org/interface/attendanceEmployeeDetailInterface";
 
 interface UserDetailProps {
     activeTab: string;

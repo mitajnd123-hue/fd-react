@@ -1,36 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
-import { useCanViewEmployeeAttendance } from "./attendancePermission";
+import { useCanViewEmployeeAttendance } from "./useAttendancePermission";
 import { getInitials } from "./useEmployeeList";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 import { getAccessToken } from "@/utils/auth";
+import type { EmployeeDetailData, EmployeeDetailViewModel, UserDetailTab } from "./interface/attendanceEmployeeDetailInterface";
 const FETCH_ORG_EMPLOYEE_DETAIL = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEE_DETAIL;
-
-export interface EmployeeDetailData {
-    [key: string]: unknown;
-}
-
-export interface EmployeeDetailViewModel {
-    displayName: string;
-    displayId: string;
-    displayDesignation: string;
-    displayEmail: string;
-    displayLocation: string;
-    displayStatus: string;
-    displayStatusClass: string;
-    displayBusinessUnit: string;
-    displayDepartment: string;
-    displayReportingManager: string;
-    displayProfilePhoto: string;
-    displayManagerPhoto: string;
-    profileInitials: string;
-}
-
-export interface UserDetailTab {
-    key: string;
-    label: string;
-}
 
 const getHeader = () => {
     const token = getAccessToken() || "";
@@ -88,8 +64,8 @@ export const mapEmployeeDetailToViewModel = (
     const statusLower = displayStatus.toLowerCase();
     const displayStatusClass =
         statusLower === "in" ? "bg-success text-white" :
-        statusLower === "out" ? "bg-danger text-white" :
-        "bg-warning text-dark";
+            statusLower === "out" ? "bg-danger text-white" :
+                "bg-warning text-dark";
 
     return {
         displayName, displayId, displayDesignation, displayEmail, displayLocation, displayStatus, displayStatusClass, displayBusinessUnit: "NuWave Communication pvt ltd.", displayDepartment, displayReportingManager, displayProfilePhoto, displayManagerPhoto, profileInitials,

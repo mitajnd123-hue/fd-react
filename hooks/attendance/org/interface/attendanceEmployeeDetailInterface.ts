@@ -1,7 +1,3 @@
-export interface Employee {
-    id: string;
-    name: string;
-}
 export interface EmployeeDetailData {
     [key: string]: unknown;
 }
@@ -13,28 +9,16 @@ export interface EmployeeDetailViewModel {
     displayEmail: string;
     displayLocation: string;
     displayStatus: string;
+    displayStatusClass: string;
     displayBusinessUnit: string;
     displayDepartment: string;
     displayReportingManager: string;
     displayProfilePhoto: string;
+    displayManagerPhoto: string;
     profileInitials: string;
 }
 
-export interface AttendanceOrgListData {
-    employees: Employee[];
-    canViewDropdown: boolean;
-}
 export interface UserDetailTab {
     key: string;
     label: string;
-}
-
-export interface UserDetailProps {
-    activeTab: string;
-    onTabChange?: (tab: string) => void;
-    employeeDetail?: EmployeeDetailData;
-    employeeName: string;
-    employeeId: string;
-    isLoading?: boolean;
-    error?: Error | null;
 }

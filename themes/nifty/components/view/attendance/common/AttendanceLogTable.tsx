@@ -2,8 +2,8 @@
 import React from "react";
 import AttendanceLogModal from "./AttendanceLogModal";
 import Link from "next/link";
-import { getHintClassName, hasLogsForRow, rowStyle, statusMeta, useAttendanceLogTable, type MonthItem, type Row } from "@/hooks/attendance/me/useLogTable";
-
+import { getHintClassName, hasLogsForRow, rowStyle, statusMeta, useAttendanceLogTable } from "@/hooks/attendance/me/useLogTable";
+import type { MonthItem, Row } from "@/hooks/attendance/me/interface/attendanceLogInterface";
 
 type Props = {
     months?: Array<{

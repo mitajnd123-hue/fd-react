@@ -1,20 +1,12 @@
-import { useAttendanceHeaderSummaryTabs } from '@/hooks/attendance/me/attendanceHeaderTabs';
+import { useAttendanceHeaderSummaryTabs } from '@/hooks/attendance/me/useAttendanceHeaderTabs';
 import { useAttendanceOrg } from '@/hooks/attendance/org/useEmployeeList';
-import { useAttendanceEmployeeStore } from '@/stores/useAttendanceEmployeeStore';
-
-interface AttendanceHeaderSummaryProps {
-    onTabChange?: (tab: string) => void;
-}
+import type { AttendanceHeaderSummaryProps } from '@/hooks/attendance/me/interface/attendanceHeaderTabInterface';
 
 const AttendanceHeaderSummary = ({ onTabChange }: AttendanceHeaderSummaryProps) => {
     const { data } = useAttendanceOrg();
-    const selectedEmployee = useAttendanceEmployeeStore((state) => state.selectedEmployee);
     const canViewEmployeeDropdown = data?.canViewDropdown ?? false;
-    const hasSelectedEmployee = !!selectedEmployee;
-    
     const { tabs, activeTab, handleTabClick } = useAttendanceHeaderSummaryTabs(
         canViewEmployeeDropdown,
-        hasSelectedEmployee,
         onTabChange
     );
     return (
