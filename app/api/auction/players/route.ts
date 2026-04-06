@@ -23,8 +23,8 @@ type AuctionPlayersRequestBody = {
   page?: number | string;
   pageSize?: number | string;
   auction_id?: number | string;
-  employee_ids?: Array<number | string>;
-  employee_id?: number | string | Array<number | string>;
+  employee_ids?: any;
+  employee_id?: any;
 };
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -121,16 +121,27 @@ export async function POST(request: NextRequest) {
     const params = buildListParams(input);
     const backendPayload = isEncryptionEnabled() && body.payload
       ? { payload: body.payload }
-      : {
-        mode: params.get('mode') || undefined,
-        year: params.get('year') || undefined,
-        team: params.get('team') || undefined,
-        category_id: params.get('category_id') || undefined,
-        player_name: params.get('player_name') || undefined,
-        auction_id: params.get('auction_id') || undefined,
-        page: params.get('page') || undefined,
-        pageSize: params.get('pageSize') || undefined,
-      };
+      : (() => {
+        const mode = params.get('mode');
+        const year = params.get('year');
+        const team = params.get('team');
+        const categoryId = params.get('category_id');
+        const playerName = params.get('player_name');
+        const auctionId = params.get('auction_id');
+        const page = params.get('page');
+        const pageSize = params.get('pageSize');
+
+        return {
+          mode: mode ?? '',
+          year: year ?? '',
+          team: team ?? '',
+          category_id: categoryId ?? '',
+          player_name: playerName ?? '',
+          auction_id: auctionId ?? '',
+          page: page ?? '',
+          pageSize: pageSize ?? '',
+        };
+      })();
     const backendResponse = await httpClient.post<BackendApiResponse>(
       BACKEND_API_ENDPOINTS.AUCTION.LIST_PLAYERS,
       backendPayload,

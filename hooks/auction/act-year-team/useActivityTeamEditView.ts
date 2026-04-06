@@ -20,8 +20,8 @@ export function useActivityTeamEditView() {
     initializeContext();
   }, [isInitialized, initializeContext]);
 
-  const team = context?.team?.trim() || "";
-  const year = context?.year?.trim() || "";
+  const team = context?.team?.trim() ?? "";
+  const year = context?.year?.trim() ?? "";
   const hasValidContext = Boolean(team);
   const shouldRedirect = isInitialized && !hasValidContext;
 
@@ -31,7 +31,7 @@ export function useActivityTeamEditView() {
     router.replace(ACTIVITY_TEAM_ROUTES.list);
   }, [shouldRedirect, router, t]);
 
-  const { data, isLoading, isError, error } = useActivityTeamDetails(team, year || undefined, 'edit');
+  const { data, isLoading, isError, error } = useActivityTeamDetails(team, year, 'edit');
 
   useEffect(() => {
     if (!isError) {
@@ -96,7 +96,7 @@ export function useActivityTeamEditView() {
     try {
       await updateTeamMutation.mutateAsync({
         team,
-        year: year || undefined,
+        year: year ?? '',
         captain_emp_number: Number(captain),
         vice_captain_emp_number: viceCaptain ? Number(viceCaptain) : null,
         mentor_emp_number: mentor ? Number(mentor) : null,

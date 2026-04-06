@@ -103,7 +103,7 @@ export function useAuctionCategory({
   const listQuery = useQuery<ListData, Error>({
     queryKey: ['auction-category', 'list', page, pageSize, selectedYear],
     enabled: mode === 'list',
-    queryFn: () => callCategoryApi<ListData>({ page, pageSize, year: selectedYear.trim() || undefined }),
+    queryFn: () => callCategoryApi<ListData>({ page, pageSize, year: selectedYear.trim() ?? '' }),
     ...queryConfig,
     refetchOnMount: true,
   });

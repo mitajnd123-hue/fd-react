@@ -19,8 +19,8 @@ export function useActivityTeamPlayersView() {
     initializeContext();
   }, [isInitialized, initializeContext]);
 
-  const team = context?.team?.trim() || "";
-  const year = context?.year?.trim() || undefined;
+  const team = context?.team?.trim() ?? "";
+  const year = context?.year?.trim() ?? "";
   const hasValidContext = Boolean(team);
   const shouldRedirect = isInitialized && !hasValidContext;
 

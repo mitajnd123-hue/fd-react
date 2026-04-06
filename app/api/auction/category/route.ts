@@ -10,7 +10,7 @@ interface BackendApiResponse {
   message: string;
   timestamp: string;
   code: number;
-  data: unknown;
+  data: any;
 }
 
 type AuctionCategoryRequestBody = {
@@ -23,29 +23,29 @@ type AuctionCategoryRequestBody = {
   auctionId?: number | string;
   page?: number | string;
   pageSize?: number | string;
-  min_player?: number | string | null;
-  max_player?: number | string | null;
-  min_bid?: number | string | null;
-  increment?: number | string | null;
+  min_player?: number | string;
+  max_player?: number | string;
+  min_bid?: number | string;
+  increment?: number | string;
 };
 
-const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-const toOptionalNumberString = (value: unknown): string => {
+const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
+const toOptionalNumberString = (value: any): string => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed <= 0) return '';
   return String(parsed);
 };
 
-const toOptionalNumber = (value: unknown): number | null => {
+const toOptionalNumber = (value: any): number => {
   const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
   return parsed;
 };
 
-const toNullableNumber = (value: unknown): number | null => {
-  if (value === '' || value === null || value === undefined) return null;
+const toNullableNumber = (value: any): number => {
+  if (value === '' || value === null || value === undefined) return 0;
   const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return null;
+  if (!Number.isFinite(parsed)) return 0;
   return parsed;
 };
 
@@ -118,16 +118,16 @@ export async function POST(request: NextRequest) {
       const payload = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
         : {
-            ...input,
-            id: categoryRecordId,
-            auction_id: toOptionalNumber(input.auction_id ?? input.auctionId),
-            category_name: categoryName,
-            year: yearCode,
-            min_player: toNullableNumber(input.min_player),
-            max_player: toNullableNumber(input.max_player),
-            min_bid: toNullableNumber(input.min_bid),
-            increment: toNullableNumber(input.increment),
-          };
+          ...input,
+          id: categoryRecordId,
+          auction_id: toOptionalNumber(input.auction_id ?? input.auctionId),
+          category_name: categoryName,
+          year: yearCode,
+          min_player: toNullableNumber(input.min_player),
+          max_player: toNullableNumber(input.max_player),
+          min_bid: toNullableNumber(input.min_bid),
+          increment: toNullableNumber(input.increment),
+        };
       const backendResponse = await httpClient.post<BackendApiResponse>(
         endpoint,
         payload,
@@ -142,11 +142,11 @@ export async function POST(request: NextRequest) {
       const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
         : {
-            ...input,
-            auction_id: auctionId,
-            category_name: categoryName,
-            year: yearCode,
-          };
+          ...input,
+          auction_id: auctionId,
+          category_name: categoryName,
+          year: yearCode,
+        };
       const backendResponse = await httpClient.post<BackendApiResponse>(endpoint, payload, { token });
       return NextResponse.json(
         successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction category created successfully'),
@@ -168,10 +168,10 @@ export async function POST(request: NextRequest) {
       const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
         ? { payload: body.payload }
         : {
-            year: yearCode || undefined,
+            year: yearCode ?? '',
             page: input.page,
             pageSize: input.pageSize,
-            auction_id: normalizedAuctionId || undefined,
+            auction_id: normalizedAuctionId ?? '',
           };
       const backendResponse = await httpClient.post<BackendApiResponse>(endpoint, payload, { token });
       return NextResponse.json(

@@ -156,9 +156,9 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     queryFn: async ({ pageParam }) => {
       const result = await callAuctionPlayersApi({
         mode: 'team',
-        year: year || undefined,
-        category_id: categoryId || undefined,
-        player_name: debouncedPlayerName || undefined,
+        year: year ?? '',
+        category_id: categoryId ?? '',
+        player_name: debouncedPlayerName ?? '',
         page: pageParam as number,
         pageSize,
       });
@@ -182,8 +182,8 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     queryFn: async () => {
       const result = await callAuctionPlayersApi({
         mode: 'add',
-        year: year || undefined,
-        player_name: debouncedPlayerName || undefined,
+        year: year ?? '',
+        player_name: debouncedPlayerName ?? '',
       });
       return result as ListData;
     },
@@ -193,7 +193,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   const assignPlayersMutation = useMutation<CreatePlayersData, Error, { category_id: number; employee_ids: string[] }>({
     mutationFn: async (payload) => {
       const result = await callAuctionPlayersApi({
-        year: year || undefined,
+        year: year ?? '',
         category_id: payload.category_id,
         employee_ids: payload.employee_ids,
       });

@@ -16,20 +16,20 @@ type TeamPlayersRequestBody = {
 	team?: string;
 	year?: string;
 	mode?: 'edit' | 'view';
-	captain_emp_number?: number | string | null;
-	vice_captain_emp_number?: number | string | null;
-	mentor_emp_number?: number | string | null;
+	captain_emp_number?: number | string;
+	vice_captain_emp_number?: number | string;
+	mentor_emp_number?: number | string;
 };
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
-const toOptionalEmployeeNumber = (value: unknown): number | null => {
+const toOptionalEmployeeNumber = (value: unknown): number => {
 	if (value === undefined || value === null || value === '') {
-		return null;
+		return 0;
 	}
 
 	const parsed = Number(value);
-	return Number.isFinite(parsed) ? parsed : null;
+	return Number.isFinite(parsed) ? parsed : 0;
 };
 
 export async function POST(request: NextRequest) {
@@ -44,9 +44,9 @@ export async function POST(request: NextRequest) {
 			team?: string;
 			year?: string;
 			mode?: 'edit' | 'view';
-			captain_emp_number?: number | string | null;
-			vice_captain_emp_number?: number | string | null;
-			mentor_emp_number?: number | string | null;
+			captain_emp_number?: number | string;
+			vice_captain_emp_number?: number | string;
+			mentor_emp_number?: number | string;
 		};
 
 		let decryptedBody: DecryptedBody | null = null;
@@ -74,8 +74,8 @@ export async function POST(request: NextRequest) {
 				? { payload: body.payload as string }
 				: {
 					team,
-					year: year || undefined,
-					mode: mode || undefined,
+					year: year ?? '',
+					mode: mode ?? '',
 				};
 
 			const backendResponse = await httpClient.post<BackendApiResponse>(
@@ -96,8 +96,8 @@ export async function POST(request: NextRequest) {
 				team: string;
 				year?: string;
 				captain_emp_number: number;
-				vice_captain_emp_number: number | null;
-				mentor_emp_number: number | null;
+				vice_captain_emp_number: number;
+				mentor_emp_number: number;
 			};
 
 		if (encryptionEnabled) {
@@ -112,23 +112,23 @@ export async function POST(request: NextRequest) {
 			}
 
 			const captain = toOptionalEmployeeNumber(captainEmpNumber);
-			if (captain === null) {
+			if (captain === 0) {
 				return NextResponse.json(errorResponse('Captain is required', 400), { status: 400 });
 			}
 
 			const viceCaptain = toOptionalEmployeeNumber(input.vice_captain_emp_number);
-			if (input.vice_captain_emp_number !== undefined && input.vice_captain_emp_number !== null && input.vice_captain_emp_number !== '' && viceCaptain === null) {
+			if (input.vice_captain_emp_number !== undefined && input.vice_captain_emp_number !== null && input.vice_captain_emp_number !== '' && viceCaptain === 0) {
 				return NextResponse.json(errorResponse('Vice captain must be a valid number', 400), { status: 400 });
 			}
 
 			const mentor = toOptionalEmployeeNumber(input.mentor_emp_number);
-			if (input.mentor_emp_number !== undefined && input.mentor_emp_number !== null && input.mentor_emp_number !== '' && mentor === null) {
+			if (input.mentor_emp_number !== undefined && input.mentor_emp_number !== null && input.mentor_emp_number !== '' && mentor === 0) {
 				return NextResponse.json(errorResponse('Mentor must be a valid number', 400), { status: 400 });
 			}
 
 			backendPayload = {
 				team,
-				year: year || undefined,
+				year: year ?? '',
 				captain_emp_number: captain,
 				vice_captain_emp_number: viceCaptain,
 				mentor_emp_number: mentor,

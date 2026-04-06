@@ -34,15 +34,15 @@ type AuctionConfigurationRequestBody = {
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
-const toNullableNumberValue = (value: unknown): number | null => {
-  if (value === null || value === undefined || value === '') return null;
+const toNullableNumberValue = (value: unknown): number => {
+  if (value === null || value === undefined || value === '') return 0;
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const toNullableIntValue = (value: unknown): number | null => {
+const toNullableIntValue = (value: unknown): number => {
   const parsed = toNullableNumberValue(value);
-  if (parsed === null) return null;
+  if (parsed === null) return 0;
   return Math.trunc(parsed);
 };
 
@@ -129,9 +129,9 @@ export async function POST(request: NextRequest) {
     const backendPayload = isEncryptionEnabled() && body.payload
       ? { payload: body.payload }
       : {
-          id: params.get('id') || undefined,
-          page: params.get('page') || undefined,
-          pageSize: params.get('pageSize') || undefined,
+          id: params.get('id') ?? null,
+          page: params.get('page') ?? null,
+          pageSize: params.get('pageSize') ?? null,
         };
 
     const endpoint = isSingle

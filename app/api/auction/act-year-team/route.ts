@@ -3,6 +3,7 @@ import { httpClient, ApiError } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
+import { validateAuth } from '@/utils/apiRouteUtils';
 
 interface BackendApiResponse {
 	status: string;
@@ -14,11 +15,6 @@ type ActYearTeamRequestBody = {
 	payload?: string;
 	id?: number | string;
 	year?: string;
-};
-
-const getToken = (request: NextRequest): string | null => {
-	const authHeader = request.headers.get('authorization');
-	return authHeader?.replace('Bearer ', '').trim() || null;
 };
 
 const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -36,12 +32,8 @@ const handleApiError = (error: unknown, fallbackMessage: string) => {
 
 export async function POST(request: NextRequest) {
 	try {
-		const token = getToken(request);
-
-		if (!token) {
-			return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		}
-
+		const { token, errorResponse: authError } = validateAuth(request);
+		if (authError) return authError;
 		const body = (await request.json()) as ActYearTeamRequestBody;
 
 		const encryptionEnabled = isEncryptionEnabled();
@@ -85,12 +77,8 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
 	try {
-		const token = getToken(request);
-
-		if (!token) {
-			return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-		}
-
+		const { token, errorResponse: authError } = validateAuth(request);
+		if (authError) return authError;
 		const body = (await request.json()) as ActYearTeamRequestBody;
 		const encryptionEnabled = isEncryptionEnabled();
 

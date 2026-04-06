@@ -30,7 +30,7 @@ function resolveCaptainAvatar(profilePicture: string | undefined, fallbackIndex:
 }
 
 function normalizeYear(value?: string): YearFilter {
-  const numeric = (value || "").replace(/[^0-9]/g, "");
+  const numeric = (value ?? "").replace(/[^0-9]/g, "");
   if (numeric.length === 6 || numeric.length === 4) return numeric;
   return "N/A";
 }
@@ -74,7 +74,7 @@ export function useActivityTeamListView() {
   const [selectedYear, setSelectedYear] = useState<YearFilter>("");
   const [requestedYear, setRequestedYear] = useState<YearFilter>("");
   const [deleteModalTeamId, setDeleteModalTeamId] = useState<number | string | null>(null);
-  const { data, isLoading, isError, error } = useActivityTeams(requestedYear || undefined);
+  const { data, isLoading, isError, error } = useActivityTeams(requestedYear ? requestedYear : undefined);
   const deleteTeamMutation = useDeleteActivityTeam();
   const lastErrorRef = useRef<string>("");
 
@@ -105,7 +105,7 @@ export function useActivityTeamListView() {
 
   const preferredYearFromMaster = useMemo(() => {
     const enabledYear = (data?.years || []).find((year) => {
-      const status = String(year.status || "").trim().toLowerCase();
+      const status = String(year.status ?? "").trim().toLowerCase();
       return status === 'enable' || status === 'enabled' || status === 'active' || status === 'current';
     });
 

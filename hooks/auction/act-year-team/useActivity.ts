@@ -115,7 +115,7 @@ async function fetchActivityTeamDetails(team: string, year?: string, mode?: 'edi
   const data = await makeApiRequest<unknown>(
     API_ENDPOINTS.AUCTION.TEAM_PLAYERS, 
     'POST', 
-    { team, ...(year ? { year } : {}) },
+    { team, year: year ?? '' },
     mode
   );
   const details = normalizeTeamDetails(data);
