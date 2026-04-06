@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useLoading } from '@/themes/nifty/context/LoadingContext';
+import { ensureAgGridSetup } from '@/themes/nifty/components/common/ag-grid';
+
+ensureAgGridSetup();
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import { useLeaveBootstrap } from '@/hooks/me-leave/useLeave';
 import PendingRequestsSection from './components/sections/PendingRequestsSection';
@@ -19,13 +22,9 @@ import CompOffRequestDrawer from './components/drawers/CompOffRequestDrawer';
 import WfhRequestDrawer from './components/drawers/WfhRequestDrawer';
 import LeavePolicyDrawer from './components/drawers/LeavePolicyDrawer';
 
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-quartz.css';
-
-ModuleRegistry.registerModules([AllCommunityModule]);
-
 export default function LeaveDashboard() {
   const t = useTranslations();
+  const { showLoading, hideLoading } = useLoading();
   const currentCalYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentCalYear);
   const [showPartialLeave, setShowPartialLeave] = useState(false);
@@ -34,11 +33,6 @@ export default function LeaveDashboard() {
   const [showCompOffDrawer, setShowCompOffDrawer] = useState(false);
   const [showWfhDrawer, setShowWfhDrawer] = useState(false);
   const [showPolicyDrawer, setShowPolicyDrawer] = useState(false);
-  const [historyLoading, setHistoryLoading] = useState(true);
-  const [conversionsLoading, setConversionsLoading] = useState(true);
-  const [compOffLoading, setCompOffLoading] = useState(true);
-  const [wfhLoading, setWfhLoading] = useState(true);
-  const [pageReady, setPageReady] = useState(false);
 
   const { data: bootstrap, isLoading, isError } = useLeaveBootstrap(selectedYear);
 
@@ -55,19 +49,18 @@ export default function LeaveDashboard() {
   const currentYear = summary?.currentYear ?? currentCalYear;
   const joinedYear = summary?.joinedYear ?? currentCalYear;
 
-  const allDataLoaded = useMemo(
-    () => !isLoading && !historyLoading && !conversionsLoading && !compOffLoading && !wfhLoading,
-    [isLoading, historyLoading, conversionsLoading, compOffLoading, wfhLoading]
-  );
-
   useEffect(() => {
-    if (!allDataLoaded) {
-      setPageReady(false);
-      return;
+    if (isLoading) {
+      showLoading();
+      return () => hideLoading();
     }
-    const id = window.requestAnimationFrame(() => setPageReady(true));
-    return () => window.cancelAnimationFrame(id);
-  }, [allDataLoaded]);
+    hideLoading();
+    return undefined;
+  }, [isLoading, showLoading, hideLoading]);
+
+  if (isLoading) {
+    return null;
+  }
 
   return (
     <>
@@ -94,26 +87,22 @@ export default function LeaveDashboard() {
         </div>
       )}
 
-      {!isLoading && (
-        <PendingRequestsSection
-          pendingLeaves={pendingLeaves}
-          pendingConversions={pendingConversions}
-          pendingCompOffs={pendingCompOffs}
-          pendingCount={pendingCount}
-          selectedYear={selectedYear}
-          currentYear={currentYear}
-          joinedYear={joinedYear}
-          onYearChange={setSelectedYear}
-          onPartialLeave={() => setShowPartialLeave(true)}
-          onRequestLeave={() => setShowRequestLeave(true)}
-          onConvertPartialLeave={() => setShowConvertDrawer(true)}
-          onRequestCompOff={() => setShowCompOffDrawer(true)}
-          onLeavePolicy={() => setShowPolicyDrawer(true)}
-          onWorkFromHome={() => setShowWfhDrawer(true)}
-        />
-      )}
-
-      {isLoading && <div className="text-muted py-4">{t('leave.loadingLeaveData')}</div>}
+      <PendingRequestsSection
+        pendingLeaves={pendingLeaves}
+        pendingConversions={pendingConversions}
+        pendingCompOffs={pendingCompOffs}
+        pendingCount={pendingCount}
+        selectedYear={selectedYear}
+        currentYear={currentYear}
+        joinedYear={joinedYear}
+        onYearChange={setSelectedYear}
+        onPartialLeave={() => setShowPartialLeave(true)}
+        onRequestLeave={() => setShowRequestLeave(true)}
+        onConvertPartialLeave={() => setShowConvertDrawer(true)}
+        onRequestCompOff={() => setShowCompOffDrawer(true)}
+        onLeavePolicy={() => setShowPolicyDrawer(true)}
+        onWorkFromHome={() => setShowWfhDrawer(true)}
+      />
 
       {showPartialLeave && <PartialLeaveDrawer open={showPartialLeave} onClose={() => setShowPartialLeave(false)} />}
 
@@ -131,23 +120,13 @@ export default function LeaveDashboard() {
 
       <LeaveBalancesSection cards={balances?.data ?? []} loading={isLoading} year={selectedYear} />
 
-      <LeaveHistorySection year={selectedYear} onLoadingChange={setHistoryLoading} />
+      <LeaveHistorySection year={selectedYear} />
 
-      <LeaveConversionsSection year={selectedYear} onLoadingChange={setConversionsLoading} />
+      <LeaveConversionsSection year={selectedYear} />
 
-      <CompOffSection year={selectedYear} onLoadingChange={setCompOffLoading} />
+      <CompOffSection year={selectedYear} />
 
-      <WfhSection year={selectedYear} onLoadingChange={setWfhLoading} />
-
-      {!pageReady && (
-        <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center"
-          style={{ backgroundColor: 'rgba(255,255,255,0.92)', zIndex: 2000 }}
-        >
-          <div className="spinner-border text-primary" role="status" aria-hidden="true" />
-          <div className="text-muted mt-3">{t('leave.loadingDashboard')}</div>
-        </div>
-      )}
+      <WfhSection year={selectedYear} />
     </>
   );
 }

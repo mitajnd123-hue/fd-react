@@ -18,7 +18,7 @@ function PendingLeaveCard({ leave }: { leave: PendingLeave }) {
           <div className="col-12 col-sm-6 col-md-3">
             <div className="d-flex align-items-center gap-3">
               <div className="bg-light rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }}>
-                <i className="pli-rocket text-primary" />
+                <i className="pli-calendar text-primary" />
               </div>
               <div>
                 <div className="fw-bold">
@@ -199,7 +199,7 @@ export default function PendingRequestsSection({
                   <li key={y}>
                     <button className="dropdown-item d-flex justify-content-between align-items-center" onClick={() => handleYearChange(y)}>
                       <span>{t('leave.yearRange', { year: y })}</span>
-                      {y === selectedYear && <i className="bi bi-check2 text-primary" />}
+                      {y === selectedYear && <i className="pli-check text-primary" />}
                     </button>
                   </li>
                 ))}
@@ -213,7 +213,7 @@ export default function PendingRequestsSection({
         {pendingCount === 0 ? (
           <Card className="shadow-sm border-0">
             <div className="card-body text-center text-muted py-5">
-              <i className="bi bi-calendar-check fs-2 mb-2 d-block" />
+              <i className="pli-calendar-clock fs-2 mb-2 d-block" />
               {t('leave.noPendingRequestsFor', { year: selectedYear })}
             </div>
           </Card>
