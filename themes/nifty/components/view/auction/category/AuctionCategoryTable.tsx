@@ -3,13 +3,16 @@
 import React from 'react';
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '@/themes/nifty/components/ui-element/Card';
-import Button from '@/themes/nifty/components/ui-element/Button';
+import Link from 'next/link';
 import { AgTableGrid, ensureAgGridSetup } from '@/themes/nifty/components/common/ag-grid';
 import { useAuctionCategoryTable } from '@/hooks/auction/category/useAuctionCategoryTable';
+import { useTranslations } from 'next-intl';
 
 ensureAgGridSetup();
 
 const AgTablesContent: React.FC = () => {
+    const t = useTranslations();
+    const ta = useTranslations('auction');
     const {
         page,
         pageSize,
@@ -24,7 +27,7 @@ const AgTablesContent: React.FC = () => {
         columnDefs,
         defaultColDef,
         isListLoading,
-        goCreate,
+        routes,
         totalPages,
         gridRef,
         fitColumns,
@@ -37,10 +40,10 @@ const AgTablesContent: React.FC = () => {
     return (
         <>
             <PageHeader
-                title="Auction Categories"
+                title={ta('category.title')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: 'Auction Categories', active: true },
+                    { label: ta('category.title'), active: true },
                 ]}
             />
 
@@ -48,7 +51,7 @@ const AgTablesContent: React.FC = () => {
                 <div className="card-body">
                     <div className="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <p className="mb-0 text-muted">
-                            Showing {fromRecord}-{toRecord} of {totalRecords} items.
+                            {t('table.showing')} {fromRecord}-{toRecord} {t('table.to')} {totalRecords}
                         </p>
 
                         <div className="d-flex align-items-center gap-2">
@@ -72,15 +75,15 @@ const AgTablesContent: React.FC = () => {
                                     setPageSize(Number(e.target.value));
                                 }}
                             >
-                                <option value="10">Page Size: 10</option>
-                                <option value="25">Page Size: 25</option>
-                                <option value="50">Page Size: 50</option>
-                                <option value="100">Page Size: 100</option>
+                                <option value="10">{t('table.pageSize')}: 10</option>
+                                <option value="25">{t('table.pageSize')}: 25</option>
+                                <option value="50">{t('table.pageSize')}: 50</option>
+                                <option value="100">{t('table.pageSize')}: 100</option>
                             </select>
 
-                            <Button className="btn btn-success" style={{ whiteSpace: 'nowrap' }} type="button" onClick={goCreate}>
-                                Create Category
-                            </Button>
+                            <Link className="btn btn-primary" style={{ whiteSpace: 'nowrap' }} href={routes.create}>
+                                {ta('category.createBtn')}
+                            </Link>
                         </div>
                     </div>
 
@@ -104,11 +107,11 @@ const AgTablesContent: React.FC = () => {
                         }}
                     />
 
-                    <nav className="mt-4" aria-label="Table navigation">
+                    <nav className="mt-4" aria-label={ta('category.tableNavigation')}>
                         <ul className="pagination mb-0 justify-content-end">
                             <li className={`page-item ${page === 1 ? 'disabled' : ''}`}>
                                 <button className="page-link" onClick={onBtnPrev} disabled={page === 1 || isListLoading}>
-                                    Previous
+                                    {t('common.previous')}
                                 </button>
                             </li>
 
@@ -122,7 +125,7 @@ const AgTablesContent: React.FC = () => {
 
                             <li className={`page-item ${page === totalPages ? 'disabled' : ''}`}>
                                 <button className="page-link" onClick={onBtnNext} disabled={page === totalPages || isListLoading}>
-                                    Next
+                                    {t('common.next')}
                                 </button>
                             </li>
                         </ul>

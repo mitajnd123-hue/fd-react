@@ -1,15 +1,18 @@
 import React from 'react';
 import { BiddingRulesFormProps } from '@/hooks/auction/category/interface/auctionCategoryInterface';
 import Input from '@/themes/nifty/components/ui-element/Input';
+import { useTranslations } from 'next-intl';
 
 
 
-const BiddingRulesForm: React.FC<BiddingRulesFormProps> = ({ form, setFormField, disabled }) => (
+const BiddingRulesForm: React.FC<BiddingRulesFormProps> = ({ form, setFormField, disabled }) => {
+  const ta = useTranslations('auction');
+  return (
   <div className="card-body px-4 pb-4">
     <div className="row g-3">
       <div className="col-md-6">
         <div className="p-3 rounded-4 border-start border-info border-4 bg-info bg-opacity-10">
-          <label className="form-label fw-bold text-muted extra-small mb-2 text-uppercase">Min Opening Bid</label>
+          <label className="form-label fw-bold text-muted extra-small mb-2 text-uppercase">{ta('category.minOpeningBid')}</label>
           <div className="d-flex align-items-center">
             <span className="text-primary fw-bold me-2">$</span>
             <Input
@@ -23,7 +26,7 @@ const BiddingRulesForm: React.FC<BiddingRulesFormProps> = ({ form, setFormField,
       </div>
       <div className="col-md-6">
         <div className="p-3 rounded-4 border-start border-success border-4 bg-success bg-opacity-10">
-          <label className="form-label fw-bold text-muted extra-small mb-2 text-uppercase">Increment Step</label>
+          <label className="form-label fw-bold text-muted extra-small mb-2 text-uppercase">{ta('category.incrementStep')}</label>
           <div className="d-flex align-items-center">
             <span className="text-success fw-bold me-2">+</span>
             <Input
@@ -37,6 +40,7 @@ const BiddingRulesForm: React.FC<BiddingRulesFormProps> = ({ form, setFormField,
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default BiddingRulesForm;
