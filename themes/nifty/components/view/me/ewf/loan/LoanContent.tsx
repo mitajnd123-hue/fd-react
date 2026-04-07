@@ -180,10 +180,10 @@ function LoanContent() {
                             }`}></i>
                             <span>
                                 {hasOutstandingLoan
-                                    ? 'You have an active outstanding loan. Please complete repayment before requesting a new loan.'
+                                    ? t('ewf.myLoan.loanRequestBlockedOutstanding')
                                     : hasPendingLoan
-                                    ? 'Your loan request is currently pending approval or disbursement. New requests are not allowed until it is resolved.'
-                                    : 'You are eligible to submit a new loan request.'}
+                                    ? t('ewf.myLoan.loanRequestBlockedPending')
+                                    : t('ewf.myLoan.loanRequestEligible')}
                             </span>
                         </div>
                     )}

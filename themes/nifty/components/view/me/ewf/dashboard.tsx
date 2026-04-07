@@ -101,11 +101,16 @@ function EwfMyIndex() {
                       </span>
                     </span>
                   </span>
-                  <div>
-                    <div className="text-uppercase fw-semibold text-body-emphasis mb-1">
-                      {t("ewf.active")} {t("ewf.members")}
+                   <div className="d-flex justify-content-between align-items-center gap-3">
+                    <div>
+                      <div className="text-uppercase fw-semibold text-body-emphasis">
+                        {t("ewf.active")}
+                        <br />
+                        {t("ewf.members")}
+                      </div>
+                     
                     </div>
-                    <div className="h4 fw-bold mb-0 text-body-emphasis">
+                    <div className="h5 fw-bold mb-0 text-body-emphasis">
                       {activeMembers}
                     </div>
                   </div>

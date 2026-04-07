@@ -3,6 +3,7 @@
 import React from 'react';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
 import { formatCurrencyINR } from '@/utils/formatters';
+import { useTranslations } from 'next-intl';
 
 export { formatCurrencyINR };
 
@@ -105,7 +106,7 @@ export interface LoanDetail {
     schedule: EmiScheduleRow[];
 }
 
-export const columns = (): ColDef<Loan>[] => [
+export const columns = (t?: ReturnType<typeof useTranslations>): ColDef<Loan>[] => [
     {
         headerName: '#',
         valueGetter: (params: ValueGetterParams<Loan>) =>
@@ -115,22 +116,22 @@ export const columns = (): ColDef<Loan>[] => [
         filter: false,
     },
     {
-        headerName: 'Loan Amount',
+        headerName: t ? `${t('ewf.loan')} ${t('ewf.myLoan.amount')}` : 'Loan Amount',
         valueGetter: (params: ValueGetterParams<Loan>) => formatCurrencyINR(Number(params.data?.loan_amount || 0)),
         minWidth: 150,
     },
     {
-        headerName: 'Outstanding Amount',
+        headerName: t ? `${t('ewf.outstanding')} ${t('ewf.myLoan.amount')}` : 'Outstanding Amount',
         valueGetter: (params: ValueGetterParams<Loan>) => formatCurrencyINR(Number(params.data?.outstanding_amount || 0)),
         minWidth: 170,
     },
     {
-        headerName: 'Emi Amount',
+        headerName: t ? `${t('ewf.emi')} ${t('ewf.myLoan.amount')}` : 'Emi Amount',
         valueGetter: (params: ValueGetterParams<Loan>) => formatCurrencyINR(Number(params.data?.emi_amount || 0)),
         minWidth: 140,
     },
     {
-        headerName: 'EMI Start',
+        headerName: t ? `${t('ewf.emi')} ${t('ewf.myLoan.start')}` : 'EMI Start',
         field: 'emi_start_date',
         minWidth: 130,
         valueFormatter: (params) =>
@@ -143,13 +144,13 @@ export const columns = (): ColDef<Loan>[] => [
     //     width: 120,
     // },
     {
-        headerName: 'Remaining Terms',
+        headerName: t ? t('ewf.myLoan.remainingTerms') : 'Remaining Terms',
         valueGetter: (params: ValueGetterParams<Loan>) =>
-            `${params.data?.remaining_emi_terms ?? params.data?.remaining_terms ?? '-'} / ${params.data?.total_emi_terms ?? params.data?.total_terms ?? '-'} EMIs`,
+            `${params.data?.remaining_emi_terms ?? params.data?.remaining_terms ?? '-'} / ${params.data?.total_emi_terms ?? params.data?.total_terms ?? '-'} ${t ? t('ewf.emi') : 'EMI'}`,
         width: 160,
     },
     {
-        headerName: 'Disbursal Mode',
+        headerName: t ? t('ewf.myLoan.disbursalMode') : 'Disbursal Mode',
         valueGetter: (params: ValueGetterParams<Loan>) => params.data?.disbursal_mode || '-',
         cellRenderer: (params: ICellRendererParams<Loan>) => {
             const mode = params.data?.disbursal_mode || '-';
@@ -167,7 +168,7 @@ export const columns = (): ColDef<Loan>[] => [
         minWidth: 150,
     },
     {
-        headerName: 'Loan Status',
+        headerName: t ? `${t('ewf.loan')} ${t('common.status')}` : 'Loan Status',
         valueGetter: (params: ValueGetterParams<Loan>) =>
             params.data?.status_label || params.data?.loan_status || params.data?.status || '-',
         cellRenderer: (params: ICellRendererParams<Loan>) => (
@@ -178,7 +179,7 @@ export const columns = (): ColDef<Loan>[] => [
         minWidth: 140,
     },
     {
-        headerName: 'Action',
+        headerName: t ? t('common.action') : 'Action',
         sortable: false,
         filter: false,
         width: 110,
@@ -187,7 +188,7 @@ export const columns = (): ColDef<Loan>[] => [
                 className="btn btn-md btn-outline-primary px-2 py-1"
                 onClick={() => params.context?.onView?.(params.data)}
             >
-                <i className="ti-eye me-1"></i>View
+                <i className="ti-eye me-1"></i>{t ? t('common.view') : 'View'}
             </button>
         ),
     },

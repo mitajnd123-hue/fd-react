@@ -59,7 +59,7 @@ export default function LoanTable({ loans, loading, resetKey, tabTitle, newLoanS
         return loans.slice(start, start + pageSize);
     }, [loans, currentPage, pageSize]);
 
-    const columnDefs = useMemo(() => columns(), []);
+    const columnDefs = useMemo(() => columns(t), [t]);
 
     const hasRows = loans.length > 0;
 

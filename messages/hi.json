@@ -18,7 +18,10 @@
         "address": "पता",
         "city": "शहर",
         "state": "राज्य",
-        "zip": "पिन कोड"
+        "zip": "पिन कोड",
+        "status": "स्थिति",
+        "action": "क्रिया",
+        "view": "देखें"
     },
     "navigation": {
         "home": "होम",
@@ -278,6 +281,37 @@
         "new": "नया",
         "noLoans": "कोई ऋण नहीं मिला।",
         "cleared": "साफ़ किया गया",
-        "rejected": "अस्वीकृत"
+        "rejected": "अस्वीकृत",
+        "myLoan": {
+            "loanRequestBlockedOutstanding": "जब तक कोई मौजूदा ऋण सक्रिय है, आप नया ऋण अनुरोध नहीं कर सकते।",
+            "loanRequestBlockedPending": "जब तक कोई मौजूदा अनुरोध लंबित है, नए ऋण अनुरोध की अनुमति नहीं है।",
+            "loanRequestEligible": "आप नए ऋण के लिए आवेदन करने के पात्र हैं।",
+            "loanDetails": "ऋण विवरण",
+            "backToloans": "ऋण सूची पर वापस जाएँ",
+            "employeeSince": "कर्मचारी कब से",
+            "loanRecoveryDetails": "ऋण वसूली विवरण",
+            "upcomingEMI": "{amount} की अगली ईएमआई {date} के लिए निर्धारित है",
+            "withPayroll": "(पेरोल के साथ)",
+            "totalAmountPaidVsLeft": "कुल भुगतान बनाम शेष",
+            "principalVsInterest": "मूलधन बनाम ब्याज",
+            "paid": "भुगतान की गई",
+            "left": "शेष",
+            "interest": "ब्याज",
+            "totalRepayment": "कुल पुनर्भुगतान",
+            "remainingAmount": "शेष राशि",
+            "emiCount": "ईएमआई की संख्या",
+            "skipped": "छोड़ी गई",
+            "pending": "लंबित",
+            "rate": "दर",
+            "reducing": "घटती",
+            "start": "शुरू",
+            "disbursalMode": "वितरण मोड",
+            "emiRecoverySchedule": "ईएमआई वसूली अनुसूची",
+            "amount": "राशि",
+            "remainingTerms": "शेष शर्तें",
+            "month" : "महीना",
+            "type": "प्रकार",
+            "balanceLeft": "शेष राशि"
+        }
     }
 }

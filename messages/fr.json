@@ -18,7 +18,10 @@
         "address": "Adresse",
         "city": "Ville",
         "state": "État",
-        "zip": "Code postal"
+        "zip": "Code postal",
+        "status": "Statut",
+        "action": "Action",
+        "view": "Voir"
     },
     "navigation": {
         "home": "Accueil",
@@ -192,6 +195,7 @@
             "helpdesk": "Service d'assistance",
             "aps": "APS",
             "pms": "PMS",
+            "punch-in-out": "Punch In/Out",
             "score": "Score"
         },
         "my-team": {
@@ -276,6 +280,37 @@
         "new": "Nouveau",
         "noLoans": "Aucun prêt trouvé.",
         "cleared": "Liquidé",
-        "rejected": "Rejeté"
+        "rejected": "Rejeté",
+        "myLoan": {
+            "loanRequestBlockedOutstanding": "Vous ne pouvez pas demander un nouveau prêt tant qu'un prêt existant est actif.",
+            "loanRequestBlockedPending": "Les nouvelles demandes de prêt ne sont pas autorisées tant qu'une demande existante est en attente.",
+            "loanRequestEligible": "Vous êtes éligible pour demander un nouveau prêt.",
+            "loanDetails": "Détails du prêt",
+            "backToloans": "Retour aux prêts",
+            "employeeSince": "Employé depuis",
+            "loanRecoveryDetails": "Détails de remboursement du prêt",
+            "upcomingEMI": "La prochaine EMI de {amount} est prévue pour {date}",
+             "withPayroll": "(avec la paie)",
+            "totalAmountPaidVsLeft": "Montant total payé vs restant",
+            "principalVsInterest": "Principal vs intérêt",
+            "paid": "Payé",
+            "left": "Restant",
+            "interest": "Intérêt",
+            "totalRepayment": "Remboursement total",
+            "remainingAmount": "Montant restant",
+            "emiCount": "Nombre d'EMI",
+            "skipped": "Ignoré",
+            "pending": "En attente",
+            "rate": "Taux",
+            "reducing": "Dégressif",
+            "start": "Début",
+            "disbursalMode": "Mode de décaissement",
+            "emiRecoverySchedule": "Calendrier de remboursement EMI",
+            "amount": "Montant",
+            "remainingTerms": "Termes restants",
+            "month" : "Mois",
+            "type": "Type",
+            "balanceLeft": "Solde restant"
+        }
     }
 }

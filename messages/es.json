@@ -18,7 +18,10 @@
         "address": "Dirección",
         "city": "Ciudad",
         "state": "Estado",
-        "zip": "Código postal"
+        "zip": "Código postal",
+        "status": "Estado",
+        "action": "Acción",
+        "view": "Ver"
     },
     "navigation": {
         "home": "Inicio",
@@ -194,6 +197,7 @@
             "helpdesk": "Mesa de ayuda",
             "aps": "APS",
             "pms": "PMS",
+            "punch-in-out": "Punch In/Out",
             "score": "Puntuación"
         },
         "my-team": {
@@ -278,6 +282,37 @@
         "new": "Nuevo",
         "noLoans": "No se encontraron préstamos.",
         "cleared": "Liquidado",
-        "rejected": "Rechazado"
+        "rejected": "Rechazado",
+        "myLoan": {
+            "loanRequestBlockedOutstanding": "No puedes solicitar un nuevo préstamo mientras exista un préstamo activo.",
+            "loanRequestBlockedPending": "No se permiten nuevas solicitudes de préstamo mientras haya una solicitud pendiente.",
+            "loanRequestEligible": "Eres elegible para solicitar un nuevo préstamo.",
+            "loanDetails": "Detalles del préstamo",
+            "backToloans": "Volver a préstamos",
+            "employeeSince": "Empleado desde",
+            "loanRecoveryDetails": "Detalles de recuperación del préstamo",
+            "upcomingEMI": "La próxima EMI de {amount} está programada para {date}",
+            "withPayroll": "(con nómina)",
+            "totalAmountPaidVsLeft": "Monto total pagado vs pendiente",
+            "principalVsInterest": "Principal vs interés",
+            "paid": "Pagado",
+            "left": "Pendiente",
+            "interest": "Interés",
+            "totalRepayment": "Reembolso total",
+            "remainingAmount": "Monto restante",
+            "emiCount": "Conteo de EMI",
+            "skipped": "Omitido",
+            "pending": "Pendiente",
+            "rate": "Tasa",
+            "reducing": "Reduciendo",
+            "start": "Inicio",
+            "disbursalMode": "Modo de desembolso",
+            "emiRecoverySchedule": "Cronograma de recuperación de EMI",
+            "amount": "Monto",
+            "remainingTerms": "Términos restantes",
+            "month" : "Mes",
+            "type": "Tipo",
+            "balanceLeft": "Saldo restante"
+        }
     }
 }

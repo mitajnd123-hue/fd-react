@@ -18,7 +18,10 @@
         "address": "Address",
         "city": "City",
         "state": "State",
-        "zip": "Zip"
+        "zip": "Zip",
+        "status": "Status",
+        "action": "Action",
+        "view": "View"
     },
     "navigation": {
         "home": "Home",
@@ -279,6 +282,37 @@
         "new": "New",
         "noLoans": "No loans found.",
         "cleared": "Cleared",
-        "rejected": "Rejected"
+        "rejected": "Rejected",
+        "myLoan": {
+            "loanRequestBlockedOutstanding": "You cannot request a new loan while an existing loan is active.",
+            "loanRequestBlockedPending": "New loan requests are not allowed while an existing request is pending.",
+            "loanRequestEligible": "You are eligible to apply for a new loan.",
+            "loanDetails": "Loan Details",
+            "backToloans": "Back to Loans",
+            "employeeSince": "Employee Since",
+            "loanRecoveryDetails": "Loan Recovery Details",
+            "upcomingEMI": "Upcoming EMI of {amount} is scheduled for {date}",
+            "withPayroll": "(with payroll)",
+            "totalAmountPaidVsLeft": "Total Amount Paid vs Left",
+            "principalVsInterest": "Principal vs Interest",
+            "paid": "Paid",
+            "left": "Left",
+            "interest": "Interest",
+            "totalRepayment": "Total Repayment",
+            "remainingAmount": "Remaining Amount",
+            "emiCount": "EMI Count",
+            "skipped" : "Skipped",
+            "pending" : "Pending",
+            "rate": "Rate",
+            "reducing" : "Reducing",
+            "start" : "Start",
+            "disbursalMode": "Disbursal Mode",
+            "emiRecoverySchedule": "EMI Recovery Schedule",
+            "amount": "Amount",
+            "remainingTerms": "Remaining Terms",
+            "month" : "Month",
+            "type": "Type",
+            "balanceLeft": "Balance Left"
+        }
     }
 }
