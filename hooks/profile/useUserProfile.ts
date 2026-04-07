@@ -168,6 +168,19 @@ export function useUserProfile() {
 
   const employee = viewUser?.employee;
 
+  // Transform countryList from object to array format
+  const transformCountryList = (countryObj: Record<string, string> | undefined) => {
+    if (!countryObj || typeof countryObj !== 'object') {
+      return [];
+    }
+    return Object.entries(countryObj).map(([code, name]) => ({
+      code,
+      name,
+    }));
+  };
+
+  const countryListArray = transformCountryList(viewUser?.countryList);
+
   const address = employee?.emp_street1 &&
     employee?.emp_street2 &&
     employee?.city_code &&
@@ -211,20 +224,29 @@ export function useUserProfile() {
       gender: userGender,
       maritalStatus: viewUser?.employee?.emp_marital_status || 'N/A',
       bloodGroup: 'O+',
-      nationality: viewUser?.employee?.nation_code || 'N/A',
+      nationality: viewUser?.employee?.coun_code || 'N/A',
       languages: ['English', 'Hindi', 'Gujarati'],
       firstName: viewUser?.employee?.emp_firstname || 'N/A',
-      middleName: viewUser?.employee?.emp_middlename || 'N/A',
+      middleName: viewUser?.employee?.emp_middle_name || 'N/A',
       lastName: viewUser?.employee?.emp_lastname || 'N/A',
       displayName: displayName,
+      countryList: countryListArray,
+      countryCode: viewUser?.employee?.cou_code || 'N/A',
     },
     contactInfo: {
-      personalEmail: viewUser?.email || 'N/A',
+      personalEmail: viewUser?.employee?.emp_work_email || 'N/A',
       phone: viewUser?.employee?.emp_mobile || 'N/A',
       emergencyContact: '+91 98765 43211',
       emergencyContactName: 'Kumar Patel',
       currentAddress: address,
       permanentAddress: address,
+      streetAddress1: employee?.emp_street1 || 'N/A',
+      streetAddress2: employee?.emp_street2 || 'N/A',
+      city: employee?.city_code || 'N/A',
+      postalCode: employee?.emp_zipcode || 'N/A',
+      country: employee?.coun_code || 'N/A',
+      countryList: countryListArray,
+      countryCode: viewUser?.employee?.cou_code || 'N/A',
     },
     skills: [
       'JavaScript', 'TypeScript', 'React', 'Next.js',

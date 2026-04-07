@@ -60,10 +60,10 @@ export default function Profile() {
                         <EmploymentInfo data={employeeData.summary} />
                     </div> */}
                     <div className="col-md-6">
-                        <PersonalInfo data={employeeData.personalInfo} />
+                        <PersonalInfo data={employeeData.personalInfo} onSaved={refreshProfile} />
                     </div>
                     <div className="col-md-6">
-                        <ContactInfo data={employeeData.contactInfo} />
+                        <ContactInfo data={employeeData.contactInfo} onSaved={refreshProfile} />
                     </div>
                 </div>
             )}

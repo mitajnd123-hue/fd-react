@@ -1,102 +1,26 @@
 'use client';
 
-import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
-import type { PersonalInfoProps, ProfilePersonalInfo } from '@/hooks/profile/interface/userProfileInterface';
+import type { PersonalInfoProps } from '@/hooks/profile/interface/userProfileInterface';
 import { useTranslations } from 'next-intl';
+import NationalitySelect from '@/themes/nifty/components/common/NationalitySelect';
+import FormGroup from '../../ui-element/FormGroup';
+import Input from '../../ui-element/Input';
+import DetailItem from '../../ui-element/DetailItem';
+import { usePersonalInfoForm, genderOptions, maritalOptions, getGenderLabel } from '@/hooks/profile/useUpdatePersonalInfo';
 
-const genderOptions = [
-    { value: '1', label: 'Male' },
-    { value: '2', label: 'Female' },
-    { value: '3', label: 'Other' },
-];
-
-const maritalOptions = [
-    { value: 'Single', label: 'Single' },
-    { value: 'Married', label: 'Married' },
-];
-
-const DetailItem = ({ label, value, icon, className = 'col-md-6' }: { label: string; value: string | number; icon?: string; className?: string }) => (
-    <div className={className}>
-        <div className="d-flex align-items-start gap-3">
-            {icon && (
-                <div className="flex-shrink-0 mt-1">
-                    <div className="d-flex align-items-center justify-content-center bg-light text-primary rounded-circle" style={{ width: '32px', height: '32px' }}>
-                        <i className={`${icon} fs-5`}></i>
-                    </div>
-                </div>
-            )}
-            <div>
-                <div className="text-muted small mb-1">{label}</div>
-                <div className="fw-semibold text-break">{value}</div>
-            </div>
-        </div>
-    </div>
-);
-
-const EditableItem = ({ label, icon, children, className = 'col-md-6' }: { label: string; icon?: string; children: ReactNode; className?: string }) => (
-    <div className={className}>
-        <div className="d-flex align-items-start gap-3">
-            {icon && (
-                <div className="flex-shrink-0 mt-1">
-                    <div className="d-flex align-items-center justify-content-center bg-light text-primary rounded-circle" style={{ width: '32px', height: '32px' }}>
-                        <i className={`${icon} fs-5`}></i>
-                    </div>
-                </div>
-            )}
-            <div>
-                <div className="text-muted small mb-1">{label}</div>
-                {children}
-            </div>
-        </div>
-    </div>
-);
-
-const normalizeGenderValue = (value: string) => {
-    if (value === '1' || value.toLowerCase() === 'male') return '1';
-    if (value === '2' || value.toLowerCase() === 'female') return '2';
-    if (value === '3' || value.toLowerCase() === 'other') return '3';
-    return value;
-};
-
-const getGenderLabel = (value: string) => genderOptions.find((option) => option.value === value)?.label || value || 'N/A';
-
-export default function PersonalInfo({ data }: PersonalInfoProps) {
+export default function PersonalInfo({ data, onSaved }: PersonalInfoProps) {
     const t = useTranslations();
-    const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState<ProfilePersonalInfo>({
-        ...data,
-        gender: normalizeGenderValue(data.gender),
-        dateOfBirth: data.dateOfBirth === 'N/A' ? '' : data.dateOfBirth,
-        nationality: data.nationality === 'N/A' ? '' : data.nationality,
-    });
-
-    useEffect(() => {
-        setFormData({
-            ...data,
-            gender: normalizeGenderValue(data.gender),
-            dateOfBirth: data.dateOfBirth === 'N/A' ? '' : data.dateOfBirth,
-            nationality: data.nationality === 'N/A' ? '' : data.nationality,
-        });
-    }, [data]);
-
-    const handleInputChange = (key: keyof ProfilePersonalInfo) => (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        setFormData((prev) => ({ ...prev, [key]: event.target.value }));
-    };
-
-    const handleEdit = () => setIsEditing(true);
-    const handleCancel = () => {
-        setFormData({
-            ...data,
-            gender: normalizeGenderValue(data.gender),
-            dateOfBirth: data.dateOfBirth === 'N/A' ? '' : data.dateOfBirth,
-            nationality: data.nationality === 'N/A' ? '' : data.nationality,
-        });
-        setIsEditing(false);
-    };
-
-    const handleSave = () => {
-        setIsEditing(false);
-    };
+    const {
+        isEditing,
+        isSaving,
+        formData,
+        validationErrors,
+        setFormData,
+        handleInputChange,
+        handleEdit,
+        handleCancel,
+        handleSave,
+    } = usePersonalInfoForm({ data, onSaved });
 
     return (
         <div className="card shadow-sm border-0 h-100">
@@ -109,11 +33,11 @@ export default function PersonalInfo({ data }: PersonalInfoProps) {
                     <div className="ms-auto d-flex gap-2">
                         {isEditing ? (
                             <>
-                                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={handleCancel}>
+                                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={handleCancel} disabled={isSaving}>
                                     Cancel
                                 </button>
-                                <button type="button" className="btn btn-sm btn-primary" onClick={handleSave}>
-                                    Save
+                                <button type="button" className="btn btn-sm btn-primary" onClick={handleSave} disabled={isSaving}>
+                                    {isSaving ? 'Saving...' : 'Save'}
                                 </button>
                             </>
                         ) : (
@@ -127,49 +51,46 @@ export default function PersonalInfo({ data }: PersonalInfoProps) {
                 <div className="row g-4">
                     {isEditing ? (
                         <>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.firstName')} icon="pli-calendar-4">
-                                <input
+                            <FormGroup label={t('profile.menu.profileData.personalInformation.firstName')} id="firstName" className="col-md-6 mb-3" error={validationErrors.firstName}>
+                                <Input
+                                    id="firstName"
                                     type="text"
-                                    className="form-control form-control-sm"
                                     value={formData.firstName}
                                     onChange={handleInputChange('firstName')}
+                                    isInvalid={!!validationErrors.firstName}
                                 />
-                            </EditableItem>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.middleName')} icon="pli-calendar-4">
-                                <input
+                            </FormGroup>
+                            <FormGroup label={t('profile.menu.profileData.personalInformation.middleName')} id="middleName" className="col-md-6 mb-3" error={validationErrors.middleName}>
+                                <Input
+                                    id="middleName"
                                     type="text"
-                                    className="form-control form-control-sm"
                                     value={formData.middleName}
                                     onChange={handleInputChange('middleName')}
+                                    isInvalid={!!validationErrors.middleName}
                                 />
-                            </EditableItem>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.lastName')} icon="pli-calendar-4">
-                                <input
+                            </FormGroup>
+                            <FormGroup label={t('profile.menu.profileData.personalInformation.lastName')} id="lastName" className="col-md-6 mb-3" error={validationErrors.lastName}>
+                                <Input
+                                    id="lastName"
                                     type="text"
-                                    className="form-control form-control-sm"
                                     value={formData.lastName}
                                     onChange={handleInputChange('lastName')}
+                                    isInvalid={!!validationErrors.lastName}
                                 />
-                            </EditableItem>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.displayName')} icon="pli-calendar-4">
-                                <input
-                                    type="text"
-                                    className="form-control form-control-sm"
-                                    value={formData.displayName}
-                                    onChange={handleInputChange('displayName')}
-                                />
-                            </EditableItem>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.dateOfBirth')} icon="pli-calendar-4">
-                                <input
+                            </FormGroup>
+                            <FormGroup label={t('profile.menu.profileData.personalInformation.dateOfBirth')} id="dateOfBirth" className="col-md-6 mb-3" error={validationErrors.dateOfBirth}>
+                                <Input
+                                    id="dateOfBirth"
                                     type="date"
-                                    className="form-control form-control-sm"
                                     value={formData.dateOfBirth}
                                     onChange={handleInputChange('dateOfBirth')}
+                                    isInvalid={!!validationErrors.dateOfBirth}
                                 />
-                            </EditableItem>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.gender')} icon="pli-male">
+                            </FormGroup>
+                            <FormGroup label={t('profile.menu.profileData.personalInformation.gender')} id="gender" className="col-md-6 mb-3" error={validationErrors.gender}>
                                 <select
-                                    className="form-select form-select-sm"
+                                    id="gender"
+                                    className={`form-select form-select-sm ${validationErrors.gender ? 'is-invalid' : ''}`}
                                     value={formData.gender}
                                     onChange={handleInputChange('gender')}
                                 >
@@ -180,10 +101,11 @@ export default function PersonalInfo({ data }: PersonalInfoProps) {
                                         </option>
                                     ))}
                                 </select>
-                            </EditableItem>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.maritalStatus')} icon="pli-heart-2">
+                            </FormGroup>
+                            <FormGroup label={t('profile.menu.profileData.personalInformation.maritalStatus')} id="maritalStatus" className="col-md-6 mb-3" error={validationErrors.maritalStatus}>
                                 <select
-                                    className="form-select form-select-sm"
+                                    id="maritalStatus"
+                                    className={`form-select form-select-sm ${validationErrors.maritalStatus ? 'is-invalid' : ''}`}
                                     value={formData.maritalStatus}
                                     onChange={handleInputChange('maritalStatus')}
                                 >
@@ -194,15 +116,19 @@ export default function PersonalInfo({ data }: PersonalInfoProps) {
                                         </option>
                                     ))}
                                 </select>
-                            </EditableItem>
-                            <EditableItem label={t('profile.menu.profileData.personalInformation.nationality')} icon="pli-flag-2">
-                                <input
-                                    type="text"
-                                    className="form-control form-control-sm"
-                                    value={formData.nationality}
-                                    onChange={handleInputChange('nationality')}
+                            </FormGroup>
+                            <FormGroup label={t('profile.menu.profileData.personalInformation.nationality')} id="nationality" className="col-md-6 mb-3" error={validationErrors.nationality}>
+                                <NationalitySelect
+                                    value={formData.countryCode}
+                                    onChange={(value) =>
+                                        setFormData((prev) => ({ ...prev, countryCode: value }))
+                                    }
+                                    placeholder="Select nationality"
+                                    searchPlaceholder="Search nationality..."
+                                    maxHeight={220}
+                                    countryList={data.countryList}
                                 />
-                            </EditableItem>
+                            </FormGroup>
                         </>
                     ) : (
                         <>

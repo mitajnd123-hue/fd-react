@@ -24,6 +24,7 @@ export const API_ENDPOINTS = {
   USER: {
     UPDATE_PHOTO: `${API_BASE}/api/users/profile`,
     PROFILE: `${API_BASE}/api/users/profile`,
+    EDIT_PRIMARY_DETAILS: `${API_BASE}/api/users/edit-primary-details`,
   },
 
   DASHBOARD: {

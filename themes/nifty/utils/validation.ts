@@ -54,7 +54,7 @@ export const changePasswordSchema = z.object({
     message: "Retyped password must match the new password.",
     path: ["retypePassword"],
 });
- 
+
 export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
 
 //Change lock PIN Form validation..
@@ -66,7 +66,7 @@ export const changeLockPinSchema = z.object({
     message: "Confirm PIN must match the new PIN.",
     path: ["confirmPin"],
 });
- 
+
 export type ChangeLockPinFormData = z.infer<typeof changeLockPinSchema>;
 
 //New lock PIN Form validation..
@@ -78,7 +78,7 @@ export const newLockPinSchema = z.object({
     message: "Confirm PIN must match the new PIN.",
     path: ["confirmPin"],
 });
- 
+
 export type NewLockPinFormData = z.infer<typeof newLockPinSchema>;
 
 //Forgot lock PIN Form validation..
@@ -93,3 +93,38 @@ export const forgotLockPinSchema = z.object({
 export type ForgotLockPinFormData = z.infer<typeof forgotLockPinSchema>;
 
 export type BlockStyledFormData = z.infer<typeof blockStyledFormSchema>;
+
+export const contactInfoSchema = z.object({
+    personalEmail: z
+        .string()
+        .min(1, 'Email is required')
+        .email('Invalid email address'),
+    phone: z
+        .string()
+        .min(1, 'Phone number is required')
+        .regex(/^\+?[0-9\s\-()]+$/, 'Invalid phone number format'),
+    emergencyContact: z
+        .string()
+        .min(1, 'Emergency contact is required')
+        .regex(/^\+?[0-9\s\-()]+$/, 'Invalid emergency contact number'),
+    streetAddress1: z.string().min(1, 'Street Address 1 is required'),
+    streetAddress2: z.string().min(1, 'Street Address 2 is required'),
+    city: z.string().min(1, 'City is required'),
+    postalCode: z.string().min(1, 'Postal Code is required'),
+    countryCode: z.string().min(1, 'Country is required'),
+});
+
+export type ContactInfoFormData = z.infer<typeof contactInfoSchema>;
+
+// Personal Info Form validation..
+export const personalInfoSchema = z.object({
+    firstName: z.string().min(1, "First name is required"),
+    middleName: z.string().min(1, "Middle name is required"),
+    lastName: z.string().min(1, "Last name is required"),
+    dateOfBirth: z.string().min(1, "Date of birth is required"),
+    gender: z.string().min(1, "Gender is required"),
+    maritalStatus: z.string().min(1, "Marital status is required"),
+    countryCode: z.string().min(1, "Country is required"),
+});
+
+export type PersonalInfoFormData = z.infer<typeof personalInfoSchema>;

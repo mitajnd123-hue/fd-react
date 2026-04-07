@@ -46,7 +46,9 @@ export interface ProfilePersonalInfo {
   maritalStatus: string;
   bloodGroup: string;
   nationality: string;
+  countryCode: string;
   languages: string[];
+  countryList: { code: string; name: string }[];
 }
 
 export interface ProfileContactInfo {
@@ -56,6 +58,13 @@ export interface ProfileContactInfo {
   emergencyContactName: string;
   currentAddress: string;
   permanentAddress?: string;
+  streetAddress1?: string;
+  streetAddress2?: string;
+  city?: string;
+  postalCode?: string;
+  country?: string;
+  countryCode: string;
+  countryList: { code: string; name: string }[];
 }
 
 export interface ProfileEducationItem {
@@ -121,6 +130,7 @@ export interface ProfileEmployeeData extends ProfileCardData {
 
 export interface ContactInfoProps {
     data: ProfileContactInfo;
+    onSaved?: () => void;
 }
 
 export interface EducationProps {
@@ -141,6 +151,7 @@ export interface OrganizationDetailsProps {
 
 export interface PersonalInfoProps {
     data: ProfilePersonalInfo;
+    onSaved?: () => void;
 }
 
 export interface ProfileAvatarProps {

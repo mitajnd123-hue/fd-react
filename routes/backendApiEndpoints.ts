@@ -23,6 +23,7 @@ export const BACKEND_API_ENDPOINTS = {
     UPDATE_PHOTO: `/v1/user/update-photo`,
     USER_PROFILE: `/v1/user/me`,
     VERIFY_LOCK_PIN: `/v1/user/verify-lock-pin`,
+    EDIT_PRIMARY_DETAILS: `/v1/user/edit-primary-details`,
   },
 
   DASHBOARD: {
