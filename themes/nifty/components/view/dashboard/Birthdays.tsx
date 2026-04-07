@@ -129,14 +129,14 @@ function Birthdays({
                                     <div className="mb-2">
                                         <DashboardAvatar
                                             src={person.profile_picture}
-                                            alt={person.full_name || "Employee"}
+                                            alt={`${person.emp_firstname} ${person.emp_lastname}` || "Employee"}
                                             size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
                                             fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">
-                                        {person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
+                                        { `${person.emp_firstname} ${person.emp_lastname}`}
                                     </h6>
                                     <small className="text-muted d-block dashboardTextTiny">
                                         {person.formatted_birthday}

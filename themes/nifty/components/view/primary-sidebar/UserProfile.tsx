@@ -35,10 +35,9 @@ export default function UserProfile() {
 
   const displayName = parsedUser
     ? (
-      parsedUser.employee?.full_name ||
-      (parsedUser.firstName && parsedUser.lastName
-        ? `${parsedUser.firstName} ${parsedUser.lastName}`
-        : parsedUser.username)
+      parsedUser.employee?.emp_firstname && parsedUser.employee?.emp_lastname
+        ? `${parsedUser.employee.emp_firstname} ${parsedUser.employee.emp_lastname}`
+        : parsedUser.employee?.full_name || parsedUser.username
     )
     : 'Guest User';
 

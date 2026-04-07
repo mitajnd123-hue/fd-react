@@ -30,6 +30,7 @@ function WorkAnniversaries({
         isExpandedAnniversaries,
         onToggle,
 }: WorkAnniversariesProps) {
+    // console.log('Rendering WorkAnniversaries with anniversaries:', anniversaries);
     return (
         <Card className={anniversariesCardClass}>
             <div className="card-header border-bottom py-3 px-4">
@@ -72,6 +73,7 @@ function WorkAnniversaries({
                         ) : (
                             <div>
                                 {anniversaries.map((person: any) => (
+                                    // console.log(person),
                                     <div 
                                         key={person.id} 
                                         className="px-4 py-3 border-top list-group-item list-group-item-action cursor-pointer"
@@ -91,7 +93,7 @@ function WorkAnniversaries({
                                             </div>
                                             <div className="flex-grow-1 min-w-0">
                                                 <h6 className="mb-1 fw-bold fs-6">
-                                                    {person.name}
+                                                    {person.name || 'Employee'}
                                                 </h6>
                                                 <div className="d-flex align-items-center gap-2 flex-wrap">
                                                     <span className="badge text-bg-success bg-opacity-10 text-success dashboardBadgeFont">
@@ -128,14 +130,14 @@ function WorkAnniversaries({
                                     <div className="mb-2">
                                         <DashboardAvatar
                                             src={person.profile_picture}
-                                            alt={person.full_name || "Employee"}
+                                            alt={`${person.emp_firstname} ${person.emp_lastname}` || "Employee"}
                                             size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
                                             fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">
-                                        {person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
+                                        {`${person.emp_firstname} ${person.emp_lastname}` || 'Employee'}
                                     </h6>
                                     <small className="text-muted d-block dashboardTextTiny">
                                         {person.formatted_anniversary}

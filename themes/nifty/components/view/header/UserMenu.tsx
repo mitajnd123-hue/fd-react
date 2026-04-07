@@ -22,7 +22,9 @@ export default function UserMenu() {
         setShowInitials(!imgSrc);
     }, [imgSrc]);
 
-    const userName = parsedUser?.employee?.full_name || parsedUser?.username || 'User';
+    const userName = parsedUser?.employee?.emp_firstname && parsedUser?.employee?.emp_lastname
+        ? `${parsedUser.employee.emp_firstname} ${parsedUser.employee.emp_lastname}`
+        : parsedUser?.employee?.full_name || parsedUser?.username || 'User';
 
     const handleLockScreen = (e: React.MouseEvent) => {
         e.preventDefault();
