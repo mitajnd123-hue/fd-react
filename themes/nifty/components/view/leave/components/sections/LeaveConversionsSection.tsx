@@ -190,8 +190,8 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
           <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true">
             <div className="modal-dialog modal-lg modal-dialog-centered">
               <div className="modal-content border-0 shadow-sm rounded-4">
-                <div className="modal-header bg-info text-white rounded-top-4 border-bottom-0">
-                  <h5 className="modal-title mb-0">
+                <div className="modal-header bg-primary text-white rounded-top-4 border-bottom-0">
+                  <h5 className="modal-title mb-0 text-white">
                     <i className="pli-shuffle me-2" />
                     {t('leave.conversionDetails')}
                   </h5>
@@ -223,7 +223,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content border-0 shadow-sm rounded-4">
                 <div className="modal-header bg-danger text-white rounded-top-4 border-bottom-0">
-                  <h5 className="modal-title mb-0">
+                  <h5 className="modal-title mb-0 text-white">
                     <i className="pli-ban me-2" />
                     {t('leave.cancelConversionTitle')}
                   </h5>

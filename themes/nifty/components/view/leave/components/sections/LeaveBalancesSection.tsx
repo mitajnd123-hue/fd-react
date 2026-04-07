@@ -31,114 +31,120 @@ function LeaveBalanceDetailModal({
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="position-fixed top-0 start-0 w-100 h-100"
-        style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1050 }}
-        onClick={onClose}
-      />
+      <div className="modal-backdrop fade show" />
+      <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true">
+        <div className="modal-dialog modal-lg modal-dialog-centered" role="document">
+          <div className="modal-content border-0 shadow-sm rounded-4">
 
-      {/* Modal panel */}
-      <div
-        className="position-fixed top-50 start-50 translate-middle bg-white rounded-3 shadow overflow-hidden"
-        style={{ zIndex: 1055, width: '90%', maxWidth: 680, maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div
-          className="d-flex align-items-center justify-content-between px-4 py-3"
-          style={{ background: 'linear-gradient(135deg, #26c6da 0%, #00acc1 100%)', flexShrink: 0 }}
-        >
-          <h5 className="mb-0 text-white fw-bold">{card.name}</h5>
-          <button type="button" className="btn-close btn-close-white" onClick={onClose} aria-label="Close" />
-        </div>
+            {/* Header */}
+            <div className="modal-header bg-primary text-white rounded-top-4 border-bottom-0">
+              <h5 className="modal-title mb-0 text-white">
+                <i className="pli-calendar me-2" />
+                {card.name}
+              </h5>
+              <button type="button" className="btn-close btn-close-white" onClick={onClose} aria-label="Close" />
+            </div>
 
-        {/* Tabs */}
-        <div className="px-4 border-bottom bg-white" style={{ flexShrink: 0 }}>
-          <ul className="nav nav-tabs border-0">
-            <li className="nav-item">
-              <button
-                type="button"
-                className={`nav-link ${activeTab === 'history' ? 'active' : ''}`}
-                onClick={() => setActiveTab('history')}
-              >
-                {t('leave.balanceHistory')}
-              </button>
-            </li>
-            <li className="nav-item">
-              <button
-                type="button"
-                className={`nav-link ${activeTab === 'policy' ? 'active' : ''}`}
-                onClick={() => setActiveTab('policy')}
-              >
-                {t('leave.policy')}
-              </button>
-            </li>
-          </ul>
-        </div>
+            {/* Tabs */}
+            <div className="px-4 pt-3 pb-0 border-bottom">
+              <ul className="nav nav-tabs border-0" role="tablist">
+                <li className="nav-item" role="presentation">
+                  <button
+                    type="button"
+                    className={`nav-link${activeTab === 'history' ? ' active' : ''}`}
+                    onClick={() => setActiveTab('history')}
+                  >
+                    <i className="pli-clock me-1" />
+                    {t('leave.balanceHistory')}
+                  </button>
+                </li>
+                <li className="nav-item" role="presentation">
+                  <button
+                    type="button"
+                    className={`nav-link${activeTab === 'policy' ? ' active' : ''}`}
+                    onClick={() => setActiveTab('policy')}
+                  >
+                    <i className="pli-open-book me-1" />
+                    {t('leave.policy')}
+                  </button>
+                </li>
+              </ul>
+            </div>
 
-        {/* Scrollable body */}
-        <div className="p-4 overflow-auto flex-grow-1">
-          {activeTab === 'history' ? (
-            historyLoading ? (
-              <div className="d-flex align-items-center text-muted py-4">
-                <div className="spinner-border spinner-border-sm me-2" role="status" />
-                {t('leave.loadingBalanceHistory')}
-              </div>
-            ) : historyError ? (
-              <div className="alert alert-danger">{t('leave.failedToLoadBalanceHistory')}</div>
-            ) : rows.length === 0 ? (
-              <div className="text-muted text-center py-4">
-                {t('leave.noTransactionHistoryFor', { name: card.name })}
-              </div>
-            ) : (
-              <div className="table-responsive">
-                <table className="table table-hover align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th className="fw-semibold">{t('leave.transactionDate')}</th>
-                      <th className="fw-semibold">{t('leave.change')}</th>
-                      <th className="fw-semibold">{t('leave.balance')}</th>
-                      <th className="fw-semibold">{t('leave.reason')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r, i) => {
-                      const positive = r.change >= 0;
-                      return (
-                        <tr key={`${r.transaction_date_iso}-${i}`}>
-                          <td>{r.transaction_date}</td>
-                          <td>
-                            <span className={`badge ${positive ? 'bg-success' : 'bg-danger'} rounded-pill`}>
-                              {positive ? '+' : ''}{r.change}
-                            </span>
-                          </td>
-                          <td>{r.balance}</td>
-                          <td>{r.reason || t('leave.notAvailable')}</td>
+            {/* Body */}
+            <div className="modal-body px-4 py-3" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+              {activeTab === 'history' ? (
+                historyLoading ? (
+                  <div className="d-flex align-items-center justify-content-center text-muted py-5">
+                    <div className="spinner-border spinner-border-sm me-2 text-primary" role="status" />
+                    {t('leave.loadingBalanceHistory')}
+                  </div>
+                ) : historyError ? (
+                  <div className="alert alert-danger mb-0">{t('leave.failedToLoadBalanceHistory')}</div>
+                ) : rows.length === 0 ? (
+                  <div className="text-muted text-center py-5">
+                    <i className="pli-clock fs-1 d-block mb-2 opacity-25" />
+                    {t('leave.noTransactionHistoryFor', { name: card.name })}
+                  </div>
+                ) : (
+                  <div className="table-responsive">
+                    <table className="table table-hover align-middle mb-0">
+                      <thead className="table-light">
+                        <tr>
+                          <th className="fw-semibold">{t('leave.transactionDate')}</th>
+                          <th className="fw-semibold">{t('leave.change')}</th>
+                          <th className="fw-semibold">{t('leave.balance')}</th>
+                          <th className="fw-semibold">{t('leave.reason')}</th>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )
-          ) : policyLoading ? (
-            <div className="d-flex align-items-center text-muted py-4">
-              <div className="spinner-border spinner-border-sm me-2" role="status" />
-              {t('leave.loadingPolicy')}
+                      </thead>
+                      <tbody>
+                        {rows.map((r, i) => {
+                          const positive = r.change >= 0;
+                          return (
+                            <tr key={`${r.transaction_date_iso}-${i}`}>
+                              <td className="text-nowrap">{r.transaction_date}</td>
+                              <td>
+                                <span className={`badge rounded-pill ${positive ? 'bg-success' : 'bg-danger'}`}>
+                                  {positive ? '+' : ''}{r.change}
+                                </span>
+                              </td>
+                              <td className="fw-semibold">{r.balance}</td>
+                              <td className="text-muted small">{r.reason || t('leave.notAvailable')}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              ) : policyLoading ? (
+                <div className="d-flex align-items-center justify-content-center text-muted py-5">
+                  <div className="spinner-border spinner-border-sm me-2 text-primary" role="status" />
+                  {t('leave.loadingPolicy')}
+                </div>
+              ) : policyError ? (
+                <div className="alert alert-danger mb-0">{t('leave.failedToLoadPolicy')}</div>
+              ) : !policyData?.policy ? (
+                <div className="text-muted text-center py-5">
+                  <i className="pli-open-book fs-1 d-block mb-2 opacity-25" />
+                  {t('leave.noPolicyFor', { name: card.name })}
+                </div>
+              ) : (
+                <div
+                  className="leave-policy-content"
+                  dangerouslySetInnerHTML={{ __html: policyData.policy.content }}
+                />
+              )}
             </div>
-          ) : policyError ? (
-            <div className="alert alert-danger">{t('leave.failedToLoadPolicy')}</div>
-          ) : !policyData?.policy ? (
-            <div className="text-muted text-center py-4">
-              {t('leave.noPolicyFor', { name: card.name })}
+
+            {/* Footer */}
+            <div className="modal-footer border-top py-2">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
+                {t('leave.close')}
+              </button>
             </div>
-          ) : (
-            <div
-              className="border rounded p-3"
-              dangerouslySetInnerHTML={{ __html: policyData.policy.content }}
-            />
-          )}
+
+          </div>
         </div>
       </div>
     </>

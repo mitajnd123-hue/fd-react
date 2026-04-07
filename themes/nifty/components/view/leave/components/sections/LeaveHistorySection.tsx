@@ -261,8 +261,8 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
           <div className="modal fade show d-block" tabIndex={-1} role="dialog" aria-modal="true">
             <div className="modal-dialog modal-lg modal-dialog-centered" role="document">
               <div className="modal-content border-0 shadow-sm rounded-4">
-                <div className={`modal-header ${actionMode === 'cancel' ? 'bg-danger' : 'bg-info'} text-white rounded-top-4 border-bottom-0`}>
-                  <h5 className="modal-title mb-0">{actionTitle}</h5>
+                <div className={`modal-header ${actionMode === 'cancel' ? 'bg-danger' : 'bg-primary'} text-white rounded-top-4 border-bottom-0`}>
+                  <h5 className="modal-title mb-0 text-white">{actionTitle}</h5>
                   <button type="button" className="btn-close btn-close-white" aria-label="Close" onClick={closeActionModal} />
                 </div>
                 <div className="modal-body px-4 py-3">

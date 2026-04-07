@@ -71,6 +71,18 @@ export default function LeaveDashboard() {
         .leave-ag-grid.ag-theme-quartz .ag-body-viewport {
           min-height: 0 !important;
         }
+        .leave-policy-content { line-height: 1.7; color: #344050; }
+        .leave-policy-content h1,
+        .leave-policy-content h2,
+        .leave-policy-content h3 { font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+        .leave-policy-content h2 { font-size: 1.1rem; }
+        .leave-policy-content h3 { font-size: 1rem; color: #555; }
+        .leave-policy-content p { margin-bottom: 0.65rem; }
+        .leave-policy-content ul,
+        .leave-policy-content ol { padding-left: 1.4rem; margin-bottom: 0.75rem; }
+        .leave-policy-content li { margin-bottom: 0.3rem; }
+        .leave-policy-content strong { color: #222; }
+        .leave-policy-content hr { opacity: 0.15; margin: 1rem 0; }
       `}</style>
 
       <PageHeader
