@@ -1,11 +1,16 @@
 
 "use client";
 
-import { getAvatarColor, getInitials, useAttendanceEmployeeSearch } from "@/hooks/attendance/useAttendanceOrg";
+import { getAvatarColor, getInitials, useAttendanceEmployeeSearch } from "@/hooks/attendance/org/useEmployeeList";
+import { useDynamicStylesheet } from "@/hooks/useDynamicStylesheet";
+
+const ATTENDANCE_STYLESHEET_PATH = "/nifty/assets/css/attendance/attendance.css";
 
 export default function SearchEmployee() {
     const { query, setQuery, isOpen, setIsOpen, isLoading, isError, filteredEmployees, selectedEmployee, handleEmployeeSelect, buttonLabel, shouldHideDropdown,
     } = useAttendanceEmployeeSearch();
+
+    useDynamicStylesheet(ATTENDANCE_STYLESHEET_PATH);
 
     if (shouldHideDropdown) {
         return null;
@@ -13,10 +18,10 @@ export default function SearchEmployee() {
 
     return (
         <>
-            <div className="dropdown">
+            <div className="dropdown attn-searchDropdown">
                 <button
                     type="button"
-                    className="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-lg border border-primary-subtle hover-shadow"
+                    className="btn btn-outline-primary btn-sm d-flex align-items-center gap-2 px-4 py-2 fw-semibold rounded-lg border border-primary-subtle hover-shadow attn-searchTrigger"
                     data-bs-toggle="dropdown"
                     aria-expanded={isOpen}
                     onClick={() => setIsOpen((previous) => !previous)}
@@ -78,8 +83,8 @@ export default function SearchEmployee() {
                                             {getInitials(employee.name)}
                                         </span>
                                         <div className="text-start flex-grow-1">
-                                            <div className="fw-semibold text-dark text-truncate">{employee.name}</div>
-                                            <small className="text-secondary">ID: {employee.id}</small>
+                                            <div className="fw-semibold text-truncate attn-searchEmployeeName">{employee.name}</div>
+                                            <small className="attn-searchEmployeeId">ID: {employee.id}</small>
                                         </div>
                                         {isSelected && (
                                             <i className="pli-check text-primary small"></i>
