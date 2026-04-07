@@ -2,7 +2,6 @@
  * Authentication Service
  * Handles all authentication-related API calls
  */
-
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import {
   ApiResponse,
@@ -21,6 +20,7 @@ export interface LoginResponse {
   accessToken: string;
   refreshToken: string;
   user: User | null;
+  canViewDropdown?: boolean;
 }
 
 export interface VerifyLockPinPayload {
