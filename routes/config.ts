@@ -192,17 +192,27 @@ export const routes: RouteConfig[] = [
         },
     },
     {
-        path: '/attendance',
-        name: 'Attendance',
-        componentKey: 'Attendance',
+        path: '/me/attendance',
+        name: 'Me Attendance',
+        componentKey: 'MeAttendance',
         layout: 'main',
         metadata: {
-            title: 'Attendance | Nifty Admin Template',
-            description: 'View and manage attendance records.',
+            title: 'Me Attendance | Nifty Admin Template',
+            description: 'View and manage your attendance records.',
         },
     },
     {
-        path: '/attendance/custom-punch-in-out',
+        path: '/org/attendance',
+        name: 'Organization Attendance',
+        componentKey: 'OrgAttendance',
+        layout: 'main',
+        metadata: {
+            title: 'Organization Attendance | Nifty Admin Template',
+            description: 'View and manage organization attendance records.',
+        },
+    },
+    {
+        path: '/me/attendance/custom-punch-in-out',
         name: 'Custom Punch In/Out',
         componentKey: 'AttendanceCustomPunchInOut',
         layout: 'main',
@@ -416,5 +426,5 @@ export const getRouteByPath = (path: string): RouteConfig | undefined => {
     }
 
     return routes.find((route) => route.path === normalizedPath);
-        
- };
+
+};

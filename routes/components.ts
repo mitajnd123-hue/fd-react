@@ -19,7 +19,14 @@ const NiftyChartsDashboard = dynamic(() => import('@/themes/nifty/components/vie
 const NiftyChangePassword = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangePassword'));
 const NiftyEwfDashboard = dynamic(() => import('@/themes/nifty/components/view/ewf/EwfDashboard'));
 const NiftyEwfEmployeeAgTable = dynamic(() => import('@/themes/nifty/components/view/ewf/employee/EwfEmployeeAgTable'));
-const NiftyAttendance = dynamic(() => import('@/themes/nifty/components/view/attendance/Attendance'));
+
+
+const NiftyMeAttendance = dynamic(() => import('@/themes/nifty/components/view/attendance/me/Attendance'));
+const NiftyOrgAttendance = dynamic(() => import('@/themes/nifty/components/view/attendance/org/Attendance'));
+
+// const NiftyAttendance = dynamic(() => import('@/themes/nifty/components/view/attendance/Attendance'));
+
+
 const NiftyAttendanceCustomPunchInOut = dynamic(() => import('@/themes/nifty/components/view/attendance/common/AttendanceCustomPunchInOut'));
 const NiftyLockScreen = dynamic(() => import('@/themes/nifty/components/view/lock-screen/LockScreen'));
 const NiftyChangeLockPin = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangeLockPin'));
@@ -64,7 +71,9 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     ChangePassword: NiftyChangePassword,
     EwfDashboard: NiftyEwfDashboard,
     EwfEmployeeAgTable: NiftyEwfEmployeeAgTable,
-    Attendance: NiftyAttendance,
+    // Attendance: NiftyAttendance,
+    MeAttendance: NiftyMeAttendance,
+    OrgAttendance: NiftyOrgAttendance,
     AttendanceCustomPunchInOut: NiftyAttendanceCustomPunchInOut,
     LockScreen: NiftyLockScreen,
     ChangeLockPin: NiftyChangeLockPin,

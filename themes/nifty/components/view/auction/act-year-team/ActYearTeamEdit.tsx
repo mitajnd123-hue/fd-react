@@ -7,12 +7,16 @@ import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import RoleSelector from './components/RoleSelector';
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 export default function ActivityYearTeamEditView() {
     const t = useTranslations();
+    const ta = useTranslations('auction');
     const {
         team,
         isLoading,
+        isGuardChecking,
+        shouldBlockRender,
         playerOptions,
         mentorOptions,
         captain,
@@ -23,20 +27,14 @@ export default function ActivityYearTeamEditView() {
         setMentor,
         isSaving,
         saveLeadership,
-        navigateToTeamList,
+        routes,
     } = useActivityTeamEditView();
 
-    if (!team) {
+    if (isGuardChecking || shouldBlockRender) {
         return (
-            <Card className="border-0 shadow-sm rounded-3 mb-4 atc-red">
-                <div className="p-4 text-danger">Team context not found. Please go back and click Edit from the team card.</div>
-                <Button
-                    className="btn btn-link btn-sm text-body-secondary fw-bold p-0"
-                    onClick={navigateToTeamList}
-                >
-                    Back
-                </Button>
-            </Card>
+            <div className="min-vh-100 d-flex align-items-center justify-content-center">
+                <BallSpinLoading />
+            </div>
         );
     }
 
@@ -44,26 +42,26 @@ export default function ActivityYearTeamEditView() {
         <>
             {/* Header block uses centralized page routes for maintainability. */}
             <PageHeader
-                title="Edit Leadership Roles"
+                title={ta('actYearTeam.editLeadershipRoles')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: "Activity Year Team", url: '/act-year-team' },
-                    { label: "Edit Leadership Roles", active: true },
+                    { label: ta('actYearTeam.title'), url: routes.list },
+                    { label: ta('actYearTeam.editLeadershipRoles'), active: true },
                 ]}
             />
-            <Card className={`border-0 shadow-sm rounded-4 mb-4 atc-${team.toLowerCase()}`}>
+            <Card className={`border-0 shadow-sm rounded-4 mb-4 mt-1 atc-${team.toLowerCase()}`}>
                 <div className="row g-0">
 
                     {/* Header */}
                     <div className="d-flex align-items-center justify-content-center py-3 atc-card-dark rounded-top-4 ">
                         <div className="text-center d-flex fs-2 fw-bold">
-                            <div className="border-end pe-2 opacity-50">TEAM</div>
+                            <div className="border-end pe-2 opacity-50">{ta('actYearTeam.teamPrefix')}</div>
                             <div className="ps-2">{team.toUpperCase()}</div>
                         </div>
                     </div>
 
                     {/* Responsive Content Area */}
-                    <div className="d-flex flex-column flex-lg-row">
+                    <div className="d-flex flex-column">
 
                         {/* Selectors */}
                         <div className="row g-0 p-3 flex-grow-1">
@@ -76,7 +74,7 @@ export default function ActivityYearTeamEditView() {
                             {!isLoading && (
                                 <>
                                     <RoleSelector
-                                        label="Captain"
+                                        label={ta('actYearTeam.captain')}
                                         color="primary"
                                         classes="atc-blue-gradient"
                                         options={playerOptions}
@@ -85,7 +83,7 @@ export default function ActivityYearTeamEditView() {
                                     />
 
                                     <RoleSelector
-                                        label="Vice Captain"
+                                        label={ta('actYearTeam.viceCaptain')}
                                         color="warning"
                                         classes="atc-orange-gradient"
                                         options={playerOptions}
@@ -94,7 +92,7 @@ export default function ActivityYearTeamEditView() {
                                     />
 
                                     <RoleSelector
-                                        label="Mentor"
+                                        label={ta('actYearTeam.mentor')}
                                         color="info"
                                         classes="atc-light-blue-gradient"
                                         options={mentorOptions}
@@ -106,21 +104,21 @@ export default function ActivityYearTeamEditView() {
                         </div>
 
                         {/* Footer */}
-                        <div className="px-3 py-2 d-flex justify-content-end align-items-center">
+                        <div className="px-4 pb-3 d-flex justify-content-end align-items-center">
                             <div className="d-flex align-items-center gap-3">
-                                <Button
-                                    className="btn btn-secondary btn-sm rounded-2 fw-bold"
-                                    onClick={navigateToTeamList}
-                                    disabled={isSaving}
+                                <Link
+                                    href={routes.list}
+                                    className={`btn btn-outline-secondary${isSaving ? ' disabled' : ''}`}
+                                    aria-disabled={isSaving}
                                 >
-                                    Back
-                                </Button>
+                                    {t('common.back')}
+                                </Link>
                                 <Button
-                                    className="btn btn-primary btn-sm px-3 fw-bold rounded-2"
+                                    className="btn btn-primary"
                                     onClick={saveLeadership}
                                     disabled={isSaving || isLoading}
                                 >
-                                    {isSaving ? 'SAVING...' : 'SAVE CHANGES'}
+                                    {isSaving ? ta('actYearTeam.saving') : ta('actYearTeam.saveChanges')}
                                 </Button>
                             </div>
                         </div>

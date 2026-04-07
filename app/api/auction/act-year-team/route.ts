@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { encryptIfEnabled, decryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
+import { toTrimmedString } from '@/utils/commonRouteHelper';
 
 interface BackendApiResponse {
 	status: string;
-	data: unknown;
+	data: any;
 	message?: string;
 }
 
@@ -17,29 +18,10 @@ type ActYearTeamRequestBody = {
 	year?: string;
 };
 
-const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-
-export async function GET(request: NextRequest) {
-	try {
-		const { token, errorResponse: authError } = validateAuth(request);
-		if (authError) return authError;
-
-		const backendResponse = await httpClient.get<BackendApiResponse>(BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM, { token: token || '' });
-
-		return NextResponse.json(
-			successResponse(encryptIfEnabled(backendResponse.data), 'Activity year team fetched successfully'),
-			{ status: 200 }
-		);
-	} catch (error) {
-		return handleApiError(error, 'Failed to fetch activity year team');
-	}
-}
-
 export async function POST(request: NextRequest) {
 	try {
 		const { token, errorResponse: authError } = validateAuth(request);
 		if (authError) return authError;
-
 		const body = (await request.json()) as ActYearTeamRequestBody;
 
 		const encryptionEnabled = isEncryptionEnabled();
@@ -56,22 +38,21 @@ export async function POST(request: NextRequest) {
 					return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 				}
 
-				year = toTrimmedString((decrypted as { year?: unknown })?.year);
+				year = toTrimmedString((decrypted as { year?: string })?.year);
 			} catch {
 				return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 			}
 		}
 
-		const backendParams = new URLSearchParams();
-		if (year) {
-			backendParams.set('year', year);
-		}
+		const backendPayload = encryptionEnabled
+			? { payload: body.payload as string }
+			: (year ? { year } : {});
 
-		const endpoint = backendParams.toString()
-			? `${BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM}?${backendParams.toString()}`
-			: BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM;
-
-		const backendResponse = await httpClient.get<BackendApiResponse>(endpoint, { token: token || '' });
+		const backendResponse = await httpClient.post<BackendApiResponse>(
+			BACKEND_API_ENDPOINTS.ACTIVITY.ACT_YEAR_TEAM,
+			backendPayload,
+			{ token }
+		);
 
 		return NextResponse.json(
 			successResponse(encryptIfEnabled(backendResponse.data), 'Activity year team fetched successfully'),
@@ -86,7 +67,6 @@ export async function DELETE(request: NextRequest) {
 	try {
 		const { token, errorResponse: authError } = validateAuth(request);
 		if (authError) return authError;
-
 		const body = (await request.json()) as ActYearTeamRequestBody;
 		const encryptionEnabled = isEncryptionEnabled();
 

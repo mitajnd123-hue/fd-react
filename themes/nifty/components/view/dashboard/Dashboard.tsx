@@ -69,7 +69,7 @@ function Dashboard() {
                     </div>
                 }
             />
-            
+
             {/* all common cards */}
             <div className=" mb-4">
                 <div className=" col-md-12">

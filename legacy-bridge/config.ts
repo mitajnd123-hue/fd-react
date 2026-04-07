@@ -23,7 +23,7 @@ export const LEGACY_CONFIG = {
         'pms',
         // 'leave',
         // 'myprofile',
-        'org',
+        // 'org',
         'act-teams',
         'activity-year',
         // 'auction',
