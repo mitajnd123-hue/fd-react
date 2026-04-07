@@ -78,7 +78,7 @@ export default function CompOffEditDrawer({ open, row, onClose, onSuccess }: Pro
       >
         <div className="offcanvas-header border-bottom">
           <h5 className="offcanvas-title">
-            <i className="bi bi-pencil-square me-2 text-primary" />
+            <i className="pli-pencil me-2 text-primary" />
             {t('leave.editCompOffRequest')}
           </h5>
           <button type="button" className="btn-close" aria-label={t('leave.close')} onClick={onClose} />
@@ -146,7 +146,7 @@ export default function CompOffEditDrawer({ open, row, onClose, onSuccess }: Pro
               <button type="submit" className="btn btn-primary" disabled={mutation.isPending}>
                 {mutation.isPending
                   ? <><span className="spinner-border spinner-border-sm me-2" />{t('leave.submitting')}</>
-                  : <><i className="bi bi-check-circle me-1" />{t('leave.saveChanges')}</>}
+                  : <><i className="pli-check-circle me-1" />{t('leave.saveChanges')}</>}
               </button>
             </div>
           </form>

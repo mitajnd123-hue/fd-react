@@ -192,7 +192,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
               <div className="modal-content border-0 shadow-sm rounded-4">
                 <div className="modal-header bg-info text-white rounded-top-4 border-bottom-0">
                   <h5 className="modal-title mb-0">
-                    <i className="bi bi-arrow-left-right me-2" />
+                    <i className="pli-shuffle me-2" />
                     {t('leave.conversionDetails')}
                   </h5>
                   <button type="button" className="btn-close btn-close-white" onClick={closeAction} />
@@ -224,7 +224,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
               <div className="modal-content border-0 shadow-sm rounded-4">
                 <div className="modal-header bg-danger text-white rounded-top-4 border-bottom-0">
                   <h5 className="modal-title mb-0">
-                    <i className="bi bi-x-octagon me-2" />
+                    <i className="pli-ban me-2" />
                     {t('leave.cancelConversionTitle')}
                   </h5>
                   <button type="button" className="btn-close btn-close-white" onClick={closeAction} />
@@ -232,7 +232,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
                 <div className="modal-body px-4 py-3">
                   {cancelSuccess ? (
                     <div className="alert alert-success py-2">
-                      <i className="bi bi-check-circle me-1" />{t('leave.conversionCancelSuccess')}
+                      <i className="pli-check-circle me-1" />{t('leave.conversionCancelSuccess')}
                     </div>
                   ) : (
                     <>
@@ -264,7 +264,7 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
                     >
                       {cancelMutation.isPending
                         ? <><span className="spinner-border spinner-border-sm me-2" />{t('leave.cancelling')}</>
-                        : <><i className="bi bi-x-octagon me-1" />{t('leave.yesCancelRequest')}</>}
+                        : <><i className="pli-ban me-1" />{t('leave.yesCancelRequest')}</>}
                     </button>
                   )}
                 </div>

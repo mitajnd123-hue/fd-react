@@ -92,6 +92,7 @@ export function useCancelConversion() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-conversions'] });
       queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
     },
   });
 }

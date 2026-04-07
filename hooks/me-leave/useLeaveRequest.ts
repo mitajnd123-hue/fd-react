@@ -107,7 +107,10 @@ export function useCancelLeave() {
         body: JSON.stringify(requestBody),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result?.message ?? 'Failed to cancel leave request');
+      if (!response.ok) {
+        if (response.status === 401) return handleUnauthorized();
+        throw new Error(result?.message ?? 'Failed to cancel leave request');
+      }
       return result;
     },
     onSuccess: () => {
@@ -136,7 +139,10 @@ export function useUpdateLeave() {
         body: JSON.stringify(requestBody),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result?.message ?? 'Failed to update leave request');
+      if (!response.ok) {
+        if (response.status === 401) return handleUnauthorized();
+        throw new Error(result?.message ?? 'Failed to update leave request');
+      }
       return result;
     },
     onSuccess: () => {

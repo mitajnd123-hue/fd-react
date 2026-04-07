@@ -34,37 +34,37 @@ export default function ConversionDetailView({ data }: Props) {
       <div className="row g-3 mb-2">
         {/* From Leave Type / Converted To */}
         <div className="col-md-6">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-minus me-1" />{t('leave.from')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-calendar me-1" />{t('leave.from')}</p>
           <p className="fw-semibold mb-0">{data.from_leave_type}</p>
         </div>
         <div className="col-md-6">
-          <p className="mb-1 text-muted small"><i className="bi bi-arrow-left-right me-1" />{t('leave.convertedTo')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-shuffle me-1" />{t('leave.convertedTo')}</p>
           <p className="fw-semibold mb-0">{data.to_leave_type}</p>
         </div>
 
         {/* Leave Used / Leave Credited */}
         <div className="col-md-6">
-          <p className="mb-1 text-muted small"><i className="bi bi-dash-circle me-1" />{t('leave.used')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-minus me-1" />{t('leave.used')}</p>
           <p className="fw-semibold mb-0">{data.leave_used}</p>
         </div>
         <div className="col-md-6">
-          <p className="mb-1 text-muted small"><i className="bi bi-plus-circle me-1" />{t('leave.credited')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-add me-1" />{t('leave.credited')}</p>
           <p className="fw-semibold mb-0">{data.leave_credited}</p>
         </div>
 
         {/* Requested On / Status */}
         <div className="col-md-6">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />{t('leave.requestedOn')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-calendar me-1" />{t('leave.requestedOn')}</p>
           <p className="fw-semibold mb-0">{data.requested_on}</p>
         </div>
         <div className="col-md-6">
-          <p className="mb-1 text-muted small"><i className="bi bi-info-circle me-1" />{t('leave.status')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-information me-1" />{t('leave.status')}</p>
           <span className={`badge ${status.badge_class}`}>{status.label}</span>
         </div>
 
         {/* Note */}
         <div className="col-12">
-          <p className="mb-1 text-muted small"><i className="bi bi-chat-text me-1" />{t('leave.note')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-comment me-1" />{t('leave.note')}</p>
           <p className="fw-semibold mb-0">{data.note || 'N/A'}</p>
         </div>
       </div>
@@ -73,7 +73,7 @@ export default function ConversionDetailView({ data }: Props) {
 
       {/* Action Taken By */}
       <div className="col-12">
-        <p className="mb-2 text-muted small"><i className="bi bi-person-check me-1" />{t('leave.actionTakenBy')}</p>
+        <p className="mb-2 text-muted small"><i className="pli-male me-1" />{t('leave.actionTakenBy')}</p>
         {action_taken_by ? (
           <div className="d-flex align-items-center gap-3">
             <img

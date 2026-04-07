@@ -24,7 +24,7 @@ export function useLeaveTypes(year?: number) {
 
 export function useBlockedDates(year?: number) {
   return useQuery<LeaveBootstrapData, Error, BlockedDate[]>({
-    queryKey: ['leave-dashboard', year],
+    queryKey: ['leave-blocked-dates', year],
     queryFn: () => fetchLeave<LeaveBootstrapData>(API_ENDPOINTS.LEAVE.LEAVE_DASHBOARD, year),
     select: (data) => data.blockedDates,
     staleTime: 1000 * 60 * 30,

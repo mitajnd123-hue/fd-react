@@ -58,7 +58,7 @@ function PendingLeaveCard({ leave }: { leave: PendingLeave }) {
           <div className="col-6 col-md-2 d-flex justify-content-end">
             <div className="dropdown">
               <button className="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
-                <i className="bi bi-three-dots-vertical fs-5" />
+                <i className="pli-more fs-5" />
               </button>
               <ul className="dropdown-menu dropdown-menu-end">
                 <li><a className="dropdown-item" href={nextAppUrl(`/leave/me/index?viewLeaveId=${leave.id}`)}>{t('leave.viewRequest')}</a></li>
@@ -95,7 +95,7 @@ function PendingConversionCard({ item }: { item: PendingConversion }) {
           <div className="col-6 col-md-2 d-flex justify-content-end">
             <div className="dropdown">
               <button className="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
-                <i className="bi bi-three-dots-vertical fs-5" />
+                <i className="pli-more fs-5" />
               </button>
               <ul className="dropdown-menu dropdown-menu-end">
                 <li><a className="dropdown-item" href={nextAppUrl(`/leave/me/index?viewConversionId=${item.id}`)}>{t('leave.view')}</a></li>

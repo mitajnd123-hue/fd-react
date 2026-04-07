@@ -70,6 +70,7 @@ export function useCancelCompOff() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
       queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
     },
   });
 }
@@ -98,6 +99,8 @@ export function useUpdateCompOff() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leave-comp-offs'] });
       queryClient.invalidateQueries({ queryKey: ['leave-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-summary'] });
+      queryClient.invalidateQueries({ queryKey: ['request-view-detail'] });
     },
   });
 }

@@ -39,39 +39,39 @@ export default function CompOffDetailView({ data }: Props) {
       {/* Department / Location / Request Type */}
       <div className="row g-3 mb-2">
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-building me-1" />{t('leave.department')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-building me-1" />{t('leave.department')}</p>
           <p className="fw-semibold mb-0">{employee.department || '—'}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-geo-alt me-1" />{t('leave.location')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-geo-marker me-1" />{t('leave.location')}</p>
           <p className="fw-semibold mb-0">{employee.location || '—'}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-arrow-repeat me-1" />{t('leave.requestType')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-repeat me-1" />{t('leave.requestType')}</p>
           <p className="fw-semibold mb-0">{data.request_type}</p>
         </div>
 
         {/* Requested On / Comp-Off Date(s) / Requested Credit */}
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />{t('leave.requestedOn')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-calendar me-1" />{t('leave.requestedOn')}</p>
           <p className="fw-semibold mb-0">{data.requested_on}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-range me-1" />{t('leave.compOffDates')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-calendar me-1" />{t('leave.compOffDates')}</p>
           <p className="fw-semibold mb-0">{data.date_range}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-info-circle me-1" />{t('leave.requestedCredit')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-information me-1" />{t('leave.requestedCredit')}</p>
           <p className="fw-semibold mb-0">{data.credit_days}</p>
         </div>
       </div>
 
       {/* Attendance Verification */}
       <div className="col-12 mb-2">
-        <p className="mb-1 text-muted small"><i className="bi bi-patch-check me-1" />{t('leave.attendanceVerification')}</p>
+        <p className="mb-1 text-muted small"><i className="pli-check me-1" />{t('leave.attendanceVerification')}</p>
         <div className={`rounded-3 p-2 border ${data.attendance_verified ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle'}`}>
           <div className="d-flex align-items-center gap-2">
-            <i className={`bi ${data.attendance_verified ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'}`} />
+            <i className={`pli-${data.attendance_verified ? 'check-circle-2 text-success' : 'close text-danger'}`} />
             <span className={`fw-semibold ${data.attendance_verified ? 'text-success' : 'text-danger'}`}>
               {data.attendance_verified ? t('leave.verified') : t('leave.notVerified')}
             </span>
@@ -86,14 +86,14 @@ export default function CompOffDetailView({ data }: Props) {
 
       {/* Status */}
       <div className="col-12 mb-3">
-        <p className="mb-1 text-muted small"><i className="bi bi-info-circle me-1" />{t('leave.status')}</p>
+        <p className="mb-1 text-muted small"><i className="pli-information me-1" />{t('leave.status')}</p>
         <span className={`badge ${status.badge_class}`}>{status.label}</span>
       </div>
 
       {/* Reason */}
       {data.reason && (
         <div className="col-12 mb-3">
-          <p className="mb-1 text-muted small"><i className="bi bi-chat-text me-1" />{t('leave.reason')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-comment me-1" />{t('leave.reason')}</p>
           <p className="fw-semibold mb-0">{data.reason}</p>
         </div>
       )}
@@ -101,7 +101,7 @@ export default function CompOffDetailView({ data }: Props) {
       {/* Rejection reason */}
       {data.rejection_reason && (
         <div className="col-12 mb-3">
-          <p className="mb-1 text-muted small"><i className="bi bi-x-circle me-1" />{t('leave.rejectionReason')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-close me-1" />{t('leave.rejectionReason')}</p>
           <p className="text-danger mb-0">{data.rejection_reason}</p>
         </div>
       )}
@@ -110,7 +110,7 @@ export default function CompOffDetailView({ data }: Props) {
 
       {/* Action Taken By */}
       <div className="col-12">
-        <p className="mb-2 text-muted small"><i className="bi bi-person-check me-1" />{t('leave.actionTakenBy')}</p>
+        <p className="mb-2 text-muted small"><i className="pli-male me-1" />{t('leave.actionTakenBy')}</p>
         {action_taken_by ? (
           <div className="d-flex align-items-center gap-3">
             <img

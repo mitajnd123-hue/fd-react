@@ -152,13 +152,13 @@ export default function RequestLeaveDrawer({ open, onClose, year }: { open: bool
       {open && <div className="offcanvas-backdrop fade show" onClick={handleClose} style={{ zIndex: 1040 }} />}
       <div className={`offcanvas offcanvas-end${open ? ' show' : ''}`} tabIndex={-1} style={{ visibility: open ? 'visible' : 'hidden', zIndex: 1045, width: 400 }} aria-label={t('leave.requestLeave')}>
         <div className="offcanvas-header border-bottom">
-          <h5 className="offcanvas-title"><i className="bi bi-calendar-plus me-2 text-primary" />{t('leave.requestLeave')}</h5>
+          <h5 className="offcanvas-title"><i className="pli-add-calendar me-2 text-primary" />{t('leave.requestLeave')}</h5>
           <button type="button" className="btn-close" aria-label={t('leave.close')} onClick={handleClose} />
         </div>
 
         <div className="offcanvas-body">
-          {success && <div className="alert alert-success py-2 mb-3"><i className="bi bi-check-circle me-1" />{t('leave.leaveRequestSubmitted')}</div>}
-          {submitError && <div className="alert alert-danger py-2 mb-3" style={{ whiteSpace: 'pre-line' }}><i className="bi bi-exclamation-triangle me-1" />{submitError}</div>}
+          {success && <div className="alert alert-success py-2 mb-3"><i className="pli-check-circle me-1" />{t('leave.leaveRequestSubmitted')}</div>}
+          {submitError && <div className="alert alert-danger py-2 mb-3" style={{ whiteSpace: 'pre-line' }}><i className="pli-exclamation-triangle me-1" />{submitError}</div>}
 
           <form onSubmit={handleSubmit}>
             <div className="w-100 border rounded-3 p-3 mb-3">

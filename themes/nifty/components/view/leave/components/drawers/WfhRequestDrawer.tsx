@@ -64,7 +64,7 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
       >
         <div className="offcanvas-header border-bottom">
           <h5 className="offcanvas-title">
-            <i className="bi bi-house-door me-2 text-primary" />
+            <i className="pli-home me-2 text-primary" />
             {t('leave.workFromHomeRequest')}
           </h5>
           <button type="button" className="btn-close" aria-label={t('leave.close')} onClick={onClose} />
@@ -73,13 +73,13 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
         <div className="offcanvas-body">
           {success && (
             <div className="alert alert-success py-2 mb-3">
-              <i className="bi bi-check-circle me-1" />
+              <i className="pli-check-circle me-1" />
               {t('leave.wfhRequestSubmitted')}
             </div>
           )}
           {submitError && (
             <div className="alert alert-danger py-2 mb-3">
-              <i className="bi bi-exclamation-triangle me-1" />
+              <i className="pli-exclamation-triangle me-1" />
               {submitError}
             </div>
           )}
@@ -88,7 +88,7 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
             <div className="row g-2 mb-3">
               <div className="col-6">
                 <label className="form-label fw-semibold">
-                  <i className="bi bi-calendar3 me-1" />
+                  <i className="pli-calendar me-1" />
                   {t('leave.wfhStartDate')}
                 </label>
                 <input
@@ -102,7 +102,7 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
               </div>
               <div className="col-6">
                 <label className="form-label fw-semibold">
-                  <i className="bi bi-calendar3 me-1" />
+                  <i className="pli-calendar me-1" />
                   {t('leave.wfhEndDate')}
                 </label>
                 <input
@@ -118,7 +118,7 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
 
             <div className="mb-4">
               <label htmlFor="wfh-reason" className="form-label fw-semibold">
-                <i className="bi bi-chat-left-text me-1" />
+                <i className="pli-comment me-1" />
                 {t('leave.reason')}
               </label>
               <textarea
@@ -140,7 +140,7 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-send me-1" />
+                    <i className="pli-paper-plane me-1" />
                     {t('leave.submitRequest')}
                   </>
                 )}

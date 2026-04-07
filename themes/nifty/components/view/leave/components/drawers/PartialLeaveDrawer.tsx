@@ -61,22 +61,22 @@ export default function PartialLeaveDrawer({ open, onClose }: { open: boolean; o
       {open && <div className="offcanvas-backdrop fade show" onClick={handleClose} style={{ zIndex: 1040 }} />}
       <div className={`offcanvas offcanvas-end${open ? ' show' : ''}`} tabIndex={-1} style={{ visibility: open ? 'visible' : 'hidden', zIndex: 1045, width: 380 }} aria-label={t('leave.partialLeaveRequest')}>
         <div className="offcanvas-header border-bottom">
-          <h5 className="offcanvas-title"><i className="bi bi-clock me-2 text-primary" />{t('leave.partialLeaveRequest')}</h5>
+          <h5 className="offcanvas-title"><i className="pli-clock me-2 text-primary" />{t('leave.partialLeaveRequest')}</h5>
           <button type="button" className="btn-close" aria-label={t('leave.close')} onClick={handleClose} />
         </div>
 
         <div className="offcanvas-body">
-          {success && <div className="alert alert-success py-2 mb-3"><i className="bi bi-check-circle me-1" />{t('leave.partialLeaveSubmitted')}</div>}
-          {submitError && <div className="alert alert-danger py-2 mb-3"><i className="bi bi-exclamation-triangle me-1" />{submitError}</div>}
+          {success && <div className="alert alert-success py-2 mb-3"><i className="pli-check-circle me-1" />{t('leave.partialLeaveSubmitted')}</div>}
+          {submitError && <div className="alert alert-danger py-2 mb-3"><i className="pli-exclamation-triangle me-1" />{submitError}</div>}
 
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
-              <label className="form-label fw-semibold"><i className="bi bi-calendar3 me-1" />{t('leave.date')}</label>
+              <label className="form-label fw-semibold"><i className="pli-calendar me-1" />{t('leave.date')}</label>
               <input type="date" className="form-control" value={fromDate} min={today} required onChange={(e) => setFromDate(e.target.value)} />
             </div>
 
             <div className="mb-3">
-              <label className="form-label fw-semibold"><i className="bi bi-clock-history me-1" />{t('leave.selectOption')}</label>
+              <label className="form-label fw-semibold"><i className="pli-clock me-1" />{t('leave.selectOption')}</label>
 
               <div className="form-check">
                 <input className="form-check-input" type="radio" id="plo-late" name="partialType" value="late" checked={partialType === 'late'} onChange={() => setPartialType('late')} />
@@ -130,13 +130,13 @@ export default function PartialLeaveDrawer({ open, onClose }: { open: boolean; o
             </div>
 
             <div className="mb-4">
-              <label htmlFor="pl-comment" className="form-label fw-semibold"><i className="bi bi-chat-left-text me-1" />{t('leave.leaveReason')}</label>
+              <label htmlFor="pl-comment" className="form-label fw-semibold"><i className="pli-comment me-1" />{t('leave.leaveReason')}</label>
               <textarea id="pl-comment" className="form-control" rows={3} placeholder={t('leave.enterReasonForLeave')} value={comment} onChange={(e) => setComment(e.target.value)} />
             </div>
 
             <div className="d-grid">
               <button type="submit" className="btn btn-primary" disabled={mutation.isPending}>
-                {mutation.isPending ? <><span className="spinner-border spinner-border-sm me-2" />{t('leave.submitting')}</> : <><i className="bi bi-send me-1" />{t('leave.submitRequest')}</>}
+                {mutation.isPending ? <><span className="spinner-border spinner-border-sm me-2" />{t('leave.submitting')}</> : <><i className="pli-paper-plane me-1" />{t('leave.submitRequest')}</>}
               </button>
             </div>
           </form>

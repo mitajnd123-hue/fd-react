@@ -72,33 +72,33 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
 
       <div className="row g-3">
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-building me-1" />{t('leave.department')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-building me-1" />{t('leave.department')}</p>
           <p className="fw-semibold mb-0">{employee.department}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-geo-alt me-1" />{t('leave.location')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-geo-marker me-1" />{t('leave.location')}</p>
           <p className="fw-semibold mb-0">{employee.location}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-tags me-1" />{t('leave.leaveType')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-tag me-1" />{t('leave.leaveType')}</p>
           <p className="fw-semibold mb-0">{leave.leave_type}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />{t('leave.requestedOn')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-calendar me-1" />{t('leave.requestedOn')}</p>
           <p className="fw-semibold mb-0">{fmt(leave.requested_on)}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-calendar-event me-1" />{t('leave.leaveDates')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-calendar me-1" />{t('leave.leaveDates')}</p>
           <p className="fw-semibold mb-0">{displayDate}</p>
         </div>
         <div className="col-md-4">
-          <p className="mb-1 text-muted small"><i className="bi bi-clock me-1" />{t('leave.length')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-clock me-1" />{t('leave.length')}</p>
           <p className="fw-semibold mb-0">{displayLength}</p>
         </div>
 
         {leave.details.length > 0 && (
           <div className="col-12">
-            <p className="mb-1 text-muted small"><i className="bi bi-file-earmark-text me-1" />{t('leave.leaveDetails')}</p>
+            <p className="mb-1 text-muted small"><i className="pli-file me-1" />{t('leave.leaveDetails')}</p>
             <div className="d-flex overflow-auto mt-1 border rounded-3 p-2 bg-light-subtle" style={{ scrollbarWidth: 'thin' }}>
               {leave.details.map((d, i) => (
                 <small key={i} className="badge bg-body-tertiary text-dark me-2 flex-shrink-0">
@@ -111,7 +111,7 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
 
         <div className="col-12">
           <hr />
-          <p className="mb-1 text-muted small"><i className="bi bi-info-circle me-2" />{t('leave.status')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-information me-2" />{t('leave.status')}</p>
           {approval_chain.length > 0 ? (
             <div className="d-flex flex-column flex-md-row align-items-center justify-content-start flex-wrap">
               {approval_chain.map((step, idx) => {
@@ -144,8 +144,8 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
                     </div>
                     {idx < approval_chain.length - 1 && (
                       <div className="d-flex align-items-center justify-content-center my-2 mx-md-2">
-                        <i className="bi bi-arrow-down d-md-none fs-4" style={{ color: nextColor }} />
-                        <i className="bi bi-arrow-right d-none d-md-inline fs-4" style={{ color: nextColor }} />
+                        <i className="pli-down-arrow d-md-none fs-4" style={{ color: nextColor }} />
+                        <i className="pli-right-arrow d-none d-md-inline fs-4" style={{ color: nextColor }} />
                       </div>
                     )}
                   </React.Fragment>
@@ -159,13 +159,13 @@ export default function LeaveDetailView({ data }: { data: LeaveViewDetail }) {
 
         <div className="col-12">
           <hr />
-          <p className="mb-1 text-muted small"><i className="bi bi-card-text me-1" />{t('leave.leaveReason')}</p>
+          <p className="mb-1 text-muted small"><i className="pli-document me-1" />{t('leave.leaveReason')}</p>
           <p className="fw-semibold">{leave.leave_reason || t('leave.notAvailable')}</p>
         </div>
 
         {latest_comment && (
           <div className="col-12">
-            <p className="mb-1 text-muted small"><i className="bi bi-chat-left-text me-1" />{t('leave.note')}</p>
+            <p className="mb-1 text-muted small"><i className="pli-comment me-1" />{t('leave.note')}</p>
             <p className="fw-semibold mb-0">{latest_comment}</p>
             {latest_comment_by && <small className="text-muted">— {latest_comment_by}</small>}
           </div>
