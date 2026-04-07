@@ -9,8 +9,13 @@ import PlayersLimitsCard from './components/PlayersLimitsCard';
 import ActionSidebar from './components/ActionSidebar';
 import BallSpinLoading from '@/themes/nifty/components/common/BallSpinLoading';
 import { useAuctionCategory } from '@/hooks/auction/category/useAuctionCategory';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 const CreateAuctionCategory: React.FC = () => {
+  const router = useRouter();
+  const t = useTranslations();
+  const ta = useTranslations('auction');
   const {
     years,
     auctions,
@@ -19,10 +24,20 @@ const CreateAuctionCategory: React.FC = () => {
     form,
     canSubmit,
     setFormField,
+    touchField,
     getValidationErrors,
     submitCreate,
-    goList,
+    routes,
   } = useAuctionCategory({ mode: 'create' });
+
+  const handleCreate = async () => {
+    try {
+      await submitCreate();
+      router.push(routes.list);
+    } catch {
+      // Notification is already handled by hook mutation/validation.
+    }
+  };
 
   if (isDetailLoading) {
     return (
@@ -33,17 +48,17 @@ const CreateAuctionCategory: React.FC = () => {
   }
 
   return (
-    <div className="container-lg pb-5">
+    <>
       <PageHeader
-        title="Create Auction Category"
+        title={`${t('common.create')} ${ta('category.auctionCategoryLabel')}`}
         breadcrumbs={[
           { label: <i className="pli-home" />, url: '/' },
-          { label: 'Auction Categories', url: '/act-category' },
-          { label: 'Create', active: true },
+          { label: ta('category.title'), url: routes.list },
+          { label: t('common.create'), active: true },
         ]}
       />
 
-      <div className="row g-4 pb-0 px-0 px-md-5 mt-1">
+      <div className="row g-4 pb-0 px-0 mt-1">
         {/* LEFT COLUMN: Configuration Forms */}
         <div className="col-lg-8">
           <div className="d-flex flex-column gap-4">
@@ -55,12 +70,19 @@ const CreateAuctionCategory: React.FC = () => {
                       <i className="pli-gear fs-4"></i>
                     </div>
                     <div className="flex-grow-1 ms-3">
-                      <h5 className="mb-0 fw-bold">General Information</h5>
-                      <small className="text-muted small">Primary identity and period</small>
+                      <h5 className="mb-0 fw-bold">{ta('category.generalInfo')}</h5>
+                      <small className="text-muted small">{ta('category.generalInfoSubtitle')}</small>
                     </div>
                   </div>
                 </div>
-                <GeneralInfoForm form={form} years={years} auctions={auctions} setFormField={setFormField} errors={getValidationErrors} />
+                <GeneralInfoForm
+                  form={form}
+                  years={years}
+                  auctions={auctions}
+                  setFormField={setFormField}
+                  touchField={touchField}
+                  errors={getValidationErrors}
+                />
               </Card>
 
             {/* SECTION: Bidding Rules */}
@@ -71,8 +93,8 @@ const CreateAuctionCategory: React.FC = () => {
                     <i className="pli-coins fs-4"></i>
                   </div>
                   <div className="flex-grow-1 ms-3">
-                    <h5 className="mb-0 fw-bold">Bidding Rules</h5>
-                    <small className="text-muted small">Financial constraints and steps</small>
+                    <h5 className="mb-0 fw-bold">{ta('category.biddingRules')}</h5>
+                    <small className="text-muted small">{ta('category.biddingRulesSubtitle')}</small>
                   </div>
                 </div>
               </div>
@@ -91,13 +113,13 @@ const CreateAuctionCategory: React.FC = () => {
               mode="create"
               isLoading={isCreating}
               canSubmit={canSubmit}
-              onSubmit={submitCreate}
-              onCancel={goList}
+              onSubmit={handleCreate}
+              cancelHref={routes.list}
             />
           </Card>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

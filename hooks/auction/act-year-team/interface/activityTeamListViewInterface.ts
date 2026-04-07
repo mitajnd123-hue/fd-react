@@ -8,4 +8,5 @@ export interface TeamCardData {
   wins: number;
   losses: number;
   ties: number;
+  total_points: number;
 }

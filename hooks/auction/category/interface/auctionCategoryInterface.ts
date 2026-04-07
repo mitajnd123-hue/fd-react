@@ -80,7 +80,8 @@ export interface ActionSidebarProps {
   isLoading: boolean;
   canSubmit: boolean;
   onSubmit: () => void;
-  onCancel: () => void;
+  cancelHref: string;
+  onCancelClick?: () => void;
   label?: string;
 }
 
@@ -95,6 +96,7 @@ export interface GeneralInfoFormProps {
   years: Array<{ year_code: string; year: string }>;
   auctions: Array<{ id: number | string; name: string }>;
   setFormField: (field: keyof CategoryForm, value: any) => void;
+  touchField?: (field: keyof CategoryForm) => void;
   disabled?: boolean;
   errors?: Record<string, string>;
 }
