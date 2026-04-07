@@ -1,18 +1,36 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useActivityTeams, useDeleteActivityTeam } from "@/hooks/auction/act-year-team/useActivity";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, consumeAuctionGuardAlert } from "@/hooks/auction/auctionHookUtils";
 import { notification_alert } from "@/utils/notifications";
-import { useRouter } from "next/navigation";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { ActivityYearTeamRow } from "./interface/activityInterface";
 import { TeamCardData } from "./interface/activityTeamListViewInterface";
-
+import { ASSET_BASE } from "@/themes/nifty/utils/assets"; 
 
 type YearFilter = string;
 
+function resolveCaptainAvatar(profilePicture: string | undefined, fallbackIndex: number): string {
+  if (!profilePicture) {
+    return `${ASSET_BASE}/img/profile-photos/${fallbackIndex}.png`;
+  }
+
+  if (/^(data:|https?:\/\/)/i.test(profilePicture)) {
+    return profilePicture;
+  }
+
+  if (profilePicture.startsWith('/')) {
+    const backendUrl = (typeof process !== 'undefined' && process.env.BACKEND_URL || '').replace(/\/$/, '');
+    return backendUrl ? `${backendUrl}${profilePicture}` : profilePicture;
+  }
+
+  return profilePicture;
+}
+
 function normalizeYear(value?: string): YearFilter {
-  const numeric = (value || "").replace(/[^0-9]/g, "");
+  const numeric = (value ?? "").replace(/[^0-9]/g, "");
   if (numeric.length === 6 || numeric.length === 4) return numeric;
   return "N/A";
 }
@@ -25,10 +43,8 @@ export function formatYearLabel(yearCode: YearFilter): string {
 }
 
 function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
-  const rawPicture = row.captain_picture;
-  const avatarSrc = rawPicture?.startsWith("data:image")
-    ? rawPicture
-    : `./nifty/assets/img/profile-photos/${index + 1}.png`;
+  const avatarIndex = (index % 9) + 1;
+  const avatarSrc = resolveCaptainAvatar(row.captain_picture, avatarIndex);
 
   return {
     id: row.id ?? index + 1,
@@ -38,7 +54,8 @@ function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
       row.lead ??
         row.lead_name ??
         (row as { captain_name?: string }).captain_name ??
-        (row as { captain_emp_id?: string }).captain_emp_id ??
+        (row as { captain_employee_id?: string }).captain_employee_id ??
+        (row as { captain_emp_number?: number | string }).captain_emp_number ??
         "N/A"
     ),
     avatarSrc,
@@ -46,18 +63,29 @@ function toTeamCardData(row: ActivityYearTeamRow, index: number): TeamCardData {
     wins: Number(row.wins ?? 0),
     losses: Number(row.losses ?? 0),
     ties: Number(row.ties ?? 0),
+    total_points: Number(row.total_points ?? 0),
   };
 }
 
 export function useActivityTeamListView() {
-  const router = useRouter();
+  const t = useTranslations();
   const setContext = useActivityTeamStore((state) => state.setContext);
+  const clearContext = useActivityTeamStore((state) => state.clearContext);
   const [selectedYear, setSelectedYear] = useState<YearFilter>("");
   const [requestedYear, setRequestedYear] = useState<YearFilter>("");
   const [deleteModalTeamId, setDeleteModalTeamId] = useState<number | string | null>(null);
-  const { data, isLoading, isError, error } = useActivityTeams(requestedYear || undefined);
+  const { data, isLoading, isError, error } = useActivityTeams(requestedYear ? requestedYear : undefined);
   const deleteTeamMutation = useDeleteActivityTeam();
   const lastErrorRef = useRef<string>("");
+
+  useEffect(() => {
+    clearContext();
+  }, [clearContext]);
+
+  useEffect(() => {
+    const pendingAlert = consumeAuctionGuardAlert();
+    if (pendingAlert) notification_alert('warning', pendingAlert);
+  }, []);
 
   const yearOptions = useMemo(() => {
     const yearsFromMaster = (data?.years || [])
@@ -77,7 +105,7 @@ export function useActivityTeamListView() {
 
   const preferredYearFromMaster = useMemo(() => {
     const enabledYear = (data?.years || []).find((year) => {
-      const status = String(year.status || "").trim().toLowerCase();
+      const status = String(year.status ?? "").trim().toLowerCase();
       return status === 'enable' || status === 'enabled' || status === 'active' || status === 'current';
     });
 
@@ -101,7 +129,7 @@ export function useActivityTeamListView() {
       return;
     }
 
-    const message = error instanceof Error ? error.message : "Failed to load teams";
+    const message = getAuctionMessage(error, t('auction.notifications.error.failedToLoadTeams'));
     if (lastErrorRef.current === message) return;
 
     lastErrorRef.current = message;
@@ -118,17 +146,8 @@ export function useActivityTeamListView() {
     setRequestedYear(year);
   };
 
-  const navigateWithContext = (team: TeamCardData, path: string) => {
+  const setNavigationContext = (team: TeamCardData) => {
     setContext({ team: team.team, year: team.year });
-    router.push(path);
-  };
-
-  const goToPlayers = (team: TeamCardData) => {
-    navigateWithContext(team, '/act-year-team/players');
-  };
-
-  const goToEdit = (team: TeamCardData) => {
-    navigateWithContext(team, '/act-year-team/edit');
   };
 
   const openDeleteModal = (team: TeamCardData) => {
@@ -148,10 +167,9 @@ export function useActivityTeamListView() {
         team: team.team,
         year: team.year,
       });
-      notification_alert("success", `${team.team} deleted successfully`);
+      notification_alert("success", t('auction.notifications.success.teamDeleteSuccess'));
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to delete team";
-      notification_alert("danger", message);
+      notification_alert("danger", getAuctionMessage(err, t('auction.notifications.error.teamDeleteFailed')));
     } finally {
       closeDeleteModal();
     }
@@ -162,11 +180,11 @@ export function useActivityTeamListView() {
     onYearChange,
     yearOptions,
     teams,
+    routes: ACTIVITY_TEAM_ROUTES,
     isLoading,
     formatYearLabel,
     deleteTeam,
-    goToPlayers,
-    goToEdit,
+    setNavigationContext,
     openDeleteModal,
     closeDeleteModal,
     isDeleteModalOpen,

@@ -28,6 +28,7 @@ export interface ActivityTeamPlayerOption {
   emp_number: number | null;
   full_name: string;
   buy_points: number | null;
+  active_status?: string | null;
   profile_picture: string | null;
 }
 
@@ -99,6 +100,7 @@ export interface ActivityYearTeamCardData {
     wins: number;
     losses: number;
     ties: number;
+    total_points: number;
 }
 
 export interface ActivityYearTeamCardProps {
@@ -147,6 +149,7 @@ export interface TeamPlayerCardProps {
     name: string;
     role: 'CAPTAIN' | 'VICE CAPTAIN' | 'PLAYER';
     points: number;
+    activeStatus: string;
     profilePicture: string | null;
     basePath: string;
     formatAmount: (value: number) => string;
@@ -156,4 +159,10 @@ export interface TeamStatsCardProps {
   totalPlayers: number;
   boys: number;
   girls: number;
+}
+export interface BackendResponse<T> {
+  code: number;
+  data: T;
+  message?: string;
+  errors?: Record<string, string[]>;
 }

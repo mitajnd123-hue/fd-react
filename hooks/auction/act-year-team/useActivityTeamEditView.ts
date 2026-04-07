@@ -2,15 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useActivityTeamDetails, useUpdateActivityTeamLeadership } from "@/hooks/auction/act-year-team/useActivity";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { SelectOption } from "./interface/activityTeamEditViewInterface";
 
-
 export function useActivityTeamEditView() {
+  const t = useTranslations();
   const router = useRouter();
-  const { context, isInitialized, initializeContext } = useActivityTeamStore();
+  const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();
   const lastErrorRef = useRef<string>("");
 
   useEffect(() => {
@@ -18,16 +20,18 @@ export function useActivityTeamEditView() {
     initializeContext();
   }, [isInitialized, initializeContext]);
 
-  const team = context?.team?.trim() || "";
-  const year = context?.year?.trim() || "";
+  const team = context?.team?.trim() ?? "";
+  const year = context?.year?.trim() ?? "";
+  const hasValidContext = Boolean(team);
+  const shouldRedirect = isInitialized && !hasValidContext;
 
   useEffect(() => {
-    if (!isInitialized || team) return;
-    notification_alert("warning", "Invalid page access. Please select a team again.");
-    router.replace('/act-year-team');
-  }, [isInitialized, team, router]);
+    if (!shouldRedirect) return;
+    setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
+    router.replace(ACTIVITY_TEAM_ROUTES.list);
+  }, [shouldRedirect, router, t]);
 
-  const { data, isLoading, isError, error } = useActivityTeamDetails(team, year || undefined, 'edit');
+  const { data, isLoading, isError, error } = useActivityTeamDetails(team, year, 'edit');
 
   useEffect(() => {
     if (!isError) {
@@ -35,7 +39,7 @@ export function useActivityTeamEditView() {
       return;
     }
 
-    const message = error instanceof Error ? error.message : "Failed to load team data";
+    const message = getAuctionMessage(error, t('auction.notifications.error.failedToLoadTeamData'));
     if (lastErrorRef.current === message) return;
 
     lastErrorRef.current = message;
@@ -49,8 +53,8 @@ export function useActivityTeamEditView() {
         value: player.emp_number ? String(player.emp_number) : "",
       })) || [];
 
-    return [{ label: "Select player", value: "" }, ...options];
-  }, [data]);
+    return [{ label: `${t('form.choose')} ${t('auction.actYearTeam.players')}`, value: "" }, ...options];
+  }, [data, t]);
 
   const mentorOptions = useMemo<SelectOption[]>(() => {
     const options = (data?.all_mentors || []).map((mentor) => ({
@@ -58,8 +62,8 @@ export function useActivityTeamEditView() {
       value: mentor.emp_number ? String(mentor.emp_number) : "",
     }));
 
-    return [{ label: "Select mentor", value: "" }, ...options];
-  }, [data]);
+    return [{ label: `${t('form.choose')} ${t('auction.actYearTeam.mentor')}`, value: "" }, ...options];
+  }, [data, t]);
 
   const [captain, setCaptain] = useState("");
   const [viceCaptain, setViceCaptain] = useState("");
@@ -73,45 +77,40 @@ export function useActivityTeamEditView() {
   }, [data]);
 
   const updateTeamMutation = useUpdateActivityTeamLeadership();
-  const [isSaving, setIsSaving] = useState(false);
-
-  const navigateToTeamList = () => {
-    router.push('/act-year-team');
-  };
+  const isSaving = updateTeamMutation.isPending;
 
   const saveLeadership = async () => {
     if (!team) return;
+    if (isSaving) return;
 
     if (!captain) {
-      notification_alert("danger", "Please select a captain");
+      notification_alert("danger", t('auction.notifications.error.noCaptainSelected'));
       return;
     }
 
     if (captain && viceCaptain && captain === viceCaptain) {
-      notification_alert("danger", "Captain and vice captain cannot be the same player");
+      notification_alert("danger", t('auction.notifications.error.sameCaptainViceCaptain'));
       return;
     }
 
     try {
-      setIsSaving(true);
       await updateTeamMutation.mutateAsync({
         team,
-        year: year || undefined,
+        year: year ?? '',
         captain_emp_number: Number(captain),
         vice_captain_emp_number: viceCaptain ? Number(viceCaptain) : null,
         mentor_emp_number: mentor ? Number(mentor) : null,
       });
 
-      notification_alert("success", "Team leadership updated successfully");
+      notification_alert("success", t('auction.notifications.success.teamLeadershipUpdateSuccess'));
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to update team leadership";
-      notification_alert("danger", message);
-    } finally {
-      setIsSaving(false);
+      notification_alert("danger", getAuctionMessage(err, t('auction.notifications.error.teamLeadershipUpdateFailed')));
     }
   };
 
   return {
+    isGuardChecking: !isInitialized,
+    shouldBlockRender: shouldRedirect,
     team,
     isLoading,
     playerOptions,
@@ -124,6 +123,7 @@ export function useActivityTeamEditView() {
     setMentor,
     isSaving,
     saveLeadership,
-    navigateToTeamList,
+    routes: ACTIVITY_TEAM_ROUTES,
+    clearContext,
   };
 }

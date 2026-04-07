@@ -7,18 +7,18 @@ export interface AuctionTeamPlayerItem {
   id: number;
   full_name?: string;
   emp_number: number | null;
-  name: string;
+  employee_id?: string | null;
+  profile_picture?: string | null;
   category_name: string;
-  profile_picture: string | null;
 }
 
 export interface AuctionUnsoldPlayerItem {
   id: number;
   emp_number: number | null;
-  name: string;
+  employee_id?: string | null;
+  full_name?: string;
   category_name: string;
   status: string;
-  profile_picture: string | null;
 }
 
 
@@ -40,10 +40,11 @@ export type ListData = {
   years?: AuctionYearOption[];
   teams: AuctionTeamOption[];
   categories?: AuctionCategoryOption[];
-  total_count: number;
+  total_count?: number | null;
   page?: number;
   pageSize?: number;
   total_pages?: number;
+  has_more?: boolean;
   items: AuctionTeamPlayerItem[] | AuctionUnsoldPlayerItem[];
 };
 
@@ -52,7 +53,7 @@ export type CreatePlayersData = {
   year: string;
   category_id: number;
   created_count: number;
-  created_items: Array<{ emp_number: number }>;
+  created_items: Array<{ emp_number: number; employee_id?: string | null }>;
 };
 
 export type BackendResponse<T> = {
@@ -70,11 +71,21 @@ export type SuccessResponse<T> = {
 
 export type MixedApiResponse<T> = SuccessResponse<T> | BackendResponse<T> | T;
 
+export type MedalConfig = {
+  className: string;
+  icon?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+};
+
+export type UseAuctionPlayerCardLogicParams = {
+  name: string;
+  categoryName: string;
+  profilePicture?: string | null;
+};
 export interface AuctionPlayerCardProps {
-    id: number;
     name: string;
-    empNumber: number | null;
+    empId: string | null;
     categoryName: string;
-    profilePicture: string | null;
-    basePath: string;
+    profilePicture?: string | null;
 }
