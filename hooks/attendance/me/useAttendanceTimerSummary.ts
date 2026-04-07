@@ -4,7 +4,7 @@ import { useStopwatch } from "react-timer-hook";
 import type { TimeSummary } from "./interface/attendanceTimeInterface";
 
 const D_GROSS = "00:00:00";
-const D_REM   = "08:30:00";
+const D_REM = "08:30:00";
 const REQ_SEC = 8 * 3600 + 30 * 60;
 
 const EMPTY: TimeSummary = { grossHours: D_GROSS, breakHours: D_GROSS, effectiveHours: D_GROSS, remainingHours: D_GROSS };
@@ -97,8 +97,8 @@ const getTodayPunches = (data: any): any[] => {
 const getOpenPunchFromLog = (todayLog: any) => {
     const punches = Array.isArray(todayLog?.punches) ? todayLog.punches : [];
     return punches.find((punchEntry: any) => {
-        const inTime = String(punchEntry?.inTime ?? punchEntry?.in_time ?? "").trim();
-        return !!inTime && !isOutTimeFilled(punchEntry?.outTime ?? punchEntry?.out_time);
+        const inTime = String(punchEntry?.inTime ?? "").trim();
+        return !!inTime && !isOutTimeFilled(punchEntry?.outTime);
     });
 };
 
@@ -109,8 +109,8 @@ const isOutTimeFilled = (v: unknown): boolean => {
 
 const hasOpenPunchSession = (data: any): boolean =>
     getTodayPunches(data).some((punchEntry: any) => {
-        const inTime = String(punchEntry?.inTime ?? punchEntry?.in_time ?? "").trim();
-        return !!inTime && !isOutTimeFilled(punchEntry?.outTime ?? punchEntry?.out_time);
+        const inTime = String(punchEntry?.inTime ?? "").trim();
+        return !!inTime && !isOutTimeFilled(punchEntry?.outTime);
     });
 
 const normalizeMonthKey = (month?: string): string | undefined =>
@@ -132,10 +132,10 @@ const getTimeSummary = (data: any): TimeSummary => {
         return normalized ? secondsToTime(parseSeconds(normalized)) : fallback;
     };
     return {
-        grossHours:     normalizeValue(todayLog?.gross_hours     ?? todayLog?.grossHours     ?? data?.grossHours     ?? data?.gross_hours),
-        breakHours:     normalizeValue(todayLog?.break_hours     ?? todayLog?.breakHours     ?? data?.breakHours     ?? data?.break_hours),
-        effectiveHours: normalizeValue(todayLog?.effective_hours ?? todayLog?.effectiveHours ?? data?.effectiveHours ?? data?.effective_hours),
-        remainingHours: normalizeValue(todayLog?.remaining_hours ?? todayLog?.remainingHours ?? data?.remainingHours ?? data?.remaining_hours, D_REM),
+        grossHours: normalizeValue(todayLog?.gross_hours ?? data?.gross_hours),
+        breakHours: normalizeValue(todayLog?.break_hours ?? data?.break_hours),
+        effectiveHours: normalizeValue(todayLog?.effective_hours ?? data?.effective_hours),
+        remainingHours: normalizeValue(todayLog?.remaining_hours ?? data?.remaining_hours, D_REM),
     };
 };
 
@@ -145,10 +145,10 @@ const getTimeSummaryFromLog = (todayLog: any): TimeSummary => {
         return normalized ? secondsToTime(parseSeconds(normalized)) : fallback;
     };
     return {
-        grossHours: normalizeValue(todayLog?.gross_hours ?? todayLog?.grossHours),
-        breakHours: normalizeValue(todayLog?.break_hours ?? todayLog?.breakHours),
-        effectiveHours: normalizeValue(todayLog?.effective_hours ?? todayLog?.effectiveHours),
-        remainingHours: normalizeValue(todayLog?.remaining_hours ?? todayLog?.remainingHours, D_REM),
+        grossHours: normalizeValue(todayLog?.gross_hours),
+        breakHours: normalizeValue(todayLog?.break_hours),
+        effectiveHours: normalizeValue(todayLog?.effective_hours),
+        remainingHours: normalizeValue(todayLog?.remaining_hours, D_REM),
     };
 };
 
@@ -160,31 +160,29 @@ const isEmptySummary = (summary: TimeSummary): boolean =>
 
 const isTimerRunning = (data: any): boolean => {
     const openSession = hasOpenPunchSession(data);
-    if (typeof data?.isPunchedIn      === "boolean") return data.isPunchedIn      || openSession;
-    if (typeof data?.is_punched_in    === "boolean") return data.is_punched_in    || openSession;
+    if (typeof data?.is_punched_in === "boolean") return data.is_punched_in || openSession;
     const statusText = String(
-        data?.lastStatus ?? data?.last_status ?? data?.status ?? data?.currentStatus ??
-        data?.punch_out_user_time_status ?? data?.attendance_status ?? ""
+        data?.last_status ?? data?.status ?? data?.punch_out_user_time_status ?? data?.attendance_status ?? ""
     ).trim().toLowerCase();
     if (!statusText) return openSession;
     if ((statusText.includes("punch") || statusText.includes("clock")) && statusText.includes("in")) return true;
-    if (statusText === "in")          return true;
-    if (statusText.includes("out"))   return false;
+    if (statusText === "in") return true;
+    if (statusText.includes("out")) return false;
     return openSession;
 };
 
 const computePunchSummary = (todayLog: any): TimeSummary | null => {
     if (!todayLog) return null;
     const dateText = normalizeDateToYmd(todayLog.date) ?? "";
-    const punches  = Array.isArray(todayLog.punches) ? todayLog.punches : [];
+    const punches = Array.isArray(todayLog.punches) ? todayLog.punches : [];
     if (!dateText || !punches.length) return null;
 
     const now = new Date();
     const sessions = punches
         .map((punchEntry: any) => {
-            const inDate = toDateFromLogTime(dateText, punchEntry?.inTime ?? punchEntry?.in_time);
+            const inDate = toDateFromLogTime(dateText, punchEntry?.inTime);
             if (!inDate) return null;
-            const rawOut  = punchEntry?.outTime ?? punchEntry?.out_time;
+            const rawOut = punchEntry?.outTime;
             const outDate = isOutTimeFilled(rawOut)
                 ? (toDateFromLogTime(dateText, rawOut) ?? inDate)
                 : now;
@@ -205,8 +203,8 @@ const computePunchSummary = (todayLog: any): TimeSummary | null => {
     }
 
     return {
-        grossHours:     secondsToTime(effectiveSeconds + breakSeconds),
-        breakHours:     secondsToTime(breakSeconds),
+        grossHours: secondsToTime(effectiveSeconds + breakSeconds),
+        breakHours: secondsToTime(breakSeconds),
         effectiveHours: secondsToTime(effectiveSeconds),
         remainingHours: secondsToTime(Math.max(0, REQ_SEC - effectiveSeconds)),
     };
@@ -214,8 +212,8 @@ const computePunchSummary = (todayLog: any): TimeSummary | null => {
 
 export const useAttendanceTimerSummary = (data: any, selectedMonth?: string) => {
     const monthKey = useMemo(() => normalizeMonthKey(selectedMonth), [selectedMonth]);
-    const hasData  = useMemo(() => hasLogsForMonth(data, monthKey), [data, monthKey]);
-    const base     = useMemo(() => (hasData ? getTimeSummary(data) : EMPTY), [data, hasData]);
+    const hasData = useMemo(() => hasLogsForMonth(data, monthKey), [data, monthKey]);
+    const base = useMemo(() => (hasData ? getTimeSummary(data) : EMPTY), [data, hasData]);
 
     const todayLog = useMemo(() => getTodayLog(data), [data]);
     const cachedTodayLogRef = useRef<any>(null);
@@ -240,7 +238,7 @@ export const useAttendanceTimerSummary = (data: any, selectedMonth?: string) => 
     const punchSessionKey = useMemo(() => {
         if (!timerLog) return "no-current-log";
         const openPunch = getOpenPunchFromLog(timerLog);
-        return openPunch ? String(openPunch.inTime ?? openPunch.in_time ?? "") || "open" : "stopped";
+        return openPunch ? String(openPunch.inTime ?? "") || "open" : "stopped";
     }, [timerLog]);
 
     useEffect(() => { reset(); }, [punchSessionKey, reset]);

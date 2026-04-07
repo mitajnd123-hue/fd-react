@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 import { useAttendanceLogDetails } from "./useLogDetail";
-import type { CustomPunchFormState, CustomPunchPayload } from "./interface/attendancePunchInterface";
+import type { CustomPunchPayload } from "./interface/attendancePunchInterface";
 import { getAccessToken } from "@/utils/auth";
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
@@ -43,30 +43,10 @@ const getAmPmFromTime = (time24: string): "" | "AM" | "PM" => {
 };
 
 // Restore form state from localStorage or return defaults.
+// For SSR safety, return the fallback immediately and load saved values on client mount.
 const getInitialFormState = (todayDate: string): { date: string; time: string } => {
 	const fallback = getCurrentLocalDateTime();
-
-	if (typeof window === "undefined") {
-		return { date: todayDate, time: fallback.localTime };
-	}
-
-	try {
-		const savedRaw = localStorage.getItem(CUSTOM_PUNCH_FORM_STORAGE_KEY);
-		if (!savedRaw) {
-			return { date: todayDate, time: fallback.localTime };
-		}
-
-		const saved = JSON.parse(savedRaw) as { date?: string; time?: string };
-		const isDateValid = !!saved?.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date) && saved.date <= todayDate;
-		const isTimeValid = !!saved?.time && /^\d{2}:\d{2}$/.test(saved.time);
-
-		return {
-			date: isDateValid && saved.date ? saved.date : todayDate,
-			time: isTimeValid && saved.time ? saved.time : fallback.localTime,
-		};
-	} catch {
-		return { date: todayDate, time: fallback.localTime };
-	}
+	return { date: todayDate, time: fallback.localTime };
 };
 
 // Determine next allowed punch type based on day logs.
@@ -118,6 +98,24 @@ export const useAttendanceCustomPunchForm = () => {
 	const [time, setTime] = useState(() => normalizeToHHMMSS(initialFormState.time));
 	const [message, setMessage] = useState("");
 
+	// On client mount, attempt to restore saved form state from localStorage.
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		try {
+			const savedRaw = localStorage.getItem(CUSTOM_PUNCH_FORM_STORAGE_KEY);
+			if (!savedRaw) return;
+
+			const saved = JSON.parse(savedRaw) as { date?: string; time?: string };
+			const isDateValid = !!saved?.date && /^\d{4}-\d{2}-\d{2}$/.test(saved.date) && saved.date <= todayDate;
+			const isTimeValid = !!saved?.time && /^\d{2}:\d{2}$/.test(saved.time);
+
+			if (isDateValid && saved.date) setDate(saved.date);
+			if (isTimeValid && saved.time) setTime(normalizeToHHMMSS(saved.time));
+		} catch {
+			// ignore parse errors
+		}
+	}, [todayDate]);
+
 	const customPunchMutation = useAttendanceCustomPunch();
 	const { data: dayLogsData } = useAttendanceLogDetails(date);
 
@@ -147,133 +145,133 @@ export const useAttendanceCustomPunchForm = () => {
 	const [validationMessage, setValidationMessage] = useState<string>("");
 	const [isTimeValid, setIsTimeValid] = useState(true);
 
-	   useEffect(() => {
-		   // Normalize time to HH:mm:ss
-		   const normTime = normalizeToHHMMSS(time);
-		   if (!/^\d{2}:\d{2}:\d{2}$/.test(normTime)) {
-			   setIsTimeValid(false);
-			   setValidationMessage("Invalid time format. Use HH:mm:ss");
-			   return;
-		   }
+	useEffect(() => {
+		// Normalize time to HH:mm:ss
+		const normTime = normalizeToHHMMSS(time);
+		if (!/^\d{2}:\d{2}:\d{2}$/.test(normTime)) {
+			setIsTimeValid(false);
+			setValidationMessage("Invalid time format. Use HH:mm:ss");
+			return;
+		}
 
-		   // Prevent future time if today
-		   if (date === todayDate && normTime > nowTime + ':59') {
-			   setIsTimeValid(false);
-			   setValidationMessage("You cannot select a future time.");
-			   return;
-		   }
+		// Prevent future time if today
+		if (date === todayDate && normTime > nowTime + ':59') {
+			setIsTimeValid(false);
+			setValidationMessage("You cannot select a future time.");
+			return;
+		}
 
-		   // Get logs for the day (filter by selected date)
-		   const logs = Array.isArray(dayLogsData?.logs) ? dayLogsData.logs : [];
+		// Get logs for the day (filter by selected date)
+		const logs = Array.isArray(dayLogsData?.logs) ? dayLogsData.logs : [];
 
-		   // Find the latest punch of the opposite type ON THE SAME DATE
-		   // Find the latest punch (in or out) for the selected date
-		   let lastPunchDateTime : string | null= null;
-		   logs.forEach((entry: any) => {
-			   // Check inTime
-			   if (entry.inTime) {
-				   const inDate = entry.inTime.slice(0, 10);
-				   const inDateTime = `${inDate}T${entry.inTime.slice(11, 19)}`;
-				   if (inDate === date) {
-					   if (!lastPunchDateTime || new Date(inDateTime) > new Date(lastPunchDateTime)) {
-						   lastPunchDateTime = inDateTime;
-					   }
-				   }
-			   }
-			   // Check outTime
-			   if (entry.outTime) {
-				   const outDate = entry.outTime.slice(0, 10);
-				   const outDateTime = `${outDate}T${entry.outTime.slice(11, 19)}`;
-				   if (outDate === date) {
-					   if (!lastPunchDateTime || new Date(outDateTime) > new Date(lastPunchDateTime)) {
-						   lastPunchDateTime = outDateTime;
-					   }
-				   }
-			   }
-		   });
-		   // Only use localStorage punch time for today, not for previous dates
-		   let lastGlobalPunchDateTime = null;
-		   if (typeof window !== "undefined") {
-			   const lastPunchLS = localStorage.getItem("attendance_last_punch_datetime");
-			   if (lastPunchLS) {
-				   lastGlobalPunchDateTime = lastPunchLS;
-				   // For today, keep as before
-				   if (date === todayDate) {
-					   const [lsDate] = lastPunchLS.split("T");
-					   if (lsDate === date) {
-						   if (!lastPunchDateTime || new Date(lastPunchLS) > new Date(lastPunchDateTime)) {
-							   lastPunchDateTime = lastPunchLS;
-						   }
-					   }
-				   }
-			   }
-		   }
+		// Find the latest punch of the opposite type ON THE SAME DATE
+		// Find the latest punch (in or out) for the selected date
+		let lastPunchDateTime: string | null = null;
+		logs.forEach((entry: any) => {
+			// Check inTime
+			if (entry.inTime) {
+				const inDate = entry.inTime.slice(0, 10);
+				const inDateTime = `${inDate}T${entry.inTime.slice(11, 19)}`;
+				if (inDate === date) {
+					if (!lastPunchDateTime || new Date(inDateTime) > new Date(lastPunchDateTime)) {
+						lastPunchDateTime = inDateTime;
+					}
+				}
+			}
+			// Check outTime
+			if (entry.outTime) {
+				const outDate = entry.outTime.slice(0, 10);
+				const outDateTime = `${outDate}T${entry.outTime.slice(11, 19)}`;
+				if (outDate === date) {
+					if (!lastPunchDateTime || new Date(outDateTime) > new Date(lastPunchDateTime)) {
+						lastPunchDateTime = outDateTime;
+					}
+				}
+			}
+		});
+		// Only use localStorage punch time for today, not for previous dates
+		let lastGlobalPunchDateTime = null;
+		if (typeof window !== "undefined") {
+			const lastPunchLS = localStorage.getItem("attendance_last_punch_datetime");
+			if (lastPunchLS) {
+				lastGlobalPunchDateTime = lastPunchLS;
+				// For today, keep as before
+				if (date === todayDate) {
+					const [lsDate] = lastPunchLS.split("T");
+					if (lsDate === date) {
+						if (!lastPunchDateTime || new Date(lastPunchLS) > new Date(lastPunchDateTime)) {
+							lastPunchDateTime = lastPunchLS;
+						}
+					}
+				}
+			}
+		}
 
-		   // Compare as Date objects for strictness (+1 second rule, only for same date)
-		   if (lastPunchDateTime) {
-			   const selected = new Date(`${date}T${normTime}`);
-			   const last = new Date(lastPunchDateTime);
-			   const minAllowed = new Date(last.getTime() + 1000); // +1 second
-			   if (selected < minAllowed) {
-				   setIsTimeValid(false);
-				   setValidationMessage(
-					   `Punch time must be at least 1 second after the last punch (${lastPunchDateTime.slice(11, 19)}). Please select a time strictly after the previous punch.`
-				   );
-				   return;
-			   }
-		   }
-		   // Prevent adding a punch on a previous date if the last punch is on a later date
-		   if (lastGlobalPunchDateTime) {
-			   const lastGlobalDate = lastGlobalPunchDateTime.split('T')[0];
-			   if (date < lastGlobalDate) {
-				   setIsTimeValid(false);
-				   setValidationMessage(
-					   `You cannot add a punch for ${date} because your last punch was on a later date (${lastGlobalDate}).`
-				   );
-				   return;
-			   }
-		   }
+		// Compare as Date objects for strictness (+1 second rule, only for same date)
+		if (lastPunchDateTime) {
+			const selected = new Date(`${date}T${normTime}`);
+			const last = new Date(lastPunchDateTime);
+			const minAllowed = new Date(last.getTime() + 1000); // +1 second
+			if (selected < minAllowed) {
+				setIsTimeValid(false);
+				setValidationMessage(
+					`Punch time must be at least 1 second after the last punch (${lastPunchDateTime.slice(11, 19)}). Please select a time strictly after the previous punch.`
+				);
+				return;
+			}
+		}
+		// Prevent adding a punch on a previous date if the last punch is on a later date
+		if (lastGlobalPunchDateTime) {
+			const lastGlobalDate = lastGlobalPunchDateTime.split('T')[0];
+			if (date < lastGlobalDate) {
+				setIsTimeValid(false);
+				setValidationMessage(
+					`You cannot add a punch for ${date} because your last punch was on a later date (${lastGlobalDate}).`
+				);
+				return;
+			}
+		}
 
-		   setIsTimeValid(true);
-		   setValidationMessage("");
-	   }, [time, date, todayDate, nowTime, punchType, dayLogsData]);
+		setIsTimeValid(true);
+		setValidationMessage("");
+	}, [time, date, todayDate, nowTime, punchType, dayLogsData]);
 
 	// Submit punch request and update local state/message on response.
-	   const handleSubmit = async () => {
-		   try {
-			   setMessage("");
-			   const response = await customPunchMutation.mutateAsync({
-				   punchType,
-				   date,
-				   time,
-			   });
+	const handleSubmit = async () => {
+		try {
+			setMessage("");
+			const response = await customPunchMutation.mutateAsync({
+				punchType,
+				date,
+				time,
+			});
 
-			   const persistedTime =
-				   toInputTime(response?.currentPunchTime) ||
-				   (punchType === "in" ? toInputTime(response?.firstPunchIn) : toInputTime(response?.lastPunchOut));
+			const persistedTime =
+				toInputTime(response?.currentPunchTime) ||
+				(punchType === "in" ? toInputTime(response?.firstPunchIn) : toInputTime(response?.lastPunchOut));
 
-			   if (persistedTime) {
-				   setTime(persistedTime);
-			   }
+			if (persistedTime) {
+				setTime(persistedTime);
+			}
 
-			   // Save last punch datetime to localStorage for robustness
-			   if (typeof window !== "undefined") {
-				   const punchDateTime = `${date}T${time}`;
-				   localStorage.setItem("attendance_last_punch_datetime", punchDateTime);
-			   }
+			// Save last punch datetime to localStorage for robustness
+			if (typeof window !== "undefined") {
+				const punchDateTime = `${date}T${time}`;
+				localStorage.setItem("attendance_last_punch_datetime", punchDateTime);
+			}
 
-			   const workingSessionTime = response?.workingSessionTime ? ` | Session: ${response.workingSessionTime}` : "";
-			   setMessage(`${punchType === "in" ? "Punch in" : "Punch out"} saved successfully${workingSessionTime}`);
-			   setPunchType((current) => (current === "in" ? "out" : "in"));
-		   } catch (error) {
-			   setMessage(error instanceof Error ? error.message : "Failed to process punch");
-		   }
-	   };
+			const workingSessionTime = response?.workingSessionTime ? ` | Session: ${response.workingSessionTime}` : "";
+			setMessage(`${punchType === "in" ? "Punch in" : "Punch out"} saved successfully${workingSessionTime}`);
+			setPunchType((current) => (current === "in" ? "out" : "in"));
+		} catch (error) {
+			setMessage(error instanceof Error ? error.message : "Failed to process punch");
+		}
+	};
 
-	   // Expose setTime for both onChange and onBlur
-	   const setTimeWithValidation = (val: string) => setTime(normalizeToHHMMSS(val));
-	   return {
-		   punchType, date, time, amPm, message, isPending: customPunchMutation.isPending, todayDate, isPunchInNext, nextActionTitle,
-		   nextActionHint, setDate, setTime: setTimeWithValidation, handleSubmit, isTimeValid, validationMessage
-	   };
+	// Expose setTime for both onChange and onBlur
+	const setTimeWithValidation = (val: string) => setTime(normalizeToHHMMSS(val));
+	return {
+		punchType, date, time, amPm, message, isPending: customPunchMutation.isPending, todayDate, isPunchInNext, nextActionTitle,
+		nextActionHint, setDate, setTime: setTimeWithValidation, handleSubmit, isTimeValid, validationMessage
+	};
 };

@@ -1,6 +1,6 @@
 
 import { create } from "zustand";
-import { type Employee } from "@/hooks/attendance/org/useEmployeeList";
+import { type Employee } from "@/hooks/attendance/org/interface/attendanceOrgListInterface";
 import { encryptPayload } from '@/utils/encryption';
 import { decryptPayload } from '@/utils/decryptPayload';
 import { isEncryptionEnabled } from '@/utils/enAndDecUtils';

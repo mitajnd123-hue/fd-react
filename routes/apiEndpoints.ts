@@ -65,7 +65,7 @@ export const API_ENDPOINTS = {
   },
 
   ATTENDANCE: {
-    INDEX: `${API_BASE}/api/attendance/me`,
+    INDEX: `${API_BASE}/api/attendance/me/attendance-summary`,
     CUSTOM_PUNCH_IN_OUT: `${API_BASE}/api/attendance/me/custom-punch-in-out`,
     LOG_DETAILS: `${API_BASE}/api/attendance/me/log-details`,
   },
