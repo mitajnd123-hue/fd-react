@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient } from '@/utils/httpClient';
-import { successResponse } from '@/utils/apiResponseHelpers';
+import { ApiError, httpClient } from '@/utils/httpClient';
+import { errorResponse, successResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
