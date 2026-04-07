@@ -9,11 +9,24 @@ import LoanTable from './table';
 import { useEwfMyLoan } from '@/hooks/ewf/useEwfMyLoan';
 import OptInStatusPanel from '../OptInStatusPanel';
 import withQueryProvider from '@/app/providers/withQueryProvider';
+import { useLoanDetailStore } from '@/stores/useLoanDetailStore';
 // import '@/public/nifty/assets/css/dashboard/dashboard.css';
 
 function LoanContent() {
     const t = useTranslations();
     const [selectedLoanId, setSelectedLoanId] = React.useState<number | null>(null);
+    const [hoveredBtn, setHoveredBtn] = React.useState(false);
+    const loanDetailStore = useLoanDetailStore();
+
+    const openLoanDetail = React.useCallback((id: number) => {
+        loanDetailStore.setContext({ loanId: id });
+        setSelectedLoanId(id);
+    }, [loanDetailStore]);
+
+    const closeLoanDetail = React.useCallback(() => {
+        loanDetailStore.clearContext();
+        setSelectedLoanId(null);
+    }, [loanDetailStore]);
     const {
         activeSubTab,
         setActiveSubTab,
@@ -44,34 +57,37 @@ function LoanContent() {
     const subTabs = [
         { key: 'outstanding', label: `${t('ewf.outstanding')} ${t('ewf.loans')}` },
         { key: 'cleared', label: `${t('ewf.cleared')} ${t('ewf.loans')}` },
-        { key: 'request', label: `${t('ewf.request')} ${t('ewf.loans')}` },
         { key: 'rejected', label: `${t('ewf.rejected')} ${t('ewf.loans')}` },
+        { key: 'request', label: `${t('ewf.request')} ${t('ewf.loans')}` },
     ];
 
-    // "New Request Loan" button — passed into the table toolbar's right slot
+    // "New Request Loan" button 
     const loanBlocked = hasOutstandingLoan || hasPendingLoan;
     const loanBlockedMessage = hasOutstandingLoan
         ? 'You already have an outstanding loan. New request not allowed.'
         : 'You already have a pending loan request/disbursement. You cannot request a new loan.';
 
     const newLoanSlot = activeSubTab === 'request' ? (
-        <div className="d-flex flex-column align-items-end gap-1">
-           {loanBlocked && (
-                <span className="text-danger small">
-                    <i className="ti-info-alt me-1"></i>
-                    {loanBlockedMessage}
-                </span>
-            )}
+        <div className="position-relative d-inline-block">
             <button
-                className={`btn btn-sm ${loanBlocked ? 'btn-danger' : 'btn-success'}`}
+                className={`btn btn-sm ${loanBlocked ? 'btn-secondary' : 'btn-success'}`}
                 onClick={() => !loanBlocked && setShowLoanModal(true)}
                 disabled={loanBlocked}
-                title={loanBlocked ? loanBlockedMessage : ''}
+                onMouseEnter={() => loanBlocked && setHoveredBtn(true)}
+                onMouseLeave={() => setHoveredBtn(false)}
             >
                 <i className="ti-plus me-1"></i>
                 {t('ewf.new')} {t('ewf.request')} {t('ewf.loan')}
             </button>
-            
+            {loanBlocked && hoveredBtn && (
+                <div
+                    className="position-absolute bg-dark text-white rounded px-2 py-1 small"
+                    style={{ bottom: '110%', right: 0, whiteSpace: 'nowrap', zIndex: 20, pointerEvents: 'none' }}
+                >
+                    <i className="ti-info-alt me-1"></i>
+                    {loanBlockedMessage}
+                </div>
+            )}
         </div>
     ) : undefined;
 
@@ -134,13 +150,41 @@ function LoanContent() {
                                                     ? 'active bg-primary text-white border-primary'
                                                     : 'text-body-secondary border-light-subtle'
                                             }`}
-                                            onClick={() => { setActiveSubTab(tab.key); setSelectedLoanId(null); }}
+                                            onClick={() => { setActiveSubTab(tab.key); closeLoanDetail(); }}
                                         >
                                             {tab.label}
                                         </button>
                                     </li>
                                 ))}
                             </ul>
+                        </div>
+                    )}
+
+                    {canAccessLoans && selectedLoanId === null && activeSubTab === 'request' && (
+                        <div
+                            className={`alert d-flex align-items-center gap-2 py-2 mb-3 border-0 rounded-3 ${
+                                hasOutstandingLoan
+                                    ? 'alert-warning'
+                                    : hasPendingLoan
+                                    ? 'alert-info'
+                                    : 'alert-success'
+                            }`}
+                            role="alert"
+                        >
+                            <i className={`flex-shrink-0 ${
+                                hasOutstandingLoan
+                                    ? 'ti-alert text-warning'
+                                    : hasPendingLoan
+                                    ? 'ti-info-alt text-info'
+                                    : 'ti-check text-success'
+                            }`}></i>
+                            <span>
+                                {hasOutstandingLoan
+                                    ? 'You have an active outstanding loan. Please complete repayment before requesting a new loan.'
+                                    : hasPendingLoan
+                                    ? 'Your loan request is currently pending approval or disbursement. New requests are not allowed until it is resolved.'
+                                    : 'You are eligible to submit a new loan request.'}
+                            </span>
                         </div>
                     )}
 
@@ -151,14 +195,14 @@ function LoanContent() {
                             resetKey={activeSubTab}
                             tabTitle={tabTitle}
                             newLoanSlot={newLoanSlot}
-                            onView={(loan) => loan.id && setSelectedLoanId(loan.id)}
+                            onView={(loan) => loan.id && openLoanDetail(loan.id)}
                         />
                     )}
 
                     {canAccessLoans && selectedLoanId !== null && (
                         <LoanDetailPanel
                             loanId={selectedLoanId}
-                            onBack={() => setSelectedLoanId(null)}
+                            onBack={() => closeLoanDetail()}
                         />
                     )}
                 </div>

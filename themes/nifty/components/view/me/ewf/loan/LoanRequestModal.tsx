@@ -19,7 +19,10 @@ interface LoanRequestModalProps {
 // All months 3-24; options beyond maxAllowedMonths are disabled based on loan amount
 const ALL_MONTHS = Array.from({ length: 22 }, (_, i) => i + 3);
 const MIN_PRINCIPAL_PER_EMI = 500; // minimum ₹500 fixed principal per month
-const MONTHLY_RATE = 6 / 12 / 100; // 6% per annum fixed
+
+// Annual interest rate from env
+const ANNUAL_RATE_PCT = parseFloat(process.env.NEXT_PUBLIC_EWF_ANNUAL_INTEREST_RATE ?? '6');
+const MONTHLY_RATE = ANNUAL_RATE_PCT / 12 / 100;
 
 function getMaxAllowedMonths(loanAmount: number): number {
     if (loanAmount <= 0) return 0;

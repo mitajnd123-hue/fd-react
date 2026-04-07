@@ -34,7 +34,7 @@ export const API_ENDPOINTS = {
     DASHBOARD: `${API_BASE}/api/ewf/dashboard`,
     MY_INDEX: `${API_BASE}/api/ewf/my/ewf-dashboard`,
     MY_LOAN: `${API_BASE}/api/ewf/my/loan`,
-    MY_LOAN_DETAIL: `${API_BASE}/api/ewf/my/loan`,  // append /{id} at call site
+    MY_LOAN_DETAIL: `${API_BASE}/api/ewf/my/loan/detail`, // POST — loan ID sent in body, never in URL
     MY_OPT_IN_REQUEST: `${API_BASE}/api/ewf/my/opt-in-request`,
   },
 

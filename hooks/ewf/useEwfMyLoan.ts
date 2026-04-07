@@ -1,7 +1,7 @@
 ﻿import React, { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import type { Loan, LoanApiResponse, LoanSummary, LoanRequestFormData } from '@/themes/nifty/components/view/ewf/my/loan/columns';
+import type { Loan, LoanApiResponse, LoanSummary, LoanRequestFormData } from '@/themes/nifty/components/view/me/ewf/loan/columns';
 import { formatCurrencyINR } from '@/utils/formatters';
 import { useTranslations } from 'next-intl';
 import { notification_alert } from '@/utils/notifications';
@@ -206,7 +206,7 @@ export function useEwfMyLoan() {
         {
           key: 'outstanding',
           title: `${t('ewf.outstanding')} ${t('ewf.principal')}`,
-          value: (summary.outstanding_principal),
+          value: formatCurrencyINR(summary.outstanding_principal),
           cardClass: 'attendanceCardBlue',
           iconWrapClass: 'attendanceIconBlue',
           footerClass: 'attendanceFooterBlue',

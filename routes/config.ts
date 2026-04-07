@@ -272,7 +272,7 @@ export const routes: RouteConfig[] = [
         },
     },
     {
-        path: '/ewf/my/index',
+        path: '/me/ewf',
         name: 'EWF My Dashboard',
         componentKey: 'EwfMyIndex',
         layout: 'main',
@@ -282,7 +282,7 @@ export const routes: RouteConfig[] = [
         },
     },
     {
-        path: '/ewf/my/loan',
+        path: '/me/ewf/loan',
         name: 'EWF My Loan',
         componentKey: 'EwfMyLoan',
         layout: 'main',

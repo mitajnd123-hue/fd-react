@@ -39,6 +39,7 @@ export interface Loan {
     status_label?: string;
     status_class?: string;
     disbursal_mode?: string;
+    disbursal_date?: string;
     remaining_emi_terms?: number;
     remaining_terms?: number;
     total_emi_terms?: number;
@@ -135,21 +136,34 @@ export const columns = (): ColDef<Loan>[] => [
         valueFormatter: (params) =>
             params.value ? new Date(params.value).toLocaleDateString() : '-',
     },
-    {
-        headerName: 'Total Terms',
-        valueGetter: (params: ValueGetterParams<Loan>) =>
-            params.data?.total_emi_terms ?? params.data?.total_terms ?? '-',
-        width: 120,
-    },
+    // {
+    //     headerName: 'Total Terms',
+    //     valueGetter: (params: ValueGetterParams<Loan>) =>
+           
+    //     width: 120,
+    // },
     {
         headerName: 'Remaining Terms',
         valueGetter: (params: ValueGetterParams<Loan>) =>
-            params.data?.remaining_emi_terms ?? params.data?.remaining_terms ?? '-',
+            `${params.data?.remaining_emi_terms ?? params.data?.remaining_terms ?? '-'} / ${params.data?.total_emi_terms ?? params.data?.total_terms ?? '-'} EMIs`,
         width: 160,
     },
     {
         headerName: 'Disbursal Mode',
         valueGetter: (params: ValueGetterParams<Loan>) => params.data?.disbursal_mode || '-',
+        cellRenderer: (params: ICellRendererParams<Loan>) => {
+            const mode = params.data?.disbursal_mode || '-';
+            const date = params.data?.disbursal_date;
+            const monthYear = date
+                ? new Date(date).toLocaleString('en-IN', { month: 'short', year: 'numeric' })
+                : null;
+            return (
+                <div className="d-flex flex-column justify-content-center lh-sm pt-1">
+                    <span>{mode}</span>
+                    {monthYear && <small className="text-muted small pt-1">{monthYear}</small>}
+                </div>
+            );
+        },
         minWidth: 150,
     },
     {
@@ -157,7 +171,7 @@ export const columns = (): ColDef<Loan>[] => [
         valueGetter: (params: ValueGetterParams<Loan>) =>
             params.data?.status_label || params.data?.loan_status || params.data?.status || '-',
         cellRenderer: (params: ICellRendererParams<Loan>) => (
-            <span className={`badge rounded-pill px-2 py-1 ${params.data?.status_class || 'bg-secondary'}`}>
+            <span className={`badge rounded-pill ${params.data?.status_class || 'bg-secondary'}`}>
                 {params.value}
             </span>
         ),
@@ -170,7 +184,7 @@ export const columns = (): ColDef<Loan>[] => [
         width: 110,
         cellRenderer: (params: ICellRendererParams<Loan>) => (
             <button
-                className="btn btn-sm btn-outline-primary px-2 py-0"
+                className="btn btn-md btn-outline-primary px-2 py-1"
                 onClick={() => params.context?.onView?.(params.data)}
             >
                 <i className="ti-eye me-1"></i>View

@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { getAccessToken } from '@/utils/auth';
-import { decryptIfEnabled } from '@/utils/enAndDecUtils';
-import type { LoanDetail } from '@/themes/nifty/components/view/ewf/my/loan/columns';
+import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import type { LoanDetail } from '@/themes/nifty/components/view/me/ewf/loan/columns';
 
 export function useEwfLoanDetail(loanId: number | null) {
     const query = useQuery<LoanDetail>({
@@ -15,11 +15,20 @@ export function useEwfLoanDetail(loanId: number | null) {
             const token = getAccessToken();
             if (!token) throw new Error('Authentication required');
 
-            const response = await fetch(`${API_ENDPOINTS.EWF.MY_LOAN_DETAIL}/${loanId}`, {
+            // Loan ID is sent in the POST
+            const encryptionEnabled = isEncryptionEnabled();
+            const plainBody = { lid: loanId };
+            const body = encryptionEnabled
+                ? { payload: encryptIfEnabled(plainBody) }
+                : plainBody;
+
+            const response = await fetch(API_ENDPOINTS.EWF.MY_LOAN_DETAIL, {
+                method: 'POST',
                 headers: {
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'application/json',
                 },
+                body: JSON.stringify(body),
             });
 
             const result = await response.json();

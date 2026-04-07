@@ -33,7 +33,7 @@ export function useEwfMyDashboard() {
 
   // Pre-download the loan page JS in the background so tab navigation feels instant
   useEffect(() => {
-    router.prefetch('/ewf/my/loan');
+    router.prefetch('/me/ewf/loan');
   }, [router]);
 
   const query = useQuery<QueryData>({
@@ -70,7 +70,7 @@ export function useEwfMyDashboard() {
 
   const handleTabChange = (tab: string) => {
     if (tab === 'loan') {
-      router.push('/ewf/my/loan');
+      router.push('/me/ewf/loan');
     }
   };
 

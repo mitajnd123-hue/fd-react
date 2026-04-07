@@ -6,7 +6,6 @@ import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import { useTranslations } from 'next-intl';
 import EwfTabNavigation from '../TabNavigation';
 import LoanContent from './LoanContent';
-import withQueryProvider from '@/app/providers/withQueryProvider';
 
 function LoanPage() {
     const t = useTranslations();
@@ -27,7 +26,7 @@ function LoanPage() {
                 activeTab="loan"
                 setActiveTab={(tab) => {
                     if (tab === 'dashboard') {
-                        router.push('/ewf/my/index');
+                        router.push('/me/ewf');
                     }
                 }}
             />
@@ -37,4 +36,4 @@ function LoanPage() {
     );
 }
 
-export default withQueryProvider(LoanPage);
+export default LoanPage;

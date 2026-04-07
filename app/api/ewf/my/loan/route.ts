@@ -8,12 +8,20 @@ type LoanRequestBody = Record<string, unknown> & {
     payload?: string;
 };
 
-function parseBody(raw: LoanRequestBody): Record<string, unknown> | null {
-    if (!isEncryptionEnabled()) return raw;
+function buildBackendBody(raw: LoanRequestBody): Record<string, unknown> | null {
+    if (!isEncryptionEnabled()) {
+        return raw;
+    }
+
     if (!raw?.payload) return null;
+
     const decrypted = decryptIfEnabled(raw.payload);
     if (!decrypted || typeof decrypted === 'string') return null;
-    return decrypted as Record<string, unknown>;
+
+    const fields = decrypted as Record<string, unknown>;
+    if (!fields.loan_amount || !fields.total_emi_terms) return null;
+
+    return { payload: raw.payload };
 }
 
 /**
@@ -35,16 +43,19 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
     const rawBody = (await request.json()) as LoanRequestBody;
-    const body = parseBody(rawBody);
+    const backendBody = buildBackendBody(rawBody);
 
-    if (!body) {
+    if (!backendBody) {
         return NextResponse.json(
-            errorResponse('Invalid encrypted payload', 400),
+            errorResponse(
+                isEncryptionEnabled() ? 'Invalid or missing encrypted payload' : 'Missing required fields',
+                400
+            ),
             { status: 400 }
         );
     }
 
-    if (!body.loan_amount || !body.total_emi_terms) {
+    if (!isEncryptionEnabled() && (!rawBody.loan_amount || !rawBody.total_emi_terms)) {
         return NextResponse.json(
             errorResponse('Missing required fields', 400, {
                 loan: ['Missing required fields: loan_amount, total_emi_terms'],
@@ -55,7 +66,7 @@ export async function POST(request: NextRequest) {
 
     return withEwfAuth(
         request,
-        async (token) => ewfPost(BACKEND_API_ENDPOINTS.EWF.MY_LOAN_REQUEST, token, body),
+        async (token) => ewfPost(BACKEND_API_ENDPOINTS.EWF.MY_LOAN_REQUEST, token, backendBody),
         'Failed to create loan request',
         201,
         { normalizeErrorStatusTo200: true }
