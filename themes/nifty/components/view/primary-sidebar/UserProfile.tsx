@@ -2,25 +2,15 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ASSET_BASE } from "@/themes/nifty/utils/assets";
+import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useCurrentUser } from '@/stores/useUserStore';
-import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { usePreferences } from '@/hooks/preferences/usePreferences';
-import { useEffect, useState } from 'react';
 import { getParsedUser } from '@/utils/getParsedUser';
 import { useLogout } from '@/hooks/auth/logout/useLogout';
 import { lockSession } from '@/utils/auth';
-
-function LoadingTrigger() {
-  const { showLoading, hideLoading } = useLoading();
-  useEffect(() => {
-    showLoading();
-    const timer = setTimeout(hideLoading, 1000);
-    return () => clearTimeout(timer);
-  }, [showLoading, hideLoading]);
-  return null;
-}
+import Skeleton from '@/themes/nifty/components/ui-element/Skeleton';
+import { getAvatarColor, getInitials } from '@/hooks/attendance/useAttendanceOrg';
 
 export default function UserProfile() {
   const t = useTranslations();
@@ -36,16 +26,13 @@ export default function UserProfile() {
     lockSession(parsedUser?.username, currentPath);
   };
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-  // Display user info if available, otherwise show defaults
-  // const displayName = user
-  //   ? (user.employee?.full_name ||
-  //     (user.firstName && user.lastName
-  //       ? `${user.firstName} ${user.lastName}`
-  //       : user.username))
-  //   : 'Guest User';
-  const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
-  const imgSrc =
-    parsedUser?.employee?.profile_picture || fallbackImage;
+  const imgSrc = parsedUser?.employee?.profile_picture || null;
+  const [showInitials, setShowInitials] = useState(!imgSrc);
+
+  useEffect(() => {
+    setShowInitials(!imgSrc);
+  }, [imgSrc]);
+
   const displayName = parsedUser
     ? (
       parsedUser.employee?.full_name ||
@@ -53,15 +40,7 @@ export default function UserProfile() {
         ? `${parsedUser.firstName} ${parsedUser.lastName}`
         : parsedUser.username)
     )
-    : "Guest User";
-  // const profileImage = parsedUser?.employee?.profile_picture?.startsWith('data:image')
-  //   ? parsedUser.employee.profile_picture
-  //   : `${ASSET_BASE}/img/profile-photos/4.png`;
-  
-
-  // useEffect(() => {
-  //   setImgSrc(parsedUser?.employee?.profile_picture || fallbackImage);
-  // }, [parsedUser?.employee?.profile_picture]);
+    : 'Guest User';
 
   const displayRole = parsedUser?.role || parsedUser?.roles?.[0] || 'User';
   const displayEmail = parsedUser?.employee?.emp_work_email || parsedUser?.email || '';
@@ -69,6 +48,22 @@ export default function UserProfile() {
   const { data: preferences, isLoading } = usePreferences();
 
   const StickyNavigationProfile = Boolean(preferences?.sidebar_widget_profile);
+
+  if (isLoading) {
+    return (
+      <div className="mainnav__widget my-3 px-3">
+        {/* Avatar skeleton */}
+        <div className="text-center py-2">
+          <Skeleton variant="circle" width={48} height={48} className="mx-auto" />
+        </div>
+        {/* Name + role skeleton */}
+        <div className="mt-2 d-flex flex-column align-items-center gap-2">
+          <Skeleton variant="text" width={120} height={14} />
+          <Skeleton variant="text" width={80} height={11} />
+        </div>
+      </div>
+    );
+  }
 
   return (
 
@@ -78,18 +73,24 @@ export default function UserProfile() {
     >
       {/* Profile picture  */}
       <div className="mininav-toggle text-center py-2">
-        <Image
-          className="mainnav__avatar img-md rounded-circle hv-oc"
-          src={imgSrc}
-          alt="Profile Picture"
-          width={48}
-          height={48}
-          loading="lazy"
-          onError={(e) => {
-            const target = e.currentTarget as HTMLImageElement;
-            target.src = fallbackImage;
-          }}
-        />
+        {!showInitials && imgSrc ? (
+          <Image
+            className="mainnav__avatar img-md rounded-circle hv-oc"
+            src={imgSrc}
+            alt="Profile Picture"
+            width={48}
+            height={48}
+            loading="lazy"
+            onError={() => setShowInitials(true)}
+          />
+        ) : (
+          <span
+            className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white mainnav__avatar img-md hv-oc mx-auto bg-${getAvatarColor(displayName ?? '')}`}
+            style={{ width: 48, height: 48, fontSize: '1rem' }}
+          >
+            {getInitials(displayName ?? '')}
+          </span>
+        )}
       </div>
       <div className="mininav-content collapse d-mn-max">
         <span data-popper-arrow="" className="arrow" />
