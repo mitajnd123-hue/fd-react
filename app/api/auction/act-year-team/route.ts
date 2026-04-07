@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { httpClient, ApiError } from '@/utils/httpClient';
+import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { encryptIfEnabled, decryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
-import { validateAuth } from '@/utils/apiRouteUtils';
+import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
+import { toTrimmedString } from '@/utils/commonRouteHelper';
 
 interface BackendApiResponse {
 	status: string;
-	data: unknown;
+	data: any;
 	message?: string;
 }
 
@@ -15,19 +16,6 @@ type ActYearTeamRequestBody = {
 	payload?: string;
 	id?: number | string;
 	year?: string;
-};
-
-const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
-
-const handleApiError = (error: any, fallbackMessage: string) => {
-	if (error instanceof ApiError) {
-		return NextResponse.json(
-			errorResponse(error.message, error.statusCode, error.errors),
-			{ status: error.statusCode || 500 }
-		);
-	}
-
-	return NextResponse.json(errorResponse(fallbackMessage, 500), { status: 500 });
 };
 
 export async function POST(request: NextRequest) {
@@ -50,7 +38,7 @@ export async function POST(request: NextRequest) {
 					return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 				}
 
-				year = toTrimmedString((decrypted as { year?: any })?.year);
+				year = toTrimmedString((decrypted as { year?: string })?.year);
 			} catch {
 				return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 			}

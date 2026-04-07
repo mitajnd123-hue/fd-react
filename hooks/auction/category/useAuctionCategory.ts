@@ -10,15 +10,15 @@ import { notification_alert } from '@/utils/notifications';
 import { useAuctionCategoryStore } from '@/stores/useAuctionCategoryStore';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
 import type { CategoryForm, HookMode, ListData, DetailData, ProxySuccess } from './interface/auctionCategoryInterface';
-import { getAuctionHeaders, getAuctionErrorMessage, normalizeYearForBackend, convertToNullableNumber, buildEncryptedBody, extractAuctionCleanData, AUCTION_CATEGORY_ROUTES, getAuctionMessage, setAuctionGuardAlert, consumeAuctionGuardAlert, AUCTION_INVALID_ACCESS_MSG } from '@/hooks/auction/auctionHookUtils';
+import { getAuctionHeaders, getAuctionErrorMessage, normalizeYearForBackend, convertToNullableNumber, buildEncryptedBody, extractAuctionCleanData, AUCTION_CATEGORY_ROUTES, getAuctionMessage, setAuctionGuardAlert, consumeAuctionGuardAlert } from '@/hooks/auction/auctionHookUtils';
 
 // ==================== API CALLER ====================
 
-const callCategoryApi = async <T>(payload: unknown, method: 'POST' = 'POST'): Promise<T> => {
+const callCategoryApi = async <T>(payload: unknown): Promise<T> => {
   const body = buildEncryptedBody(payload, 'auction category payload');
 
   const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CATEGORY, {
-    method,
+    method: 'POST',
     credentials: 'include',
     cache: 'no-store',
     headers: getAuctionHeaders(),
@@ -167,7 +167,7 @@ export function useAuctionCategory({
       increment: convertToNullableNumber(formData.increment),
     };
 
-    const json = await callCategoryApi<Record<string, unknown>>(payload, 'POST');
+    const json = await callCategoryApi<Record<string, unknown>>(payload);
 
     // Support both old backend (plain object) and new {success: true} format
     if (json && typeof (json as { success?: boolean }).success === 'boolean' && !(json as { success: boolean }).success) {
@@ -284,7 +284,6 @@ export function useAuctionCategory({
   const submitCreate = () => submitWithValidation(createMutation.mutateAsync);
   const submitUpdate = () => submitWithValidation(updateMutation.mutateAsync);
   const setCategoryContextById = (id: number) => setContext({ categoryId: id });
-  const clearCategoryContext = () => useAuctionCategoryStore.getState().clearContext();
 
   // ==================== RETURN ====================
   return {
@@ -324,6 +323,5 @@ export function useAuctionCategory({
     refreshList: () => listQuery.refetch(),
     routes: AUCTION_CATEGORY_ROUTES,
     setCategoryContextById,
-    clearCategoryContext,
   };
 }

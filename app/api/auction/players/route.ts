@@ -1,17 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
-
-interface BackendApiResponse {
-  status: string;
-  message: string;
-  timestamp: string;
-  code: number;
-  data: any;
-}
+import { BackendApiResponse, toTrimmedString, toOptionalPositiveIntString, normalizeYearForBackend, parseBodyInput } from '@/utils/commonRouteHelper';
 
 type AuctionPlayersRequestBody = {
   payload?: string;
@@ -23,34 +16,8 @@ type AuctionPlayersRequestBody = {
   page?: number | string;
   pageSize?: number | string;
   auction_id?: number | string;
-  employee_ids?: any;
-  employee_id?: any;
-};
-
-const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
-
-const toOptionalPositiveIntString = (value: any): string => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return '';
-  return String(Math.trunc(parsed));
-};
-
-const normalizeYearForBackend = (value: string): string => {
-  const year = value.trim();
-  if (!year) return '';
-  const displayMatch = year.match(/^(\d{4})-(\d{4})$/);
-  if (displayMatch) {
-    return `${displayMatch[1]}${displayMatch[2].slice(2)}`;
-  }
-  return year;
-};
-
-const parseBodyInput = (body: AuctionPlayersRequestBody): AuctionPlayersRequestBody | null => {
-  if (!isEncryptionEnabled()) return body;
-  if (!body?.payload) return null;
-  const decrypted = decryptIfEnabled(body.payload);
-  if (typeof decrypted === 'string') return null;
-  return decrypted as AuctionPlayersRequestBody;
+  employee_ids?: number | string | (number | string)[];
+  employee_id?: number | string;
 };
 
 const buildListPayload = (input: AuctionPlayersRequestBody) => {

@@ -1,17 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
-
-interface BackendApiResponse {
-  status: string;
-  message: string;
-  timestamp: string;
-  code: number;
-  data: any;
-}
+import { BackendApiResponse, toTrimmedString, toOptionalNumber, toNullableNumber, normalizeYearForBackend, parseBodyInput } from '@/utils/commonRouteHelper';
 
 type AuctionCategoryRequestBody = {
   payload?: string;
@@ -20,7 +13,6 @@ type AuctionCategoryRequestBody = {
   auction_id?: number | string;
   category_name?: string;
   year?: string;
-  auctionId?: number | string;
   page?: number | string;
   pageSize?: number | string;
   min_player?: number | string;
@@ -29,104 +21,53 @@ type AuctionCategoryRequestBody = {
   increment?: number | string;
 };
 
-const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
-const toOptionalNumberString = (value: any): string => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return '';
-  return String(parsed);
-};
-
-const toOptionalNumber = (value: any): number => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
-  return parsed;
-};
-
-const toNullableNumber = (value: any): number => {
-  if (value == null) return 0;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return 0;
-  return parsed;
-};
-
-const normalizeYearForBackend = (value: string): string => {
-  const year = value.trim();
-  if (!year) return '';
-  const displayMatch = year.match(/^(\d{4})-(\d{4})$/);
-  if (displayMatch) {
-    return `${displayMatch[1]}${displayMatch[2].slice(2)}`;
-  }
-  return year;
-};
-
-const parseBodyInput = (body: AuctionCategoryRequestBody): AuctionCategoryRequestBody | null => {
-  if (!isEncryptionEnabled()) return body;
-  if (!body?.payload) return null;
-  const decrypted = decryptIfEnabled(body.payload);
-  if (typeof decrypted === 'string') return null;
-  return decrypted as AuctionCategoryRequestBody;
-};
-
-export async function GET(request: NextRequest) {
-  try {
-    const { token, errorResponse: authError } = validateAuth(request);
-    if (authError) return authError;
-
-    const { search } = new URL(request.url);
-    const params = new URLSearchParams(search);
-    const categoryId = toOptionalNumberString(params.get('id')?.trim() || params.get('category_id')?.trim() || '');
-    const year = normalizeYearForBackend(params.get('year')?.trim() || '');
-    const auctionId = toOptionalNumberString(params.get('auction_id')?.trim() || params.get('auctionId')?.trim() || '');
-    if (categoryId) params.set('category_id', categoryId);
-    if (year) params.set('year', year);
-    if (auctionId) params.set('auction_id', auctionId);
-    const endpoint = categoryId ? BACKEND_API_ENDPOINTS.AUCTION.GET_CATEGORY : BACKEND_API_ENDPOINTS.AUCTION.LIST_CATEGORIES;
-    const backendResponse = await httpClient.get<BackendApiResponse>(
-      params.toString() ? `${endpoint}?${params.toString()}` : endpoint,
-      { token: token || '' }
-    );
-    return NextResponse.json(
-      successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction categories fetched successfully'),
-      { status: 200 }
-    );
-  } catch (error) {
-    return handleApiError(error, 'Failed to fetch auction categories');
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
     const { token, errorResponse: authError } = validateAuth(request);
     if (authError) return authError;
 
-    const body = (await request.json()) as AuctionCategoryRequestBody;
-    const input = parseBodyInput(body);
-    if (!input) {
+    const requestBody = (await request.json()) as AuctionCategoryRequestBody;
+    const parsedBody = parseBodyInput(requestBody);
+    if (!parsedBody) {
       return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
     }
 
-    const categoryRecordId = toOptionalNumber(input.id);
-    const categoryId = toOptionalNumber(input.id ?? input.category_id);
-    const auctionId = toOptionalNumber(input.auction_id ?? input.auctionId);
-    const categoryName = toTrimmedString(input.category_name);
-    const yearCode = normalizeYearForBackend(toTrimmedString(input.year));
+    const {
+      id,
+      category_id,
+      auction_id,
+      category_name,
+      year,
+      page,
+      pageSize,
+      min_player,
+      max_player,
+      min_bid,
+      increment,
+    } = parsedBody;
+
+    const updateCategoryId = toOptionalNumber(id);
+    const lookupCategoryId = toOptionalNumber(id ?? category_id);
+    const auctionId = toOptionalNumber(auction_id);
+    const categoryName = toTrimmedString(category_name);
+    const yearCode = normalizeYearForBackend(toTrimmedString(year));
 
     let endpoint = '';
 
-    if (categoryRecordId && categoryName) {
+    if (updateCategoryId && categoryName) {
       endpoint = BACKEND_API_ENDPOINTS.AUCTION.UPDATE_CATEGORY;
-      const payload = isEncryptionEnabled() && body.payload
-        ? { payload: body.payload }
+      const payload = isEncryptionEnabled() && requestBody.payload
+        ? { payload: requestBody.payload }
         : {
-          ...input,
-          id: categoryRecordId,
-          auction_id: toOptionalNumber(input.auction_id ?? input.auctionId),
+          ...parsedBody,
+          id: updateCategoryId,
+          auction_id: toOptionalNumber(auction_id),
           category_name: categoryName,
           year: yearCode,
-          min_player: toNullableNumber(input.min_player),
-          max_player: toNullableNumber(input.max_player),
-          min_bid: toNullableNumber(input.min_bid),
-          increment: toNullableNumber(input.increment),
+          min_player: toNullableNumber(min_player),
+          max_player: toNullableNumber(max_player),
+          min_bid: toNullableNumber(min_bid),
+          increment: toNullableNumber(increment),
         };
       const backendResponse = await httpClient.post<BackendApiResponse>(
         endpoint,
@@ -139,10 +80,10 @@ export async function POST(request: NextRequest) {
       );
     } else if (auctionId && categoryName && yearCode) {
       endpoint = BACKEND_API_ENDPOINTS.AUCTION.CREATE_CATEGORY;
-      const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
-        ? { payload: body.payload }
+      const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && requestBody.payload
+        ? { payload: requestBody.payload }
         : {
-          ...input,
+          ...parsedBody,
           auction_id: auctionId,
           category_name: categoryName,
           year: yearCode,
@@ -152,11 +93,11 @@ export async function POST(request: NextRequest) {
         successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction category created successfully'),
         { status: 200 }
       );
-    } else if (categoryId) {
+    } else if (lookupCategoryId) {
       endpoint = BACKEND_API_ENDPOINTS.AUCTION.GET_CATEGORY;
-      const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
-        ? { payload: body.payload }
-        : { category_id: categoryId };
+      const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && requestBody.payload
+        ? { payload: requestBody.payload }
+        : { category_id: lookupCategoryId };
       const backendResponse = await httpClient.post<BackendApiResponse>(endpoint, payload, { token });
       return NextResponse.json(
         successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction category fetched successfully'),
@@ -164,15 +105,15 @@ export async function POST(request: NextRequest) {
       );
     } else {
       endpoint = BACKEND_API_ENDPOINTS.AUCTION.LIST_CATEGORIES;
-      const normalizedAuctionId = toOptionalNumber(input.auction_id ?? input.auctionId);
-      const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && body.payload
-        ? { payload: body.payload }
+      const normalizedAuctionId = toOptionalNumber(auction_id);
+      const payload: AuctionCategoryRequestBody | { payload: string } = isEncryptionEnabled() && requestBody.payload
+        ? { payload: requestBody.payload }
         : {
-            year: yearCode,
-            page: input.page,
-            pageSize: input.pageSize,
-            auction_id: normalizedAuctionId || '',
-          };
+          year: yearCode,
+          page,
+          pageSize,
+          auction_id: normalizedAuctionId || '',
+        };
       const backendResponse = await httpClient.post<BackendApiResponse>(endpoint, payload, { token });
       return NextResponse.json(
         successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction categories fetched successfully'),

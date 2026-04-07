@@ -4,10 +4,11 @@ import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
+import { toTrimmedString } from '@/utils/commonRouteHelper';
 
 interface BackendApiResponse {
 	status: string;
-	data: unknown;
+	data: any;
 	message?: string;
 }
 
@@ -21,9 +22,7 @@ type TeamPlayersRequestBody = {
 	mentor_emp_number?: number | string;
 };
 
-const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-
-const toOptionalEmployeeNumber = (value: unknown): number => {
+const toOptionalEmployeeNumber = (value: any): number => {
 	if (value === undefined) {
 		return 0;
 	}
@@ -60,7 +59,7 @@ export async function POST(request: NextRequest) {
 			} catch {
 				return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 			}
-		}else {
+		} else {
 			decryptedBody = body;
 		}
 
@@ -112,7 +111,7 @@ export async function POST(request: NextRequest) {
 				return NextResponse.json(errorResponse('Team is required', 400), { status: 400 });
 			}
 			const hasValue = (value: any): boolean => {
-			return value !== '';
+				return value !== '';
 			};
 			const captain = toOptionalEmployeeNumber(captainEmpNumber);
 			if (captain === 0) {

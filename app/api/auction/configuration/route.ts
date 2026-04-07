@@ -2,17 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { httpClient } from '@/utils/httpClient';
 import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
-
-interface BackendApiResponse {
-  status: string;
-  message: string;
-  timestamp: string;
-  code: number;
-  data: any;
-}
+import { BackendApiResponse, toTrimmedString, toNullableNumber, toNullableInt, toOptionalPositiveIntString, normalizeYearForBackend, parseBodyInput } from '@/utils/commonRouteHelper';
 
 type AuctionConfigurationRequestBody = {
   payload?: string;
@@ -32,48 +25,6 @@ type AuctionConfigurationRequestBody = {
   current_status?: string;
 };
 
-const toTrimmedString = (value: any): string => (typeof value === 'string' ? value.trim() : '');
-
-const toNullableNumberValue = (value: any): number => {
-  if (value == null) return 0;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-};
-
-const toNullableIntValue = (value: any): number => {
-  const parsed = toNullableNumberValue(value);
-  if (parsed === null) return 0;
-  return Math.trunc(parsed);
-};
-
-const toOptionalPositiveIntString = (value: any): string => {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return '';
-  return String(Math.trunc(parsed));
-};
-
-const normalizeYearForBackend = (value: string): string => {
-  const year = value.trim();
-  if (!year) return '';
-
-  const displayMatch = year.match(/^(\d{4})-(\d{4})$/);
-  if (displayMatch) {
-    return `${displayMatch[1]}${displayMatch[2].slice(2)}`;
-  }
-
-  return year;
-};
-
-const parseBodyInput = (body: AuctionConfigurationRequestBody): AuctionConfigurationRequestBody | null => {
-  if (!isEncryptionEnabled()) return body;
-  if (!body?.payload) return null;
-
-  const decrypted = decryptIfEnabled(body.payload);
-  if (typeof decrypted === 'string') return null;
-
-  return decrypted as AuctionConfigurationRequestBody;
-};
-
 const buildListPayload = (input: AuctionConfigurationRequestBody) => {
   const id = toOptionalPositiveIntString(input.id);
   const page = toOptionalPositiveIntString(input.page);
@@ -91,30 +42,47 @@ export async function POST(request: NextRequest) {
     const { token, errorResponse: authError } = validateAuth(request);
     if (authError) return authError;
 
-    const body = (await request.json()) as AuctionConfigurationRequestBody;
-    const input = parseBodyInput(body);
+    const requestBody = (await request.json()) as AuctionConfigurationRequestBody;
+    const parsedBody = parseBodyInput(requestBody);
 
-    if (!input) {
+    if (!parsedBody) {
       return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
     }
 
-    if (input.name != null) {
-      const payload = isEncryptionEnabled() && body.payload
-        ? { payload: body.payload }
+    const {
+      id,
+      page,
+      pageSize,
+      name,
+      year,
+      point_per_team,
+      min_bid,
+      bid_increase_by,
+      max_player_per_team,
+      min_player_per_team,
+      min_female_player_per_team,
+      min_male_player_per_team,
+      status,
+      current_status,
+    } = parsedBody;
+
+    if (name != null) {
+      const payload = isEncryptionEnabled() && requestBody.payload
+        ? { payload: requestBody.payload }
         : {
-            id: Number(input.id),
-            name: toTrimmedString(input.name),
-            year: normalizeYearForBackend(toTrimmedString(input.year)),
-            point_per_team: toNullableNumberValue(input.point_per_team),
-            min_bid: toNullableNumberValue(input.min_bid),
-            bid_increase_by: toNullableNumberValue(input.bid_increase_by),
-            max_player_per_team: toNullableIntValue(input.max_player_per_team),
-            min_player_per_team: toNullableIntValue(input.min_player_per_team),
-            min_female_player_per_team: toNullableIntValue(input.min_female_player_per_team),
-            min_male_player_per_team: toNullableIntValue(input.min_male_player_per_team),
-            status: toTrimmedString(input.status),
-            current_status: toTrimmedString(input.current_status),
-          };
+          id: Number(id),
+          name: toTrimmedString(name),
+          year: normalizeYearForBackend(toTrimmedString(year)),
+          point_per_team: toNullableNumber(point_per_team),
+          min_bid: toNullableNumber(min_bid),
+          bid_increase_by: toNullableNumber(bid_increase_by),
+          max_player_per_team: toNullableInt(max_player_per_team),
+          min_player_per_team: toNullableInt(min_player_per_team),
+          min_female_player_per_team: toNullableInt(min_female_player_per_team),
+          min_male_player_per_team: toNullableInt(min_male_player_per_team),
+          status: toTrimmedString(status),
+          current_status: toTrimmedString(current_status),
+        };
       const backendResponse = await httpClient.post<BackendApiResponse>(BACKEND_API_ENDPOINTS.AUCTION.UPDATE_AUCTION, payload, { token });
       return NextResponse.json(
         successResponse(encryptIfEnabled(backendResponse.data), backendResponse.message || 'Auction configuration updated successfully'),
@@ -122,11 +90,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const listPayload = buildListPayload(input);
+    const listPayload = buildListPayload({ id, page, pageSize });
     const isSingle = !!listPayload.id;
 
-    const backendPayload = isEncryptionEnabled() && body.payload
-      ? { payload: body.payload }
+    const backendPayload = isEncryptionEnabled() && requestBody.payload
+      ? { payload: requestBody.payload }
       : listPayload;
 
     const endpoint = isSingle
