@@ -72,7 +72,7 @@ export default function PartialLeaveDrawer({ open, onClose }: { open: boolean; o
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
               <label className="form-label fw-semibold"><i className="pli-calendar me-1" />{t('leave.date')}</label>
-              <input type="date" className="form-control" value={fromDate} min={today} required onChange={(e) => setFromDate(e.target.value)} />
+              <input type="date" className="form-control" value={fromDate} min={today} required onClick={(e) => (e.target as HTMLInputElement).showPicker()} onChange={(e) => setFromDate(e.target.value)} />
             </div>
 
             <div className="mb-3">

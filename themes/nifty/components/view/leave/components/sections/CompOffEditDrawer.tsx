@@ -92,12 +92,12 @@ export default function CompOffEditDrawer({ open, row, onClose, onSuccess }: Pro
               <div className="col-6">
                 <label className="form-label">{t('leave.fromDate')}</label>
                 <input type="date" className="form-control" value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)} max={today} required />
+                  onClick={(e) => (e.target as HTMLInputElement).showPicker()} onChange={(e) => setFromDate(e.target.value)} max={today} required />
               </div>
               <div className="col-6">
                 <label className="form-label">{t('leave.toDate')}</label>
                 <input type="date" className="form-control" value={toDate}
-                  onChange={(e) => setToDate(e.target.value)} max={today} required />
+                  onClick={(e) => (e.target as HTMLInputElement).showPicker()} onChange={(e) => setToDate(e.target.value)} max={today} required />
               </div>
             </div>
 

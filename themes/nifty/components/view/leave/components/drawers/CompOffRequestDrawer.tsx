@@ -87,11 +87,11 @@ export default function CompOffRequestDrawer({ open, onClose }: { open: boolean;
             <div className="row g-2 mb-3">
               <div className="col-6">
                 <label className="form-label">{t('leave.fromDate')}</label>
-                <input type="date" className="form-control" value={fromDate} onChange={(e) => setFromDate(e.target.value)} max={today} required />
+                <input type="date" className="form-control" value={fromDate} onClick={(e) => (e.target as HTMLInputElement).showPicker()} onChange={(e) => setFromDate(e.target.value)} max={today} required />
               </div>
               <div className="col-6">
                 <label className="form-label">{t('leave.toDate')}</label>
-                <input type="date" className="form-control" value={toDate} onChange={(e) => setToDate(e.target.value)} max={today} required />
+                <input type="date" className="form-control" value={toDate} onClick={(e) => (e.target as HTMLInputElement).showPicker()} onChange={(e) => setToDate(e.target.value)} max={today} required />
               </div>
             </div>
 

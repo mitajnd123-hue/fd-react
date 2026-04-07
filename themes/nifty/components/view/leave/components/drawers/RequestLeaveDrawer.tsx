@@ -171,6 +171,7 @@ export default function RequestLeaveDrawer({ open, onClose, year }: { open: bool
                   value={fromDate}
                   min={today}
                   required
+                  onClick={(e) => (e.target as HTMLInputElement).showPicker()}
                   onChange={(e) => {
                     setFromDate(e.target.value);
                     if (!toDate || e.target.value > toDate) setToDate(e.target.value);
@@ -186,6 +187,7 @@ export default function RequestLeaveDrawer({ open, onClose, year }: { open: bool
                     value={toDate}
                     min={fromDate}
                     required
+                    onClick={(e) => (e.target as HTMLInputElement).showPicker()}
                     onChange={(e) => setToDate(e.target.value)}
                   />
                 </div>

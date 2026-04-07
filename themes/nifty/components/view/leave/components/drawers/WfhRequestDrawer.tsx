@@ -97,6 +97,7 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
                   value={startDate}
                   min={today}
                   required
+                  onClick={(e) => (e.target as HTMLInputElement).showPicker()}
                   onChange={(e) => setStartDate(e.target.value)}
                 />
               </div>
@@ -111,6 +112,7 @@ export default function WfhRequestDrawer({ open, onClose }: { open: boolean; onC
                   value={endDate}
                   min={startDate || today}
                   required
+                  onClick={(e) => (e.target as HTMLInputElement).showPicker()}
                   onChange={(e) => setEndDate(e.target.value)}
                 />
               </div>

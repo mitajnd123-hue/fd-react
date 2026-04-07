@@ -112,11 +112,13 @@ export default function EditLeaveForm({ leaveId, initialData, leaveTypes, onSucc
           <div className="d-flex flex-column flex-grow-1">
             <span className="text-muted small">{t('leave.from')}</span>
             <input type="date" className="form-control form-control-sm fw-bold" value={fromDate} required
+              onClick={(e) => (e.target as HTMLInputElement).showPicker()}
               onChange={(e) => { setFromDate(e.target.value); if (!toDate || e.target.value > toDate) setToDate(e.target.value); }} />
           </div>
           <div className="d-flex flex-column flex-grow-1 align-items-end">
             <span className="text-muted small">{t('leave.to')}</span>
             <input type="date" className="form-control form-control-sm fw-bold text-end" value={toDate} min={fromDate} required
+              onClick={(e) => (e.target as HTMLInputElement).showPicker()}
               onChange={(e) => setToDate(e.target.value)} />
           </div>
         </div>
