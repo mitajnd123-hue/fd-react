@@ -4,10 +4,11 @@ import { successResponse, errorResponse } from '@/utils/apiResponseHelpers';
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
 import { BACKEND_API_ENDPOINTS } from '@/routes/backendApiEndpoints';
 import { handleApiError, validateAuth } from '@/utils/apiRouteUtils';
+import { toTrimmedString } from '@/utils/commonRouteHelper';
 
 interface BackendApiResponse {
 	status: string;
-	data: unknown;
+	data: any;
 	message?: string;
 }
 
@@ -16,32 +17,19 @@ type TeamPlayersRequestBody = {
 	team?: string;
 	year?: string;
 	mode?: 'edit' | 'view';
-	captain_emp_number?: number | string | null;
-	vice_captain_emp_number?: number | string | null;
-	mentor_emp_number?: number | string | null;
+	captain_emp_number?: number | string;
+	vice_captain_emp_number?: number | string;
+	mentor_emp_number?: number | string;
 };
 
-const toTrimmedString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-
-const toOptionalEmployeeNumber = (value: unknown): number | null => {
-	if (value === undefined || value === null || value === '') {
-		return null;
+const toOptionalEmployeeNumber = (value: any): number => {
+	if (value === undefined) {
+		return 0;
 	}
 
 	const parsed = Number(value);
-	return Number.isFinite(parsed) ? parsed : null;
+	return Number.isFinite(parsed) ? parsed : 0;
 };
-
-export async function GET() {
-	try {
-		return NextResponse.json(
-			errorResponse('Method not allowed. Use POST for this endpoint.', 405),
-			{ status: 405 }
-		);
-	} catch (error) {
-		return handleApiError(error, 'Method not allowed');
-	}
-}
 
 export async function POST(request: NextRequest) {
 	try {
@@ -55,12 +43,12 @@ export async function POST(request: NextRequest) {
 			team?: string;
 			year?: string;
 			mode?: 'edit' | 'view';
-			captain_emp_number?: number | string | null;
-			vice_captain_emp_number?: number | string | null;
-			mentor_emp_number?: number | string | null;
+			captain_emp_number?: number | string;
+			vice_captain_emp_number?: number | string;
+			mentor_emp_number?: number | string;
 		};
 
-		let decryptedBody: DecryptedBody | null = null;
+		let decryptedBody: DecryptedBody;
 		if (encryptionEnabled && body?.payload) {
 			try {
 				const decrypted = decryptIfEnabled(body.payload);
@@ -71,6 +59,8 @@ export async function POST(request: NextRequest) {
 			} catch {
 				return NextResponse.json(errorResponse('Invalid encrypted payload', 400), { status: 400 });
 			}
+		} else {
+			decryptedBody = body;
 		}
 
 		const input = encryptionEnabled ? (decryptedBody || {}) : body;
@@ -78,19 +68,21 @@ export async function POST(request: NextRequest) {
 		const year = toTrimmedString(input.year);
 		const mode = input.mode;
 		const captainEmpNumber = input.captain_emp_number;
-		const isFetchRequest = !!team && (captainEmpNumber === undefined || captainEmpNumber === null || captainEmpNumber === '');
-
+		const isFetchRequest = !!team && !captainEmpNumber;
 		if (isFetchRequest) {
-			const backendParams = new URLSearchParams();
-			backendParams.set('team', team);
-			if (year) {
-				backendParams.set('year', year);
-			}
-			if (mode) {
-				backendParams.set('mode', mode);
-			}
+			const backendPayload = encryptionEnabled
+				? { payload: body.payload as string }
+				: {
+					team,
+					year: year ?? '',
+					mode: mode ?? '',
+				};
 
-			const backendResponse = await httpClient.get<BackendApiResponse>(`${BACKEND_API_ENDPOINTS.ACTIVITY.TEAM_PLAYERS}?${backendParams.toString()}`, { token });
+			const backendResponse = await httpClient.post<BackendApiResponse>(
+				BACKEND_API_ENDPOINTS.ACTIVITY.TEAM_PLAYERS,
+				backendPayload,
+				{ token }
+			);
 
 			return NextResponse.json(
 				successResponse(encryptIfEnabled(backendResponse.data), 'Team players fetched successfully'),
@@ -104,8 +96,8 @@ export async function POST(request: NextRequest) {
 				team: string;
 				year?: string;
 				captain_emp_number: number;
-				vice_captain_emp_number: number | null;
-				mentor_emp_number: number | null;
+				vice_captain_emp_number: number;
+				mentor_emp_number: number;
 			};
 
 		if (encryptionEnabled) {
@@ -118,25 +110,27 @@ export async function POST(request: NextRequest) {
 			if (!team) {
 				return NextResponse.json(errorResponse('Team is required', 400), { status: 400 });
 			}
-
+			const hasValue = (value: any): boolean => {
+				return value !== '';
+			};
 			const captain = toOptionalEmployeeNumber(captainEmpNumber);
-			if (captain === null) {
+			if (captain === 0) {
 				return NextResponse.json(errorResponse('Captain is required', 400), { status: 400 });
 			}
 
 			const viceCaptain = toOptionalEmployeeNumber(input.vice_captain_emp_number);
-			if (input.vice_captain_emp_number !== undefined && input.vice_captain_emp_number !== null && input.vice_captain_emp_number !== '' && viceCaptain === null) {
+			if (hasValue(input.vice_captain_emp_number) && viceCaptain === 0) {
 				return NextResponse.json(errorResponse('Vice captain must be a valid number', 400), { status: 400 });
 			}
 
 			const mentor = toOptionalEmployeeNumber(input.mentor_emp_number);
-			if (input.mentor_emp_number !== undefined && input.mentor_emp_number !== null && input.mentor_emp_number !== '' && mentor === null) {
+			if (hasValue(input.mentor_emp_number) && mentor === 0) {
 				return NextResponse.json(errorResponse('Mentor must be a valid number', 400), { status: 400 });
 			}
 
 			backendPayload = {
 				team,
-				year: year || undefined,
+				year: year ?? '',
 				captain_emp_number: captain,
 				vice_captain_emp_number: viceCaptain,
 				mentor_emp_number: mentor,

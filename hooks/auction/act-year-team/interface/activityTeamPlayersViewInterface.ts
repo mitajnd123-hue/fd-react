@@ -4,4 +4,5 @@ export interface TeamPlayerViewRow {
   role: "CAPTAIN" | "VICE CAPTAIN" | "PLAYER";
   points: number;
   profile_picture: string | null;
+  active_status: string;
 }

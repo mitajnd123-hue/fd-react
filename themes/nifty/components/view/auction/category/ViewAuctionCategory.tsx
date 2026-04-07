@@ -9,18 +9,30 @@ import { useAuctionCategory } from '@/hooks/auction/category/useAuctionCategory'
 import PrimaryDetailsCard from './components/PrimaryDetailsCard';
 import RecordHistoryCard from './components/RecordHistoryCard';
 import InfoAlert from './components/InfoAlert';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 const ViewAuctionCategory: React.FC = () => {
-    const { category, isDetailLoading, goList, goUpdate } = useAuctionCategory({ mode: 'view' });
+    const router = useRouter();
+    const t = useTranslations();
+    const ta = useTranslations('auction');
+    const { category, isDetailLoading, isGuardChecking, shouldBlockRender, routes, setCategoryContextById } = useAuctionCategory({ mode: 'view' });
+
+    if (isGuardChecking || shouldBlockRender) {
+        return (
+            <div className="vh-50 d-flex justify-content-center align-items-center"><BallSpinLoading /></div>
+        );
+    }
 
     return (
         <div className="pb-5">
             <PageHeader
-                title="Category Details"
+                title={`${t('common.view')} ${ta('category.auctionCategoryLabel')}`}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: 'Auction Categories', url: '/act-category' },
-                    { label: 'View Details', active: true },
+                    { label: ta('category.title'), url: routes.list },
+                    { label: t('common.view'), active: true },
                 ]}
             />
 
@@ -35,9 +47,12 @@ const ViewAuctionCategory: React.FC = () => {
                             <Card className="border-0 shadow-sm rounded-4">
                                 <PrimaryDetailsCard category={category} />
                                 <div className="card-footer bg-transparent border-top p-4 d-flex justify-content-between">
-                                    <Button className="btn btn-outline-secondary px-4" onClick={goList}>Back to List</Button>
-                                    <Button className="btn btn-primary px-4 shadow-sm" onClick={() => goUpdate(category.id)}>
-                                        Edit Configuration
+                                    <Link className="btn btn-outline-secondary px-4" href={routes.list}>{t('common.back')}</Link>
+                                    <Button className="btn btn-primary px-4 shadow-sm" onClick={() => {
+                                        setCategoryContextById(category.id);
+                                        router.push(routes.update);
+                                    }}>
+                                        {t('common.edit')}
                                     </Button>
                                 </div>
                             </Card>
@@ -48,12 +63,7 @@ const ViewAuctionCategory: React.FC = () => {
                             <Card className="border-0 shadow-sm rounded-4 mb-4">
                                 <RecordHistoryCard createdAt={category.created_at} modifiedAt={category.modified_at} />
                             </Card>
-                            <InfoAlert message={
-                                <>
-                                    This category is active for the <strong>{category.year}</strong> cycle. 
-                                    Modifying these values may affect ongoing live auctions.
-                                </>
-                            } />
+                            <InfoAlert message={`${ta('category.activeForCyclePrefix')} ${category.year} ${ta('category.activeForCycleSuffix')}`} />
                         </div>
                     </div>
                 </div>

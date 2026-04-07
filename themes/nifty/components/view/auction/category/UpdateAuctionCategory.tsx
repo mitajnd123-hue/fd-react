@@ -9,23 +9,29 @@ import PlayersLimitsCard from './components/PlayersLimitsCard';
 import ActionSidebar from './components/ActionSidebar';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useAuctionCategory } from "@/hooks/auction/category/useAuctionCategory";
+import { useTranslations } from 'next-intl';
 
 const UpdateAuctionCategory: React.FC = () => {
+  const t = useTranslations();
+  const ta = useTranslations('auction');
   const {
     category,
     years,
     auctions,
     isDetailLoading,
+    isGuardChecking,
+    shouldBlockRender,
     isUpdating,
     form,
     canSubmit,
     setFormField,
+    touchField,
     getValidationErrors,
     submitUpdate,
-    goList,
+    routes,
   } = useAuctionCategory({ mode: "update" });
 
-  if (isDetailLoading) {
+  if (isGuardChecking || shouldBlockRender || isDetailLoading) {
     return (
       <div className="vh-100 d-flex flex-column justify-content-center align-items-center bg-light">
         <BallSpinLoading />
@@ -36,17 +42,17 @@ const UpdateAuctionCategory: React.FC = () => {
   // No custom input style, use Bootstrap only
 
   return (
-    <div className="container-lg pb-5">
+    <>
       <PageHeader
-        title="Edit Auction Category"
+        title={`${t('common.edit')} ${ta('category.auctionCategoryLabel')}`}
         breadcrumbs={[
           { label: <i className="pli-home" />, url: "/" },
-          { label: "Auction Categories", url: "/act-category" },
-          { label: "Edit", active: true },
+          { label: ta('category.title'), url: routes.list },
+          { label: t('common.edit'), active: true },
         ]}
       />
 
-      <div className="row g-4 pb-0 px-0 px-md-5 mt-1">
+      <div className="row g-4 pb-0 px-0 mt-1">
         {/* LEFT COLUMN: Configuration Forms */}
         <div className="col-lg-8">
           <div className="d-flex flex-column gap-4">
@@ -59,12 +65,18 @@ const UpdateAuctionCategory: React.FC = () => {
                     <i className="pli-gear fs-4"></i>
                   </div>
                   <div className="flex-grow-1 ms-3">
-                    <h5 className="mb-0 fw-bold">General Information</h5>
-                    <small className="text-muted small">Primary identity and period</small>
+                    <h5 className="mb-0 fw-bold">{ta('category.generalInfo')}</h5>
+                    <small className="text-muted small">{ta('category.generalInfoSubtitle')}</small>
                   </div>
                 </div>
               </div>
-              <GeneralInfoForm form={form} years={years} auctions={auctions} setFormField={setFormField} errors={getValidationErrors} />
+              <GeneralInfoForm form={form}
+                years={years}
+                auctions={auctions}
+                setFormField={setFormField}
+                touchField={touchField}
+                errors={getValidationErrors}
+              />
             </Card>
 
             {/* SECTION: Bidding Rules */}
@@ -75,8 +87,8 @@ const UpdateAuctionCategory: React.FC = () => {
                     <i className="pli-coins fs-4"></i>
                   </div>
                   <div className="flex-grow-1 ms-3">
-                    <h5 className="mb-0 fw-bold">Bidding Rules</h5>
-                    <small className="text-muted small">Financial constraints and steps</small>
+                    <h5 className="mb-0 fw-bold">{ta('category.biddingRules')}</h5>
+                    <small className="text-muted small">{ta('category.biddingRulesSubtitle')}</small>
                   </div>
                 </div>
               </div>
@@ -100,13 +112,13 @@ const UpdateAuctionCategory: React.FC = () => {
               isLoading={isUpdating}
               canSubmit={canSubmit}
               onSubmit={submitUpdate}
-              onCancel={goList}
-              label={category?.category_name || 'New Category'}
+              cancelHref={routes.list}
+              label={category?.category_name || ta('category.newCategory')}
             />
           </Card>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

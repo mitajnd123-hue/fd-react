@@ -1,87 +1,42 @@
 "use client";
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
-import { notification_alert } from '@/utils/notifications';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
-import { ApiResponse,SuccessResponse,BackendResponse,AuctionConfigurationResponseData,AuctionConfigurationItem } from './interface/auctionConfigurationInterface';
+import { AuctionConfigurationResponseData, AuctionConfigurationItem } from './interface/auctionConfigurationInterface';
+import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
+import { getAuctionHeaders, getAuctionErrorMessage, normalizeYearForBackend, buildEncryptedBody, extractAuctionCleanData, AUCTION_CONFIGURATION_ROUTES } from '@/hooks/auction/auctionHookUtils';
 
+// ==================== CONSTANTS ====================
 
 // De-duplicate concurrent detail requests (helps with React Strict Mode remounts in dev).
 const configurationDetailInFlight = new Map<number, Promise<AuctionConfigurationItem>>();
 
-const extractData = <T>(json: ApiResponse<T>): T => {
-  const successWrapped = json as Partial<SuccessResponse<T>>;
-  if (typeof successWrapped.success === 'boolean') {
-    if (!successWrapped.success || successWrapped.data === undefined || successWrapped.data === null) {
-      throw new Error(successWrapped.message || 'Request failed');
-    }
-
-    return decryptIfEnabled(successWrapped.data) as T;
-  }
-
-  const wrapped = json as Partial<BackendResponse<T>>;
-  if (typeof wrapped.code === 'number') {
-    if (wrapped.code !== 200 || wrapped.data === undefined || wrapped.data === null) {
-      throw new Error(wrapped.message || 'Request failed');
-    }
-    return decryptIfEnabled(wrapped.data) as T;
-  }
-
-  return decryptIfEnabled(json) as T;
-};
-
-const normalizeYearForBackend = (value: string): string => {
-  const year = value.trim();
-  const match = year.match(/^(\d{4})-(\d{4})$/);
-  if (!match) {
-    return year;
-  }
-
-  return `${match[1]}${match[2].slice(2)}`;
-};
-
-const getErrorMessageFromResponse = async (response: Response, fallback: string): Promise<string> => {
-  try {
-    const json = await response.json();
-    return json?.message || fallback;
-  } catch {
-    return fallback;
-  }
-};
+// ==================== API FUNCTIONS ====================
 
 const callAuctionConfigurationApi = async (payload: {
   page: number;
   pageSize: number;
 }): Promise<AuctionConfigurationResponseData> => {
-  const encryptionEnabled = isEncryptionEnabled();
-  const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt auction configuration payload');
-  }
-
-  const requestBody = encryptionEnabled
-    ? { payload: encryptedPayload }
-    : payload;
+  const body = buildEncryptedBody(payload, 'auction configuration payload');
 
   const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(requestBody),
+    headers: getAuctionHeaders(),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
-    throw new Error(await getErrorMessageFromResponse(response, 'Failed to fetch auction configurations'));
+    throw new Error(await getAuctionErrorMessage(response, 'Failed to fetch auction configurations'));
   }
 
   const json = await response.json();
-  const data = extractData<AuctionConfigurationResponseData | string>(json);
+  const data = extractAuctionCleanData<AuctionConfigurationResponseData | string>(json as Record<string, unknown>);
 
   if (typeof data === 'string') {
     return decryptIfEnabled(data) as unknown as AuctionConfigurationResponseData;
@@ -90,61 +45,24 @@ const callAuctionConfigurationApi = async (payload: {
   return data;
 };
 
-export function useAuctionConfiguration(page: number, pageSize: number) {
-  const listQuery = useQuery<AuctionConfigurationResponseData, Error>({
-    queryKey: ['auction-configuration', page, pageSize],
-    queryFn: () => callAuctionConfigurationApi({ page, pageSize }),
-    staleTime: 60_000,
-    refetchOnMount: true,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    retry: 1,
-  });
-
-  const list = useMemo(() => listQuery.data?.items || [], [listQuery.data?.items]);
-  const totalCount = listQuery.data?.total_count || 0;
-
-  return {
-    list,
-    totalCount,
-    isLoading: listQuery.isLoading || listQuery.isFetching,
-    error: listQuery.error,
-  };
-}
-
 async function fetchAuctionConfigurationById(id: number, signal?: AbortSignal): Promise<AuctionConfigurationItem> {
-  const encryptionEnabled = isEncryptionEnabled();
-  const requestPayload = { id };
-  const encryptedPayload = encryptionEnabled ? encryptIfEnabled(requestPayload) : requestPayload;
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt auction configuration detail payload');
-  }
-
-  const body = encryptionEnabled
-    ? { payload: encryptedPayload }
-    : requestPayload;
+  const body = buildEncryptedBody({ id }, 'auction configuration detail payload');
 
   const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuctionHeaders(),
     body: JSON.stringify(body),
     signal,
   });
 
   if (!response.ok) {
-    throw new Error(await getErrorMessageFromResponse(response, 'Failed to fetch auction configuration detail'));
+    throw new Error(await getAuctionErrorMessage(response, 'Failed to fetch auction configuration detail'));
   }
 
   const json = await response.json();
-  const data = extractData<{ item: AuctionConfigurationItem } | string>(json);
-
-  if (typeof data === 'string') {
-    throw new Error('Invalid auction configuration detail payload');
-  }
-
+  const data = extractAuctionCleanData<{ item: AuctionConfigurationItem }>(json as Record<string, unknown>);
   return data.item;
 }
 
@@ -168,7 +86,6 @@ export async function getAuctionConfigurationById(id: number, signal?: AbortSign
 }
 
 export async function updateAuctionConfiguration(payload: AuctionConfigurationItem): Promise<void> {
-  const encryptionEnabled = isEncryptionEnabled();
   const requestPayload = {
     id: payload.id,
     name: payload.name,
@@ -184,24 +101,54 @@ export async function updateAuctionConfiguration(payload: AuctionConfigurationIt
     current_status: payload.current_status || '',
   };
 
-  const encryptedPayload = encryptionEnabled ? encryptIfEnabled(requestPayload) : requestPayload;
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt auction configuration update payload');
-  }
-
-  const body = encryptionEnabled ? { payload: encryptedPayload } : requestPayload;
+  const body = buildEncryptedBody(requestPayload, 'auction configuration update payload');
   const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.CONFIGURATION, {
-    method: 'PUT',
+    method: 'POST',
     credentials: 'include',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuctionHeaders(),
     body: JSON.stringify(body),
   });
 
   if (!response.ok) {
-    throw new Error(await getErrorMessageFromResponse(response, 'Failed to update auction configuration'));
+    throw new Error(await getAuctionErrorMessage(response, 'Failed to update auction configuration'));
   }
 
-  notification_alert('success', 'Configuration updated successfully');
+}
+
+// ==================== EXPORTED HOOK ====================
+
+export function useAuctionConfiguration(initialPageSize = 10) {
+  const clearContext = useAuctionConfigurationStore((state) => state.clearContext);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(initialPageSize);
+
+  useEffect(() => {
+    clearContext();
+  }, [clearContext]);
+
+  const listQuery = useQuery<AuctionConfigurationResponseData, Error>({
+    queryKey: ['auction-configuration', page, pageSize],
+    queryFn: () => callAuctionConfigurationApi({ page, pageSize }),
+    staleTime: 60_000,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: 1,
+  });
+
+  const list = useMemo(() => listQuery.data?.items || [], [listQuery.data?.items]);
+  const totalCount = listQuery.data?.total_count || 0;
+
+  return {
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    routes: AUCTION_CONFIGURATION_ROUTES,
+    list,
+    totalCount,
+    isLoading: listQuery.isLoading || listQuery.isFetching,
+    error: listQuery.error,
+  };
 }
