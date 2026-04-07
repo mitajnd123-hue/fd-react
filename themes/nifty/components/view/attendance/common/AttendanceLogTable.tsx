@@ -1,10 +1,9 @@
 "use client";
-
 import React from "react";
 import AttendanceLogModal from "./AttendanceLogModal";
-import { hasLogsForRow, rowStyle, statusMeta, getHintClassName, useAttendanceLogTable } from "@/hooks/attendance/useAttendance";
-import type { Row } from "@/hooks/attendance/interface/attendanceInterface";
 import Link from "next/link";
+import { getHintClassName, hasLogsForRow, rowStyle, statusMeta, useAttendanceLogTable } from "@/hooks/attendance/me/useLogTable";
+import type { MonthItem, Row } from "@/hooks/attendance/me/interface/attendanceLogInterface";
 
 type Props = {
     months?: Array<{
@@ -14,29 +13,15 @@ type Props = {
         month: string;
         year: string;
         monthName: string;
-    }>;
+    }> | MonthItem[];
     selectedMonth?: string | null;
     onMonthChange?: (monthYear: string) => void;
-    summary?: any;
+    summary?: unknown;
 };
 
 const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthChange, summary }) => {
     const {
-        computedTabs,
-        activeMonth,
-        monthTitle,
-        rows,
-        stats,
-        showHolidayList,
-        toggleHolidayList,
-        onSelectMonth,
-        popoverRowId,
-        popoverPos,
-        activePunchEntries,
-        isLoadingDetails,
-        openPopover,
-        closePopover,
-        keepPopoverOpen,
+        rows, popoverRowId, popoverPos, activePunchEntries, isLoadingDetails, openPopover, closePopover, keepPopoverOpen,
     } = useAttendanceLogTable({ months, selectedMonth, onMonthChange, summary });
 
     return (
@@ -51,64 +36,9 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                             <div className="small opacity-75 d-none d-md-block">Hover Logs icon to view punch in/out times</div>
                         </div>
                         <div className="d-flex align-items-center gap-2 flex-wrap">
-                            <Link href="/attendance/custom-punch-in-out" className="btn btn-light">Go to Custom Punch In/Out</Link>
+                            <Link href="/me/attendance/custom-punch-in-out" className="btn btn-light">Go to Custom Punch In/Out</Link>
                         </div>
                     </div>
-                </div>
-
-                <div className="px-3 px-md-4 py-3 border-bottom">
-                    <div className="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3">
-                        <div className="attn-monthInfo">
-                            <div className="fw-bold attn-monthTitle">
-                                {monthTitle}
-                            </div>
-
-                            <div className="d-flex flex-wrap gap-2 mt-2">
-                                <span className="badge rounded-pill bg-success text-white attn-summaryBadge">
-                                    Present: {stats.present}
-                                </span>
-                                <span className="badge rounded-pill bg-danger text-white attn-summaryBadge">
-                                    Absent: {stats.absent}
-                                </span>
-                                <span className="badge rounded-pill bg-dark text-white attn-summaryBadge">
-                                    Leave: {stats.leave}
-                                </span>
-                                <button
-                                    type="button"
-                                    className="badge rounded-pill bg-warning text-dark attn-holidayButton"
-                                    onClick={toggleHolidayList}
-                                >
-                                    Holiday: {stats.holiday}
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="d-flex flex-wrap gap-2 justify-content-start justify-content-md-end">
-                            {computedTabs.map((monthItem) => (
-                                <button
-                                    key={monthItem.value}
-                                    type="button"
-                                    className={`btn btn-sm fw-bold attn-monthTabButton ${activeMonth === monthItem.value ? "btn-primary" : "btn-outline-primary"}`}
-                                    onClick={() => onSelectMonth(monthItem.value)}
-                                >
-                                    {monthItem.label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {showHolidayList && summary?.holidays && summary.holidays.length > 0 && (
-                        <div className="mt-3">
-                            <div className="card shadow-sm p-3">
-                                <div className="fw-bold mb-2">Holidays</div>
-                                <ul className="mb-0">
-                                    {summary.holidays.map((holidayItem: any) => (
-                                        <li key={holidayItem.date}>{holidayItem.label}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </div>
-                    )}
                 </div>
 
                 <div className="p-2 p-md-3">
@@ -151,21 +81,21 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                                                 </span>
 
                                                 <div className="d-flex align-items-center flex-wrap attn-metricsGroup">
-                                                    {row.effective && row.effective !== "-" && (
-                                                        <span
-                                                            className="badge rounded-pill text-white attn-metricBadge attn-effectiveBadge"
-                                                        >
-                                                            <i className="pli-time-clock me-1" />
-                                                            Effective: {row.effective}
-                                                        </span>
-                                                    )}
-
                                                     {row.gross && row.gross !== "-" && (
                                                         <span
                                                             className="badge rounded-pill text-white attn-metricBadge attn-grossBadge"
                                                         >
                                                             <i className="pli-time-clock me-1" />
                                                             Gross: {row.gross}
+                                                        </span>
+                                                    )}
+
+                                                    {row.effective && row.effective !== "-" && (
+                                                        <span
+                                                            className="badge rounded-pill text-white attn-metricBadge attn-effectiveBadge"
+                                                        >
+                                                            <i className="pli-time-clock me-1" />
+                                                            Effective: {row.effective}
                                                         </span>
                                                     )}
 

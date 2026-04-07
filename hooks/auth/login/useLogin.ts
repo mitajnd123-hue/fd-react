@@ -103,6 +103,22 @@ export async function handleLogin({
         setUser,
       });
 
+      if (typeof window !== 'undefined') {
+        const payload = response.data as {
+          canViewDropdown?: boolean;
+        };
+        const loginFlag =
+          typeof payload.canViewDropdown === 'boolean'
+            ? payload.canViewDropdown
+            : null;
+
+        if (loginFlag === null) {
+          localStorage.removeItem('attendance_can_view_dropdown');
+        } else {
+          localStorage.setItem('attendance_can_view_dropdown', loginFlag ? 'true' : 'false');
+        }
+      }
+
       // const successMessage = (response.data as { message?: string } | undefined)?.message || response.message || '';
 
       // Redirect to home/dashboard

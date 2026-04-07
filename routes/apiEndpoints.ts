@@ -64,16 +64,18 @@ export const API_ENDPOINTS = {
     PLAYERS: `${API_BASE}/api/auction/players`,
     CONFIGURATION: `${API_BASE}/api/auction/configuration`,
   },
-  
+
   ATTENDANCE: {
-    INDEX: `${API_BASE}/api/attendance`,
-    CUSTOM_PUNCH_IN_OUT: `${API_BASE}/api/attendance/custom-punch-in-out`,
-    LOG_DETAILS: `${API_BASE}/api/attendance/log-details`,
+    INDEX: `${API_BASE}/api/attendance/me/attendance-summary`,
+    CUSTOM_PUNCH_IN_OUT: `${API_BASE}/api/attendance/me/custom-punch-in-out`,
+    LOG_DETAILS: `${API_BASE}/api/attendance/me/log-details`,
   },
 
-  ATTENDANCE_ORG: { 
-    FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance-org/attendance-org-employee-list`,
-    EMPLOYEE_DETAIL: `${API_BASE}/api/attendance-org/attendance-org-employee-detail`,
+  ATTENDANCE_ORG: {
+    EMPLOYEES: `${API_BASE}/api/attendance/org/employees`,
+    EMPLOYEE_DETAIL: `${API_BASE}/api/attendance/org/employees/detail`,
+    // Backward-compatible aliases
+    FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance/org/employees`,
   },
 
 } as const;

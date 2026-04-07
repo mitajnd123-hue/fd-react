@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { ColDef } from 'ag-grid-community';
+import { useTranslations } from 'next-intl';
 
 import PageHeader from '@/themes/nifty/components/common/PageHeader';
 import Card from '@/themes/nifty/components/ui-element/Card';
@@ -11,6 +12,8 @@ import { useAuctionConfigurationListTable } from '@/hooks/auction/configuration/
 ensureAgGridSetup();
 
 const AuctionConfigurationList: React.FC = () => {
+  const t = useTranslations();
+  const ta = useTranslations('auction');
   const {
     page,
     setPage,
@@ -32,10 +35,10 @@ const AuctionConfigurationList: React.FC = () => {
   return (
     <>
       <PageHeader
-        title="Auction Configuration"
+        title={ta('configuration.title')}
         breadcrumbs={[
           { label: <i className="pli-home" />, url: '/' },
-          { label: 'Auction Configuration', active: true },
+          { label: ta('configuration.title'), active: true },
         ]}
       />
 
@@ -43,7 +46,7 @@ const AuctionConfigurationList: React.FC = () => {
         <div className="card-body">
           <div className="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
             <p className="mb-0 text-muted">
-              Showing {fromRecord}-{toRecord} of {totalCount} items.
+                {t('table.showing')} {fromRecord}-{toRecord} {t('table.to')} {totalCount}
             </p>
 
             <div className="d-flex align-items-center gap-2">
@@ -52,14 +55,14 @@ const AuctionConfigurationList: React.FC = () => {
                 value={String(pageSize)}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
               >
-                <option value="10">Page Size: 10</option>
-                <option value="25">Page Size: 25</option>
-                <option value="50">Page Size: 50</option>
+                  <option value="10">{t('table.pageSize')}: 10</option>
+                  <option value="25">{t('table.pageSize')}: 25</option>
+                  <option value="50">{t('table.pageSize')}: 50</option>
               </select>
             </div>
           </div>
 
-          <AgTableErrorAlert error={error} fallbackMessage="Failed to load data" />
+          <AgTableErrorAlert error={error} fallbackMessage={ta('configuration.failedLoadData')} />
 
           <AgTableGrid
             rowData={agTableData}
@@ -75,11 +78,11 @@ const AuctionConfigurationList: React.FC = () => {
               suppressPaginationPanel: true,
               loading: false,
               suppressNoRowsOverlay: false,
-              overlayNoRowsTemplate: "<span class='ag-overlay-no-rows-center'>No active configuration found.</span>",
+              overlayNoRowsTemplate: "<span class='ag-overlay-no-rows-center'>" + ta('configuration.noActiveConfigFound') + "</span>",
             }}
           />
 
-          <nav className="mt-4" aria-label="Auction configuration table navigation">
+          <nav className="mt-4" aria-label={ta('configuration.tableNavigation')}>
             <ul className="pagination mb-0 justify-content-end">
               <li className={`page-item ${page === 1 ? 'disabled' : ''}`}>
                 <button
@@ -87,7 +90,7 @@ const AuctionConfigurationList: React.FC = () => {
                   onClick={onPrev}
                   disabled={page === 1 || isLoading}
                 >
-                  Previous
+                  {t('common.previous')}
                 </button>
               </li>
 
@@ -105,7 +108,7 @@ const AuctionConfigurationList: React.FC = () => {
                   onClick={onNext}
                   disabled={page === totalPages || isLoading}
                 >
-                  Next
+                  {t('common.next')}
                 </button>
               </li>
             </ul>

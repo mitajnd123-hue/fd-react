@@ -1,35 +1,47 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from 'next-intl';
 import { useActivityTeamDetails } from "@/hooks/auction/act-year-team/useActivity";
+import { ACTIVITY_TEAM_ROUTES, getAuctionMessage, setAuctionGuardAlert } from "@/hooks/auction/auctionHookUtils";
 import { useActivityTeamStore } from "@/stores/useActivityTeamStore";
 import { notification_alert } from "@/utils/notifications";
 import { TeamPlayerViewRow } from "./interface/activityTeamPlayersViewInterface";
-
 export function useActivityTeamPlayersView() {
+  const t = useTranslations();
   const router = useRouter();
-  const { context, isInitialized, initializeContext } = useActivityTeamStore();
+  const { context, isInitialized, initializeContext, clearContext } = useActivityTeamStore();
+  const lastErrorRef = useRef("");
 
   useEffect(() => {
     if (isInitialized) return;
     initializeContext();
   }, [isInitialized, initializeContext]);
 
-  const team = context?.team?.trim() || "";
-  const year = context?.year?.trim() || undefined;
+  const team = context?.team?.trim() ?? "";
+  const year = context?.year?.trim() ?? "";
+  const hasValidContext = Boolean(team);
+  const shouldRedirect = isInitialized && !hasValidContext;
 
   const { data, isLoading, error } = useActivityTeamDetails(team, year);
 
   useEffect(() => {
-    if (!isInitialized || team) return;
-    notification_alert("warning", "Session expired or invalid page access. Please select a team again.");
-    router.replace('/act-year-team');
-  }, [isInitialized, team, router]);
+    if (!shouldRedirect) return;
+    setAuctionGuardAlert(t('auction.notifications.error.invalidPageAccess'));
+    router.replace(ACTIVITY_TEAM_ROUTES.list);
+  }, [shouldRedirect, router, t]);
 
   useEffect(() => {
-    if (!error) return;
-    const message = error instanceof Error ? error.message : "Failed to load team data";
+    if (!error) {
+      lastErrorRef.current = "";
+      return;
+    }
+
+    const message = getAuctionMessage(error, t('auction.notifications.error.failedToLoadTeamData'));
+    if (message === lastErrorRef.current) return;
+
+    lastErrorRef.current = message;
     notification_alert("danger", message);
   }, [error]);
 
@@ -56,6 +68,7 @@ export function useActivityTeamPlayersView() {
           name: player.full_name,
           role,
           points: player.buy_points || 0,
+          active_status: (player.active_status || '').trim(),
           profile_picture: player.profile_picture,
         };
       })
@@ -72,12 +85,9 @@ export function useActivityTeamPlayersView() {
   const totalPlayers = data?.total_count || players.length;
   const mentorProfilePicture = (data?.selected_team_mentor as { profile_picture?: string } | undefined)?.profile_picture;
 
-  // Route navigation uses centralized paths (no hard-coded route strings).
-  const goBackToTeams = () => {
-    router.push('/act-year-team');
-  };
-
   return {
+    isGuardChecking: !isInitialized,
+    shouldBlockRender: shouldRedirect,
     team,
     year,
     data,
@@ -91,6 +101,7 @@ export function useActivityTeamPlayersView() {
     girls,
     totalPlayers,
     mentorProfilePicture,
-    goBackToTeams,
+    routes: ACTIVITY_TEAM_ROUTES,
+    clearContext,
   };
 }

@@ -2,81 +2,115 @@
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { notification_alert } from '@/utils/notifications';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
-import { SuccessResponse, BackendResponse, AuctionTeamPlayerItem, AuctionUnsoldPlayerItem, CreatePlayersData, ListData, MixedApiResponse } from './interface/auctionPlayersInterface';
+import { useTranslations } from 'next-intl';
+import { AuctionTeamPlayerItem, AuctionUnsoldPlayerItem, CreatePlayersData, ListData, MedalConfig, UseAuctionPlayerCardLogicParams } from './interface/auctionPlayersInterface';
+import { getAuctionHeaders, getAuctionErrorMessage, buildEncryptedBody, extractAuctionCleanData, AUCTION_PLAYER_ROUTES, getAuctionMessage } from '@/hooks/auction/auctionHookUtils';
 
+// ==================== CONSTANTS ====================
 
-const extractCleanData = <T>(json: MixedApiResponse<T>): T => {
-  const successWrapped = json as Partial<SuccessResponse<T>>;
-  if (typeof successWrapped.success === 'boolean') {
-    if (!successWrapped.success || successWrapped.data === undefined || successWrapped.data === null) {
-      throw new Error(successWrapped.message || 'Request failed');
-    }
+const medal = (img: string, alt: string): MedalConfig => ({
+  className: 'pt-0',
+  imageSrc: `${ASSET_BASE}/img/medals/${img}.png`,
+  imageAlt: alt,
+});
 
-    return decryptIfEnabled(successWrapped.data) as T;
-  }
-
-  const wrapped = json as Partial<BackendResponse<T>>;
-  if (typeof wrapped.code === 'number') {
-    if (wrapped.code !== 200 || wrapped.data === undefined || wrapped.data === null) {
-      throw new Error(wrapped.message || 'Request failed');
-    }
-    return decryptIfEnabled(wrapped.data) as T;
-  }
-
-  return decryptIfEnabled(json) as T;
+const MEDAL_MAP: Record<string, MedalConfig> = {
+  captain: medal('captain', 'Captain badge'),
+  platinum: medal('platinum', 'Platinum medal'),
+  gold: medal('gold', 'Gold medal'),
+  silver: medal('silver', 'Silver medal'),
+  bronze: medal('bronze', 'Bronze medal'),
+  'grade a': medal('platinum', 'Grade A platinum medal'),
+  a: medal('platinum', 'Grade A platinum medal'),
+  'grade b': medal('gold', 'Grade B medal'),
+  b: medal('gold', 'Grade B medal'),
+  'grade c': medal('silver', 'Grade C medal'),
+  c: medal('silver', 'Grade C medal'),
+  'grade d': medal('bronze', 'Grade D medal'),
+  d: medal('bronze', 'Grade D medal'),
 };
 
-const getErrorMessageFromResponse = async (response: Response, fallback: string): Promise<string> => {
-  try {
-    const json = await response.json();
-    return json?.message || fallback;
-  } catch {
-    return fallback;
-  }
+// ==================== HELPER FUNCTIONS ====================
+
+const getInitials = (fullName: string): string => {
+  const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'NA';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
+// ==================== CARD LOGIC HOOK ====================
+export const useAuctionPlayerCardLogic = ({
+  name,
+  categoryName,
+  profilePicture,
+}: UseAuctionPlayerCardLogicParams) => {
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [hasImageError, setHasImageError] = useState(false);
+
+  const imageSrc = useMemo(() => (profilePicture || '').trim(), [profilePicture]);
+  const shouldShowImage = Boolean(imageSrc) && !hasImageError;
+  const initials = useMemo(() => getInitials(name), [name]);
+  const medalConfig = useMemo(() => {
+    const normalized = (categoryName || '').toLowerCase().trim();
+    return MEDAL_MAP[normalized] || null;
+  }, [categoryName]);
+
+  const onImageLoad = () => setIsImageLoaded(true);
+  const onImageError = () => {
+    setHasImageError(true);
+    setIsImageLoaded(true);
+  };
+
+  return {
+    imageSrc,
+    shouldShowImage,
+    initials,
+    medalConfig,
+    isImageLoaded,
+    onImageLoad,
+    onImageError,
+  };
+};
+
+// ==================== QUERY CONFIG ====================
+
+const PLAYER_QUERY_OPTIONS = {
+  staleTime: 60_000,
+  refetchOnMount: false as const,
+  refetchOnWindowFocus: false as const,
+  refetchOnReconnect: false as const,
+  retry: 1,
+} as const;
+
+// ==================== API FUNCTIONS ====================
 
 const callAuctionPlayersApi = async (payload: unknown): Promise<ListData | CreatePlayersData> => {
-  const encryptionEnabled = isEncryptionEnabled();
-  const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
-
-  if (encryptionEnabled && typeof encryptedPayload !== 'string') {
-    throw new Error('Failed to encrypt auction players payload');
-  }
-
-  const body = encryptionEnabled ? { payload: encryptedPayload } : payload;
+  const body = buildEncryptedBody(payload, 'auction players payload');
 
   const response = await fetchWithAuthGuard(API_ENDPOINTS.AUCTION.PLAYERS, {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuctionHeaders(),
     body: JSON.stringify(body),
     cache: 'no-store',
   });
 
   if (!response.ok) {
-    throw new Error(await getErrorMessageFromResponse(response, 'Request failed'));
+    throw new Error(await getAuctionErrorMessage(response, 'Request failed'));
   }
 
   const json = await response.json();
-  const data = extractCleanData<ListData | CreatePlayersData>(json);
-
-  if (typeof data === 'string') {
-    return decryptIfEnabled(data) as ListData | CreatePlayersData;
-  }
-
-  return data;
+  return extractAuctionCleanData<ListData | CreatePlayersData>(json as Record<string, unknown>);
 };
-// ...existing code...
 
 
 export function useAuctionPlayers(mode: 'list' | 'add') {
-  const router = useRouter();
+  const ta = useTranslations('auction');
   const queryClient = useQueryClient();
   const lastErrorRef = useRef('');
 
@@ -89,15 +123,13 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
   // Custom paging logic
   const [initialLoadDone, setInitialLoadDone] = useState(false);
   const [manualLoadMore, setManualLoadMore] = useState(false);
-  // pageSize: 9 for first load, 15 for next, then always 15
-  // Use a ref to lock the first pageSize to 9 for the first fetch only
-  const firstLoadRef = useRef(true);
-  const pageSize = firstLoadRef.current ? 9 : 15;
+  // Keep page size stable across pages to avoid skipping records in page-based APIs.
+  const pageSize = 9;
 
   // Add page state
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedEmpNumbers, setSelectedEmpNumbers] = useState<number[]>([]);
-  const [selectedPlayerMap, setSelectedPlayerMap] = useState<Record<number, { emp_number: number; name: string }>>({});
+  const [selectedEmployeeIds, setSelectedEmployeeIds] = useState<string[]>([]);
+  const [selectedPlayerMap, setSelectedPlayerMap] = useState<Record<string, { employee_id: string; full_name: string }>>({});
 
   // Infinite scroll sentinel for list page
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -112,7 +144,6 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
 
   useEffect(() => {
     if (mode !== 'list') return;
-    firstLoadRef.current = true;
     setInitialLoadDone(false);
     setManualLoadMore(false);
   }, [mode, year, categoryId, debouncedPlayerName]);
@@ -123,35 +154,26 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     enabled: mode === 'list',
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
-      // Use 9 for first page, 15 for subsequent
-      let effectivePageSize = 15;
-      if (pageParam === 1 && firstLoadRef.current) {
-        effectivePageSize = 9;
-      }
       const result = await callAuctionPlayersApi({
         mode: 'team',
-        year: year || undefined,
-        category_id: categoryId || undefined,
-        player_name: debouncedPlayerName || undefined,
+        year: year ?? '',
+        category_id: categoryId ?? '',
+        player_name: debouncedPlayerName ?? '',
         page: pageParam as number,
-        pageSize: effectivePageSize,
+        pageSize,
       });
-      // After first fetch, always use 15
-      if (pageParam === 1 && firstLoadRef.current) {
-        firstLoadRef.current = false;
-      }
       return result as ListData;
     },
     getNextPageParam: (lastPage) => {
+      if (typeof lastPage.has_more === 'boolean') {
+        return lastPage.has_more ? (lastPage.page ?? 1) + 1 : undefined;
+      }
+
       const p = lastPage.page ?? 1;
       const tp = lastPage.total_pages ?? 1;
       return p < tp ? p + 1 : undefined;
     },
-    staleTime: 60_000,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    retry: 1,
+    ...PLAYER_QUERY_OPTIONS,
   });
 
   const addQuery = useQuery<ListData, Error>({
@@ -160,29 +182,25 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     queryFn: async () => {
       const result = await callAuctionPlayersApi({
         mode: 'add',
-        year: year || undefined,
-        player_name: debouncedPlayerName || undefined,
+        year: year ?? '',
+        player_name: debouncedPlayerName ?? '',
       });
       return result as ListData;
     },
-    staleTime: 60_000,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    retry: 1,
+    ...PLAYER_QUERY_OPTIONS,
   });
 
-  const assignPlayersMutation = useMutation<CreatePlayersData, Error, { category_id: number; emp_numbers: number[] }>({
+  const assignPlayersMutation = useMutation<CreatePlayersData, Error, { category_id: number; employee_ids: string[] }>({
     mutationFn: async (payload) => {
       const result = await callAuctionPlayersApi({
-        year: year || undefined,
+        year: year ?? '',
         category_id: payload.category_id,
-        emp_numbers: payload.emp_numbers,
+        employee_ids: payload.employee_ids,
       });
       return result as CreatePlayersData;
     },
     onSuccess: (data) => {
-      notification_alert('success', `Players added: ${data.created_count}`);
+      notification_alert('success', `${ta('players.add.addedSuccessPrefix')} ${data.created_count} ${ta('players.add.addedSuccessSuffix')}`);
       void queryClient.invalidateQueries({ queryKey: ['auction-players'] });
     },
   });
@@ -194,18 +212,14 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
       lastErrorRef.current = '';
       return;
     }
-    const message = error.message || 'Something went wrong';
+
+    const message = getAuctionMessage(error, ta('notifications.error.somethingWentWrong'));
     if (message === lastErrorRef.current) return;
     lastErrorRef.current = message;
     notification_alert('danger', message);
   }, [listQuery.error, addQuery.error, assignPlayersMutation.error]);
 
   // List page logic
-  const teams = useMemo(() => {
-    if (mode === 'add') return addQuery.data?.teams || [];
-    return listQuery.data?.pages[0]?.teams || [];
-  }, [mode, listQuery.data?.pages, addQuery.data?.teams]);
-
   const categories = useMemo(() => {
     if (mode === 'list') {
       return listQuery.data?.pages[0]?.categories || [];
@@ -235,52 +249,49 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
 
   const totalCount = mode === 'add'
     ? (addQuery.data?.total_count || 0)
-    : (listQuery.data?.pages[0]?.total_count || 0);
+    : (listQuery.data?.pages[0]?.total_count ?? null);
 
   const isLoading = mode === 'add'
     ? addQuery.isLoading || addQuery.isFetching
     : listQuery.isLoading;
 
-  const goToAddPage = () => router.push('/auction/players/add');
-  const goToListPage = () => router.push('/auction/players');
-
   // Add page logic
   const availablePlayers = useMemo(
     () => unsoldPlayers.filter(
-      (p) => p.emp_number !== null && !selectedEmpNumbers.includes(Number(p.emp_number)),
+      (p) => p.employee_id != null && !selectedEmployeeIds.includes(String(p.employee_id)),
     ),
-    [unsoldPlayers, selectedEmpNumbers],
+    [unsoldPlayers, selectedEmployeeIds],
   );
 
   const selectedPlayers = useMemo(
-    () => selectedEmpNumbers.map((num) => selectedPlayerMap[num]).filter(Boolean),
-    [selectedEmpNumbers, selectedPlayerMap]
+    () => selectedEmployeeIds.map((id) => selectedPlayerMap[id]).filter(Boolean),
+    [selectedEmployeeIds, selectedPlayerMap]
   );
 
-  const addPlayer = useCallback((empNumber: number, playerNameText: string) => {
-    setSelectedEmpNumbers((prev) => (prev.includes(empNumber) ? prev : [...prev, empNumber]));
+  const addPlayer = useCallback((employeeId: string, playerNameText: string) => {
+    setSelectedEmployeeIds((prev) => (prev.includes(employeeId) ? prev : [...prev, employeeId]));
     setSelectedPlayerMap((prev) => ({
       ...prev,
-      [empNumber]: { emp_number: empNumber, name: playerNameText },
+      [employeeId]: { employee_id: employeeId, full_name: playerNameText },
     }));
   }, []);
 
-  const removePlayer = useCallback((empNumber: number) => {
-    setSelectedEmpNumbers((prev) => prev.filter((n) => n !== empNumber));
+  const removePlayer = useCallback((employeeId: string) => {
+    setSelectedEmployeeIds((prev) => prev.filter((id) => id !== employeeId));
     setSelectedPlayerMap((prev) => {
       const next = { ...prev };
-      delete next[empNumber];
+      delete next[employeeId];
       return next;
     });
   }, []);
 
   const submit = async () => {
-    if (!selectedCategory || selectedEmpNumbers.length === 0) return;
+    if (!selectedCategory || selectedEmployeeIds.length === 0) return;
     await assignPlayersMutation.mutateAsync({
       category_id: Number(selectedCategory),
-      emp_numbers: selectedEmpNumbers,
+      employee_ids: selectedEmployeeIds,
     });
-    setSelectedEmpNumbers([]);
+    setSelectedEmployeeIds([]);
     setSelectedPlayerMap({});
   };
 
@@ -289,7 +300,9 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     (entries: IntersectionObserverEntry[]) => {
       // Only trigger infinite scroll after manual load more is done
       if (!initialLoadDone || !manualLoadMore) return;
-      if (entries[0].isIntersecting && listQuery.hasNextPage && !listQuery.isFetchingNextPage) {
+      const entry = entries[0];
+
+      if (entry.isIntersecting && listQuery.hasNextPage && !listQuery.isFetchingNextPage) {
         void listQuery.fetchNextPage();
       }
     },
@@ -336,8 +349,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     hasNextPage: listQuery.hasNextPage,
     isFetchingMore: listQuery.isFetchingNextPage,
     fetchNextPage: listQuery.fetchNextPage,
-    goToAddPage,
-    goToListPage,
+    routes: AUCTION_PLAYER_ROUTES,
     sentinelRef,
     // New for paging
     initialLoadDone,
@@ -352,7 +364,7 @@ export function useAuctionPlayers(mode: 'list' | 'add') {
     addPlayer,
     removePlayer,
     submit,
-    selectedEmpNumbersCount: selectedEmpNumbers.length,
+    selectedEmployeeIdsCount: selectedEmployeeIds.length,
     isAssigning: assignPlayersMutation.isPending,
   };
 }

@@ -47,14 +47,14 @@ export const BACKEND_API_ENDPOINTS = {
   },
 
   ATTENDANCE: {
-    ATTENDANCE: `/v1/attendance`,
-    LOG_DETAILS: `/v1/attendance/log-details`,
-    CUSTOM_PUNCH_IN_OUT: `/v1/attendance/custom-punch-in-out`,
+    ATTENDANCE: `/v1/attendance/me/attendance-summary`,
+    LOG_DETAILS: `/v1/attendance/me/log-details`,
+    CUSTOM_PUNCH_IN_OUT: `/v1/attendance/me/custom-punch-in-out`,
   },
 
   ATTENDANCE_ORG: {
-    ATTENDANCE_ORG_EMP_LIST: `/v1/attendance-org/attendance-org-employee-list`,
-    ATTENDANCE_ORG_EMP_DETAIL: `/v1/attendance-org/attendance-org-employee-detail`,
+    EMPLOYEES: `/v1/attendance/org/employees`,
+    EMPLOYEE_DETAIL: `/v1/attendance/org/employee/detail`,
   },
 
   MEPERFORMANCE: {
