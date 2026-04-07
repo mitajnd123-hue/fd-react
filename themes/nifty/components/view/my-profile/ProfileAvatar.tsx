@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState, useEffect } from "react";
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import type { ProfileAvatarProps } from '@/hooks/profile/interface/userProfileInterface';
-import { getAvatarColor, getInitials } from "@/hooks/attendance/useAttendanceOrg";
+import { getAvatarColor, getInitials } from "@/hooks/attendance/org/useEmployeeList";
 
 
 export default function ProfileAvatar({

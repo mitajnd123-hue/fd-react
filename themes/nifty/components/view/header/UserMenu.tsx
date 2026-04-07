@@ -7,7 +7,7 @@ import { getParsedUser } from '@/utils/getParsedUser';
 import { lockSession } from '@/utils/auth';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { getAvatarColor, getInitials } from '@/hooks/attendance/useAttendanceOrg';
+import { getAvatarColor, getInitials } from '@/hooks/attendance/org/useEmployeeList';
 
 export default function UserMenu() {
     const t = useTranslations();

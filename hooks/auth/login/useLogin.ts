@@ -1,5 +1,5 @@
+import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, LoginFormData } from '@/themes/nifty/utils/validation';
@@ -22,45 +22,63 @@ export function useLoginForm() {
   const t = useTranslations();
   const router = useRouter();
   const { setUser } = useUserStore();
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { setForceViewport } = useLoading();
 
   const {
     register,
     handleSubmit,
     formState: { errors },
+    setError,
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
-  const { setForceViewport } = useLoading();
+  const loginMutation = useMutation({
+    mutationFn: (data: LoginFormData) => login(data),
 
-  const onSubmit = async (data: LoginFormData) => {
-    setLoginError(null);
-    setIsLoading(true);
+    onSuccess: (response) => {
+      if (!response.success) {
+        const errorMessage =
+          parseValidationErrors(response.errors) || response.message || 'Login failed';
+        setError('root', { message: errorMessage });
+        return;
+      }
 
-    const isSuccess = await handleLogin({
-      ...data,
-      setError: setLoginError,
-      setUser,
-      router,
-    });
+      const decryptedUser = response.data.user
+        ? decryptIfEnabled<User>(response.data.user as User)
+        : null;
 
-    if (isSuccess) {
+      const shouldShowLockPinPrompt =
+        !!decryptedUser &&
+        Object.prototype.hasOwnProperty.call(decryptedUser, 'has_lock_pin') &&
+        (decryptedUser as { has_lock_pin?: boolean }).has_lock_pin === false;
+
+      setNewLockPinPromptPending(shouldShowLockPinPrompt);
+      applyAuthenticatedSession({
+        accessToken: response.data.accessToken,
+        refreshToken: response.data.refreshToken,
+        user: response.data.user,
+        setUser,
+      });
       setForceViewport(true);
-    } else {
-      setIsLoading(false);
-    }
+      router.push('/');
+    },
+
+    onError: (error: Error) => {
+      setError('root', { message: error.message || 'An unexpected error occurred' });
+    },
+  });
+
+  const onSubmit = (data: LoginFormData) => {
+    loginMutation.mutate(data);
   };
-
-
 
   return {
     register,
     handleSubmit: handleSubmit(onSubmit),
     errors,
-    loginError,
-    isLoading,
+    loginError: errors.root?.message ?? null,
+    isLoading: loginMutation.isPending,
     t,
   };
 }

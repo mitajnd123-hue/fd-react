@@ -10,7 +10,7 @@ import { getParsedUser } from '@/utils/getParsedUser';
 import { useLogout } from '@/hooks/auth/logout/useLogout';
 import { lockSession } from '@/utils/auth';
 import Skeleton from '@/themes/nifty/components/ui-element/Skeleton';
-import { getAvatarColor, getInitials } from '@/hooks/attendance/useAttendanceOrg';
+import { getAvatarColor, getInitials } from '@/hooks/attendance/org/useEmployeeList';
 
 export default function UserProfile() {
   const t = useTranslations();
