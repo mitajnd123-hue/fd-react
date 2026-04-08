@@ -138,13 +138,9 @@ export function useUserProfile() {
   };
 
   const viewUser = (user || currentUser) as any;
-
-  const displayName = viewUser
-    ? (viewUser.employee?.full_name ||
-      (viewUser.firstName && viewUser.lastName
-        ? `${viewUser.firstName} ${viewUser.lastName}`
-        : viewUser.username))
-    : 'Guest User';
+  const displayName = viewUser?.employee?.emp_firstname && viewUser?.employee?.emp_lastname
+    ? `${viewUser.employee.emp_firstname} ${viewUser.employee.emp_lastname}`
+    : viewUser?.employee?.full_name || viewUser?.username || 'Guest User';
 
   const profileImage = viewUser?.employee?.profile_picture
     ? `${viewUser?.employee?.profile_picture}`
