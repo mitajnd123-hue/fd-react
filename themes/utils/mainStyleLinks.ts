@@ -58,6 +58,14 @@ export function getMainStyleLinks(assetBase: string): StyleLink[] {
       rel: 'stylesheet',
     },
     {
+      href: `${assetBase}/css/attendance/attendance.css`,
+      rel: 'stylesheet',
+    },
+    {
+      href: `${assetBase}/css/summary/summary.css`,
+      rel: 'stylesheet',
+    },
+    {
       href: `${assetBase}/css/activity/act-team-card.css`,
       rel: 'stylesheet',
     },
