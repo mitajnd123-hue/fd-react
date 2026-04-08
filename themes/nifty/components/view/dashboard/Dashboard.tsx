@@ -1,22 +1,18 @@
 
 "use client";
 import { useDashboard } from "@/hooks/dashboard/useDashboard";
-import { useLoading } from "@/themes/nifty/context/LoadingContext";
-import { useEffect } from "react";
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from "../../ui-element/Card";
 import '@/public/nifty/assets/css/dashboard/dashboard.css';
+import DashboardSkeleton from "./DashboardSkeleton";
 
 import Birthdays from "./Birthdays";
 import WorkAnniversaries from "./WorkAnniversaries";
 import NewJoinees from "./NewJoinees";
-// import PostPollPraiseTabMenu from "./PostPollPraiseTabMenu";
-// import PostPollPraiseList from "./PostPollPraiseList";
 import DashboardSummaryCards from "./DashboardSummaryCards";
 import DashboardAttendanceCards from "./DashboardAttendanceCards";
 
 function Dashboard() {
-    const { showLoading, hideLoading } = useLoading();
     const {
         stats,
         summaryCardConfigs,
@@ -42,19 +38,7 @@ function Dashboard() {
         handleAnniversariesToggle,
     } = useDashboard();
 
-    useEffect(() => {
-        if (isLoading) {
-            showLoading();
-            return () => hideLoading();
-        }
-
-        hideLoading();
-        return undefined;
-    }, [isLoading, showLoading, hideLoading]);
-
-    if (isLoading) {
-        return null;
-    }
+    if (isLoading) return <DashboardSkeleton />;
 
     return (
         <>
