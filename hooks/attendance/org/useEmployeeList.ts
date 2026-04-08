@@ -10,14 +10,29 @@ import { getAccessToken } from "@/utils/auth";
 
 const FETCH_ORG_EMPLOYEE_LIST = API_ENDPOINTS.ATTENDANCE_ORG.EMPLOYEES;
 const ATTENDANCE_CAN_VIEW_DROPDOWN_KEY = "attendance_can_view_dropdown";
+const ATTENDANCE_SELECTED_EMPLOYEE_KEY = "attendance_selected_employee";
 const isClient = typeof window !== "undefined";
+
+const isOrgAttendancePath = (pathname: string | null): boolean => {
+    if (!pathname) return false;
+    const normalized = pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+    return normalized === "/org/attendance" || normalized.endsWith("/org/attendance");
+};
+
+const parseStoredSelectedEmployee = (raw: string): Employee | undefined => {
+    const parsed = decryptIfEnabled(raw);
+    if (typeof parsed === "string") {
+        return JSON.parse(parsed) as Employee;
+    }
+    return parsed as Employee;
+};
 
 const getInitialDataFromSelectedEmployee = (): AttendanceOrgListData | undefined => {
     if (!isClient) return undefined;
     try {
-        const raw = localStorage.getItem("attendance_selected_employee");
+        const raw = localStorage.getItem(ATTENDANCE_SELECTED_EMPLOYEE_KEY);
         if (!raw) return undefined;
-        const emp = JSON.parse(raw) as Employee;
+        const emp = parseStoredSelectedEmployee(raw);
         if (!emp?.id || !emp?.name) return undefined;
         return { employees: [emp], canViewDropdown: true };
     } catch {
@@ -134,19 +149,16 @@ export const useAttendanceOrg = (isOpen: boolean = false) => {
 
             const json = await response.json();
             const rawPayload = unwrapDataEnvelope(json);
-            const rawData = decryptIfEnabled(rawPayload as unknown);
+            const rawData = decryptIfEnabled(rawPayload);
 
             const rawDataObj =
                 rawData && typeof rawData === "object"
                     ? (rawData as Record<string, unknown>)
                     : undefined;
 
-            const explicitEmployeeList =
-                (Array.isArray(rawDataObj?.employee_list) && rawDataObj.employee_list) ||
-                (rawDataObj?.employee_list && typeof rawDataObj.employee_list === "object" && rawDataObj.employee_list);
-
             const listPayload =
-                explicitEmployeeList ||
+                (Array.isArray(rawDataObj?.employee_list) && rawDataObj.employee_list) ||
+                (rawDataObj?.employee_list && typeof rawDataObj.employee_list === "object" && rawDataObj.employee_list) ||
                 (Array.isArray(rawData) && rawData) ||
                 (Array.isArray(rawDataObj?.employees) && rawDataObj.employees) ||
                 (rawDataObj?.employees && typeof rawDataObj.employees === "object" && rawDataObj.employees) ||
@@ -193,21 +205,22 @@ export const useAttendanceEmployeeSearch = () => {
     const { selectedEmployee, setSelectedEmployee, clearSelectedEmployee, initializeSelectedEmployee } = useAttendanceEmployeeStore();
     const router = useRouter();
     const pathname = usePathname();
-    // Only treat exact /org/attendance as the attendance page
-    const isAttendancePage = pathname === '/org/attendance';
+    const isAttendancePage = isOrgAttendancePath(pathname);
 
     useEffect(() => {
+        // Avoid clearing storage while route is still resolving during initial hydration.
+        if (pathname === null) {
+            return;
+        }
+
         if (isAttendancePage) {
             initializeSelectedEmployee();
         } else {
             clearSelectedEmployee();
             setQuery("");
             setIsOpen(false);
-            if (isClient) {
-                localStorage.removeItem('attendance_selected_employee');
-            }
         }
-    }, [pathname]);
+    }, [pathname, isAttendancePage, initializeSelectedEmployee, clearSelectedEmployee]);
 
     const filteredEmployees = useMemo(() => {
         const normalizedQuery = query.trim().toLowerCase();

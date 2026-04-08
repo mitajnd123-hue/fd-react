@@ -1,10 +1,11 @@
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from "@/utils/enAndDecUtils";
 import { useAttendanceLogDetails } from "./useLogDetail";
 import type { CustomPunchPayload } from "./interface/attendancePunchInterface";
 import { getAccessToken } from "@/utils/auth";
+import { ATTENDANCE_SUMMARY_QUERY_ROOT, getAttendanceSummaryQueryKey } from "./useAttendance";
 
 const CUSTOM_PUNCH_FORM_STORAGE_KEY = "attendance_custom_punch_form";
 const CUSTOM_PUNCH_API_PATH = API_ENDPOINTS.ATTENDANCE.CUSTOM_PUNCH_IN_OUT;
@@ -61,6 +62,8 @@ const getNextPunchType = (dayLogsData: any): "in" | "out" => {
 };
 
 export const useAttendanceCustomPunch = () => {
+	const queryClient = useQueryClient();
+
 	return useMutation<any, Error, CustomPunchPayload>({
 		mutationFn: async (payload) => {
 			const encryptionEnabled = isEncryptionEnabled();
@@ -78,6 +81,13 @@ export const useAttendanceCustomPunch = () => {
 			}
 
 			return decryptIfEnabled(json?.data) ?? json;
+		},
+		onSuccess: async (_data, variables) => {
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: ["attendance-log-details", variables.date], refetchType: "all" }),
+				queryClient.invalidateQueries({ queryKey: getAttendanceSummaryQueryKey(variables.date), refetchType: "all" }),
+				queryClient.invalidateQueries({ queryKey: ATTENDANCE_SUMMARY_QUERY_ROOT, refetchType: "all" }),
+			]);
 		},
 	});
 };
@@ -262,7 +272,8 @@ export const useAttendanceCustomPunchForm = () => {
 
 			const workingSessionTime = response?.workingSessionTime ? ` | Session: ${response.workingSessionTime}` : "";
 			setMessage(`${punchType === "in" ? "Punch in" : "Punch out"} saved successfully${workingSessionTime}`);
-			setPunchType((current) => (current === "in" ? "out" : "in"));
+			// Punch type is updated by the useEffect that watches nextAllowedPunchType
+			// (derived from dayLogsData). No optimistic toggle here — server state wins.
 		} catch (error) {
 			setMessage(error instanceof Error ? error.message : "Failed to process punch");
 		}

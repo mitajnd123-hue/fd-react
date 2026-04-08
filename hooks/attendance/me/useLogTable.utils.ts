@@ -113,23 +113,21 @@ export const mapLogToRow = (
         displayHint = halfLabel ? `${halfLabel} - ${paidText}` : paidText;
     }
 
-    if (!displayHint && status === "ABSENT" && hasPunches) {
-        displayHint = "Attendance missing";
-    }
-
     const safeDate = log.date ? new Date(`${log.date}T00:00:00`) : null;
-    const rawBreak = log.breakHours ?? (log.isWorking ? options?.summaryBreakHours : undefined);
+    const effectiveDisplay = !shouldHideHours ? normalizeHourDisplay(log.effective_hours) : undefined;
+    const grossDisplay = !shouldHideHours ? normalizeHourDisplay(log.gross_hours) : undefined;
 
-    const explicitBreak = normalizeHourDisplay(rawBreak);
-    const totalMinutes = explicitBreak ? parseDurationToMinutes(explicitBreak) : null;
-    let resolvedBreak: string | undefined;
-    if (explicitBreak) {
-        resolvedBreak = totalMinutes === null
-            ? explicitBreak
-            : totalMinutes > 0
-                ? formatMinutesAsHm(totalMinutes)
-                : undefined;
-    }
+    const breakHours = normalizeHourDisplay(log.break_hours);
+    const breakMinutes = breakHours ? parseDurationToMinutes(breakHours) : null;
+    const fallbackBreakHours = !breakHours && options?.summaryBreakHours
+        ? normalizeHourDisplay(options.summaryBreakHours)
+        : null;
+    const fallbackBreakMinutes = fallbackBreakHours ? parseDurationToMinutes(fallbackBreakHours) : null;
+    const resolvedBreak = breakMinutes !== null && breakMinutes > 0
+        ? formatMinutesAsHm(breakMinutes)
+        : fallbackBreakMinutes !== null && fallbackBreakMinutes > 0
+            ? formatMinutesAsHm(fallbackBreakMinutes)
+            : undefined;
 
     return {
         id: log.date || String(index),
@@ -143,8 +141,10 @@ export const mapLogToRow = (
             })
             : "-",
         status,
-        effective: !shouldHideHours ? normalizeHourDisplay(log.effective_hours) : undefined,
-        gross: !shouldHideHours ? normalizeHourDisplay(log.gross_hours) : undefined,
+        apiLabel: String(log.label || label).toUpperCase(),
+        labelClass: String(log.labelClass || ""),
+        effective: effectiveDisplay,
+        gross: grossDisplay,
         break: !shouldHideHours ? resolvedBreak : undefined,
         hint: displayHint,
         punches: log.punches || [],

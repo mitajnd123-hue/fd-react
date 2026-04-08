@@ -5,10 +5,16 @@ import { API_ENDPOINTS } from "@/routes/apiEndpoints";
 import { getAccessToken } from "@/utils/auth";
 
 const ATTENDANCE_API_PATH = API_ENDPOINTS.ATTENDANCE.INDEX;
+export const ATTENDANCE_SUMMARY_QUERY_ROOT = ["attendance-summary"] as const;
 
 const normalizeMonth = (month?: string) => {
     if (!month) return undefined;
     return /^\d{4}-\d{2}-\d{2}$/.test(month) ? month.slice(0, 7) : month;
+};
+
+export const getAttendanceSummaryQueryKey = (month?: string) => {
+    const normalizedMonth = normalizeMonth(month);
+    return [...ATTENDANCE_SUMMARY_QUERY_ROOT, normalizedMonth] as const;
 };
 
 const getHeaders = () => {
@@ -49,7 +55,7 @@ export const useAttendance = (month?: string, enabled: boolean = true) => {
     const normalizedMonth = normalizeMonth(month);
 
     return useQuery<any>({
-        queryKey: ["attendance-summary", normalizedMonth],
+        queryKey: getAttendanceSummaryQueryKey(month),
         enabled,
         queryFn: async () => {
             const encryptionEnabled = isEncryptionEnabled();
@@ -69,9 +75,9 @@ export const useAttendance = (month?: string, enabled: boolean = true) => {
         },
         placeholderData: (previousData: any) => previousData,
         staleTime: 1000 * 30,
-        refetchOnMount: false,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
+        refetchOnMount: true,
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
     });
 };
 
@@ -80,7 +86,6 @@ export const useResolvedAttendanceData = (params: {
     selectedMonth?: string;
     isEmployeeView: boolean;
     employeeAttendanceSummary?: Record<string, unknown>;
-    isEmployeeDetailLoading: boolean;
 }) => {
     const { selectedMonth, isEmployeeView, employeeAttendanceSummary } = params;
 
@@ -93,7 +98,5 @@ export const useResolvedAttendanceData = (params: {
         return data;
     }, [data, employeeAttendanceSummary, isEmployeeView]);
 
-    return {
-        attendanceData,
-    };
+    return { attendanceData };
 };

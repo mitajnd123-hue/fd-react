@@ -4,5 +4,5 @@ export interface AttendanceHeaderTab {
 }
 
 export interface AttendanceHeaderSummaryProps {
-    onTabChange?: (tab: string) => void;
+    onTabChange?: (tab: AttendanceHeaderTab["key"]) => void;
 }

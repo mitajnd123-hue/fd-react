@@ -37,7 +37,7 @@ const MeAttendance = () => {
     const { isEmployeeView, isDetailLoading, employeeAttendanceSummary,
     } = useAttendanceEmployeeContext(selectedMonth);
     const { attendanceData } = useResolvedAttendanceData({
-        selectedMonth, isEmployeeView, employeeAttendanceSummary, isEmployeeDetailLoading: isDetailLoading,
+        selectedMonth, isEmployeeView, employeeAttendanceSummary,
     });
     return (
         <>
