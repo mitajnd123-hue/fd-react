@@ -17,6 +17,8 @@ import PartialLeaveEditDrawer from './PartialLeaveEditDrawer';
 
 const OFFCANVAS_WIDTH = 420;
 
+const PARTIAL_LEAVE_TYPE = { id: 4, name: 'Partial Leave', available: null, availableText: '', isUnpaid: false };
+
 export default function LeaveHistorySection({ year, onLoadingChange }: { year: number; onLoadingChange?: (loading: boolean) => void }) {
   const t = useTranslations();
   const [page, setPage] = useState(0);
@@ -31,7 +33,7 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
   const isEditPanelOpen = actionMode === 'edit';
 
   const { data: leaveTypesData, isLoading: isLeaveTypesLoading } = useLeaveTypes(year);
-  const leaveTypes: LeaveType[] = leaveTypesData?.data ?? [];
+  const leaveTypes: LeaveType[] = [...(leaveTypesData?.data ?? []), PARTIAL_LEAVE_TYPE];
 
   const needsDetail = actionMode === 'view' || actionMode === 'edit';
   const { data: viewData, isLoading: detailLoading, isError: detailIsError } = useRequestViewDetail(
@@ -186,14 +188,16 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
       <Card className="shadow-sm">
         <div className="card-body">
           <div className="d-flex flex-wrap gap-2 mb-3 align-items-center">
+            {/* Leave type filter */}
             <div className="dropdown">
               <button className="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                {t('leave.leaveType')} {leaveTypeFilter.length > 0 ? `(${leaveTypeFilter.length})` : ''}
+                <i className="pli-tag me-1" />
+                {t('leave.leaveType')}{leaveTypeFilter.length > 0 ? ` (${leaveTypeFilter.length})` : ''}
               </button>
               <ul className="dropdown-menu" style={{ maxHeight: 240, overflowY: 'auto' }}>
                 {leaveTypes.map((lt) => (
                   <li key={lt.id}>
-                    <label className="dropdown-item d-flex align-items-center gap-2">
+                    <label className="dropdown-item d-flex align-items-center gap-2" style={{ cursor: 'pointer' }}>
                       <input type="checkbox" checked={leaveTypeFilter.includes(lt.id)} onChange={() => toggleLeaveType(lt.id)} />
                       {lt.name}
                     </label>
@@ -206,14 +210,16 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
               placeholder={t('leave.searchPlaceholder')} value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
 
+            {/* Status filter */}
             <div className="dropdown">
               <button className="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                {t('leave.status')} {statusFilter.length > 0 ? `(${statusFilter.length})` : ''}
+                <i className="pli-filter-2 me-1" />
+                {t('leave.status')}{statusFilter.length > 0 ? ` (${statusFilter.length})` : ''}
               </button>
               <ul className="dropdown-menu">
                 {LEAVE_STATUS_OPTIONS.map((opt) => (
                   <li key={opt.value}>
-                    <label className="dropdown-item d-flex align-items-center gap-2">
+                    <label className="dropdown-item d-flex align-items-center gap-2" style={{ cursor: 'pointer' }}>
                       <input type="checkbox" checked={statusFilter.includes(opt.value)} onChange={() => toggleStatus(opt.value)} />
                       {opt.label}
                     </label>

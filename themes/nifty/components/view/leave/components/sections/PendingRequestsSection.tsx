@@ -191,15 +191,24 @@ export default function PendingRequestsSection({
           <h5 className="mb-0">{t('leave.pendingRequests')}</h5>
           <div className="d-flex align-items-center gap-2 flex-wrap">
             <div className="dropdown">
-              <button className="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <button
+                className="btn btn-sm dropdown-toggle d-flex align-items-center gap-2 px-3 py-2 rounded-pill"
+                style={{ background: 'var(--bs-primary)', color: '#fff', border: 'none', fontWeight: 500, boxShadow: '0 2px 8px rgba(26,86,219,0.25)' }}
+                type="button"
+                data-bs-toggle="dropdown"
+              >
+                <i className="pli-calendar" style={{ fontSize: '0.85rem' }} />
                 {t('leave.yearRange', { year: selectedYear })}
               </button>
-              <ul className="dropdown-menu dropdown-menu-end" style={{ maxHeight: 200, overflowY: 'auto' }}>
+              <ul className="dropdown-menu dropdown-menu-end shadow-sm" style={{ maxHeight: 200, overflowY: 'auto', minWidth: 160 }}>
                 {years.map((y) => (
                   <li key={y}>
-                    <button className="dropdown-item d-flex justify-content-between align-items-center" onClick={() => handleYearChange(y)}>
+                    <button
+                      className={`dropdown-item d-flex justify-content-between align-items-center${y === selectedYear ? ' active' : ''}`}
+                      onClick={() => handleYearChange(y)}
+                    >
                       <span>{t('leave.yearRange', { year: y })}</span>
-                      {y === selectedYear && <i className="pli-check text-primary" />}
+                      {y === selectedYear && <i className="pli-check ms-2" />}
                     </button>
                   </li>
                 ))}
