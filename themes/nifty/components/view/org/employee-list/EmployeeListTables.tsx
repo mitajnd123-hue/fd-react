@@ -10,7 +10,7 @@ import Button from '../../../ui-element/Button';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useTranslations } from 'next-intl';
 import { columns, EmployeeListUser } from './columns';
-import { useEmployee } from '@/hooks/employee/useEmployee';
+import { useEmployee } from '@/hooks/employee/interface/employeeInterface';
 
 // @ts-ignore - Side-effect CSS import is valid at runtime in Next.js.
 import "ag-grid-community/styles/ag-grid.css";

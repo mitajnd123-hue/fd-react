@@ -6,7 +6,7 @@ import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '../../../ui-element/Card';
 import Button from '../../../ui-element/Button';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
-import { useEmployeeById, useEmployeeCreateData, useUpdateEmployee, EmployeeUpdateData } from '@/hooks/employee/useEmployee';
+import { useEmployeeById, useEmployeeCreateData, useUpdateEmployee, EmployeeUpdateData } from '@/hooks/employee/interface/employeeInterface';
 import {
     mapApiFieldErrors,
     normalizeDateForForm,
@@ -16,7 +16,7 @@ import {
     validateEmployeeFormData,
 } from '../employee-shared/formUtils';
 
-const normalizeGenderValue = (value: unknown): string => {
+const normalizeGenderValue = (value: any): string => {
     const normalized = String(value ?? '').trim().toLowerCase();
     if (normalized === '1' || normalized === 'male' || normalized === 'm') return 'Male';
     if (normalized === '2' || normalized === 'female' || normalized === 'f') return 'Female';
@@ -24,7 +24,7 @@ const normalizeGenderValue = (value: unknown): string => {
     return '';
 };
 
-const normalizeMaritalStatusValue = (value: unknown): string => {
+const normalizeMaritalStatusValue = (value: any): string => {
     const normalized = String(value ?? '').trim().toLowerCase();
     if (!normalized) return '';
 
@@ -169,12 +169,16 @@ export default function EmployeeEdit() {
         const { name, value } = e.target;
         const nextValue = normalizeEmployeeInputValue(name, value);
 
-        // Keep Job Category and EEO Category Code aligned (both map to backend `eeo_cat_code`).
-        if (name === 'jobCategory') {
-            setFormData(prev => ({ ...prev, jobCategory: nextValue, eeoCategoryCode: nextValue }));
-        } else {
-            setFormData(prev => ({ ...prev, [name]: nextValue }));
-        }
+        // Fields that must stay in sync with each other (both map to same backend field).
+        const syncFields: Partial<Record<keyof EmployeeUpdateData, (keyof EmployeeUpdateData)[]>> = {
+            jobCategory: ['eeoCategoryCode'],
+        };
+
+        const linked = syncFields[name as keyof EmployeeUpdateData] ?? [];
+        const syncedUpdates = Object.fromEntries(linked.map(k => [k, nextValue]));
+
+        setFormData(prev => ({ ...prev, [name]: nextValue, ...syncedUpdates }));
+
         if (formErrors[name]) {
             setFormErrors(prev => {
                 const nextErrors = { ...prev };
@@ -213,9 +217,7 @@ export default function EmployeeEdit() {
         try {
             await updateMutation.mutateAsync({ id: employeeId, data: formData });
             setSubmitSuccess('Employee updated successfully!');
-            setTimeout(() => {
-                router.push('/org/employee-list');
-            }, 2000);
+            router.push('/org/employee-list');
         } catch (error) {
             const { submitError: message, fieldErrors } = mapApiFieldErrors(error);
             if (Object.keys(fieldErrors).length > 0) {
@@ -276,7 +278,7 @@ export default function EmployeeEdit() {
         );
     }
 
-    if (error || !employee) {
+    if (error || !(employee)) {
         return (
             <div className="content__boxed">
                 <PageHeader

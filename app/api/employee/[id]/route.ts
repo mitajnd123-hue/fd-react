@@ -34,14 +34,14 @@ interface BackendEmployee {
   termination_id?: number | null;
   status?: string;
   status_normalized?: string;
-  [key: string]: unknown;
+  [key: string]: any;
 }
 
 interface BackendApiResponse {
   status?: string;
   success?: boolean;
   message?: string;
-  data?: unknown;
+  data?: any;
 }
 
 export interface Employee {
@@ -83,73 +83,61 @@ const getAuthToken = (request: NextRequest) => {
   return authHeader?.replace('Bearer ', '') || null;
 };
 
-const unwrapBackendData = (response: unknown): unknown => {
-  if (response && typeof response === 'object' && 'data' in (response as Record<string, unknown>)) {
-    return (response as Record<string, unknown>).data;
+const unwrapBackendData = (response: any): any => {
+  if (response && typeof response === 'object' && 'data' in (response as Record<string, any>)) {
+    return (response as Record<string, any>).data;
   }
   return response;
 };
 
-const extractScalar = (value: unknown): string => {
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'string' || typeof value === 'number') return String(value);
-  if (typeof value === 'object') {
-    const record = value as Record<string, unknown>;
-    const candidate =
-      record.id ??
-      record.code ??
-      record.value ??
-      record.key ??
-      record.name ??
-      record.title ??
-      record.label ??
-      '';
-    return extractScalar(candidate);
-  }
-  return '';
+const extractScalar = (value: any): string => {
+  if (value == null) return '';
+  if (typeof value !== 'object') return String(value);
+  const key = ['id', 'code', 'value', 'key', 'name', 'title', 'label'].find(k => value[k] != null);
+  return key ? extractScalar(value[key]) : '';
 };
 
 const mapBackendEmployeeToFrontend = (employee: BackendEmployee, fallbackId?: string): Employee => {
   const resolvedId = Number(employee.emp_number ?? fallbackId ?? 0);
 
   const jobCategoryValue = extractScalar(
-    employee.eeo_cat_code ?? employee.job_category_code ?? employee.job_category ?? employee.jobCategory
+    ['eeo_cat_code', 'job_category_code', 'job_category', 'jobCategory'].reduce((v: any, k) => v ?? employee[k], undefined)
   );
 
   return {
-    id: Number.isFinite(resolvedId) ? resolvedId : 0,
-    employeeCode: String(employee.employee_id || ''),
-    firstName: String(employee.emp_firstname || ''),
-    lastName: String(employee.emp_lastname || ''),
-    middleName: String(employee.emp_middle_name || ''),
-    nickName: employee.emp_nick_name === null || employee.emp_nick_name === undefined ? '' : String(employee.emp_nick_name),
+    id: resolvedId ? resolvedId : 0,
+    employeeCode: employee.employee_id || '',
+    firstName: employee.emp_firstname || '',
+    lastName: employee.emp_lastname || '',
+    middleName: employee.emp_middle_name || '',
+    nickName: employee.emp_nick_name === null || employee.emp_nick_name === undefined ? '' : employee.emp_nick_name,
     fullName: [employee.emp_firstname, employee.emp_middle_name, employee.emp_lastname]
       .filter(Boolean)
       .join(' '),
-    email: String(employee.emp_work_email || ''),
-    phone: String(employee.emp_mobile || ''),
+    email: employee.emp_work_email || '',
+    phone: employee.emp_mobile || '',
     department: '',
     designation: '',
-    joiningDate: String(employee.joined_date || ''),
-    lastAppraisalDate: employee.last_appraisal_date === null || employee.last_appraisal_date === undefined ? '' : String(employee.last_appraisal_date),
-    nextAppraisalDate: employee.next_appraisal_date === null || employee.next_appraisal_date === undefined ? '' : String(employee.next_appraisal_date),
+    joiningDate: employee.joined_date || '',
+    lastAppraisalDate: employee.last_appraisal_date === null || employee.last_appraisal_date === undefined ? '' : employee.last_appraisal_date,
+    nextAppraisalDate: employee.next_appraisal_date === null || employee.next_appraisal_date === undefined ? '' : employee.next_appraisal_date,
     gender: employee.emp_gender == 1 ? 'Male' : employee.emp_gender == 2 ? 'Female' : 'Others',
-    dob: String(employee.emp_birthday || ''),
-    maritalStatus: String(employee.emp_marital_status || ''),
+    dob: employee.emp_birthday || '',
+    maritalStatus: employee.emp_marital_status || '',
     eeoCategoryCode: jobCategoryValue,
-    reportsTo: String(employee.emp_reportto || ''),
-    status: String(employee.status_normalized || employee.status || (employee.termination_id ? 'inactive' : 'active')),
-    jobTitle: extractScalar(employee.job_title_code ?? employee.job_title ?? employee.jobTitle),
+    reportsTo: employee.emp_reportto || '',
+    status: employee.status_normalized || employee.status || (employee.termination_id ? 'inactive' : 'active'),
+    jobTitle: employee.job_title_code ?? employee.job_title ?? employee.jobTitle,
     jobCategory: jobCategoryValue,
-    workStation: extractScalar(employee.work_station ?? employee.workstation),
-    streetAddress1: employee.emp_street1 === null || employee.emp_street1 === undefined ? '' : String(employee.emp_street1),
-    streetAddress2: employee.emp_street2 === null || employee.emp_street2 === undefined ? '' : String(employee.emp_street2),
-    city: extractScalar(employee.city_code ?? employee.city),
-    zipCode: employee.emp_zipcode === null || employee.emp_zipcode === undefined ? '' : String(employee.emp_zipcode),
-    workTelephone: employee.emp_work_telephone === null || employee.emp_work_telephone === undefined ? '' : String(employee.emp_work_telephone),
-    country: extractScalar(employee.coun_code ?? employee.country),
-    nationality: extractScalar(employee.nation_code ?? employee.nationality),
-    state: extractScalar(employee.provin_code ?? employee.state ?? employee.province),
+    workStation: employee.work_station ?? employee.workstation,
+    streetAddress1: employee.emp_street1 === null || employee.emp_street1 === undefined ? '' : employee.emp_street1,
+    streetAddress2: employee.emp_street2 === null || employee.emp_street2 === undefined ? '' : employee.emp_street2,
+    city: employee.city_code ?? employee.city,
+    zipCode: employee.emp_zipcode === null || employee.emp_zipcode === undefined ? '' : employee.emp_zipcode,
+    workTelephone: employee.emp_work_telephone === null || employee.emp_work_telephone === undefined ? '' : employee.emp_work_telephone,
+    country: employee.coun_code ?? employee.country,
+    nationality: employee.nation_code ?? employee.nationality,
+    state: employee.provin_code ?? employee.state ?? employee.province,
   };
 };
 
@@ -192,7 +180,7 @@ export async function GET(
       ),
       { status: 200 }
     );
-  } catch (error: unknown) {
+  } catch (error: any) {
     if (error instanceof ApiError) {
       return NextResponse.json(
         errorResponse(error.message, error.statusCode || 500, error.errors),
@@ -252,7 +240,7 @@ export async function POST(
       ),
       { status: 200 }
     );
-  } catch (error: unknown) {
+  } catch (error: any) {
     if (error instanceof ApiError) {
       return NextResponse.json(
         errorResponse(error.message, error.statusCode || 500, error.errors),

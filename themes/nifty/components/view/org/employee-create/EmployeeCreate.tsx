@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '../../../ui-element/Card';
 import Button from '../../../ui-element/Button';
-import { useCreateEmployee, useEmployeeCreateData, EmployeeCreateData } from '@/hooks/employee/useEmployee';
+import { useCreateEmployee, useEmployeeCreateData, EmployeeCreateData } from '@/hooks/employee/interface/employeeInterface';
 import {
     mapApiFieldErrors,
     normalizeEmployeeInputValue,
