@@ -15,7 +15,6 @@ import CancelLeaveForm from './CancelLeaveForm';
 import EditLeaveForm from './EditLeaveForm';
 import PartialLeaveEditDrawer from './PartialLeaveEditDrawer';
 
-const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;
 const OFFCANVAS_WIDTH = 420;
 
 export default function LeaveHistorySection({ year, onLoadingChange }: { year: number; onLoadingChange?: (loading: boolean) => void }) {
@@ -143,24 +142,24 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
           return (
             <div className="d-flex flex-nowrap align-items-center gap-1">
               {meta.can_view && (
-                <button type="button" className="btn btn-sm btn-outline-primary text-nowrap"
-                  style={ACTION_BTN_STYLE}
+                <button type="button" className="btn btn-primary rounded-pill text-nowrap"
+                  style={{ fontSize: '0.7rem', padding: '0.2rem 0.6rem' }}
                   onClick={() => openHistoryAction('view', meta.id)}>
-                  {t('leave.viewRequest')}
+                  <i className="pli-eye me-1" />{t('leave.viewRequest')}
                 </button>
               )}
               {isPendingRow && meta.can_edit && (
-                <button type="button" className="btn btn-sm btn-outline-secondary text-nowrap"
-                  style={ACTION_BTN_STYLE}
+                <button type="button" className="btn btn-info rounded-pill text-white text-nowrap"
+                  style={{ fontSize: '0.7rem', padding: '0.2rem 0.6rem' }}
                   onClick={() => openHistoryAction('edit', meta.id, meta.leave_type_id)}>
-                  {t('leave.edit')}
+                  <i className="pli-pencil me-1" />{t('leave.edit')}
                 </button>
               )}
               {isPendingRow && meta.can_cancel && (
-                <button type="button" className="btn btn-sm btn-outline-danger text-nowrap"
-                  style={ACTION_BTN_STYLE}
+                <button type="button" className="btn btn-danger rounded-pill text-nowrap"
+                  style={{ fontSize: '0.7rem', padding: '0.2rem 0.6rem' }}
                   onClick={() => openHistoryAction('cancel', meta.id)}>
-                  {t('leave.cancelDelete')}
+                  <i className="pli-trash me-1" />{t('leave.cancel')}
                 </button>
               )}
             </div>

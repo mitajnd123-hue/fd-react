@@ -9,7 +9,7 @@ import { useLeaveConversions, useCancelConversion, useRequestViewDetail, type Le
 import { AG_DEFAULT_COL_DEF, LEAVE_STATUS_OPTIONS } from '@/hooks/me-leave/useLeave';
 import ConversionDetailView from './ConversionDetailView';
 
-const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;
+
 
 export default function LeaveConversionsSection({ year, onLoadingChange }: { year: number; onLoadingChange?: (loading: boolean) => void }) {
   const t = useTranslations();
@@ -87,8 +87,8 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
       {
         headerName: t('leave.actions'),
         field: 'action_meta',
-        flex: 1.35,
-        minWidth: 250,
+        width: 220,
+        pinned: 'right' as const,
         sortable: false,
         filter: false,
         floatingFilter: false,
@@ -101,17 +101,17 @@ export default function LeaveConversionsSection({ year, onLoadingChange }: { yea
           return (
             <div className="d-flex flex-nowrap align-items-center gap-1">
               {meta.can_view && (
-                <button type="button" className="btn btn-sm btn-outline-primary text-nowrap"
-                  style={ACTION_BTN_STYLE}
+                <button type="button" className="btn btn-primary rounded-pill text-nowrap"
+                  style={{ fontSize: '0.7rem', padding: '0.2rem 0.6rem' }}
                   onClick={() => openAction('view', row)}>
-                  {t('leave.viewRequest')}
+                  <i className="pli-eye me-1" />{t('leave.viewRequest')}
                 </button>
               )}
               {isPending && meta.can_cancel && (
-                <button type="button" className="btn btn-sm btn-outline-danger text-nowrap"
-                  style={ACTION_BTN_STYLE}
+                <button type="button" className="btn btn-danger rounded-pill text-nowrap"
+                  style={{ fontSize: '0.7rem', padding: '0.2rem 0.6rem' }}
                   onClick={() => openAction('cancel', row)}>
-                  {t('leave.cancel')}
+                  <i className="pli-trash me-1" />{t('leave.cancel')}
                 </button>
               )}
             </div>

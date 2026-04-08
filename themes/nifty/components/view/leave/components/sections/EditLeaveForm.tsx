@@ -8,8 +8,6 @@ import {
   type LeaveType, type LeaveViewDetail, type DaySelection,
 } from '@/hooks/me-leave/useLeave';
 
-const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;
-
 interface EditLeaveFormProps {
   leaveId: number;
   initialData: LeaveViewDetail;
@@ -206,11 +204,14 @@ export default function EditLeaveForm({ leaveId, initialData, leaveTypes, onSucc
           value={leaveReason} onChange={(e) => setLeaveReason(e.target.value)} required />
       </div>
 
-      <div className="d-grid">
-        <button type="submit" className="btn btn-primary" style={ACTION_BTN_STYLE} disabled={isPending}>
+      <div className="d-flex gap-2">
+        <button type="submit" className="btn btn-primary flex-fill" disabled={isPending}>
           {isPending
             ? <><span className="spinner-border spinner-border-sm me-2" />{t('leave.submitting')}</>
-            : t('leave.editLeaveRequest')}
+            : <><i className="pli-paper-plane me-1" />{t('leave.editLeaveRequest')}</>}
+        </button>
+        <button type="button" className="btn btn-outline-secondary" onClick={onClose} disabled={isPending}>
+          {t('leave.cancel')}
         </button>
       </div>
     </form>
