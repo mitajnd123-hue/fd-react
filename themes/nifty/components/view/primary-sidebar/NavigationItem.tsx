@@ -63,7 +63,7 @@ export default function NavigationItem() {
           icon: "pli-conference",
           visible: visibility?.my_team,
           subItems: [
-            { label: t('followBack.my-team.summary'), path: "/summary/team/index" },
+            { label: t('followBack.my-team.summary'), path: "/summary" },
             { label: t('followBack.my-team.attendance'), path: "/attendance/me/index" },
             { label: t('followBack.my-team.leave'), path: "/leave/team/index" },
             { label: t('followBack.my-team.performance'), path: "/performance/team/index" },

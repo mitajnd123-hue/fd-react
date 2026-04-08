@@ -100,6 +100,10 @@ export const API_ENDPOINTS = {
     UPDATE_COMP_OFF:    `${API_BASE}/api/leave/update-comp-off`,
     REQUEST_DETAIL:     `${API_BASE}/api/leave/request-detail`,
   },
+  TEAM_SUMMARY: {
+    GET_MENUS: `${API_BASE}/api/team-summary/get-menus`,
+    SUMMARY: `${API_BASE}/api/team-summary`,
+  },
 } as const;
 
 

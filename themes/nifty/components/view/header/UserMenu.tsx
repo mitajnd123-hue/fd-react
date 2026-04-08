@@ -1,13 +1,13 @@
 'use client';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { ASSET_BASE } from "@/themes/nifty/utils/assets";
 import { useLogout } from '@/hooks/auth/logout/useLogout';
 import { useCurrentUser } from '@/stores/useUserStore';
 import { getParsedUser } from '@/utils/getParsedUser';
 import { lockSession } from '@/utils/auth';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { getAvatarColor, getInitials } from '@/hooks/attendance/org/useEmployeeList';
 
 export default function UserMenu() {
     const t = useTranslations();
@@ -15,20 +15,16 @@ export default function UserMenu() {
     const { handleLogout } = useLogout();
     const user = useCurrentUser();
     const parsedUser = getParsedUser(user);
-    const fallbackImage = `${ASSET_BASE}/img/profile-photos/4.png`;
-    const profileImage = parsedUser?.employee?.profile_picture
-        ? parsedUser.employee.profile_picture
-        : fallbackImage;
-
-    const [imgSrc, setImgSrc] = useState<string>(profileImage);
+    const imgSrc = parsedUser?.employee?.profile_picture || null;
+    const [showInitials, setShowInitials] = useState(!imgSrc);
 
     useEffect(() => {
-        if (parsedUser?.employee?.profile_picture) {
-            setImgSrc(parsedUser.employee.profile_picture);
-        }
-    }, [parsedUser?.employee?.profile_picture]);
+        setShowInitials(!imgSrc);
+    }, [imgSrc]);
 
-    const userName = parsedUser?.employee?.full_name || parsedUser?.username || 'User';
+    const userName = parsedUser?.employee?.emp_firstname && parsedUser?.employee?.emp_lastname
+        ? `${parsedUser.employee.emp_firstname} ${parsedUser.employee.emp_lastname}`
+        : parsedUser?.employee?.full_name || parsedUser?.username || 'User';
 
     const handleLockScreen = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -46,15 +42,24 @@ export default function UserMenu() {
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
             >
-                <Image
-                    className="rounded-circle"
-                    src={imgSrc}
-                    alt="Profile Picture"
-                    width={25}
-                    height={25}
-                    style={{ objectFit: 'cover' }}
-                    onError={() => setImgSrc(fallbackImage)}
-                />
+                {!showInitials && imgSrc ? (
+                    <Image
+                        className="rounded-circle"
+                        src={imgSrc}
+                        alt="Profile Picture"
+                        width={25}
+                        height={25}
+                        style={{ objectFit: 'cover' }}
+                        onError={() => setShowInitials(true)}
+                    />
+                ) : (
+                    <span
+                        className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white bg-${getAvatarColor(userName)}`}
+                        style={{ width: 25, height: 25, fontSize: '0.6rem' }}
+                    >
+                        {getInitials(userName)}
+                    </span>
+                )}
             </button>
 
             <div className="dropdown-menu dropdown-menu-end p-0" style={{ minWidth: '250px' }}>

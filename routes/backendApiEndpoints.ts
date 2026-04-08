@@ -93,6 +93,10 @@ export const BACKEND_API_ENDPOINTS = {
     ACT_YEAR_TEAM_DELETE: `/v1/activity/act-year-team-delete`,
   },
 
+  TEAM_SUMMARY: {
+    GET_MENUS: '/v1/team-summary/get-menus',
+    SUMMARY: '/v1/team-summary',
+  },
   AUCTION: {
     GET_CATEGORY: `/v1/auction/get-category`,
     LIST_CATEGORIES: `/v1/auction/list-categories`,
