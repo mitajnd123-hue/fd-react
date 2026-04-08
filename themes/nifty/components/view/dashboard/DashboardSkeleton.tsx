@@ -1,0 +1,1 @@
+export { DashboardSkeleton as default } from '@/themes/nifty/components/common/skeletons';

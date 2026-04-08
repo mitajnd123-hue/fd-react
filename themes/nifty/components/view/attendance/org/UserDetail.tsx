@@ -1,56 +1,51 @@
 import React from "react";
-import { mapEmployeeDetailToViewModel } from "@/hooks/attendance/useAttendanceOrg";
-import { UserDetailProps } from "@/hooks/attendance/interface/attendanceOrgInterface";
-import { USER_DETAIL_TABS } from "@/hooks/attendance/useAttendanceOrg";
+import Image from "next/image";
+import { mapEmployeeDetailToViewModel } from "@/hooks/attendance/org/useEmployeeDetail";
+import { UserDetailProps } from "@/hooks/attendance/org/interface/attendanceEmployeeDetailInterface";
+import { USER_DETAIL_TABS } from "@/hooks/attendance/org/useEmployeeDetail";
+import type { EmployeeDetailData } from "@/hooks/attendance/org/interface/attendanceEmployeeDetailInterface";
+import { ProfileCardSkeleton } from "@/themes/nifty/components/common/skeletons";
+
 
 const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, employeeId, isLoading, error,
 }: UserDetailProps) => {
     const tabs = USER_DETAIL_TABS;
-    const {
-        displayName,
-        displayId,
-        displayDesignation,
-        displayEmail,
-        displayLocation,
-        displayStatus,
-        displayBusinessUnit,
-        displayDepartment,
-        displayReportingManager,
-        displayProfilePhoto,
-        profileInitials,
+    const { displayName, displayId, displayDesignation, displayEmail, displayLocation, displayStatus, displayStatusClass, displayBusinessUnit, displayDepartment, displayReportingManager, displayProfilePhoto, displayManagerPhoto, profileInitials,
     } = React.useMemo(
-        () => mapEmployeeDetailToViewModel(employeeDetail, employeeName, employeeId),
-        [employeeDetail, employeeName, employeeId]
+        () => mapEmployeeDetailToViewModel(employeeDetail, employeeName),
+        [employeeDetail, employeeName]
     );
 
-    const [isImageBroken, setIsImageBroken] = React.useState(false);
+    const [isProfilePhotoBroken, setIsProfilePhotoBroken] = React.useState(false);
+    const [isManagerPhotoBroken, setIsManagerPhotoBroken] = React.useState(false);
 
     React.useEffect(() => {
-        setIsImageBroken(false);
+        setIsProfilePhotoBroken(false);
     }, [displayProfilePhoto]);
 
-    const handleImageError = () => {
-        setIsImageBroken(true);
+    React.useEffect(() => {
+        setIsManagerPhotoBroken(false);
+    }, [displayManagerPhoto]);
+
+    const handleProfileImageError = () => {
+        setIsProfilePhotoBroken(true);
+    };
+
+    const handleManagerImageError = () => {
+        setIsManagerPhotoBroken(true);
     };
 
     const handleTabClick = (tabKey: string) => {
         onTabChange?.(tabKey);
     };
 
+
+
     return (
         <div className="row">
             <div className="col-12 mb-3">
                 <div className="card shadow-sm">
-                    {isLoading && (
-                        <div className="card-body py-4 text-center text-muted">
-                            <span
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                                aria-hidden="true"
-                            />
-                            Loading details…
-                        </div>
-                    )}
+                    {isLoading && <ProfileCardSkeleton />}
                     {!isLoading && error && (
                         <div className="card-body py-3">
                             <div className="alert alert-danger mb-0 d-flex align-items-center gap-2">
@@ -60,12 +55,14 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                         </div>
                     )}
                     {!isLoading && !error && (
-                        <div className="card-body py-3">
+                        <div className="card-body py-3 attn-userDetailBody">
                             <div className="row align-items-center g-3">
                                 <div className="col-12 col-md order-1">
                                     <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
                                         <h4 className="mb-0 fw-bold">{displayName}</h4>
-                                        <span className="badge bg-warning text-dark">{displayStatus}</span>
+                                        <span className={`badge ${displayStatusClass}`}>
+                                            {displayStatus}
+                                        </span>
                                     </div>
 
                                     <div className="d-flex align-items-center gap-2 mb-2 fs-6 fs-md-5">
@@ -85,17 +82,23 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
 
                                     <div className="d-flex align-items-center gap-2 fs-6 fs-md-5">
                                         <i className="pli-id-card text-primary" />
-                                        <span>{displayId}</span>
+                                        <span>{displayId || employeeId}</span>
                                     </div>
                                 </div>
                                 <div className="col-12 col-md order-2">
                                     <div className="mb-3">
-                                        <div className="text-muted small">Business Unit</div>
+                                        <div className="d-flex align-items-center gap-2 fs-6 fs-md-5">
+                                            <i className="pli-credit-card"></i>
+                                            <div className="text-muted small">Business Unit</div>
+                                        </div>
                                         <div className="fw-semibold fs-6 fs-md-5">{displayBusinessUnit}</div>
                                     </div>
 
                                     <div className="mb-3">
-                                        <div className="text-muted small">Department</div>
+                                        <div className="d-flex align-items-center gap-2 fs-6 fs-md-5">
+                                            <i className="pli-project"></i>
+                                            <div className="text-muted small">Department</div>
+                                        </div>
                                         <div className="fw-semibold fs-6 fs-md-5">{displayDepartment}</div>
                                     </div>
 
@@ -103,27 +106,45 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
                                         <div className="text-muted small">Reporting Manager</div>
                                         <div className="d-flex align-items-center gap-2">
                                             <div className="fw-semibold fs-6 fs-md-5">{displayReportingManager}</div>
+                                            {displayManagerPhoto && !isManagerPhotoBroken ? (
+                                                <Image
+                                                    src={displayManagerPhoto}
+                                                    alt={displayReportingManager || "Manager"}
+                                                    className="rounded-circle attn-userDetailManagerPhoto"
+                                                    width={40}
+                                                    height={40}
+                                                    onError={handleManagerImageError}
+                                                />
+                                            ) : (
+                                                <div
+                                                    className="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white attn-userDetailManagerFallback"
+                                                    title={displayReportingManager || "Manager"}
+                                                >
+                                                    {displayReportingManager
+                                                        .split(" ")
+                                                        .filter(Boolean)
+                                                        .slice(0, 2)
+                                                        .map((word) => word[0]?.toUpperCase())
+                                                        .join("")}
+                                                </div>
+                                            )}
+
                                         </div>
                                     </div>
                                 </div>
                                 <div className="col-12 col-md-auto order-3 text-start text-md-end">
-                                    {displayProfilePhoto && !isImageBroken ? (
-                                        <img
+                                    {displayProfilePhoto && !isProfilePhotoBroken ? (
+                                        <Image
                                             src={displayProfilePhoto}
                                             alt={displayName || "User"}
-                                            className="rounded"
-                                            style={{ width: "100%", maxWidth: 200, height: "auto", objectFit: "cover" }}
-                                            onError={handleImageError}
+                                            className="hv-oc img-xl rounded-circle border attn-userDetailProfilePhoto"
+                                            width={120}
+                                            height={120}
+                                            onError={handleProfileImageError}
                                         />
                                     ) : (
                                         <div
-                                            className="rounded d-inline-flex align-items-center justify-content-center fw-bold text-white"
-                                            style={{
-                                                width: 200,
-                                                height: 200,
-                                                background: "linear-gradient(135deg, #2f4f8f 0%, #4976c6 100%)",
-                                                fontSize: "2.25rem",
-                                            }}
+                                            className="hv-oc img-xl rounded-circle border d-inline-flex align-items-center justify-content-center fw-bold text-white attn-userDetailProfileFallback"
                                             aria-label={displayName || "User"}
                                             title={displayName || "User"}
                                         >

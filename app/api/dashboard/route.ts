@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
       totalActiveEmployees: backendData.totalActiveEmployees,
       newJoineesToday: backendData.newJoineesToday?.map((emp: BackendEmployee) => ({
         id: emp.emp_number,
-        name: emp.full_name,
+        name: `${emp.emp_firstname} ${emp.emp_lastname}` || 'Employee',
         avatar: emp.profile_picture || '',
         profile_picture: emp.profile_picture || '',
         position: emp.gender || 'Employee',
@@ -71,14 +71,14 @@ export async function GET(request: NextRequest) {
       })) || [],
       todayBirthdays: backendData.todayBirthdays?.map((emp: BackendEmployee) => ({
         id: emp.emp_number,
-        name: emp.full_name,
+        name: `${emp.emp_firstname} ${emp.emp_lastname}` || 'Employee',
         avatar: emp.profile_picture || '',
         profile_picture: emp.profile_picture || '',
         department: emp.gender || 'Department',
       })) || [],
       todayAnniversaries: backendData.todayAnniversaries?.map((emp: BackendEmployee) => ({
         id: emp.emp_number,
-        name: emp.full_name,
+        name: `${emp.emp_firstname} ${emp.emp_lastname}` || 'Employee',
         avatar: emp.profile_picture || '',
         profile_picture: emp.profile_picture || '',
         position: emp.gender || 'Employee',

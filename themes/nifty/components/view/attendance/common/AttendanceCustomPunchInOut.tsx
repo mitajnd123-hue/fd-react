@@ -1,14 +1,14 @@
-import React, { JSX } from "react";
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import { useTranslations } from "next-intl";
-import { useAttendanceCustomPunchForm } from "@/hooks/attendance/useAttendance";
+import { useAttendanceCustomPunchForm } from "@/hooks/attendance/me/useAttendancePunch";
 
-export default function AttendanceCustomPunchInOut(): JSX.Element {
+export default function AttendanceCustomPunchInOut() {
     const t = useTranslations();
-    const { punchType, date, time, message, isPending, todayDate, isPunchInNext, nextActionTitle, nextActionHint, setDate, setTime,
-        handleSubmit,
+    const {
+        punchType, date, time, amPm, message, isPending, todayDate, isPunchInNext, nextActionTitle, nextActionHint, setDate, setTime,
+        handleSubmit, isTimeValid, validationMessage
     } = useAttendanceCustomPunchForm();
-    
+
     return (
         <>
             <PageHeader
@@ -61,12 +61,17 @@ export default function AttendanceCustomPunchInOut(): JSX.Element {
 
                             <div className="col-lg-3 col-md-6">
                                 <label className="form-label">Time</label>
-                                <input
-                                    type="time"
-                                    className="form-control"
-                                    value={time}
-                                    onChange={(e) => setTime(e.target.value)}
-                                />
+                                <div className="input-group">
+                                    <input
+                                        type="time"
+                                        step="1"
+                                        className="form-control"
+                                        value={time}
+                                        onChange={(e) => setTime(e.target.value)}
+                                        onBlur={(e) => setTime(e.target.value)}
+                                    />
+                                    {amPm ? <span className="input-group-text">{amPm}</span> : null}
+                                </div>
                             </div>
 
                             <div className="col-lg-3 col-md-6 d-grid">
@@ -75,12 +80,15 @@ export default function AttendanceCustomPunchInOut(): JSX.Element {
                                     type="button"
                                     className={`btn ${isPunchInNext ? "btn-success" : "btn-danger"}`}
                                     onClick={handleSubmit}
-                                    disabled={isPending}
+                                    disabled={isPending || !isTimeValid}
                                 >
                                     {isPending ? "Saving..." : isPunchInNext ? "Punch In" : "Punch Out"}
                                 </button>
                             </div>
                         </div>
+                        {validationMessage ? (
+                            <div className="mt-3 small text-danger">{validationMessage}</div>
+                        ) : null}
                         {message ? <div className="mt-3 small">{message}</div> : null}
                     </form>
                 </div>

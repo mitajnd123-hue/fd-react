@@ -2,13 +2,34 @@
 
 import Card from "../../ui-element/Card";
 import Image from "next/image";
-import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
 import { NewJoineesProps } from "@/hooks/dashboard/interface/dashboardInterface";
+import { getAvatarColor, getInitials } from "@/hooks/attendance/org/useEmployeeList";
 
-function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
+function DashboardAvatar({ src, alt, name, size, className }: { src: string; alt: string; name: string; size: number; className?: string; }) {
     const [imgSrc, setImgSrc] = useState(src);
-    useEffect(() => { setImgSrc(src); }, [src]);
+    const [showInitials, setShowInitials] = useState(!src);
+
+    useEffect(() => {
+        if (src) {
+            setImgSrc(src);
+            setShowInitials(false);
+        } else {
+            setShowInitials(true);
+        }
+    }, [src]);
+
+    if (showInitials) {
+        return (
+            <span
+                className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white bg-${getAvatarColor(name)} ${className ?? ''}`}
+                style={{ width: size, height: size, fontSize: size * 0.35 }}
+            >
+                {getInitials(name)}
+            </span>
+        );
+    }
+
     return (
         <Image
             src={imgSrc}
@@ -16,7 +37,7 @@ function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: stri
             width={size}
             height={size}
             className={className}
-            onError={() => setImgSrc(fallbackSrc || PROFILE_FALLBACK_IMAGE)}
+            onError={() => setShowInitials(true)}
         />
     );
 }
@@ -80,9 +101,9 @@ function NewJoinees({
                                                 <DashboardAvatar
                                                     src={employee.profile_picture}
                                                     alt={employee.name}
+                                                    name={employee.name}
                                                     size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
-                                                    fallbackSrc={employee.fallback_picture}
                                                 />
                                                 <span className="position-absolute bottom-0 end-0 p-1 bg-success border border-light rounded-circle">
                                                     <span className="visually-hidden">Online</span>
@@ -128,10 +149,10 @@ function NewJoinees({
                                     <div className="mb-2">
                                         <DashboardAvatar
                                             src={person.profile_picture}
-                                            alt={person.full_name || "Employee"}
+                                            alt={person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
+                                            name={person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
                                             size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
-                                            fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">

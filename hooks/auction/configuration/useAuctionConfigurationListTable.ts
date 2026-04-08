@@ -1,61 +1,66 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
+import { useTranslations } from 'next-intl';
 
 import { useAuctionConfiguration } from '@/hooks/auction/configuration/useAuctionConfiguration';
 import { useAuctionConfigurationStore } from '@/stores/useAuctionConfigurationStore';
-import { useAgTableController } from '@/themes/nifty/components/common/ag-grid';
-import { columns } from '@/themes/nifty/components/view/auction/configuration/columns';
+import { getColumns } from '@/themes/nifty/components/view/auction/configuration/columns';
+import { consumeAuctionGuardAlert } from '@/hooks/auction/auctionHookUtils';
+import { notification_alert } from '@/utils/notifications';
 
+// ==================== HELPER FUNCTIONS ====================
 const renderNumber = (value: number | null) => (value === null ? '-' : value);
 
 export const useAuctionConfigurationListTable = () => {
   const router = useRouter();
+  const t = useTranslations();
+  const ta = useTranslations('auction');
   const { setContext } = useAuctionConfigurationStore();
-  const [totalRecordsForController, setTotalRecordsForController] = useState(0);
 
   const {
-    currentPage,
+    page,
+    setPage,
     pageSize,
-    totalPages,
-    onBtnPrev,
-    onBtnNext,
-    onBtnGoToPage,
-    handlePageSizeChange,
-  } = useAgTableController({
-    initialPageSize: 10,
-    minTotalPages: 1,
-    totalRecords: totalRecordsForController,
-  });
+    setPageSize,
+    list,
+    totalCount,
+    isLoading,
+    error,
+    routes,
+  } = useAuctionConfiguration();
 
-  const { list, totalCount, isLoading, error } = useAuctionConfiguration(currentPage, pageSize);
-
-  useEffect(() => {
-    setTotalRecordsForController(totalCount);
-  }, [totalCount]);
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   const agTableData = useMemo(() => list, [list]);
 
-  const fromRecord = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
-  const toRecord = Math.min(currentPage * pageSize, totalCount);
+  useEffect(() => {
+    const pendingAlert = consumeAuctionGuardAlert();
+    if (pendingAlert) notification_alert('warning', pendingAlert);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const fromRecord = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
+  const toRecord = Math.min(page * pageSize, totalCount);
 
   const goToEdit = useCallback(
     (id: number) => {
       setContext({ auctionId: id });
-      router.push('/auction/config/edit');
+      router.push(routes.edit);
     },
-    [router, setContext]
+    [router, setContext, routes.edit]
   );
 
   const columnDefs = useMemo<ColDef[]>(
-    () =>
-      (columns as ColDef[]).map((col) => {
+    () => {
+      return (getColumns(ta) as ColDef[]).map((col) => {
+        const base: ColDef = { ...col };
         if (col.field === 'id') {
           return {
-            ...col,
+            ...base,
             valueGetter: (params: ValueGetterParams) => {
               if (params.node && params.node.rowIndex !== null) {
-                return (currentPage - 1) * pageSize + params.node.rowIndex + 1;
+                return (page - 1) * pageSize + params.node.rowIndex + 1;
               }
               return null;
             },
@@ -72,40 +77,42 @@ export const useAuctionConfigurationListTable = () => {
           col.field === 'min_male_player_per_team'
         ) {
           return {
-            ...col,
+            ...base,
             valueGetter: (params: ValueGetterParams) => renderNumber(params.data?.[col.field as keyof typeof params.data] as number | null),
           };
         }
 
         if (col.field === 'current_status') {
           return {
-            ...col,
+            ...base,
             valueGetter: (params: ValueGetterParams) => params.data?.current_status || '-',
           };
         }
 
         if (col.field === 'action') {
           return {
-            ...col,
+            ...base,
             cellRenderer: (params: ICellRendererParams) => {
               const id = Number(params?.data?.id || 0);
               return React.createElement(
                 'button',
                 {
                   type: 'button',
-                  className: 'btn btn-sm btn-outline-primary',
+                  className: 'btn btn-sm btn-outline-primary rounded-1 px-2 py-1 mb-1',
                   onClick: () => goToEdit(id),
                   disabled: !id,
                 },
-                'Edit'
+                React.createElement('i', { className: 'pli-pen-5 me-1' }),
+                t('common.edit')
               );
             },
           };
         }
 
-        return col;
-      }),
-    [currentPage, goToEdit, pageSize]
+        return base;
+      });
+    },
+    [goToEdit, page, pageSize, t, ta]
   );
 
   const defaultColDef = useMemo(
@@ -122,8 +129,8 @@ export const useAuctionConfigurationListTable = () => {
   );
 
   return {
-    page: currentPage,
-    setPage: onBtnGoToPage,
+    page,
+    setPage,
     pageSize,
     totalCount,
     totalPages,
@@ -134,8 +141,19 @@ export const useAuctionConfigurationListTable = () => {
     defaultColDef,
     isLoading,
     error,
-    onPrev: onBtnPrev,
-    onNext: onBtnNext,
-    onPageSizeChange: handlePageSizeChange,
+    onPrev: () => {
+      if (page > 1) {
+        setPage(page - 1);
+      }
+    },
+    onNext: () => {
+      if (page < totalPages) {
+        setPage(page + 1);
+      }
+    },
+    onPageSizeChange: (nextPageSize: number) => {
+      setPage(1);
+      setPageSize(nextPageSize);
+    },
   };
 };

@@ -2,13 +2,34 @@
 
 import Card from "../../ui-element/Card";
 import Image from "next/image";
-import { PROFILE_FALLBACK_IMAGE } from "@/hooks/dashboard/useDashboard";
 import { memo, useState, useEffect } from "react";
 import { WorkAnniversariesProps } from "@/hooks/dashboard/interface/dashboardInterface";
+import { getAvatarColor, getInitials } from "@/hooks/attendance/org/useEmployeeList";
 
-function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: string; alt: string; size: number; className?: string; fallbackSrc?: string }) {
+function DashboardAvatar({ src, alt, name, size, className }: { src: string; alt: string; name: string; size: number; className?: string }) {
     const [imgSrc, setImgSrc] = useState(src);
-    useEffect(() => { setImgSrc(src); }, [src]);
+    const [showInitials, setShowInitials] = useState(!src);
+
+    useEffect(() => {
+        if (src) {
+            setImgSrc(src);
+            setShowInitials(false);
+        } else {
+            setShowInitials(true);
+        }
+    }, [src]);
+
+    if (showInitials) {
+        return (
+            <span
+                className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white bg-${getAvatarColor(name)} ${className ?? ''}`}
+                style={{ width: size, height: size, fontSize: size * 0.35 }}
+            >
+                {getInitials(name)}
+            </span>
+        );
+    }
+
     return (
         <Image
             src={imgSrc}
@@ -16,7 +37,7 @@ function DashboardAvatar({ src, alt, size, className, fallbackSrc }: { src: stri
             width={size}
             height={size}
             className={className}
-            onError={() => setImgSrc(fallbackSrc ?? PROFILE_FALLBACK_IMAGE)}
+            onError={() => setShowInitials(true)}
         />
     );
 }
@@ -30,6 +51,7 @@ function WorkAnniversaries({
         isExpandedAnniversaries,
         onToggle,
 }: WorkAnniversariesProps) {
+    // console.log('Rendering WorkAnniversaries with anniversaries:', anniversaries);
     return (
         <Card className={anniversariesCardClass}>
             <div className="card-header border-bottom py-3 px-4">
@@ -72,6 +94,7 @@ function WorkAnniversaries({
                         ) : (
                             <div>
                                 {anniversaries.map((person: any) => (
+                                    // console.log(person),
                                     <div 
                                         key={person.id} 
                                         className="px-4 py-3 border-top list-group-item list-group-item-action cursor-pointer"
@@ -81,9 +104,9 @@ function WorkAnniversaries({
                                                 <DashboardAvatar
                                                     src={person.profile_picture}
                                                     alt={person.name}
+                                                    name={person.name || 'Employee'}
                                                     size={50}
                                                     className="rounded-circle img-thumbnail dashboardAvatarLg"
-                                                    fallbackSrc={person.fallback_picture}
                                                 />
                                                 {/* <span className="position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center bg-warning text-dark fw-bold border border-light rounded-circle shadow-sm" style={{ width: '24px', height: '24px', fontSize: '10px' }}>
                                                     {person.yearsCompleted}
@@ -91,7 +114,7 @@ function WorkAnniversaries({
                                             </div>
                                             <div className="flex-grow-1 min-w-0">
                                                 <h6 className="mb-1 fw-bold fs-6">
-                                                    {person.name}
+                                                    {person.name || 'Employee'}
                                                 </h6>
                                                 <div className="d-flex align-items-center gap-2 flex-wrap">
                                                     <span className="badge text-bg-success bg-opacity-10 text-success dashboardBadgeFont">
@@ -128,14 +151,14 @@ function WorkAnniversaries({
                                     <div className="mb-2">
                                         <DashboardAvatar
                                             src={person.profile_picture}
-                                            alt={person.full_name || "Employee"}
+                                            alt={`${person.emp_firstname} ${person.emp_lastname}`}
+                                            name={`${person.emp_firstname} ${person.emp_lastname}`}
                                             size={50}
                                             className="rounded-circle img-thumbnail dashboardAvatarSm"
-                                            fallbackSrc={(person as any).fallback_picture}
                                         />
                                     </div>
                                     <h6 className="fs-7 dashboardNameTiny">
-                                        {person.full_name || `${person.emp_firstname} ${person.emp_lastname}`}
+                                        {`${person.emp_firstname} ${person.emp_lastname}` || 'Employee'}
                                     </h6>
                                     <small className="text-muted d-block dashboardTextTiny">
                                         {person.formatted_anniversary}
