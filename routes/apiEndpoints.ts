@@ -77,6 +77,10 @@ export const API_ENDPOINTS = {
     FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance/org/employees`,
   },
 
+  TEAM_SUMMARY: {
+    GET_MENUS: `${API_BASE}/api/team-summary/get-menus`,
+    SUMMARY: `${API_BASE}/api/team-summary`,
+  },
 } as const;
 
 
