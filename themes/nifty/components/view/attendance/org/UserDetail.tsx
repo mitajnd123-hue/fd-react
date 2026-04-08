@@ -1,18 +1,11 @@
 import React from "react";
 import Image from "next/image";
 import { mapEmployeeDetailToViewModel } from "@/hooks/attendance/org/useEmployeeDetail";
+import { UserDetailProps } from "@/hooks/attendance/org/interface/attendanceEmployeeDetailInterface";
 import { USER_DETAIL_TABS } from "@/hooks/attendance/org/useEmployeeDetail";
 import type { EmployeeDetailData } from "@/hooks/attendance/org/interface/attendanceEmployeeDetailInterface";
+import { ProfileCardSkeleton } from "@/themes/nifty/components/common/skeletons";
 
-interface UserDetailProps {
-    activeTab: string;
-    onTabChange?: (tab: string) => void;
-    employeeDetail?: EmployeeDetailData;
-    employeeName: string;
-    employeeId: string;
-    isLoading?: boolean;
-    error?: Error | null;
-}
 
 const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, employeeId, isLoading, error,
 }: UserDetailProps) => {
@@ -52,16 +45,7 @@ const UserDetail = ({ activeTab, onTabChange, employeeDetail, employeeName, empl
         <div className="row">
             <div className="col-12 mb-3">
                 <div className="card shadow-sm">
-                    {isLoading && (
-                        <div className="card-body py-4 text-center text-muted">
-                            <span
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                                aria-hidden="true"
-                            />
-                            Loading details…
-                        </div>
-                    )}
+                    {isLoading && <ProfileCardSkeleton />}
                     {!isLoading && error && (
                         <div className="card-body py-3">
                             <div className="alert alert-danger mb-0 d-flex align-items-center gap-2">
