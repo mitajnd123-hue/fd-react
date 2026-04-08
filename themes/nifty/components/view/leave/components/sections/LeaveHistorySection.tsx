@@ -13,6 +13,7 @@ import {
 import LeaveDetailView from './LeaveDetailView';
 import CancelLeaveForm from './CancelLeaveForm';
 import EditLeaveForm from './EditLeaveForm';
+import PartialLeaveEditDrawer from './PartialLeaveEditDrawer';
 
 const ACTION_BTN_STYLE = { padding: '0.2rem 0.45rem', lineHeight: 1.15 } as const;
 const OFFCANVAS_WIDTH = 420;
@@ -26,6 +27,7 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
   const [statusFilter, setStatusFilter] = useState<number[]>([]);
   const [actionMode, setActionMode] = useState<'view' | 'edit' | 'cancel' | null>(null);
   const [actionLeaveId, setActionLeaveId] = useState<number | null>(null);
+  const [actionLeaveTypeId, setActionLeaveTypeId] = useState<number | null>(null);
   const [actionTitle, setActionTitle] = useState('');
   const isEditPanelOpen = actionMode === 'edit';
 
@@ -66,17 +68,20 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
   const closeActionModal = () => {
     setActionMode(null);
     setActionLeaveId(null);
+    setActionLeaveTypeId(null);
     setActionTitle('');
   };
 
-  const openHistoryAction = useCallback((mode: 'view' | 'edit' | 'cancel', leaveId: number) => {
+  const openHistoryAction = useCallback((mode: 'view' | 'edit' | 'cancel', leaveId: number, leaveTypeId?: number) => {
+    const isPartialEdit = mode === 'edit' && leaveTypeId === 4;
     const titleMap = {
       view: t('leave.leaveDetails'),
-      edit: t('leave.editLeaveRequest'),
+      edit: isPartialEdit ? t('leave.editPartialLeaveRequest') : t('leave.editLeaveRequest'),
       cancel: t('leave.cancelLeave'),
     } as const;
     setActionMode(mode);
     setActionLeaveId(leaveId);
+    setActionLeaveTypeId(leaveTypeId ?? null);
     setActionTitle(titleMap[mode]);
   }, [t]);
 
@@ -125,6 +130,7 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
             action_meta?: {
               id: number;
               status?: number;
+              leave_type_id?: number;
               can_view?: boolean;
               can_edit?: boolean;
               can_cancel?: boolean;
@@ -146,7 +152,7 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
               {isPendingRow && meta.can_edit && (
                 <button type="button" className="btn btn-sm btn-outline-secondary text-nowrap"
                   style={ACTION_BTN_STYLE}
-                  onClick={() => openHistoryAction('edit', meta.id)}>
+                  onClick={() => openHistoryAction('edit', meta.id, meta.leave_type_id)}>
                   {t('leave.edit')}
                 </button>
               )}
@@ -298,13 +304,22 @@ export default function LeaveHistorySection({ year, onLoadingChange }: { year: n
               ) : detailIsError ? (
                 <div className="alert alert-danger py-2 mb-0" role="alert">{t('leave.failedToLoadActionContent')}</div>
               ) : viewData && actionLeaveId ? (
-                <EditLeaveForm
-                  leaveId={actionLeaveId}
-                  initialData={viewData}
-                  leaveTypes={leaveTypes}
-                  onSuccess={closeActionModal}
-                  onClose={closeActionModal}
-                />
+                viewData.leave.leave_type_id === 4 ? (
+                  <PartialLeaveEditDrawer
+                    leaveId={actionLeaveId}
+                    initialData={viewData}
+                    onSuccess={closeActionModal}
+                    onClose={closeActionModal}
+                  />
+                ) : (
+                  <EditLeaveForm
+                    leaveId={actionLeaveId}
+                    initialData={viewData}
+                    leaveTypes={leaveTypes}
+                    onSuccess={closeActionModal}
+                    onClose={closeActionModal}
+                  />
+                )
               ) : null}
             </div>
           </div>

@@ -80,6 +80,7 @@ export const API_ENDPOINTS = {
   LEAVE: {
     LEAVE_DASHBOARD:    `${API_BASE}/api/leave/leave-dashboard`,
     PARTIAL_DAY:        `${API_BASE}/api/leave/partial-day`,
+    PARTIAL_DAY_UPDATE: `${API_BASE}/api/leave/update-partial-day`,
     HISTORY:            `${API_BASE}/api/leave/history`,
     CONVERSIONS:        `${API_BASE}/api/leave/conversions`,
     COMP_OFFS:          `${API_BASE}/api/leave/comp-offs`,

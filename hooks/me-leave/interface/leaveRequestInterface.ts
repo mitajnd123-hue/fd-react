@@ -45,6 +45,7 @@ export interface LeaveHistoryRow {
     type: 'leave';
     id: number;
     status: number;
+    leave_type_id?: number;
     can_view: boolean;
     can_edit: boolean;
     can_cancel: boolean;
