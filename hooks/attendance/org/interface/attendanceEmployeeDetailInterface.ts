@@ -22,3 +22,12 @@ export interface UserDetailTab {
     key: string;
     label: string;
 }
+export interface UserDetailProps {
+    activeTab: string;
+    onTabChange?: (tab: string) => void;
+    employeeDetail?: EmployeeDetailData;
+    employeeName: string;
+    employeeId: string;
+    isLoading?: boolean;
+    error?: Error | null;
+}
