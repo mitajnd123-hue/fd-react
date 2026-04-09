@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 import { usePathname } from "next/navigation";
 
@@ -19,6 +19,7 @@ import { useDynamicStylesheet } from "@/hooks/useDynamicStylesheet";
 const ATTENDANCE_STYLESHEET_PATH = "/nifty/assets/css/attendance/attendance.css";
 
 const OrgAttendance = () => {
+    const [activeTab, setActiveTab] = useState<"summary" | "logs" | "attendance">("attendance");
     const { initializeSelectedEmployee, clearSelectedEmployee } = useAttendanceEmployeeStore();
     const pathname = usePathname();
 
@@ -36,12 +37,12 @@ const OrgAttendance = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pathname]);
     const t = useTranslations();
-    const { setActiveTab, activeUserTab, setActiveUserTab } = useAttendanceTab();
+    const { activeUserTab, setActiveUserTab } = useAttendanceTab();
     const { selectedMonth, setSelectedMonth } = useAttendanceMonthSelection();
     const { selectedEmployee, canViewEmployeeDropdown, isEmployeeView, employeeDetail, isDetailLoading, detailError, employeeAttendanceSummary,
     } = useAttendanceEmployeeContext(selectedMonth);
     const { attendanceData } = useResolvedAttendanceData({
-        selectedMonth, isEmployeeView, employeeAttendanceSummary, isEmployeeDetailLoading: isDetailLoading,
+        selectedMonth, isEmployeeView, employeeAttendanceSummary,
     });
     return (
         <>

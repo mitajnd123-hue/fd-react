@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useAttendanceEmployeeStore } from "@/stores/useAttendanceEmployeeStore";
 import { usePathname } from "next/navigation";
 import PageHeader from "../../../common/PageHeader";
@@ -17,6 +17,8 @@ import { useDynamicStylesheet } from "@/hooks/useDynamicStylesheet";
 const ATTENDANCE_STYLESHEET_PATH = "/nifty/assets/css/attendance/attendance.css";
 
 const MeAttendance = () => {
+    const [activeTab, setActiveTab] = useState<"summary" | "logs" | "attendance">("attendance");
+
     const { initializeSelectedEmployee, clearSelectedEmployee } = useAttendanceEmployeeStore();
     const pathname = usePathname();
 
@@ -32,12 +34,11 @@ const MeAttendance = () => {
         };
     }, [pathname]);
     const t = useTranslations();
-    const { setActiveTab } = useAttendanceTab();
     const { selectedMonth, setSelectedMonth } = useAttendanceMonthSelection();
     const { isEmployeeView, isDetailLoading, employeeAttendanceSummary,
     } = useAttendanceEmployeeContext(selectedMonth);
     const { attendanceData } = useResolvedAttendanceData({
-        selectedMonth, isEmployeeView, employeeAttendanceSummary, isEmployeeDetailLoading: isDetailLoading,
+        selectedMonth, isEmployeeView, employeeAttendanceSummary,
     });
     return (
         <>

@@ -54,6 +54,12 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                             const showLogs = hasLogsForRow(row);
                             const hintClassName = getHintClassName(row);
 
+                            // Prefer API-supplied values; fall back to locally derived values.
+                            const badgeClass = row.labelClass || meta.badge;
+                            const badgeLabel = row.apiLabel || meta.label;
+                            // Derive dot color from the first bg-* token in the badge class.
+                            const dotClass = badgeClass.match(/\bbg-\w+\b/)?.[0] ?? meta.dot;
+
                             return (
                                 <div
                                     key={row.id}
@@ -67,7 +73,7 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                                 >
                                     <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
                                         <div className="d-flex align-items-start gap-2 w-100">
-                                            <span className={`rounded-circle ${meta.dot} mt-1 attn-statusDot`} />
+                                            <span className={`rounded-circle ${dotClass} mt-1 attn-statusDot`} />
 
                                             <div className="d-flex align-items-center grow attn-rowContent">
                                                 <div className="fw-bold attn-dateLabel">
@@ -75,9 +81,9 @@ const AttendanceLogTable: React.FC<Props> = ({ months, selectedMonth, onMonthCha
                                                 </div>
 
                                                 <span
-                                                    className={`badge rounded-pill ${meta.badge} attn-statusBadge`}
+                                                    className={`badge rounded-pill ${badgeClass} attn-statusBadge`}
                                                 >
-                                                    {meta.label}
+                                                    {badgeLabel}
                                                 </span>
 
                                                 <div className="d-flex align-items-center flex-wrap attn-metricsGroup">

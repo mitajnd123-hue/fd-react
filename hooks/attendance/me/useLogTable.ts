@@ -69,9 +69,7 @@ export const useAttendanceLogTable = (params: {
 			? summary.logs.filter((log: any) => String(log?.date ?? "").startsWith(activeMonth))
 			: summary.logs;
 		const summaryBreakHours = summary?.breakHours;
-		return scopedLogs.map((log: any, index: number) =>
-			mapLogToRow(log, index, { summaryBreakHours })
-		);
+		return scopedLogs.map((log: any, index: number) => mapLogToRow(log, index, { summaryBreakHours }));
 	}, [summary, activeMonth]);
 
 	const summarySettled = useMemo(() => {

@@ -3,35 +3,43 @@ import type { AttendanceHeaderTab } from "./interface/attendanceHeaderTabInterfa
 
 export const getAttendanceHeaderTabs = (canViewEmployeeDropdown: boolean): AttendanceHeaderTab[] => [
     { key: "summary", label: "Summary" },
-    { key: canViewEmployeeDropdown ? "logs" : "attendance", label: canViewEmployeeDropdown ? "Logs" : "Attendance" },
+    {
+        key: canViewEmployeeDropdown ? "logs" : "attendance",
+        label: canViewEmployeeDropdown ? "Logs" : "Attendance",
+    },
 ];
 
 export const getDefaultAttendanceHeaderTab = (
-    tabs: AttendanceHeaderTab[],
     canViewEmployeeDropdown: boolean
 ): AttendanceHeaderTab["key"] => {
-    const desired: AttendanceHeaderTab["key"] = canViewEmployeeDropdown ? "logs" : "attendance";
-    return tabs.find((t) => t.key === desired)?.key ?? tabs[0]?.key ?? "summary";
+    return canViewEmployeeDropdown ? "logs" : "attendance";
 };
 
 export const useAttendanceHeaderSummaryTabs = (
     canViewEmployeeDropdown: boolean,
-    onTabChange?: (tab: string) => void
+    onTabChange?: (tab: AttendanceHeaderTab["key"]) => void
 ) => {
-    const tabs = useMemo(() => getAttendanceHeaderTabs(canViewEmployeeDropdown), [canViewEmployeeDropdown]);
-    const defaultTab = useMemo(() => getDefaultAttendanceHeaderTab(tabs, canViewEmployeeDropdown), [tabs, canViewEmployeeDropdown]);
+    const tabs = useMemo(
+        () => getAttendanceHeaderTabs(canViewEmployeeDropdown),
+        [canViewEmployeeDropdown]
+    );
 
-    const [userSelectedTab, setUserSelectedTab] = useState<AttendanceHeaderTab["key"] | null>(null);
-    const activeTab: AttendanceHeaderTab["key"] = userSelectedTab ?? defaultTab;
-   
+    const defaultTab = getDefaultAttendanceHeaderTab(canViewEmployeeDropdown);
+    const [activeTab, setActiveTab] = useState<AttendanceHeaderTab["key"]>(defaultTab);
+    // sync default tab change
+    useEffect(() => {
+        setActiveTab(defaultTab);
+    }, [defaultTab]);
+
+    // single place to trigger callback
     useEffect(() => {
         onTabChange?.(activeTab);
     }, [activeTab, onTabChange]);
-    
+
     const handleTabClick = (tabKey: AttendanceHeaderTab["key"]) => {
-        setUserSelectedTab(tabKey);
-        onTabChange?.(tabKey);
+        setActiveTab(tabKey);
     };
+
     return {
         tabs,
         activeTab,

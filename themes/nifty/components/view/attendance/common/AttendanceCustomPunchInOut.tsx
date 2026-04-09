@@ -15,7 +15,7 @@ export default function AttendanceCustomPunchInOut() {
                 title={t('followBack.me.punch-in-out')}
                 breadcrumbs={[
                     { label: <i className="pli-home" />, url: '/' },
-                    { label: t('followBack.me.attendance'), url: '/attendance', active: true },
+                    { label: t('followBack.me.attendance'), url: '/me/attendance', active: true },
                     { label: t('followBack.me.punch-in-out'), active: true }
                 ]}
             />

@@ -13,7 +13,21 @@ import { decryptIfEnabled } from '@/utils/enAndDecUtils';
 import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import type { User } from '@/types/auth.types';
 
+const ATTENDANCE_CAN_VIEW_DROPDOWN_KEY = 'attendance_can_view_dropdown';
 
+const persistAttendanceDropdownVisibility = (canViewDropdown?: boolean) => {
+  if (typeof window === 'undefined') return;
+
+  if (typeof canViewDropdown !== 'boolean') {
+    localStorage.removeItem(ATTENDANCE_CAN_VIEW_DROPDOWN_KEY);
+    return;
+  }
+
+  localStorage.setItem(
+    ATTENDANCE_CAN_VIEW_DROPDOWN_KEY,
+    canViewDropdown ? 'true' : 'false'
+  );
+};
 
 /**
  * Custom hook to encapsulate all login form logic
@@ -60,6 +74,7 @@ export function useLoginForm() {
         user: response.data.user,
         setUser,
       });
+      persistAttendanceDropdownVisibility(response.data.canViewDropdown);
       setForceViewport(true);
       router.push('/');
     },
@@ -120,22 +135,7 @@ export async function handleLogin({
         user: response.data.user,
         setUser,
       });
-
-      if (typeof window !== 'undefined') {
-        const payload = response.data as {
-          canViewDropdown?: boolean;
-        };
-        const loginFlag =
-          typeof payload.canViewDropdown === 'boolean'
-            ? payload.canViewDropdown
-            : null;
-
-        if (loginFlag === null) {
-          localStorage.removeItem('attendance_can_view_dropdown');
-        } else {
-          localStorage.setItem('attendance_can_view_dropdown', loginFlag ? 'true' : 'false');
-        }
-      }
+      persistAttendanceDropdownVisibility(response.data.canViewDropdown);
 
       // const successMessage = (response.data as { message?: string } | undefined)?.message || response.message || '';
 

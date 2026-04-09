@@ -11,6 +11,10 @@ export type Row = {
     date: string;
     dateLabel: string;
     status: Status;
+    /** Label text exactly as returned by the API (e.g. "ABSENT", "PRESENT"). */
+    apiLabel: string;
+    /** Badge CSS classes exactly as returned by the API (e.g. "bg-danger text-white"). */
+    labelClass: string;
     effective?: string;
     gross?: string;
     break?: string;
