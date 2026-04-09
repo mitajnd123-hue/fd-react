@@ -73,6 +73,24 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     const sidebarNavigationMode = preferences?.sidebar_navigation_mode || 'maxi';
     const fontSize = preferences?.font_size || 16;
 
+    // This keeps every AG Grid instance in sync with the current app theme 
+    // Run this whenever theme changes or when route content updates.
+    // const syncAgGridTheme = (mode: string) => {
+    //     const useDark = mode === 'dark';
+    //     const agThemeElements = document.querySelectorAll<HTMLElement>('.ag-theme-quartz, .ag-theme-quartz-dark');
+
+    //     agThemeElements.forEach((element) => {
+    //         if (useDark) {
+    //             element.classList.remove('ag-theme-quartz');
+    //             element.classList.add('ag-theme-quartz-dark');
+    //             return;
+    //         }
+
+    //         element.classList.remove('ag-theme-quartz-dark');
+    //         element.classList.add('ag-theme-quartz');
+    //     });
+    // };
+
     useEffect(() => {
 
         if (!layoutType) return;
@@ -95,6 +113,9 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
         document.documentElement.setAttribute('data-scheme', colorScheme);
         document.documentElement.setAttribute('dir', layoutDirection);
         document.documentElement.style.fontSize = `${fontSize}px`;
+
+        // Ensure AG Grid theme matches the selected color mode.
+        // syncAgGridTheme(colorMode);
 
     }, [layoutType, colorMode, colorScheme, layoutDirection, layoutTransition, layoutStickyHeader, layoutStickySidebar, sidebarNavigationMode, fontSize]);
 

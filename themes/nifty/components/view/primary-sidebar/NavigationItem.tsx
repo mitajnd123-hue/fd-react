@@ -48,7 +48,7 @@ export default function NavigationItem() {
             { label: t('followBack.me.attendance'), path: "/me/attendance" },
             { label: t('followBack.me.leave'), path: "/leave/me/index" },
             { label: t('followBack.me.performance'), path: "/me/performance/dashboard" },
-            { label: t('followBack.me.ewf'), path: "/ewf/my/index" },
+            { label: t('followBack.me.ewf'), path: "/me/ewf" },
             { label: t('followBack.me.helpdesk'), path: "/helpdesk/me/summary" },
             { label: t('followBack.me.pms'), path: "/pms/me/summary" },
             { label: t('followBack.me.aps'), path: "/aps/me/index" },
@@ -63,7 +63,7 @@ export default function NavigationItem() {
           icon: "pli-conference",
           visible: visibility?.my_team,
           subItems: [
-            { label: t('followBack.my-team.summary'), path: "/summary/team/index" },
+            { label: t('followBack.my-team.summary'), path: "/summary" },
             { label: t('followBack.my-team.attendance'), path: "/attendance/me/index" },
             { label: t('followBack.my-team.leave'), path: "/leave/team/index" },
             { label: t('followBack.my-team.performance'), path: "/performance/team/index" },

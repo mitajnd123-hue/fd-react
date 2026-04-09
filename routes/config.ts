@@ -282,6 +282,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/me/ewf',
+        name: 'EWF My Dashboard',
+        componentKey: 'EwfMyIndex',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Dashboard | Nifty Admin Template',
+            description: 'View your EWF contributions and summary.',
+        },
+    },
+    {
+        path: '/me/ewf/loan',
+        name: 'EWF My Loan',
+        componentKey: 'EwfMyLoan',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Loan | Nifty Admin Template',
+            description: 'View your EWF loan summary and details.',
+        },
+    },
+    {
         path: '/act-year-team',
         name: 'Activity Year Teams',
         componentKey: 'ActYearTeamList',
@@ -389,6 +409,16 @@ export const routes: RouteConfig[] = [
         metadata: {
             title: 'Add Auction Players | Nifty Admin Template',
             description: 'Assign UNSOLD players to a selected team.',
+        },
+    },
+    {
+        path: '/summary',
+        name: 'Team Summary',
+        componentKey: 'TeamSummary',
+        layout: 'main',
+        metadata: {
+            title: 'Team Summary | Nifty Admin Template',
+            description: 'View and manage team summary details and performance data.',
         },
     },
     {

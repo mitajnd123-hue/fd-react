@@ -31,3 +31,26 @@ export function formatFileSize(bytes: number): string {
   const i = Math.floor(Math.log(bytes) / Math.log(k));
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
+
+/**
+ * Formats a number as Indian Rupee currency, no decimal places.
+ * e.g. 1500 → "₹1,500"
+ */
+export const formatCurrencyINR = (value: number): string =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+
+/**
+ * Formats a date string as "01 Jan 2025" (Indian locale, medium length).
+ * Returns '-' for null/undefined/empty values.
+ */
+export function formatDateMedium(dateStr: string | null | undefined): string {
+  if (!dateStr) return '-';
+  return new Date(dateStr).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/**
+ * Formats a date string as "January 2025" (month + year only).
+ */
+export function formatMonthYear(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+}

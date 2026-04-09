@@ -36,6 +36,11 @@ export const BACKEND_API_ENDPOINTS = {
 
   EWF: {
     DASHBOARD: `/v1/ewf-dashboard`,
+    MY_INDEX: `/v1/ewf/my/index`,
+    MY_LOAN: `/v1/ewf/my/loan`,
+    MY_LOAN_REQUEST: `/v1/ewf/my/loan-request`,
+    MY_LOAN_DETAIL: `/v1/ewf/my/loan-detail`,
+    MY_OPT_IN_REQUEST: `/v1/ewf/my/opt-in-request`,
   },
 
   PREFERENCES: {
@@ -74,6 +79,10 @@ export const BACKEND_API_ENDPOINTS = {
     ACT_YEAR_TEAM_DELETE: `/v1/activity/act-year-team-delete`,
   },
 
+  TEAM_SUMMARY: {
+    GET_MENUS: '/v1/team-summary/get-menus',
+    SUMMARY: '/v1/team-summary',
+  },
   AUCTION: {
     GET_CATEGORY: `/v1/auction/get-category`,
     LIST_CATEGORIES: `/v1/auction/list-categories`,
