@@ -358,6 +358,28 @@
             },
             "job": {
                 "title": "Poste",
+                "previousJobExperience": {
+                    "title": "Expérience professionnelle précédente",
+                    "noExperience": "Aucune expérience professionnelle précédente trouvée",
+                    "noExperienceHint": "Cliquez sur \"Ajouter\" pour enregistrer votre historique de travail.",
+                    "form": {
+                        "addTitle": "Ajouter une expérience",
+                        "editTitle": "Modifier l'expérience",
+                        "companyName": "Nom de l'entreprise",
+                        "companyNamePlaceholder": "ex. Acme Corporation",
+                        "jobTitle": "Intitulé du poste",
+                        "jobTitlePlaceholder": "ex. Ingénieur logiciel",
+                        "dateOfJoining": "Date d'entrée",
+                        "dateOfRelieving": "Date de départ",
+                        "description": "Description de l'expérience",
+                        "descriptionPlaceholder": "Décrivez brièvement votre rôle et vos responsabilités",
+                        "addButton": "Ajouter une expérience",
+                        "saveButton": "Enregistrer les modifications",
+                        "adding": "Ajout en cours...",
+                        "saving": "Enregistrement...",
+                        "cancel": "Annuler"
+                    }
+                },
                 "jobDetails": {
                     "title": "Détails du poste",
                     "employeeNumber": "Numéro d’employé",

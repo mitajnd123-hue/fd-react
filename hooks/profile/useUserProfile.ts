@@ -10,7 +10,7 @@ import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { notification_alert } from '@/utils/notifications';
 import { getAccessToken } from '@/utils/auth';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
-import type { ProfileEmployeeData } from './interface/userProfileInterface';
+import type { ProfileEmployeeData, ProfilePersonalInfo, ProfileContactInfo } from './interface/userProfileInterface';
 
 export function useUserProfile() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -304,12 +304,51 @@ export function useUserProfile() {
       contractStatus: 'Not Applicable',
       payBand: 'Not Set',
       payGrade: '-',
-      experience: viewUser?.employee?.experience || 'N/A',
+      experience: viewUser?.employee?.total_experience || viewUser?.employee?.experience || 'N/A',
       employmentType: 'Full Time',
       workLocation: viewUser?.employee?.city_code ? `${viewUser.employee.city_code} Office` : 'Ahmedabad Office',
       probationPeriod: 'Completed',
       confirmationDate: 'N/A',
     }
+  };
+
+  const updatePersonalInfoLocally = (info: ProfilePersonalInfo) => {
+    setUser((prev) => {
+      if (!prev || !prev.employee) return prev;
+      const genderMap: Record<string, number> = { '1': 1, '2': 2, '3': 3 };
+      return {
+        ...prev,
+        employee: {
+          ...prev.employee,
+          emp_firstname: info.firstName,
+          emp_middle_name: info.middleName,
+          emp_lastname: info.lastName,
+          emp_birthday: info.dateOfBirth,
+          emp_gender: genderMap[info.gender] ?? prev.employee.emp_gender,
+          emp_marital_status: info.maritalStatus,
+          cou_code: info.countryCode,
+        },
+      };
+    });
+  };
+
+  const updateContactInfoLocally = (info: ProfileContactInfo) => {
+    setUser((prev) => {
+      if (!prev || !prev.employee) return prev;
+      return {
+        ...prev,
+        employee: {
+          ...prev.employee,
+          emp_work_email: info.personalEmail,
+          emp_mobile: info.phone,
+          emp_street1: info.streetAddress1 ?? prev.employee.emp_street1,
+          emp_street2: info.streetAddress2 ?? prev.employee.emp_street2,
+          city_code: info.city ?? prev.employee.city_code,
+          emp_zipcode: info.postalCode ?? prev.employee.emp_zipcode,
+          coun_code: info.countryCode,
+        },
+      };
+    });
   };
 
   return {
@@ -322,5 +361,7 @@ export function useUserProfile() {
     handleProfilePhotoFileChange,
     refreshProfile,
     updateProfilePhoto,
+    updatePersonalInfoLocally,
+    updateContactInfoLocally,
   };
 }

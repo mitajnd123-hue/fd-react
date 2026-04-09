@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import '@/public/nifty/assets/css/nationality-select.css';
+import '@/public/nifty/assets/css/nationality-select/nationality-select.css';
 
 type NationalitySelectProps = {
     value: string;

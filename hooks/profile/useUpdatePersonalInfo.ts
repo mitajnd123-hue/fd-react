@@ -2,7 +2,6 @@ import { useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { personalInfoSchema, PersonalInfoFormData as FormData } from '@/themes/nifty/utils/validation';
-import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
@@ -50,8 +49,6 @@ const defaultValues: FormData = {
 };
 
 export function useUpdatePersonalInfo() {
-    const { showLoading, hideLoading } = useLoading();
-
     const {
         handleSubmit,
         formState: { errors }
@@ -69,8 +66,6 @@ export function useUpdatePersonalInfo() {
     };
 
     const onSubmit = async (data: FormData) => {
-        showLoading();
-
         const personalInfoPayload = {
             emp_firstname: data.firstName,
             emp_middle_name: data.middleName,
@@ -116,8 +111,6 @@ export function useUpdatePersonalInfo() {
             const errorMessage = err instanceof Error ? err.message : (typeof err === 'string' ? err : 'An unexpected error occurred');
             notification_alert('danger', errorMessage);
             return { success: false, error: errorMessage };
-        } finally {
-            hideLoading();
         }
     };
 
@@ -206,7 +199,7 @@ export function usePersonalInfoForm({ data, onSaved }: PersonalInfoProps) {
             const result = await savePersonalInfo(formData);
             if (result.success) {
                 setIsEditing(false);
-                onSaved?.();
+                onSaved?.(formData);
             }
         } finally {
             setIsSaving(false);

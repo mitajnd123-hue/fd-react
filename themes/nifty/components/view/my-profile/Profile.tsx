@@ -11,6 +11,7 @@ import OrganizationDetails from "./OrganizationDetails";
 import JobDetails from "./JobDetails";
 import { useUserProfile } from "@/hooks/profile/useUserProfile";
 import {ProfileMainTab, ProfileSubTab} from "@/hooks/profile/interface/userProfileInterface";
+import ExperienceAgTables from "./experience-ag/ExperienceAgTables";
 
 export default function Profile() {
     const {
@@ -19,6 +20,8 @@ export default function Profile() {
         isProfilePhotoUpdating,
         profilePhotoPreviewSrc,
         handleProfilePhotoFileChange,
+        updatePersonalInfoLocally,
+        updateContactInfoLocally,
     } = useUserProfile();
     const [activeMainTab, setActiveMainTab] = useState<ProfileMainTab>("about");
     const [activeSubTab, setActiveSubTab] = useState<ProfileSubTab>("summary");
@@ -60,10 +63,10 @@ export default function Profile() {
                         <EmploymentInfo data={employeeData.summary} />
                     </div> */}
                     <div className="col-md-6">
-                        <PersonalInfo data={employeeData.personalInfo} onSaved={refreshProfile} />
+                        <PersonalInfo data={employeeData.personalInfo} onSaved={updatePersonalInfoLocally} />
                     </div>
                     <div className="col-md-6">
-                        <ContactInfo data={employeeData.contactInfo} onSaved={refreshProfile} />
+                        <ContactInfo data={employeeData.contactInfo} onSaved={updateContactInfoLocally} />
                     </div>
                 </div>
             )}
@@ -81,11 +84,7 @@ export default function Profile() {
 
             {activeMainTab === "job" && activeSubTab === "previousJobExperience" && (
                 <div className="card shadow-sm border-0">
-                    <div className="card-body p-5 text-center">
-                        <i className="pli-file-text display-1 text-muted mb-3"></i>
-                        <h4 className="text-muted">Previous Job Experience</h4>
-                        <p className="text-muted">Employee previous job experience information will be displayed here</p>
-                    </div>
+                    <ExperienceAgTables />
                 </div>
             )}
         </>

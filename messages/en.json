@@ -392,6 +392,28 @@
                         "email": "Email",
                         "secondaryJobTitle": "Secondary Job Title"
                     }
+                },
+                "previousJobExperience": {
+                    "title": "Previous Job Experience",
+                    "noExperience": "No previous job experience found",
+                    "noExperienceHint": "Click \"Add\" to record your previous work history.",
+                    "form": {
+                        "addTitle": "Add Experience",
+                        "editTitle": "Edit Experience",
+                        "companyName": "Company Name",
+                        "companyNamePlaceholder": "e.g. Acme Corporation",
+                        "jobTitle": "Job Title",
+                        "jobTitlePlaceholder": "e.g. Software Engineer",
+                        "dateOfJoining": "Date of Joining",
+                        "dateOfRelieving": "Date of Relieving",
+                        "description": "Experience Description",
+                        "descriptionPlaceholder": "Briefly describe your role and responsibilities",
+                        "addButton": "Add Experience",
+                        "saveButton": "Save Changes",
+                        "adding": "Adding...",
+                        "saving": "Saving...",
+                        "cancel": "Cancel"
+                    }
                 }
             }
         }

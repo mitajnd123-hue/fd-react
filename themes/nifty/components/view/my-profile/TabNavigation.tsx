@@ -100,7 +100,7 @@ export default function TabNavigation({
                                 }`}
                             onClick={() => setActiveSubTab("previousJobExperience")}
                         >
-                            <i className="pli-calendar-4 me-2"></i>{t("profile.menu.job.organization.title")}
+                            <i className="pli-calendar-4 me-2"></i>{t("profile.menu.job.previousJobExperience.title")}
                         </button>
                     </li>
                 </ul>

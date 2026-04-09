@@ -2,7 +2,6 @@ import { useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { contactInfoSchema, ContactInfoFormData as FormData } from '@/themes/nifty/utils/validation';
-import { useLoading } from '@/themes/nifty/context/LoadingContext';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
 import { encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
@@ -39,8 +38,6 @@ const defaultValues: FormData = {
 };
 
 export function useUpdateContactInfo() {
-    const { showLoading, hideLoading } = useLoading();
-
     const {
         handleSubmit,
         formState: { errors }
@@ -58,8 +55,6 @@ export function useUpdateContactInfo() {
     };
 
     const onSubmit = async (data: FormData) => {
-        showLoading();
-
         const contactDataPayload = {
             emp_work_email: data.personalEmail,
             emp_mobile: data.phone,
@@ -106,8 +101,6 @@ export function useUpdateContactInfo() {
             const errorMessage = err instanceof Error ? err.message : (typeof err === 'string' ? err : 'An unexpected error occurred');
             notification_alert('danger', errorMessage);
             return { success: false, error: errorMessage };
-        } finally {
-            hideLoading();
         }
     };
 
@@ -201,7 +194,7 @@ export function useContactInfoForm({ data, onSaved }: ContactInfoProps) {
             const result = await saveContactInfo(formData);
             if (result.success) {
                 setIsEditing(false);
-                onSaved?.();
+                onSaved?.(formData);
             }
         } finally {
             setIsSaving(false);
