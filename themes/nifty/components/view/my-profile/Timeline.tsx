@@ -1,13 +1,15 @@
 import type { TimelineProps } from '@/hooks/profile/interface/userProfileInterface';
+import { useTranslations } from 'next-intl';
 
 
 
 export default function Timeline({ timeline }: TimelineProps) {
+    const t = useTranslations();
     return (
         <div className="card shadow-sm border-0">
             <div className="card-body p-4">
                 <h5 className="card-title fw-bold mb-4 text-primary border-bottom pb-3">
-                    <i className="pli-calendar-4 me-2"></i>Career Timeline
+                    <i className="pli-calendar-4 me-2"></i>{t("profile.menu.about.timeline.careerTimeline")}
                 </h5>
                 <div className="timeline">
                     {timeline.map((item, idx) => (

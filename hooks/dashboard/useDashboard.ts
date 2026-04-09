@@ -20,76 +20,6 @@ const REQUIRED_WORK_HOURS = 8;
 const REQUIRED_WORK_MINUTES = 30;
 const REQUIRED_WORK_SECONDS = (REQUIRED_WORK_HOURS * SECONDS_PER_HOUR) + (REQUIRED_WORK_MINUTES * SECONDS_PER_MINUTE);
 const LIVE_UPDATE_INTERVAL_MS = 1000;
-// card call..
-const summaryCardConfigs: DashboardSummaryCardConfig[] = [
-    {
-        id: 'totalEmployees',
-        title: 'Total Employees',
-        valueKey: 'totalEmployees',
-        cardClass: 'summaryCardOrange',
-        bubbleClass: 'summaryBubbleOrange',
-        iconClass: 'pli-conference fs-2 text-warning',
-        iconWrapperClass: 'summaryIconOrange',
-    },
-    {
-        id: 'maleEmployees',
-        title: 'Male Employees',
-        valueKey: 'maleEmployees',
-        cardClass: 'summaryCardBlue',
-        bubbleClass: 'summaryBubbleBlue',
-        iconClass: 'pli-male fs-2 text-info',
-        iconWrapperClass: 'summaryIconBlue',
-    },
-    {
-        id: 'femaleEmployees',
-        title: 'Female Employees',
-        valueKey: 'femaleEmployees',
-        cardClass: 'summaryCardPink',
-        bubbleClass: 'summaryBubblePink',
-        iconClass: 'pli-female fs-2 text-danger',
-        iconWrapperClass: 'summaryIconPink',
-    },
-];
-
-// card call..
-const attendanceCardConfigs: DashboardAttendanceCardConfig[] = [
-    {
-        id: 'grossHours',
-        title: 'Gross Hours',
-        valueKey: 'grossHours',
-        cardClass: 'attendanceCardGreen',
-        iconClass: 'pli-timer fs-5 text-success',
-        iconWrapperClass: 'attendanceIconGreen',
-        footerClass: 'attendanceFooterGreen',
-    },
-    {
-        id: 'breakHours',
-        title: 'Break Hours',
-        valueKey: 'breakHours',
-        cardClass: 'attendanceCardAmber',
-        iconClass: 'pli-pause fs-5 text-warning',
-        iconWrapperClass: 'attendanceIconAmber',
-        footerClass: 'attendanceFooterAmber',
-    },
-    {
-        id: 'effectiveHours',
-        title: 'Estimated Hours',
-        valueKey: 'effectiveHours',
-        cardClass: 'attendanceCardBlue',
-        iconClass: 'pli-clock fs-5 text-info',
-        iconWrapperClass: 'attendanceIconBlue',
-        footerClass: 'attendanceFooterBlue',
-    },
-    {
-        id: 'estimatedTimeLeft',
-        title: 'Estimated Time Left',
-        valueKey: 'estimatedTimeLeft',
-        cardClass: 'attendanceCardIndigo',
-        iconClass: 'pli-receipt-4 fs-5 text-secondary',
-        iconWrapperClass: 'attendanceIconIndigo',
-        footerClass: 'attendanceFooterIndigo',
-    },
-];
 
 const timeToSeconds = (timeStr: string): number => {
     if (!timeStr) return 0;
@@ -147,6 +77,77 @@ const mapWithProfilePicture = (arr: any[]): any[] =>
 // This hook fetches dashboard data and formats everything
 export const useDashboard = () => {
     const t = useTranslations();
+    
+    // card call..
+    const summaryCardConfigs: DashboardSummaryCardConfig[] = [
+        {
+            id: 'totalEmployees',
+            title: t('dashboard.totalEmployees'),
+            valueKey: 'totalEmployees',
+            cardClass: 'summaryCardOrange',
+            bubbleClass: 'summaryBubbleOrange',
+            iconClass: 'pli-conference fs-2 text-warning',
+            iconWrapperClass: 'summaryIconOrange',
+        },
+        {
+            id: 'maleEmployees',
+            title: t('dashboard.maleEmployees'),
+            valueKey: 'maleEmployees',
+            cardClass: 'summaryCardBlue',
+            bubbleClass: 'summaryBubbleBlue',
+            iconClass: 'pli-male fs-2 text-info',
+            iconWrapperClass: 'summaryIconBlue',
+        },
+        {
+            id: 'femaleEmployees',
+            title: t('dashboard.femaleEmployees'),
+            valueKey: 'femaleEmployees',
+            cardClass: 'summaryCardPink',
+            bubbleClass: 'summaryBubblePink',
+            iconClass: 'pli-female fs-2 text-danger',
+            iconWrapperClass: 'summaryIconPink',
+        },
+    ];
+
+    // card call..
+    const attendanceCardConfigs: DashboardAttendanceCardConfig[] = [
+        {
+            id: 'grossHours',
+            title: t('dashboard.grossHours'),
+            valueKey: 'grossHours',
+            cardClass: 'attendanceCardGreen',
+            iconClass: 'pli-timer fs-5 text-success',
+            iconWrapperClass: 'attendanceIconGreen',
+            footerClass: 'attendanceFooterGreen',
+        },
+        {
+            id: 'breakHours',
+            title: t('dashboard.breakHours'),
+            valueKey: 'breakHours',
+            cardClass: 'attendanceCardAmber',
+            iconClass: 'pli-pause fs-5 text-warning',
+            iconWrapperClass: 'attendanceIconAmber',
+            footerClass: 'attendanceFooterAmber',
+        },
+        {
+            id: 'effectiveHours',
+            title: t('dashboard.effectiveHours'),
+            valueKey: 'effectiveHours',
+            cardClass: 'attendanceCardBlue',
+            iconClass: 'pli-clock fs-5 text-info',
+            iconWrapperClass: 'attendanceIconBlue',
+            footerClass: 'attendanceFooterBlue',
+        },
+        {
+            id: 'estimatedTimeLeft',
+            title: t('dashboard.estimatedTimeLeft'),
+            valueKey: 'estimatedTimeLeft',
+            cardClass: 'attendanceCardIndigo',
+            iconClass: 'pli-receipt-4 fs-5 text-secondary',
+            iconWrapperClass: 'attendanceIconIndigo',
+            footerClass: 'attendanceFooterIndigo',
+        },
+    ];
     const [liveAttendance, setLiveAttendance] = useState<LiveAttendanceState>({
         grossHours: DEFAULT_GROSS_HOURS,
         effectiveHours: DEFAULT_GROSS_HOURS,

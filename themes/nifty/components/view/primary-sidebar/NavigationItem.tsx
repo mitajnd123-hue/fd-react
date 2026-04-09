@@ -83,8 +83,8 @@ export default function NavigationItem() {
           visible: visibility?.org,
           subItems: [
             { label: t('followBack.org.title'), path: "/org/default/index" },
-            { label: t('followBack.org.employeeAgTable'), path: "/org/employee-ag-table" },
-            { label: t('followBack.org.employeeTanStackTable'), path: "/org/employee-tanstack-table" },
+            { label: t('followBack.org.employeeAgTable.title'), path: "/org/employee-ag-table" },
+            { label: t('followBack.org.employeeTanStackTable.title'), path: "/org/employee-tanstack-table" },
             { label: t('followBack.org.employeelist'), path: "/org/employee-list" },
           ]
         },

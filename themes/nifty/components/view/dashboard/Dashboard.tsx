@@ -73,8 +73,8 @@ function Dashboard() {
                                     <i className="pli-timer fs-2 text-secondary"></i>
                                 </div>
                                 <div>
-                                    <h5 className="text-muted mb-1 fw-medium">Punch Status</h5>
-                                    <p className="mb-0 fw-bold">Please punch in/out to track attendance</p>
+                                    <h5 className="text-muted mb-1 fw-medium">{t('dashboard.punchStatus')}</h5>
+                                    <p className="mb-0 fw-bold">{t('dashboard.punchStatusSummary')}</p>
                                 </div>
                             </div>
                             <div className="text-end">
@@ -95,7 +95,7 @@ function Dashboard() {
                     <div className="alert alert-info d-flex align-items-center gap-3 border-0" role="alert">
                         <i className="pli-information fs-5"></i>
                         <div>
-                            <strong>Note:</strong> A 1-2 minute variance may occur due to system sync. Please adjust and complete the time as needed.
+                            <strong>{t('dashboard.note')}:</strong> {t('dashboard.noteSummary')}
                         </div>
                     </div>
                 </div>

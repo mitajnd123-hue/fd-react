@@ -1,4 +1,5 @@
 import type { EmploymentInfoProps } from '@/hooks/profile/interface/userProfileInterface';
+import { useTranslations } from 'next-intl';
 
 
 
@@ -21,6 +22,9 @@ const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: str
 );
 
 export default function EmploymentInfo({ data }: EmploymentInfoProps) {
+
+    const t = useTranslations();
+    
     return (
         <div className="card shadow-sm border-0 h-100">
             <div className="card-body p-4">
@@ -28,14 +32,14 @@ export default function EmploymentInfo({ data }: EmploymentInfoProps) {
                     <span className="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle" style={{ width: '40px', height: '40px' }}>
                         <i className="pli-suitcase fs-4"></i>
                     </span>
-                    Employment Information
+                    {t("profile.menu.profileData.employmentInformation.title")}
                 </h5>
                 <div className="row g-4">
-                    <DetailItem label="Date of Joining" value={data.dateOfJoining} icon="pli-calendar-4" />
-                    <DetailItem label="Total Experience" value={data.experience} icon="pli-clock" />
-                    <DetailItem label="Designation" value={data.designation} icon="pli-id-card" />
-                    <DetailItem label="Employment Type" value={data.employmentType} icon="pli-receipt-4" />
-                    <DetailItem label="Work Location" value={data.workLocation} icon="pli-map-marker" />
+                    <DetailItem label={t("profile.menu.profileData.employmentInformation.dateOfJoining")} value={data.dateOfJoining} icon="pli-calendar-4" />
+                    <DetailItem label={t("profile.menu.profileData.employmentInformation.totalExperience")} value={data.experience} icon="pli-clock" />
+                    <DetailItem label={t("profile.menu.profileData.employmentInformation.designation")} value={data.designation} icon="pli-id-card" />
+                    <DetailItem label={t("profile.menu.profileData.employmentInformation.employmentType")} value={data.employmentType} icon="pli-receipt-4" />
+                    <DetailItem label={t("profile.menu.profileData.employmentInformation.workLocation")} value={data.workLocation} icon="pli-map-marker" />
                     <div className="col-md-6">
                         <div className="d-flex align-items-start gap-3">
                             <div className="flex-shrink-0 mt-1">
@@ -44,12 +48,12 @@ export default function EmploymentInfo({ data }: EmploymentInfoProps) {
                                 </div>
                             </div>
                             <div>
-                                <div className="text-muted small mb-1">Probation Status</div>
+                                <div className="text-muted small mb-1">{t("profile.menu.profileData.employmentInformation.probationStatus")}</div>
                                 <span className="badge bg-success">{data.probationPeriod}</span>
                             </div>
                         </div>
                     </div>
-                    <DetailItem label="Confirmation Date" value={data.confirmationDate} icon="pli-calendar-4" />
+                    <DetailItem label={t("profile.menu.profileData.employmentInformation.confirmationDate")} value={data.confirmationDate} icon="pli-calendar-4" />
                 </div>
             </div>
         </div>

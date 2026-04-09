@@ -1,17 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
+import { useTranslations } from 'next-intl';
 
 import { useEmployee } from '@/hooks/employee/interface/employeeInterface';
 import {
   createDefaultColDef,
   useAgTableController,
 } from '@/themes/nifty/components/common/ag-grid';
-import { columns } from '@/themes/nifty/components/view/org/employee-ag/columns';
+// import { getColumns, type EmployeeAgTableUser } from '@/themes/nifty/components/view/org/employee-ag/columns';
+import { getColumns } from '@/themes/nifty/components/view/org/employee-ag/columns';
 import type { EmployeeAgTableUser } from '@/hooks/employee/interface/employeeInterface';
 
 export const useEmployeeAgTable = () => {
+  
   const [totalRecordsForController, setTotalRecordsForController] = useState(0);
-
+  const t = useTranslations();
   const {
     currentPage,
     pageSize,
@@ -49,7 +52,7 @@ export const useEmployeeAgTable = () => {
   }, [csvDateStamp, exportCsv]);
 
   const columnDefs = useMemo<ColDef<EmployeeAgTableUser>[]>(() => {
-    return (columns as ColDef<EmployeeAgTableUser>[]).map((col) => {
+    return getColumns(t).map((col) => {
       if (col.field === 'id') {
         return {
           ...col,
@@ -76,7 +79,7 @@ export const useEmployeeAgTable = () => {
       }
       return col;
     });
-  }, [currentPage, pageSize]);
+  }, [currentPage, pageSize, t]);
 
   const defaultColDef = useMemo(() => createDefaultColDef(), []);
 

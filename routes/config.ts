@@ -462,6 +462,16 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/document',
+        name: 'Document',
+        componentKey: 'Document',
+        layout: 'auth',
+        metadata: {
+            title: 'Document | Nifty Admin Template',
+            description: 'View and manage documents.',
+        },
+    },
+    {
         path: '/system-check',
         name: 'System Requirements Check',
         componentKey: 'SystemCheck',

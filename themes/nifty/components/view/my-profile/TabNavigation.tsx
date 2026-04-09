@@ -1,4 +1,5 @@
 import type { TabNavigationProps } from '@/hooks/profile/interface/userProfileInterface';
+import { useTranslations } from 'next-intl';
 
 
 
@@ -8,6 +9,9 @@ export default function TabNavigation({
     setActiveMainTab,
     setActiveSubTab,
 }: TabNavigationProps) {
+
+    const t = useTranslations();
+    
     return (
         <>
             <div className="card shadow-sm border-0 mb-4">
@@ -24,7 +28,7 @@ export default function TabNavigation({
                                     setActiveSubTab("summary");
                                 }}
                             >
-                                <i className="pli-information me-2"></i>About
+                                <i className="pli-information me-2"></i>{t("profile.menu.about.title")}
                             </button>
                         </li>
                         <li className="nav-item">
@@ -35,7 +39,7 @@ export default function TabNavigation({
                                     }`}
                                 onClick={() => setActiveMainTab("profile")}
                             >
-                                <i className="pli-male me-2"></i>Profile
+                                <i className="pli-male me-2"></i>{t("profile.menu.profileData.title")}
                             </button>
                         </li>
                         <li className="nav-item">
@@ -49,7 +53,7 @@ export default function TabNavigation({
                                     setActiveSubTab("jobDetails");
                                 }}
                             >
-                                <i className="pli-management me-2"></i>Job
+                                <i className="pli-management me-2"></i>{t("profile.menu.job.title")}
                             </button>
                         </li>
                     </ul>
@@ -65,7 +69,7 @@ export default function TabNavigation({
                                 }`}
                             onClick={() => setActiveSubTab("summary")}
                         >
-                            <i className="pli-file-text me-2"></i>Summary
+                            <i className="pli-file-text me-2"></i>{t("profile.menu.about.summary")}
                         </button>
                     </li>
                     <li className="nav-item">
@@ -74,7 +78,7 @@ export default function TabNavigation({
                                 }`}
                             onClick={() => setActiveSubTab("timeline")}
                         >
-                            <i className="pli-calendar-4 me-2"></i>Timeline
+                            <i className="pli-calendar-4 me-2"></i>{t("profile.menu.about.timeline.title")}
                         </button>
                     </li>
                 </ul>
@@ -87,7 +91,7 @@ export default function TabNavigation({
                                 }`}
                             onClick={() => setActiveSubTab("jobDetails")}
                         >
-                            <i className="pli-management me-2"></i>Job Details
+                            <i className="pli-management me-2"></i>{t("profile.menu.job.jobDetails.title")}
                         </button>
                     </li>
                     <li className="nav-item">
@@ -96,7 +100,7 @@ export default function TabNavigation({
                                 }`}
                             onClick={() => setActiveSubTab("previousJobExperience")}
                         >
-                            <i className="pli-calendar-4 me-2"></i>Previous Job Experience
+                            <i className="pli-calendar-4 me-2"></i>{t("profile.menu.job.previousJobExperience.title")}
                         </button>
                     </li>
                 </ul>
