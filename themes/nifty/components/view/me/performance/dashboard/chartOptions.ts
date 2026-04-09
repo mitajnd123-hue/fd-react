@@ -16,8 +16,28 @@ export const clampScore = (value: number) => {
     return Math.min(10, Math.max(0, value));
 };
 
+const SCORE_COLOR_MATRIX: Array<[number, string]> = [
+    [0.25, '#DF5353'],
+    [0.45, '#FF8C00'],
+    [0.65, '#DDDF0D'],
+    [1, '#55BF3B'],
+];
+
+const getScoreMatrixColor = (score: number) => {
+    const normalizedScore = clampScore(score) / 10;
+
+    return SCORE_COLOR_MATRIX.find(([threshold]) => normalizedScore <= threshold)?.[1] ?? '#55BF3B';
+};
+
+const buildScoreAxisColorMatrix = (): Array<[number, string]> => {
+    // Always show the complete 0-10 color matrix on the gauge ring.
+    return [...SCORE_COLOR_MATRIX];
+};
+
 export const buildScorePieOption = (title: string, score: number, scoreLabel: string, textColor: string) => {
     const safeScore = clampScore(score);
+    const scoreMatrixColor = getScoreMatrixColor(safeScore);
+    const axisColorMatrix = buildScoreAxisColorMatrix();
 
     return {
         title: {
@@ -44,13 +64,23 @@ export const buildScorePieOption = (title: string, score: number, scoreLabel: st
                 min: 0,
                 max: 10,
                 splitNumber: 10,
-                progress: {
+                pointer: {
                     show: true,
+                    itemStyle: {
+                        color: scoreMatrixColor,
+                    },
+                },
+                progress: {
+                    show: false,
                     width: 18,
+                    itemStyle: {
+                        color: scoreMatrixColor,
+                    },
                 },
                 axisLine: {
                     lineStyle: {
                         width: 18,
+                        color: axisColorMatrix,
                     },
                 },
                 axisTick: {
@@ -73,14 +103,16 @@ export const buildScorePieOption = (title: string, score: number, scoreLabel: st
                     showAbove: true,
                     size: 25,
                     itemStyle: {
-                        borderWidth: 10,
+                        color: scoreMatrixColor,
+                        borderWidth: 0,
+                        borderColor: scoreMatrixColor,
                     },
                 },
                 detail: {
                     valueAnimation: true,
                     offsetCenter: [0, '70%'],
                     formatter: (value: number) => `${scoreFormatter.format(value)} / 10`,
-                    color: textColor,
+                    color: scoreMatrixColor,
                     fontSize: 16,
                 },
                 title: {
@@ -92,6 +124,9 @@ export const buildScorePieOption = (title: string, score: number, scoreLabel: st
                         name: scoreLabel,
                     },
                 ],
+                emphasis: {
+                    disabled: true,
+                },
             },
         ],
     };
