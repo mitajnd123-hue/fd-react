@@ -26,8 +26,7 @@
         "completed": "Completado",
         "viewDetails": "Ver detalles",
         "status": "Estado",
-        "action": "Acción",
-        "view": "Ver"
+        "action": "Acción"
     },
     "navigation": {
         "home": "Inicio",

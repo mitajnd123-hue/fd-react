@@ -26,8 +26,7 @@
         "completed": "Completed",
         "viewDetails": "View Details",
         "status": "Status",
-        "action": "Action",
-        "view": "View"
+        "action": "Action"
     },
     "navigation": {
         "home": "Home",

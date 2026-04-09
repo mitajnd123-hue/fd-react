@@ -431,6 +431,16 @@ export const routes: RouteConfig[] = [
             description: 'Test AES encryption and decryption of payloads.',
         },
     },
+    {
+        path: '/document',
+        name: 'Document',
+        componentKey: 'Document',
+        layout: 'auth',
+        metadata: {
+            title: 'Document | Nifty Admin Template',
+            description: 'View and manage documents.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {

@@ -10,7 +10,7 @@ export default function Footer() {
               Copyright &copy; 2026{' '}  All rights reserved.
               <Link href="#" className="ms-1 btn-link fw-bold">
                 Version: {process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}
-              </Link><span className="mx-3">|</span><Link href="#" target="_blank" className="btn-link fw-bold">All Document</Link>
+              </Link><span className="mx-3">|</span><Link href="/document" target="_blank" className="btn-link fw-bold">All Document</Link>
             </div>
           </div>
         </div>
