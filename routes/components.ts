@@ -49,6 +49,8 @@ const NiftyAddAuctionPlayers = dynamic(() => import("@/themes/nifty/components/v
 const NiftyAuctionConfigurationList = dynamic(() => import("@/themes/nifty/components/view/auction/configuration/AuctionConfigurationList"));
 const NiftyAuctionConfigurationEdit = dynamic(() => import("@/themes/nifty/components/view/auction/configuration/AuctionConfigurationEdit"));
 const NiftyLeaveDashboard = dynamic(() => import('@/themes/nifty/components/view/leave/LeaveDashboard'));
+const NiftyEwfMyIndex = dynamic(() => import('@/themes/nifty/components/view/me/ewf/dashboard'));
+const NiftyEwfMyLoan = dynamic(() => import('@/themes/nifty/components/view/me/ewf/loan'));
 const NiftyTeamSummary = dynamic(() => import("@/themes/nifty/components/view/summary/team/TeamSummary"));
 
 export const componentMap: Record<string, React.ComponentType<Record<string, unknown>>> = {
@@ -82,6 +84,8 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     PerformanceReviews: NiftyPerformanceReviews,
     PerformanceReviewView: NiftyPerformanceReviewView,
     LeaveDashboard: NiftyLeaveDashboard,
+    EwfMyIndex: NiftyEwfMyIndex,
+    EwfMyLoan: NiftyEwfMyLoan,
     PerformanceDashboard: NiftyPerformanceDashboard,
     ActYearTeamList: NiftyActYearTeamList,
     ActYearTeamEdit: NiftyActYearTeamEdit,
