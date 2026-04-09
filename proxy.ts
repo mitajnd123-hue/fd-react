@@ -63,11 +63,11 @@ export function proxy(req: NextRequest) {
   const plainForgotPasswordPath = "/forgot-password";
   const plainResetPasswordPath = "/reset-password";
   const plainForgotLockPinPath = "/forgot-lock-pin";
-  const plainEncryptDecryptToolPath = "/encrypt-decrypt-tool";
+  const plainSystemCheckPath = "/system-check";
   const forgotPasswordPath = `${effectiveBasePath}/forgot-password`;
   const resetPasswordPath = `${effectiveBasePath}/reset-password`;
   const forgotLockPinPath = `${effectiveBasePath}/forgot-lock-pin`;
-  const encryptDecryptToolPath = `${effectiveBasePath}/encrypt-decrypt-tool`;
+  const systemCheckPath = `${effectiveBasePath}/system-check`;
   const fullPath = `${effectiveBasePath}${normalizedPath}` || normalizedPath;
   const isPublicAssetPath =
     pathname.startsWith('/_next') ||
@@ -103,13 +103,13 @@ export function proxy(req: NextRequest) {
     pathname === plainResetPasswordPath ||
     pathname === forgotLockPinPath ||
     pathname === plainForgotLockPinPath ||
-    pathname === encryptDecryptToolPath ||
-    pathname === plainEncryptDecryptToolPath ||
+    pathname === systemCheckPath ||
+    pathname === plainSystemCheckPath ||
     normalizedPath === plainLoginPath ||
     normalizedPath === plainForgotPasswordPath ||
     normalizedPath === plainResetPasswordPath ||
     normalizedPath === plainForgotLockPinPath ||
-    normalizedPath === plainEncryptDecryptToolPath;
+    normalizedPath === plainSystemCheckPath;
   const isLoginPage =
     pathname === loginPath ||
     pathname === plainLoginPath ||

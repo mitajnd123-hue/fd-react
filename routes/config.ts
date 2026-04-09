@@ -431,6 +431,16 @@ export const routes: RouteConfig[] = [
             description: 'Test AES encryption and decryption of payloads.',
         },
     },
+    {
+        path: '/system-check',
+        name: 'System Requirements Check',
+        componentKey: 'SystemCheck',
+        layout: 'auth',
+        metadata: {
+            title: 'System Requirements Check | Nifty Admin Template',
+            description: 'Verify that all system requirements (PHP, Composer, Node.js, npm, vhost) are met.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {

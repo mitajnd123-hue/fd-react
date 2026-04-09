@@ -68,7 +68,8 @@ export function Providers({ children }: { children: ReactNode }) {
     normalizedPath === '/reset-password' ||
     isForgotLockPinPath ||
     normalizedPath === '/encrypt-decrypt-tool' ||
-    normalizedPath === '/lock-screen';
+    normalizedPath === '/lock-screen' ||
+    normalizedPath === '/system-check';
 
   const getPositiveIntFromEnv = (value: string | undefined, fallback: number): number => {
     const parsed = Number.parseInt(value ?? '', 10);
