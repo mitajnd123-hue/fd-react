@@ -33,7 +33,6 @@ function LoanContent() {
         summaryLoading,
         tableLoading,
         error,
-        statusMessage,
         optInStatus,
         canAccessLoans,
         summary,
@@ -110,7 +109,6 @@ function LoanContent() {
                     {!summaryLoading && !error && !canAccessLoans && (
                         <OptInStatusPanel
                             status={optInStatus}
-                            message={statusMessage}
                             loading={requestLoading}
                             onRequestOptIn={handleRequestOptIn}
                         />

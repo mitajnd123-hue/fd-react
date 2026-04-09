@@ -16,17 +16,29 @@ interface LoanRequestModalProps {
     onClose: () => void;
 }
 
-// All months 3-24; options beyond maxAllowedMonths are disabled based on loan amount
-const ALL_MONTHS = Array.from({ length: 22 }, (_, i) => i + 3);
-const MIN_PRINCIPAL_PER_EMI = 500; // minimum ₹500 fixed principal per month
+// All months 4-24; options outside the allowed range are disabled based on loan amount tier
+const ALL_MONTHS = Array.from({ length: 21 }, (_, i) => i + 4);
 
 // Annual interest rate from env
 const ANNUAL_RATE_PCT = parseFloat(process.env.NEXT_PUBLIC_EWF_ANNUAL_INTEREST_RATE ?? '6');
 const MONTHLY_RATE = ANNUAL_RATE_PCT / 12 / 100;
 
-function getMaxAllowedMonths(loanAmount: number): number {
-    if (loanAmount <= 0) return 0;
-    return Math.min(24, Math.floor(loanAmount / MIN_PRINCIPAL_PER_EMI));
+interface RepaymentRule {
+    minMonths: number;
+    maxMonths: number;
+}
+
+function getRepaymentRule(loanAmount: number): RepaymentRule {
+    if (loanAmount <= 0) {
+        return { minMonths: 4, maxMonths: 24 };
+    }
+    if (loanAmount <= 50000) {
+        return { minMonths: 4, maxMonths: 12 };
+    }
+    if (loanAmount <= 100000) {
+        return { minMonths: 4, maxMonths: 18};
+    }
+    return { minMonths: 4, maxMonths: 24 };
 }
 
 // ---------- helpers ----------
@@ -139,7 +151,7 @@ export default function LoanRequestModal({ show, loading, formData, errors, onCh
 
     const loanAmount = parseFloat(formData.loan_amount) || 0;
     const totalTerms = parseInt(formData.total_emi_terms) || 0;
-    const maxMonths = getMaxAllowedMonths(loanAmount);
+    const rule = getRepaymentRule(loanAmount);
     const schedule = useMemo(
         () => calculateSchedule(loanAmount, totalTerms, formData.disbursal_date, formData.emi_start_date),
         [loanAmount, totalTerms, formData.disbursal_date, formData.emi_start_date],
@@ -206,9 +218,9 @@ export default function LoanRequestModal({ show, loading, formData, errors, onCh
                                             <option
                                                 key={m}
                                                 value={String(m)}
-                                                disabled={m > maxMonths}
+                                                disabled={m < rule.minMonths || m > rule.maxMonths}
                                             >
-                                                {m} Month{m > 1 ? 's' : ''}
+                                                {m} Months
                                             </option>
                                         ))}
                                     </select>

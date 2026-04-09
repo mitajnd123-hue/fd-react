@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { notification_alert } from '@/utils/notifications';
-import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { getEwfHeaders } from './ewfHookUtils';
 
 type OptInResult = {
   optInStatus?: string;
@@ -14,25 +15,19 @@ export function useEwfOptInRequest() {
 
   const mutation = useMutation<OptInResult, Error, void>({
     mutationFn: async () => {
-      const token = getAccessToken();
-      if (!token) throw new Error('Authentication required');
-
-      const response = await fetch(API_ENDPOINTS.EWF.MY_OPT_IN_REQUEST, {
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.EWF.MY_OPT_IN_REQUEST, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+        headers: getEwfHeaders(),
         body: JSON.stringify({}),
-      });
+      }, { showNotification: false });
 
       const result = await response.json();
-      const data = decryptIfEnabled(result.data) as OptInResult | null;
 
       if (!result.success) {
         throw new Error(result.error || result.message || 'Failed to submit opt-in request');
       }
 
+      const data = decryptIfEnabled(result.data) as OptInResult | null;
       return { ...(data ?? {}), message: result.message };
     },
     onSuccess: (data) => {
@@ -49,7 +44,9 @@ export function useEwfOptInRequest() {
   const requestOptIn = (onSuccess?: (status?: string) => void) => {
     mutation.mutate(undefined, {
       onSuccess: (data) => {
-        onSuccess?.(data?.optInStatus);
+        if (typeof onSuccess === 'function') {
+          onSuccess(data?.optInStatus);
+        }
       },
     });
   };

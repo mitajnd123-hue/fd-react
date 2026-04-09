@@ -3,8 +3,9 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import { useEwfOptInRequest } from './useEwfOptInRequest';
-import { getAccessToken } from '@/utils/auth';
 import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { getEwfHeaders } from './ewfHookUtils';
 
 type EwfMyData = {
   employeeContribution?: number;
@@ -23,7 +24,7 @@ type EwfMyData = {
   canAccessLoans?: boolean;
 };
 
-type QueryData = EwfMyData & { message?: string };
+type QueryData = EwfMyData;
 
 const safeNumber = (value?: number) => (typeof value === 'number' ? value : 0);
 
@@ -39,34 +40,22 @@ export function useEwfMyDashboard() {
   const query = useQuery<QueryData>({
     queryKey: ['ewf-my-dashboard'],
     queryFn: async () => {
-      const token = getAccessToken();
-      if (!token) throw new Error('Authentication required');
-
-      const response = await fetch(API_ENDPOINTS.EWF.MY_INDEX, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.EWF.MY_INDEX, {
+        headers: getEwfHeaders(),
       });
 
       const result = await response.json();
 
-      if (!response.ok || !result.success) {
+      if (!result.success) {
         throw new Error(result.error || result.message || 'Failed to load EWF data.');
       }
 
       const data = decryptIfEnabled(result.data) as EwfMyData;
-      return { ...(data ?? {}), message: result.message };
+      return { ...(data ?? {}) };
     },
     staleTime: 1500,
     retry: 1,
   });
-
-  const handleRequestOptIn = () => {
-    // useEwfOptInRequest.onSuccess will call invalidateQueries(['ewf-my-dashboard'])
-    // which auto-refetches this query and updates the UI with the new opt-in status
-    requestOptIn();
-  };
 
   const handleTabChange = (tab: string) => {
     if (tab === 'loan') {
@@ -95,12 +84,11 @@ export function useEwfMyDashboard() {
   return {
     loading: query.isLoading,
     error: query.error ? (query.error as Error).message : null,
-    statusMessage: data?.message ?? '',
     optInStatus,
     canViewDashboard,
     canAccessLoans,
     requestLoading,
-    handleRequestOptIn,
+    handleRequestOptIn: requestOptIn,
     handleTabChange,
     totalMyContribution,
     employeeContribution,

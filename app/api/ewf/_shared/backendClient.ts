@@ -2,15 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ApiError, httpClient } from '@/utils/httpClient';
 import { errorResponse, successResponse } from '@/utils/apiResponseHelpers';
 import { encryptIfEnabled } from '@/utils/enAndDecUtils';
+import { validateAuth } from '@/utils/apiRouteUtils';
 
 type EwfAuthOptions = {
   normalizeErrorStatusTo200?: boolean;
 };
-
-function getBearerToken(request: NextRequest): string | null {
-  const authHeader = request.headers.get('authorization');
-  return authHeader?.replace('Bearer ', '') || null;
-}
 
 export async function withEwfAuth<T>(
   request: NextRequest,
@@ -19,14 +15,10 @@ export async function withEwfAuth<T>(
   statusCode = 200,
   options: EwfAuthOptions = {},
 ) {
-  const normalizeErrorStatusTo200 = options.normalizeErrorStatusTo200 ?? false;
+  const { token, errorResponse: authError } = validateAuth(request);
+  if (authError) return authError;
 
   try {
-    const token = getBearerToken(request);
-    if (!token) {
-      return NextResponse.json(errorResponse('Authentication required', 401), { status: 401 });
-    }
-
     const backendResponse = await handler(token);
 
     const payload = (backendResponse as { data?: T }).data ?? (backendResponse as T);
@@ -35,7 +27,7 @@ export async function withEwfAuth<T>(
     return NextResponse.json(successResponse(encryptIfEnabled(payload), message), { status: statusCode });
   } catch (error) {
     if (error instanceof ApiError) {
-      const responseStatus = normalizeErrorStatusTo200 ? 200 : error.statusCode || 500;
+      const responseStatus = options.normalizeErrorStatusTo200 ? 200 : error.statusCode || 500;
       return NextResponse.json(errorResponse(error.message, error.statusCode, error.errors), {
         status: responseStatus,
       });

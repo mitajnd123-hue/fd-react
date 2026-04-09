@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
 import type { Loan, LoanApiResponse, LoanSummary, LoanRequestFormData } from '@/themes/nifty/components/view/me/ewf/loan/columns';
@@ -6,15 +6,15 @@ import { formatCurrencyINR } from '@/utils/formatters';
 import { useTranslations } from 'next-intl';
 import { notification_alert } from '@/utils/notifications';
 import { useEwfOptInRequest } from './useEwfOptInRequest';
-import { getAccessToken } from '@/utils/auth';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
+import { getEwfHeaders, buildEwfBody } from './ewfHookUtils';
 
 type LoanQueryData = {
   optInStatus: 'OPT_IN_REQUIRED' | 'OPT_IN_PENDING' | 'APPROVED';
   canAccessLoans: boolean;
   summary: LoanSummary | null;
   loans: Loan[];
-  statusMessage: string;
 };
 
 const EMPTY_FORM: LoanRequestFormData = {
@@ -40,7 +40,6 @@ export function useEwfMyLoan() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const { requestLoading, requestOptIn } = useEwfOptInRequest();
 
-  // Stable reset function â€” only uses setState which are always stable refs
   const closeLoanModal = useCallback(() => {
     setFormData(EMPTY_FORM);
     setFormErrors({});
@@ -51,19 +50,13 @@ export function useEwfMyLoan() {
   const query = useQuery<LoanQueryData>({
     queryKey: ['ewf-my-loan', activeSubTab],
     queryFn: async () => {
-      const token = getAccessToken();
-      if (!token) throw new Error('Authentication required');
-
-      const response = await fetch(`${API_ENDPOINTS.EWF.MY_LOAN}?tab=${activeSubTab}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+      const response = await fetchWithAuthGuard(`${API_ENDPOINTS.EWF.MY_LOAN}?tab=${activeSubTab}`, {
+        headers: getEwfHeaders(),
       });
 
       const result = await response.json();
 
-      if (!response.ok || !result.success) {
+      if (!result.success) {
         throw new Error(result.error || result.message || 'Failed to load loan data.');
       }
 
@@ -76,7 +69,6 @@ export function useEwfMyLoan() {
         canAccessLoans: resolvedAccess,
         summary: data?.summary ?? null,
         loans: data?.loans ?? [],
-        statusMessage: result.message ?? '',
       };
     },
     staleTime: 1500,
@@ -85,31 +77,15 @@ export function useEwfMyLoan() {
 
   const submitMutation = useMutation<{ message?: string }, Error, LoanRequestFormData>({
     mutationFn: async (payload) => {
-      const token = getAccessToken();
-      if (!token) throw new Error('Authentication required');
-
-      const encryptionEnabled = isEncryptionEnabled();
-      const encryptedPayload = encryptionEnabled ? encryptIfEnabled(payload) : payload;
-      const requestBody = encryptionEnabled ? { payload: encryptedPayload } : payload;
-
-      const response = await fetch(API_ENDPOINTS.EWF.MY_LOAN, {
+      const response = await fetchWithAuthGuard(API_ENDPOINTS.EWF.MY_LOAN, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-      });
+        headers: getEwfHeaders(),
+        body: JSON.stringify(buildEwfBody(payload)),
+      }, { showNotification: false });
 
       const result = await response.json();
 
       if (!result.success) {
-        if (result.errors && typeof result.errors === 'object') {
-          const formattedErrors = Object.entries(result.errors)
-            .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
-            .join('\n');
-          throw new Error(`Validation errors:\n${formattedErrors}`);
-        }
         throw new Error(result.error || result.message || 'Failed to create loan request');
       }
 
@@ -130,7 +106,6 @@ export function useEwfMyLoan() {
   const optInStatus = query.data?.optInStatus ?? 'OPT_IN_REQUIRED';
   const summary = query.data?.summary ?? null;
   const loans = query.data?.loans ?? [];
-  const statusMessage = query.data?.statusMessage ?? '';
   const hasOutstandingLoan = (summary?.ongoing_loans_count ?? 0) > 0;
   const hasPendingLoan = (summary?.requested_loans_count ?? 0) > 0;
 
@@ -154,7 +129,7 @@ export function useEwfMyLoan() {
   }, [canAccessLoans]);
 
   const handleFormChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -187,75 +162,72 @@ export function useEwfMyLoan() {
     submitMutation.mutate(formData);
   };
 
-  const handleRequestOptIn = () => {
-    // useEwfOptInRequest.onSuccess will call invalidateQueries(['ewf-my-loan'])
-    // which auto-refetches all loan queries with updated opt-in status
-    requestOptIn();
-  };
+  const tabTitle = useMemo(
+    () =>
+      ({
+        outstanding: `${t('ewf.outstanding')} ${t('ewf.loans')}`,
+        cleared:     `${t('ewf.cleared')} ${t('ewf.loans')}`,
+        request:     `${t('ewf.request')} ${t('ewf.loans')}`,
+        rejected:    `${t('ewf.rejected')} ${t('ewf.loans')}`,
+      } as Record<string, string>)[activeSubTab] ?? 'Loans',
+    [activeSubTab, t],
+  );
 
-  const tabTitle =
-    ({
-      outstanding: `${t('ewf.outstanding')} ${t('ewf.loans')}`,
-      cleared:     `${t('ewf.cleared')} ${t('ewf.loans')}`,
-      request:     `${t('ewf.request')} ${t('ewf.loans')}`,
-      rejected:    `${t('ewf.rejected')} ${t('ewf.loans')}`,
-    } as Record<string, string>)[activeSubTab] ?? 'Loans';
-
-  const summaryCards = summary
-    ? [
-        {
-          key: 'outstanding',
-          title: `${t('ewf.outstanding')} ${t('ewf.principal')}`,
-          value: formatCurrencyINR(summary.outstanding_principal),
-          cardClass: 'attendanceCardBlue',
-          iconWrapClass: 'attendanceIconBlue',
-          footerClass: 'attendanceFooterBlue',
-          iconTextClass: 'text-info',
-          icon: 'pli-bank',
-          valueClass: 'fs-3',
-        },
-        {
-          key: 'ongoingEmi',
-          title: `${t('ewf.ongoing')} ${t('ewf.emi')} (${t('ewf.monthly')})`,
-          value: formatCurrencyINR(summary.total_ongoing_emi),
-          cardClass: 'attendanceCardGreen',
-          iconWrapClass: 'attendanceIconGreen',
-          footerClass: 'attendanceFooterGreen',
-          iconTextClass: 'text-success',
-          icon: 'pli-receipt',
-          valueClass: 'fs-3',
-        },
-        {
-          key: 'ongoingLoans',
-          title: `${t('ewf.ongoing')} ${t('ewf.loans')}`,
-          value: String(summary.ongoing_loans_count),
-          cardClass: 'attendanceCardAmber',
-          iconWrapClass: 'attendanceIconAmber',
-          footerClass: 'attendanceFooterAmber',
-          iconTextClass: 'text-warning',
-          icon: 'pli-coins',
-          valueClass: 'fs-2',
-        },
-        {
-          key: 'issued',
-          title: `${t('ewf.total')} ${t('ewf.loans')} ${t('ewf.issued')}`,
-          value: formatCurrencyINR(summary.total_loan_amount),
-          cardClass: 'attendanceCardIndigo',
-          iconWrapClass: 'attendanceIconIndigo',
-          footerClass: 'attendanceFooterIndigo',
-          icon: 'pli-money-bag',
-          valueClass: 'fs-3',
-        },
-      ]
-    : [];
+  const summaryCards = useMemo(() => {
+    if (!summary) return [];
+    return [
+      {
+        key: 'outstanding',
+        title: `${t('ewf.outstanding')} ${t('ewf.principal')}`,
+        value: formatCurrencyINR(summary.outstanding_principal),
+        cardClass: 'attendanceCardBlue',
+        iconWrapClass: 'attendanceIconBlue',
+        footerClass: 'attendanceFooterBlue',
+        iconTextClass: 'text-info',
+        icon: 'pli-bank',
+        valueClass: 'fs-3',
+      },
+      {
+        key: 'ongoingEmi',
+        title: `${t('ewf.ongoing')} ${t('ewf.emi')} (${t('ewf.monthly')})`,
+        value: formatCurrencyINR(summary.total_ongoing_emi),
+        cardClass: 'attendanceCardGreen',
+        iconWrapClass: 'attendanceIconGreen',
+        footerClass: 'attendanceFooterGreen',
+        iconTextClass: 'text-success',
+        icon: 'pli-receipt',
+        valueClass: 'fs-3',
+      },
+      {
+        key: 'ongoingLoans',
+        title: `${t('ewf.ongoing')} ${t('ewf.loans')}`,
+        value: String(summary.ongoing_loans_count),
+        cardClass: 'attendanceCardAmber',
+        iconWrapClass: 'attendanceIconAmber',
+        footerClass: 'attendanceFooterAmber',
+        iconTextClass: 'text-warning',
+        icon: 'pli-coins',
+        valueClass: 'fs-2',
+      },
+      {
+        key: 'issued',
+        title: `${t('ewf.total')} ${t('ewf.loans')} ${t('ewf.issued')}`,
+        value: formatCurrencyINR(summary.total_loan_amount),
+        cardClass: 'attendanceCardIndigo',
+        iconWrapClass: 'attendanceIconIndigo',
+        footerClass: 'attendanceFooterIndigo',
+        icon: 'pli-money-bag',
+        valueClass: 'fs-3',
+      },
+    ];
+  }, [summary, t]);
 
   return {
     activeSubTab,
     setActiveSubTab,
-    summaryLoading: query.isLoading,   // true only on very first load (no cached data yet)
+    summaryLoading: query.isLoading,   // true only on very first load
     tableLoading: query.isFetching,    // true on any fetch including sub-tab changes
     error: query.error ? (query.error as Error).message : null,
-    statusMessage,
     optInStatus,
     canAccessLoans,
     summary,

@@ -2,9 +2,10 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { API_ENDPOINTS } from '@/routes/apiEndpoints';
-import { getAccessToken } from '@/utils/auth';
-import { decryptIfEnabled, encryptIfEnabled, isEncryptionEnabled } from '@/utils/enAndDecUtils';
+import { decryptIfEnabled } from '@/utils/enAndDecUtils';
+import { fetchWithAuthGuard } from '@/utils/httpClient';
 import type { LoanDetail } from '@/themes/nifty/components/view/me/ewf/loan/columns';
+import { getEwfHeaders, buildEwfBody } from './ewfHookUtils';
 
 export function useEwfLoanDetail(loanId: number | null) {
     const t = useTranslations();
@@ -14,28 +15,15 @@ export function useEwfLoanDetail(loanId: number | null) {
         staleTime: 30_000,
         retry: 1,
         queryFn: async () => {
-            const token = getAccessToken();
-            if (!token) throw new Error('Authentication required');
-
-            // Loan ID is sent in the POST
-            const encryptionEnabled = isEncryptionEnabled();
-            const plainBody = { lid: loanId };
-            const body = encryptionEnabled
-                ? { payload: encryptIfEnabled(plainBody) }
-                : plainBody;
-
-            const response = await fetch(API_ENDPOINTS.EWF.MY_LOAN_DETAIL, {
+            const response = await fetchWithAuthGuard(API_ENDPOINTS.EWF.MY_LOAN_DETAIL, {
                 method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(body),
+                headers: getEwfHeaders(),
+                body: JSON.stringify(buildEwfBody({ lid: loanId })),
             });
 
             const result = await response.json();
 
-            if (!response.ok || !result.success) {
+            if (!result.success) {
                 throw new Error(result.error || result.message || 'Failed to load loan detail');
             }
 
