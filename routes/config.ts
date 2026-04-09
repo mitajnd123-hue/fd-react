@@ -312,6 +312,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/me/ewf',
+        name: 'EWF My Dashboard',
+        componentKey: 'EwfMyIndex',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Dashboard | Nifty Admin Template',
+            description: 'View your EWF contributions and summary.',
+        },
+    },
+    {
+        path: '/me/ewf/loan',
+        name: 'EWF My Loan',
+        componentKey: 'EwfMyLoan',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Loan | Nifty Admin Template',
+            description: 'View your EWF loan summary and details.',
+        },
+    },
+    {
         path: '/act-year-team',
         name: 'Activity Year Teams',
         componentKey: 'ActYearTeamList',

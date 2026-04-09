@@ -15,7 +15,7 @@ export const LEGACY_CONFIG = {
         'performance',
         // 'attendance',
         'site',
-        //'ewf',
+        // 'ewf',
         'helpdesk',
         'aps',
         'timesheet',
