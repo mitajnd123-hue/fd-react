@@ -3,7 +3,7 @@ import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-quer
 import { useCallback, useState } from "react";
 import { EmployeeListUser } from "@/themes/nifty/components/view/org/employee-list/columns";
 import { API_ENDPOINTS } from "@/routes/apiEndpoints";
-import { decryptIfEnabled } from "@/utils/enAndDecUtils";
+import { decryptIfEnabled, encryptIfEnabled } from '@/utils/enAndDecUtils';
 import { getAccessToken } from "@/utils/auth";
 import { notification_alert } from "@/utils/notifications";
 export interface EmployeeAgTableUser {
@@ -182,6 +182,7 @@ export const useEmployeeCreateData = () => {
     queryKey: ['employee-create-data'],
     queryFn: async () => {
       const response = await fetch(API_ENDPOINTS.ORGEMPLOYEE.CREATE_EMPLOYEE_DATA, {
+        method: 'POST',
         headers: getAuthHeaders(),
       });
 
@@ -207,11 +208,13 @@ export const useEmployeeById = (id: string | number) => {
       if (!id) {
         throw new Error('Employee ID is required');
       }
-      const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}/${id}`, {
+      const response = await fetch(API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE_DETAIL, {
+        method: 'POST',
         headers: {
           ...getAuthHeaders(),
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify(encryptIfEnabled({ id })),
       });
 
       if (!response.ok) {
@@ -262,13 +265,13 @@ export const useUpdateEmployee = () => {
   const mutateAsync = useCallback(async ({ id, data }: { id: string | number; data: EmployeeFormData }) => {
     setIsPending(true);
     try {
-      const response = await fetch(`${API_ENDPOINTS.ORGEMPLOYEE.GET_EMPLOYEE}/${id}`, {
+      const response = await fetch(API_ENDPOINTS.ORGEMPLOYEE.UPDATE_EMPLOYEE, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeaders(),
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(encryptIfEnabled({ id, ...data })),
       });
 
       if (!response.ok) {
@@ -313,7 +316,7 @@ export const useCreateEmployee = () => {
           'Content-Type': 'application/json',
           ...getAuthHeaders(),
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(encryptIfEnabled(data)),
       });
 
       if (!response.ok) {

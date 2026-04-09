@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from '../../../ui-element/Card';
 import Button from '../../../ui-element/Button';
 import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useEmployeeById, useEmployeeCreateData, useUpdateEmployee, EmployeeUpdateData } from '@/hooks/employee/interface/employeeInterface';
+import { useEmployeeEditStore } from '@/stores/useEmployeeEditStore';
 import {
     mapApiFieldErrors,
     normalizeDateForForm,
@@ -68,8 +69,7 @@ const initialFormData: EmployeeUpdateData = {
 
 export default function EmployeeEdit() {
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const employeeId = searchParams.get('id');
+    const employeeId = useEmployeeEditStore((s) => s.selectedEmployeeId);
 
     const { data: employee, isLoading, error } = useEmployeeById(employeeId || '');
     const { data: createData, isLoading: createDataLoading } = useEmployeeCreateData();

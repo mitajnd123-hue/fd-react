@@ -11,6 +11,7 @@ import BallSpinLoading from "@/themes/nifty/components/common/BallSpinLoading";
 import { useTranslations } from 'next-intl';
 import { columns, EmployeeListUser } from './columns';
 import { useEmployee } from '@/hooks/employee/interface/employeeInterface';
+import { useEmployeeEditStore } from '@/stores/useEmployeeEditStore';
 
 // @ts-ignore - Side-effect CSS import is valid at runtime in Next.js.
 import "ag-grid-community/styles/ag-grid.css";
@@ -22,6 +23,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 const EmployeeListTablesContent: React.FC = () => {
     const t = useTranslations();
     const router = useRouter();
+    const setSelectedEmployeeId = useEmployeeEditStore((s) => s.setSelectedEmployeeId);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageSize, setPageSize] = useState<number>(100);
     const [sortField, setSortField] = useState<string | undefined>();
@@ -187,7 +189,7 @@ const EmployeeListTablesContent: React.FC = () => {
                     cellRenderer: (params: { data?: EmployeeListUser }) => (
                         <Button
                             className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1 mt-1"
-                            onClick={() => router.push(`/org/employee-edit?id=${params.data?.id}`)}
+                            onClick={() => { setSelectedEmployeeId(params.data?.id ?? null); router.push('/org/employee-edit'); }}
                             title={t('table.edit') || 'Edit'}
                         >
                             <i className="pli-note-2 icon-xs"></i>
