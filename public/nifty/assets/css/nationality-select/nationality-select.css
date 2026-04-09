@@ -1,0 +1,102 @@
+/* ============================================================
+   NationalitySelect component styles
+   ============================================================ */
+
+.nationality-select {
+    position: relative;
+    width: 100%;
+}
+
+/* ── Trigger button ─────────────────────────────────────── */
+/* Use combined selector to beat Bootstrap's .form-control { display: block } */
+.form-control.nationality-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 31.5px;
+    padding-right: 0.75rem;
+    background-image: none;
+}
+
+.nationality-select__trigger-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nationality-select__trigger-label--placeholder {
+    color: #9aa3af;
+}
+
+/* ── Chevron icon ───────────────────────────────────────── */
+.nationality-select__chevron {
+    font-size: 12px;
+    color: #6c757d;
+    transition: transform 0.2s ease;
+    transform: rotate(0deg);
+}
+
+.nationality-select__chevron--open {
+    transform: rotate(180deg);
+}
+
+/* ── Dropdown panel ─────────────────────────────────────── */
+.nationality-select__dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.75rem 1.5rem rgba(15, 23, 42, 0.12);
+    z-index: 1080;
+    overflow: hidden;
+}
+
+.nationality-select__dropdown--downward {
+    top: calc(100% + 0.35rem);
+}
+
+.nationality-select__dropdown--upward {
+    bottom: calc(100% + 0.35rem);
+}
+
+/* ── Search input wrapper ───────────────────────────────── */
+.nationality-select__search-wrapper {
+    padding: 0.5rem;
+    border-bottom: 1px solid #edf0f3;
+}
+
+/* ── Listbox ────────────────────────────────────────────── */
+.nationality-select__listbox {
+    overflow-y: auto;
+    padding: 0.35rem 0;
+}
+
+/* ── Option item ────────────────────────────────────────── */
+.nationality-select__option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.9rem;
+    border: none;
+    background-color: #fff;
+    color: #334155;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nationality-select__option--selected {
+    background-color: #eef4ff;
+}
+
+/* ── Empty state ────────────────────────────────────────── */
+.nationality-select__empty {
+    padding: 0.9rem;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.875rem;
+}

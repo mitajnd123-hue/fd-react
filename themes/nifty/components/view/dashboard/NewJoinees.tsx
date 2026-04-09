@@ -4,6 +4,7 @@ import Card from "../../ui-element/Card";
 import Image from "next/image";
 import { memo, useState, useEffect } from "react";
 import { NewJoineesProps } from "@/hooks/dashboard/interface/dashboardInterface";
+import { useTranslations } from "next-intl";
 import { getAvatarColor, getInitials } from "@/hooks/attendance/org/useEmployeeList";
 
 function DashboardAvatar({ src, alt, name, size, className }: { src: string; alt: string; name: string; size: number; className?: string; }) {
@@ -50,6 +51,8 @@ function NewJoinees({
         onToggle,
 }: NewJoineesProps) {
 
+    const t = useTranslations();
+    
     return (
         <Card className={newJoineesCardClass}>
             <div className="card-header border-bottom py-3 px-4">
@@ -59,12 +62,12 @@ function NewJoinees({
                             <i className="pli-male text-white fs-5"></i>
                         </div>
                         <div>
-                            <h5 className="mb-0 fw-bold">New Joinees</h5>
-                            <small className="text-muted">Recent additions</small>
+                            <h5 className="mb-0 fw-bold">{t('dashboard.newJoinees.title')}</h5>
+                            <small className="text-muted">{t('dashboard.newJoinees.recentAdditions')}</small>
                         </div>
                     </div>
                     <div className="d-flex align-items-center gap-2">
-                        <span className="badge text-bg-primary bg-opacity-10 text-primary px-3 py-2 dashboardBadgeFont">Today ({employees.length})</span>
+                        <span className="badge text-bg-primary bg-opacity-10 text-primary px-3 py-2 dashboardBadgeFont">{t('common.today')} ({employees.length})</span>
                         <button 
                             className="btn btn-sm btn-icon btn-hover rounded-circle p-0 dashboardToggleBtn" 
                             type="button" 
@@ -87,7 +90,7 @@ function NewJoinees({
                                 <div className="mb-3 mx-auto d-flex align-items-center justify-content-center bg-body-secondary rounded-circle dashboardEmptyStateCircle">
                                     <i className="pli-male fs-1 text-muted opacity-25"></i>
                                 </div>
-                                <p className="text-muted small mb-0">No new joinees today</p>
+                                <p className="text-muted small mb-0">{t('dashboard.newJoinees.noNewJoinees')}</p>
                             </div>
                         ) : (
                             <div>
@@ -139,7 +142,7 @@ function NewJoinees({
             {isExpandedNewJoinees && recentJoinees.length > 0 && (
                 <>
                     <div className="px-4 py-3 border-top">
-                        <h6 className="mb-3">Recent Joinees</h6>
+                        <h6 className="mb-3">{t('dashboard.newJoinees.recentJoinees')}</h6>
                         <div className="d-flex gap-3 overflow-auto pb-2 dashboardUpcomingRow">
                             {recentJoinees.map((person: any, idx: number) => (
                                 <div 

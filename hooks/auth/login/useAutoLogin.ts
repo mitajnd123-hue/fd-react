@@ -77,7 +77,8 @@ export function useAutoLogin() {
     normalizedPath === '/forgot-password' ||
     normalizedPath === '/reset-password' ||
     normalizedPath === '/encrypt-decrypt-tool' ||
-    normalizedPath === '/lock-screen';
+    normalizedPath === '/lock-screen' ||
+    normalizedPath === '/system-check';
   const shouldSkipAutoLogin = isExcludedAuthPath || (isLoginPath && !token);
 
   const [isProcessing, setIsProcessing] = useState(Boolean(token && !shouldSkipAutoLogin));

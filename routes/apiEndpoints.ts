@@ -24,6 +24,11 @@ export const API_ENDPOINTS = {
   USER: {
     UPDATE_PHOTO: `${API_BASE}/api/users/profile`,
     PROFILE: `${API_BASE}/api/users/profile`,
+    EDIT_PRIMARY_DETAILS: `${API_BASE}/api/users/edit-primary-details`,
+    EXPERIENCE_LIST: `${API_BASE}/api/users/experience-list`,
+    EXPERIENCE_CREATE: `${API_BASE}/api/users/experience-create`,
+    EXPERIENCE_UPDATE: `${API_BASE}/api/users/experience-update`,
+    EXPERIENCE_DELETE: `${API_BASE}/api/users/experience-delete`,
   },
 
   DASHBOARD: {
@@ -48,6 +53,9 @@ export const API_ENDPOINTS = {
 
   ORGEMPLOYEE: {
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
+    CREATE_EMPLOYEE_DATA: `${API_BASE}/api/employee?action=createData`,
+    GET_EMPLOYEE_DETAIL: `${API_BASE}/api/employee?action=detail`,
+    UPDATE_EMPLOYEE: `${API_BASE}/api/employee?action=update`,
   },
 
   MEPERFORMANCE: {

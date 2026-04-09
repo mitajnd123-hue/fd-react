@@ -23,6 +23,11 @@ export const BACKEND_API_ENDPOINTS = {
     UPDATE_PHOTO: `/v1/user/update-photo`,
     USER_PROFILE: `/v1/user/me`,
     VERIFY_LOCK_PIN: `/v1/user/verify-lock-pin`,
+    EDIT_PRIMARY_DETAILS: `/v1/user/edit-primary-details`,
+    EXPERIENCE_LIST: `/v1/user/experience-list`,
+    EXPERIENCE_CREATE: `/v1/user/experience-create`,
+    EXPERIENCE_UPDATE: `/v1/user/experience-update`,
+    EXPERIENCE_DELETE: `/v1/user/experience-delete`,
   },
 
   DASHBOARD: {
@@ -72,6 +77,7 @@ export const BACKEND_API_ENDPOINTS = {
 
   ORGEMPLOYEE: {
     GET_EMPLOYEE: `/v1/employee`,
+    CREATE_EMPLOYEE_DATA: `/v1/employee/create-data`,
   },
 
   ATTENDANCE: {

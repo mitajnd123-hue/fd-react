@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Button from "../../ui-element/Button";
-import { PROFILE_FALLBACK_IMAGE, getFallbackImage } from "@/hooks/dashboard/useDashboard";
+import { getAvatarColor, getInitials } from '@/hooks/attendance/org/useEmployeeList';
 import type { OrganizationDetailsProps,ProfileManagerInfo } from '@/hooks/profile/interface/userProfileInterface';
+import { useTranslations } from "next-intl";
 
 
 
@@ -30,13 +31,25 @@ const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: str
 const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManagerInfo }) => {
     const [showDropdown, setShowDropdown] = useState(false);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-    const fallback = getFallbackImage(manager.gender);
-    const [imgSrc, setImgSrc] = useState<string>(manager.avatar || fallback);
+    const [showInitials, setShowInitials] = useState(!manager.avatar);
+
+    const t = useTranslations();
 
     useEffect(() => {
-        const nextFallback = getFallbackImage(manager.gender);
-        setImgSrc(manager.avatar || nextFallback);
-    }, [manager.avatar, manager.gender]);
+        setShowInitials(!manager.avatar);
+    }, [manager.avatar]);
+
+    // Close dropdown when user scrolls
+    useEffect(() => {
+        if (!showDropdown) return;
+
+        const handleScroll = () => {
+            setShowDropdown(false);
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [showDropdown]);
 
     const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -73,14 +86,23 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                             <div>
                                 <div className="text-muted small mb-2 text-uppercase fw-bold" style={{ fontSize: '0.7rem' }}>{title}</div>
                                 <div className="d-flex align-items-center gap-3">
-                                    <Image
-                                        src={imgSrc}
-                                        alt={manager.name}
-                                        width={42}
-                                        height={42}
-                                        className="rounded-circle shadow-sm"
-                                        onError={() => setImgSrc(getFallbackImage(manager.gender))}
-                                    />
+                                    {!showInitials && manager.avatar ? (
+                                        <Image
+                                            src={manager.avatar}
+                                            alt={manager.name}
+                                            width={42}
+                                            height={42}
+                                            className="rounded-circle shadow-sm"
+                                            onError={() => setShowInitials(true)}
+                                        />
+                                    ) : (
+                                        <span
+                                            className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white shadow-sm bg-${getAvatarColor(manager.name ?? '')}`}
+                                            style={{ width: 42, height: 42, fontSize: '0.85rem', flexShrink: 0 }}
+                                        >
+                                            {getInitials(manager.name ?? '')}
+                                        </span>
+                                    )}
                                     <div>
                                         <div className="fw-bold">{manager.name}</div>
                                         <div className="small text-muted">{manager.jobTitle || 'N/A'}</div>
@@ -92,7 +114,7 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                                 className="btn-icon btn-sm btn-outline-secondary rounded-circle shadow-sm"
                                 type="button"
                                 onClick={handleButtonClick}
-                                title="View Details"
+                                title={t("common.viewDetails")}
                             >
                                 <i className="pli-dot-horizontal fs-5"></i>
                             </Button>
@@ -132,14 +154,23 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                     >
                         <div className="card-body p-4">
                             <div className="d-flex align-items-start gap-3 mb-4 border-bottom pb-3">
-                                <Image
-                                    src={imgSrc}
-                                    alt={manager.name}
-                                    width={56}
-                                    height={56}
-                                    className="rounded-circle shadow-sm"
-                                    onError={() => setImgSrc(getFallbackImage(manager.gender))}
-                                />
+                                {!showInitials && manager.avatar ? (
+                                    <Image
+                                        src={manager.avatar}
+                                        alt={manager.name}
+                                        width={56}
+                                        height={56}
+                                        className="rounded-circle shadow-sm"
+                                        onError={() => setShowInitials(true)}
+                                    />
+                                ) : (
+                                    <span
+                                        className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white shadow-sm bg-${getAvatarColor(manager.name ?? '')}`}
+                                        style={{ width: 56, height: 56, fontSize: '1rem', flexShrink: 0 }}
+                                    >
+                                        {getInitials(manager.name ?? '')}
+                                    </span>
+                                )}
                                 <div className="flex-grow-1">
                                     <div className="d-flex align-items-center justify-content-between mb-1">
                                         <h6 className="mb-0 fw-bold fs-5">{manager.name}</h6>
@@ -154,11 +185,11 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                             </div>
 
                             <div className="row g-4">
-                                <DetailItem className="col-12" label="Business Unit" value={manager.businessUnit || "N/A"} icon="pli-building" />
-                                <DetailItem className="col-6" label="Email" value={manager.email || "N/A"} icon="pli-mail-send" />
-                                <DetailItem className="col-6" label="Location" value={manager.location || "N/A"} icon="pli-map-marker" />
-                                <DetailItem className="col-6" label="Department" value={manager.department || "N/A"} icon="pli-conference" />
-                                <DetailItem className="col-6" label="Secondary Job Title" value={manager.secondaryJobTitle || "N/A"} icon="pli-suitcase" />
+                                <DetailItem className="col-12" label={t("profile.menu.job.organization.reportingStructure.businessUnit")} value={manager.businessUnit || "N/A"} icon="pli-building" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.email")} value={manager.email || "N/A"} icon="pli-mail-send" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.location")} value={manager.location || "N/A"} icon="pli-map-marker" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.department")} value={manager.department || "N/A"} icon="pli-conference" />
+                                <DetailItem className="col-6" label={t("profile.menu.job.organization.reportingStructure.secondaryJobTitle")} value={manager.secondaryJobTitle || "N/A"} icon="pli-suitcase" />
                             </div>
                         </div>
                     </div>
@@ -172,6 +203,9 @@ export default function OrganizationDetails({ orgData }: OrganizationDetailsProp
     const hasReportingManager = Boolean(
         orgData.directReportingManager?.name?.trim()
     );
+
+    const t = useTranslations();
+    
     return (
         <div className="card shadow-sm border-0">
             <div className="card-body px-4 pt-4 pb-2">
@@ -179,16 +213,16 @@ export default function OrganizationDetails({ orgData }: OrganizationDetailsProp
                     <span className="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle" style={{ width: '40px', height: '40px' }}>
                         <i className="pli-building fs-4"></i>
                     </span>
-                    Organization
+                    {t("profile.menu.job.organization.title")}
                 </h5>
 
                 <div className="row g-4 mb-3">
-                    <DetailItem label="Business Unit" value={orgData.businessUnit} icon="pli-building" />
-                    <DetailItem label="Department" value={orgData.department} icon="pli-conference" />
-                    <DetailItem label="Location" value={orgData.location} icon="pli-map-marker" />
-                    <DetailItem label="Cost Center" value={orgData.costCenter} icon="pli-money-bag" />
-                    <DetailItem label="Legal Entity" value={orgData.legalEntity} icon="pli-receipt-4" />
-                    <DetailItem label="Direct Reports" value={orgData.directReports} icon="pli-male" />
+                    <DetailItem label={t("profile.menu.job.organization.businessUnit")} value={orgData.businessUnit} icon="pli-building" />
+                    <DetailItem label={t("profile.menu.job.organization.department")} value={orgData.department} icon="pli-conference" />
+                    <DetailItem label={t("profile.menu.job.organization.location")} value={orgData.location} icon="pli-map-marker" />
+                    <DetailItem label={t("profile.menu.job.organization.costCenter")} value={orgData.costCenter} icon="pli-money-bag" />
+                    <DetailItem label={t("profile.menu.job.organization.legalEntity")} value={orgData.legalEntity} icon="pli-receipt-4" />
+                    <DetailItem label={t("profile.menu.job.organization.directReports")} value={orgData.directReports} icon="pli-male" />
                     <div className="col-12">
                         <div className="d-flex align-items-start gap-3">
                             <div className="flex-shrink-0 mt-1">
@@ -197,13 +231,13 @@ export default function OrganizationDetails({ orgData }: OrganizationDetailsProp
                                 </div>
                             </div>
                             <div>
-                                <div className="text-muted small mb-1">Dotted Line Manager</div>
+                                <div className="text-muted small mb-1">{t("profile.menu.job.organization.dottedLineManager")}</div>
                                 <div className="fw-semibold">{orgData.dottedLineManager || 'None'}</div>
                             </div>
                         </div>
                     </div>
                 </div>
-{hasReportingManager && (
+            {hasReportingManager && (
                 <div className="border-top pt-3 pb-0">
                     <h6 className="fw-bold mb-3">Reporting Structure</h6>
                     <div className="row g-3">
