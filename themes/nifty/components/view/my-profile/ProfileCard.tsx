@@ -6,6 +6,7 @@ import ProfileAvatar from "./ProfileAvatar";
 import type { ProfileCardProps } from '@/hooks/profile/interface/userProfileInterface';
 import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { useTranslations } from "next-intl";
+import { getAvatarColor, getInitials } from '@/hooks/attendance/org/useEmployeeList';
 
 
 
@@ -16,10 +17,8 @@ export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdat
     const hasReportingManager = Boolean(
         employeeData.reportingManager?.name?.trim()
     );
-    const fallbackManagerAvatar = `${ASSET_BASE}/img/profile-photos/2.png`;
-    const [managerAvatarSrc, setManagerAvatarSrc] = useState<string>(
-        employeeData.reportingManager?.avatar || fallbackManagerAvatar
-    );
+    const managerImgSrc = employeeData.reportingManager?.avatar || null;
+    const [showManagerInitials, setShowManagerInitials] = useState(!managerImgSrc);
     return (
         <div className="card shadow-sm border-0 mb-4">
             <div className="card-body p-4">
@@ -87,14 +86,23 @@ export default function ProfileCard({ employeeData, onPhotoupdated, isPhotoUpdat
                                 <div className="col-md-4">
                                     <div className="text-muted small mb-1">{t("profile.reportingManager")}</div>
                                     <div className="d-flex align-items-center gap-2">
-                                        <Image
-                                            src={managerAvatarSrc}
-                                            alt={employeeData.reportingManager?.name || ""}
-                                            width={32}
-                                            height={32}
-                                            className="rounded-circle"
-                                            onError={() => setManagerAvatarSrc(fallbackManagerAvatar)}
-                                        />
+                                        {!showManagerInitials && managerImgSrc ? (
+                                            <Image
+                                                src={managerImgSrc}
+                                                alt={employeeData.reportingManager?.name || ""}
+                                                width={32}
+                                                height={32}
+                                                className="rounded-circle"
+                                                onError={() => setShowManagerInitials(true)}
+                                            />
+                                        ) : (
+                                            <span
+                                                className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white bg-${getAvatarColor(employeeData.reportingManager?.name ?? '')}`}
+                                                style={{ width: 32, height: 32, fontSize: '0.75rem' }}
+                                            >
+                                                {getInitials(employeeData.reportingManager?.name ?? '')}
+                                            </span>
+                                        )}
                                         <span className="fw-bold">{employeeData.reportingManager?.name}</span>
                                     </div>
                                 </div>

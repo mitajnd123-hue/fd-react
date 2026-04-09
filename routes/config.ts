@@ -471,6 +471,16 @@ export const routes: RouteConfig[] = [
             description: 'View and manage documents.',
         },
     },
+    {
+        path: '/system-check',
+        name: 'System Requirements Check',
+        componentKey: 'SystemCheck',
+        layout: 'auth',
+        metadata: {
+            title: 'System Requirements Check | Nifty Admin Template',
+            description: 'Verify that all system requirements (PHP, Composer, Node.js, npm, vhost) are met.',
+        },
+    },
 ];
 
 export const getRouteByPath = (path: string): RouteConfig | undefined => {
