@@ -72,6 +72,36 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/org/employee-list',
+        name: 'Employee List',
+        componentKey: 'EmployeeListTables',
+        layout: 'main',
+        metadata: {
+            title: 'Employee List | Nifty Admin Template',
+            description: 'Manage and view employee information in a simple list view.',
+        },
+    },
+    {
+        path: '/org/employee-edit',
+        name: 'Edit Employee',
+        componentKey: 'EmployeeEdit',
+        layout: 'main',
+        metadata: {
+            title: 'Edit Employee | Nifty Admin Template',
+            description: 'Edit employee information.',
+        },
+    },
+    {
+        path: '/org/employee-create',
+        name: 'Create Employee',
+        componentKey: 'EmployeeCreate',
+        layout: 'main',
+        metadata: {
+            title: 'Create Employee | Nifty Admin Template',
+            description: 'Create a new employee record.',
+        },
+    },
+    {
         path: '/tanstack-tables',
         name: 'TanStack Tables',
         componentKey: 'TanStackTables',
@@ -149,6 +179,16 @@ export const routes: RouteConfig[] = [
         metadata: {
             title: 'Charts Dashboard | Nifty Admin Template',
             description: 'View and manage charts and dashboards.',
+        },
+    },
+    {
+        path: '/leave/me/index',
+        name: 'Leave Summary',
+        componentKey: 'LeaveDashboard',
+        layout: 'main',
+        metadata: {
+            title: 'Leave Summary | PMS',
+            description: 'View and manage your leave requests and balances.',
         },
     },
     {
@@ -282,6 +322,26 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/me/ewf',
+        name: 'EWF My Dashboard',
+        componentKey: 'EwfMyIndex',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Dashboard | Nifty Admin Template',
+            description: 'View your EWF contributions and summary.',
+        },
+    },
+    {
+        path: '/me/ewf/loan',
+        name: 'EWF My Loan',
+        componentKey: 'EwfMyLoan',
+        layout: 'main',
+        metadata: {
+            title: 'EWF Loan | Nifty Admin Template',
+            description: 'View your EWF loan summary and details.',
+        },
+    },
+    {
         path: '/act-year-team',
         name: 'Activity Year Teams',
         componentKey: 'ActYearTeamList',
@@ -392,6 +452,16 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/summary',
+        name: 'Team Summary',
+        componentKey: 'TeamSummary',
+        layout: 'main',
+        metadata: {
+            title: 'Team Summary | Nifty Admin Template',
+            description: 'View and manage team summary details and performance data.',
+        },
+    },
+    {
         path: '/encrypt-decrypt-tool',
         name: 'Encrypt / Decrypt Tool',
         componentKey: 'EncryptDecryptTool',
@@ -399,6 +469,26 @@ export const routes: RouteConfig[] = [
         metadata: {
             title: 'Encrypt / Decrypt Tool | Nifty Admin Template',
             description: 'Test AES encryption and decryption of payloads.',
+        },
+    },
+    {
+        path: '/document',
+        name: 'Document',
+        componentKey: 'Document',
+        layout: 'auth',
+        metadata: {
+            title: 'Document | Nifty Admin Template',
+            description: 'View and manage documents.',
+        },
+    },
+    {
+        path: '/system-check',
+        name: 'System Requirements Check',
+        componentKey: 'SystemCheck',
+        layout: 'auth',
+        metadata: {
+            title: 'System Requirements Check | Nifty Admin Template',
+            description: 'Verify that all system requirements (PHP, Composer, Node.js, npm, vhost) are met.',
         },
     },
 ];

@@ -1,28 +1,30 @@
-export const columns = [
+import type { ColDef } from 'ag-grid-community';
+import type { EmployeeAgTableUser } from '@/hooks/employee/interface/employeeInterface';
+
+export const getColumns = (t: (key: string) => string): ColDef<EmployeeAgTableUser>[] => [
   {
     field: 'id',
-    headerName: 'No.',
+    headerName: t('followBack.org.employeeAgTable.no'),
     width: 60,
     filter: 'agNumberColumnFilter',
   },
   {
     field: 'employee_id',
-    headerName: 'Employee ID',
+    headerName: t('followBack.org.employeeAgTable.employeeId'),
     width: 120,
   },
   {
     field: 'fullName',
-    headerName: 'Name',
+    headerName: t('followBack.org.employeeAgTable.name'),
     flex: 2,
     minWidth: 200,
-
   },
-  { field: 'gender', headerName: 'Gender', width: 100 },
-  { field: 'join_date', headerName: 'Join Date', width: 120 },
-  { field: 'work_email', headerName: 'Work Email', flex: 2, minWidth: 200 },
-  { field: 'phone', headerName: 'Phone', width: 120 },
-  { field: 'dob', headerName: 'DOB', width: 120 },
-  { field: 'reports_to', headerName: 'Reports To', flex: 1, minWidth: 150 },
+  { field: 'gender', headerName: t('followBack.org.employeeAgTable.gender'), width: 100 },
+  { field: 'join_date', headerName: t('followBack.org.employeeAgTable.joinDate'), width: 120 },
+  { field: 'work_email', headerName: t('followBack.org.employeeAgTable.workEmail'), flex: 2, minWidth: 200 },
+  { field: 'phone', headerName: t('followBack.org.employeeAgTable.phone'), width: 120 },
+  { field: 'dob', headerName: t('followBack.org.employeeAgTable.dob'), width: 120 },
+  { field: 'reports_to', headerName: t('followBack.org.employeeAgTable.reportsTo'), flex: 1, minWidth: 150 },
   // {
   //   headerName: 'Actions',
   //   field: 'actions',
@@ -32,4 +34,4 @@ export const columns = [
   //   pinned: 'right',
   //   cellRenderer: 'ActionRenderer' // We will define this in the component
   // }
-]
+];

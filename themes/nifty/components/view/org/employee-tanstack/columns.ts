@@ -1,50 +1,50 @@
 import { ColumnDef } from '@tanstack/react-table';
 import type { EmployeeAgTableUser } from '@/hooks/employee/interface/employeeInterface';
 
-export const columns: ColumnDef<EmployeeAgTableUser>[] = [
+export const getColumns = (t: (key: string) => string): ColumnDef<EmployeeAgTableUser>[] => [
     {
         accessorKey: 'id',
-        header: 'No.',
+        header: t('followBack.org.employeeTanStackTable.no'),
         size: 60,
     },
     {
         accessorKey: 'employee_id',
-        header: 'Employee ID',
+        header: t('followBack.org.employeeTanStackTable.employeeId'),
         size: 120,
     },
     {
         accessorKey: 'fullName',
-        header: 'Name',
+        header: t('followBack.org.employeeTanStackTable.name'),
         size: 200,
     },
     {
         accessorKey: 'gender',
-        header: 'Gender',
+        header: t('followBack.org.employeeTanStackTable.gender'),
         size: 100,
     },
     {
         accessorKey: 'join_date',
-        header: 'Join Date',
+        header: t('followBack.org.employeeTanStackTable.joinDate'),
         size: 120,
     },
     {
         accessorKey: 'work_email',
-        header: 'Work Email',
+        header: t('followBack.org.employeeTanStackTable.workEmail'),
         size: 200,
     },
     {
         accessorKey: 'phone',
-        header: 'Phone',
+        header: t('followBack.org.employeeTanStackTable.phone'),
         size: 120,
     },
     {
         accessorKey: 'dob',
-        header: 'DOB',
+        header: t('followBack.org.employeeTanStackTable.dob'),
         size: 120,
     },
     {
         accessorKey: 'reports_to',
-        header: 'Reports To',
+        header: t('followBack.org.employeeTanStackTable.reportsTo'),
         size: 150,
     },
 ];

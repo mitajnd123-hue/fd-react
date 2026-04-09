@@ -24,6 +24,11 @@ export const API_ENDPOINTS = {
   USER: {
     UPDATE_PHOTO: `${API_BASE}/api/users/profile`,
     PROFILE: `${API_BASE}/api/users/profile`,
+    EDIT_PRIMARY_DETAILS: `${API_BASE}/api/users/edit-primary-details`,
+    EXPERIENCE_LIST: `${API_BASE}/api/users/experience-list`,
+    EXPERIENCE_CREATE: `${API_BASE}/api/users/experience-create`,
+    EXPERIENCE_UPDATE: `${API_BASE}/api/users/experience-update`,
+    EXPERIENCE_DELETE: `${API_BASE}/api/users/experience-delete`,
   },
 
   DASHBOARD: {
@@ -32,6 +37,10 @@ export const API_ENDPOINTS = {
 
   EWF: {
     DASHBOARD: `${API_BASE}/api/ewf/dashboard`,
+    MY_INDEX: `${API_BASE}/api/ewf/my/ewf-dashboard`,
+    MY_LOAN: `${API_BASE}/api/ewf/my/loan`,
+    MY_LOAN_DETAIL: `${API_BASE}/api/ewf/my/loan/detail`,
+    MY_OPT_IN_REQUEST: `${API_BASE}/api/ewf/my/opt-in-request`,
   },
 
   PREFERENCES: {
@@ -44,6 +53,9 @@ export const API_ENDPOINTS = {
 
   ORGEMPLOYEE: {
     GET_EMPLOYEE: `${API_BASE}/api/employee`,
+    CREATE_EMPLOYEE_DATA: `${API_BASE}/api/employee?action=createData`,
+    GET_EMPLOYEE_DETAIL: `${API_BASE}/api/employee?action=detail`,
+    UPDATE_EMPLOYEE: `${API_BASE}/api/employee?action=update`,
   },
 
   MEPERFORMANCE: {
@@ -77,6 +89,33 @@ export const API_ENDPOINTS = {
     FETCH_ORG_EMPLOYEE_LIST: `${API_BASE}/api/attendance/org/employees`,
   },
 
+  LEAVE: {
+    LEAVE_DASHBOARD:    `${API_BASE}/api/leave/leave-dashboard`,
+    PARTIAL_DAY:        `${API_BASE}/api/leave/partial-day`,
+    PARTIAL_DAY_UPDATE: `${API_BASE}/api/leave/update-partial-day`,
+    HISTORY:            `${API_BASE}/api/leave/history`,
+    CONVERSIONS:        `${API_BASE}/api/leave/conversions`,
+    COMP_OFFS:          `${API_BASE}/api/leave/comp-offs`,
+    REQUEST:            `${API_BASE}/api/leave/request`,
+    CONVERSION_OPTIONS: `${API_BASE}/api/leave/conversion-options`,
+    CONVERT_PARTIAL:    `${API_BASE}/api/leave/convert-partial`,
+    COMP_OFF_REQUEST:   `${API_BASE}/api/leave/comp-off-request`,
+    POLICIES:           `${API_BASE}/api/leave/policies`,
+    BALANCE_HISTORY:    `${API_BASE}/api/leave/balance-history`,
+    LEAVE_POLICY:       `${API_BASE}/api/leave/leave-policy`,
+    CANCEL_LEAVE:       `${API_BASE}/api/leave/cancel`,
+    UPDATE_LEAVE:       `${API_BASE}/api/leave/update`,
+    WFH_REQUESTS:       `${API_BASE}/api/leave/wfh-requests`,
+    WFH_REQUEST:        `${API_BASE}/api/leave/wfh-request`,
+    CANCEL_COMP_OFF:    `${API_BASE}/api/leave/cancel-comp-off`,
+    CANCEL_CONVERSION:  `${API_BASE}/api/leave/cancel-conversion`,
+    UPDATE_COMP_OFF:    `${API_BASE}/api/leave/update-comp-off`,
+    REQUEST_DETAIL:     `${API_BASE}/api/leave/request-detail`,
+  },
+  TEAM_SUMMARY: {
+    GET_MENUS: `${API_BASE}/api/team-summary/get-menus`,
+    SUMMARY: `${API_BASE}/api/team-summary`,
+  },
 } as const;
 
 

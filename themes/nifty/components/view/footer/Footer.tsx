@@ -1,50 +1,20 @@
-// components/footer/Footer.tsx
-import ScrollToTopBtn from "./ScrollToTopBtn";
-import BoxedBgOffcanvas from "../boxed-bg/BoxedBgOffcanvas";
-import { SettingsOffcanvas } from '../settings';
-
+import Link from 'next/link';
 
 export default function Footer() {
   return (
     <>
       <footer className="mt-auto border-top">
         <div className="content__boxed">
-          <div className="content__wrap py-3 py-md-1 d-flex flex-column flex-md-row align-items-md-center">
-
-            <div className="text-nowrap mb-4 mb-md-0">
-              Copyright &copy; 2025{" "}
-              <a href="#" className="ms-1 btn-link fw-bold">
-                My Company
-              </a>
+          <div className="content__wrap py-3 py-md-1 d-flex justify-content-center align-items-center" style={{ minHeight: '48px' }}>
+            <div className="text-center w-100">
+              Copyright &copy; 2026{' '}  All rights reserved.
+              <Link href="#" className="ms-1 btn-link fw-bold">
+                Version: {process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}
+              </Link><span className="mx-3">|</span><Link href="/document" target="_blank" className="btn-link fw-bold">All Document</Link>
             </div>
-
-            <nav className="nav flex-column gap-1 flex-md-row gap-md-3 ms-md-auto">
-              <a
-                className="nav-link link-offset-3 link-underline-hover px-0"
-                href="#"
-              >
-                Policy Privacy
-              </a>
-              <a
-                className="nav-link link-offset-3 link-underline-hover px-0"
-                href="#"
-              >
-                Terms and conditions
-              </a>
-              <a
-                className="nav-link link-offset-3 link-underline-hover px-0"
-                href="#"
-              >
-                Contact Us
-              </a>
-            </nav>
-
           </div>
         </div>
       </footer>
-      {/* <ScrollToTopBtn />
-    <BoxedBgOffcanvas />
-    <SettingsOffcanvas /> */}
     </>
 
   );

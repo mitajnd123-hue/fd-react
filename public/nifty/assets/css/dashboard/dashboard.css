@@ -16,6 +16,90 @@
   border: 1px solid #fde2e8;
 }
 
+.summaryCardOrange,
+.summaryCardBlue,
+.summaryCardPink,
+.attendanceCardGreen,
+.attendanceCardAmber,
+.attendanceCardBlue,
+.attendanceCardIndigo {
+  position: relative;
+  isolation: isolate;
+  --card-hover-scale: 1.035;
+  --card-hover-saturate: 1.03;
+  --card-glow-rgb: 15, 23, 42;
+  --card-glow-alpha: 0.1;
+  --card-glow-soft-alpha: 0.06;
+  --card-border-hover: currentColor;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease,
+    filter 0.28s ease;
+}
+
+.summaryCardOrange,
+.attendanceCardAmber {
+  --card-hover-scale: 1.03;
+  --card-hover-saturate: 1.06;
+  --card-glow-rgb: 217, 119, 6;
+  --card-glow-alpha: 0.18;
+  --card-glow-soft-alpha: 0.1;
+  --card-border-hover: #fbbf24;
+}
+
+.summaryCardBlue,
+.attendanceCardBlue {
+  --card-hover-scale: 1.04;
+  --card-hover-saturate: 1.04;
+  --card-glow-rgb: 37, 99, 235;
+  --card-glow-alpha: 0.16;
+  --card-glow-soft-alpha: 0.09;
+  --card-border-hover: #60a5fa;
+}
+
+.summaryCardPink {
+  --card-hover-scale: 1.035;
+  --card-hover-saturate: 1.05;
+  --card-glow-rgb: 225, 29, 72;
+  --card-glow-alpha: 0.16;
+  --card-glow-soft-alpha: 0.09;
+  --card-border-hover: #fb7185;
+}
+
+.attendanceCardGreen {
+  --card-hover-scale: 1.035;
+  --card-hover-saturate: 1.05;
+  --card-glow-rgb: 22, 163, 74;
+  --card-glow-alpha: 0.16;
+  --card-glow-soft-alpha: 0.09;
+  --card-border-hover: #4ade80;
+}
+
+.attendanceCardIndigo {
+  --card-hover-scale: 1.045;
+  --card-hover-saturate: 1.04;
+  --card-glow-rgb: 79, 70, 229;
+  --card-glow-alpha: 0.17;
+  --card-glow-soft-alpha: 0.09;
+  --card-border-hover: #818cf8;
+}
+
+.summaryCardOrange::before,
+.summaryCardBlue::before,
+.summaryCardPink::before,
+.attendanceCardGreen::before,
+.attendanceCardAmber::before,
+.attendanceCardBlue::before,
+.attendanceCardIndigo::before {
+  content: "";
+  position: absolute;
+  inset: -35% 60% 55% -40%;
+  border-radius: 999px;
+  transform: translateX(-28%) rotate(-8deg);
+  opacity: 0;
+  transition: transform 0.45s ease, opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .summaryBubbleOrange {
   top: -30px;
   right: -30px;
@@ -116,6 +200,16 @@
   background: rgba(99, 102, 241, 0.18);
 }
 
+.summaryIconOrange,
+.summaryIconBlue,
+.summaryIconPink,
+.attendanceIconGreen,
+.attendanceIconAmber,
+.attendanceIconBlue,
+.attendanceIconIndigo {
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
 .attendanceFooterGreen {
   height: 5px;
   background: linear-gradient(90deg, #22c55e 0%, #86efac 100%);
@@ -134,6 +228,62 @@
 .attendanceFooterIndigo {
   height: 5px;
   background: linear-gradient(90deg, #6366f1 0%, #c7d2fe 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summaryCardOrange:hover,
+  .summaryCardBlue:hover,
+  .summaryCardPink:hover,
+  .attendanceCardGreen:hover,
+  .attendanceCardAmber:hover,
+  .attendanceCardBlue:hover,
+  .attendanceCardIndigo:hover {
+    transform: scale(var(--card-hover-scale));
+    z-index: 3;
+    box-shadow: 0 24px 40px rgba(var(--card-glow-rgb), var(--card-glow-alpha)),
+      0 10px 22px rgba(var(--card-glow-rgb), var(--card-glow-soft-alpha));
+    border-color: var(--card-border-hover);
+    filter: saturate(var(--card-hover-saturate));
+  }
+
+  .summaryCardOrange:hover::before,
+  .summaryCardBlue:hover::before,
+  .summaryCardPink:hover::before,
+  .attendanceCardGreen:hover::before,
+  .attendanceCardAmber:hover::before,
+  .attendanceCardBlue:hover::before,
+  .attendanceCardIndigo:hover::before {
+    opacity: 1;
+    transform: translateX(4%) rotate(-8deg);
+  }
+
+  .summaryCardOrange:hover .summaryIconOrange,
+  .summaryCardBlue:hover .summaryIconBlue,
+  .summaryCardPink:hover .summaryIconPink,
+  .attendanceCardGreen:hover .attendanceIconGreen,
+  .attendanceCardAmber:hover .attendanceIconAmber,
+  .attendanceCardBlue:hover .attendanceIconBlue,
+  .attendanceCardIndigo:hover .attendanceIconIndigo {
+    transform: translateY(-1px) scale(1.08);
+    box-shadow: 0 10px 20px rgba(2, 6, 23, 0.12);
+  }
+
+  .summaryCardBlue:hover .badge,
+  .attendanceCardBlue:hover .badge,
+  .attendanceCardGreen:hover .badge,
+  .attendanceCardIndigo:hover .badge {
+    transform: translateY(-1px);
+  }
+}
+
+.summaryCardOrange:active,
+.summaryCardBlue:active,
+.summaryCardPink:active,
+.attendanceCardGreen:active,
+.attendanceCardAmber:active,
+.attendanceCardBlue:active,
+.attendanceCardIndigo:active {
+  transform: scale(1.015);
 }
 
 .postPollSection {
@@ -247,6 +397,45 @@
   height: 253px;
   max-height: 344px;
 }
+
+/* ── Leave Balances dashboard widget ─────────────────────────────────── */
+.leaveBalanceIcon {
+  background: linear-gradient(135deg, #26c6da 0%, #00acc1 100%);
+}
+
+.leaveBalanceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+}
+
+.leaveBalanceItem {
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  transition: background 0.2s;
+}
+
+.leaveBalanceItem:hover {
+  background: #e9ecef;
+}
+
+.leaveBalanceValue {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.leaveBalanceLabel {
+  font-size: 10px;
+}
+
+.leaveBalanceName {
+  font-size: 11px;
+  font-weight: 600;
+  color: #495057;
+  max-width: 100%;
+}
+/* ────────────────────────────────────────────────────────────────────── */
 
 .dashboardCursorPointer {
   cursor: pointer;

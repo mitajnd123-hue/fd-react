@@ -10,7 +10,7 @@ import { ASSET_BASE } from '@/themes/nifty/utils/assets';
 import { notification_alert } from '@/utils/notifications';
 import { getAccessToken } from '@/utils/auth';
 import { fetchWithAuthGuard } from '@/utils/httpClient';
-import type { ProfileEmployeeData } from './interface/userProfileInterface';
+import type { ProfileEmployeeData, ProfilePersonalInfo, ProfileContactInfo } from './interface/userProfileInterface';
 
 export function useUserProfile() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -158,11 +158,24 @@ export function useUserProfile() {
 
   const userLocation = viewUser?.employee?.city_code && viewUser?.employee?.provin_code
     ? `${viewUser.employee.city_code}, ${viewUser.employee.provin_code}`
-    : viewUser?.employee?.city_code || viewUser?.employee?.provin_code || 'N/A';
+    : 'Ahmedabad, GJ';
 
   const userGender = viewUser?.employee?.emp_gender === 1 ? 'Male' : viewUser?.employee?.emp_gender === 2 ? 'Female' : 'N/A';
 
   const employee = viewUser?.employee;
+
+  // Transform countryList from object to array format
+  const transformCountryList = (countryObj: Record<string, string> | undefined) => {
+    if (!countryObj || typeof countryObj !== 'object') {
+      return [];
+    }
+    return Object.entries(countryObj).map(([code, name]) => ({
+      code,
+      name,
+    }));
+  };
+
+  const countryListArray = transformCountryList(viewUser?.countryList);
 
   const address = employee?.emp_street1 &&
     employee?.emp_street2 &&
@@ -207,16 +220,29 @@ export function useUserProfile() {
       gender: userGender,
       maritalStatus: viewUser?.employee?.emp_marital_status || 'N/A',
       bloodGroup: 'O+',
-      nationality: viewUser?.employee?.nation_code || 'N/A',
+      nationality: viewUser?.employee?.coun_code || 'N/A',
       languages: ['English', 'Hindi', 'Gujarati'],
+      firstName: viewUser?.employee?.emp_firstname || 'N/A',
+      middleName: viewUser?.employee?.emp_middle_name || 'N/A',
+      lastName: viewUser?.employee?.emp_lastname || 'N/A',
+      displayName: displayName,
+      countryList: countryListArray,
+      countryCode: viewUser?.employee?.cou_code || 'N/A',
     },
     contactInfo: {
-      personalEmail: viewUser?.email || 'N/A',
+      personalEmail: viewUser?.employee?.emp_work_email || 'N/A',
       phone: viewUser?.employee?.emp_mobile || 'N/A',
       emergencyContact: '+91 98765 43211',
       emergencyContactName: 'Kumar Patel',
       currentAddress: address,
       permanentAddress: address,
+      streetAddress1: employee?.emp_street1 || 'N/A',
+      streetAddress2: employee?.emp_street2 || 'N/A',
+      city: employee?.city_code || 'N/A',
+      postalCode: employee?.emp_zipcode || 'N/A',
+      country: employee?.coun_code || 'N/A',
+      countryList: countryListArray,
+      countryCode: viewUser?.employee?.cou_code || 'N/A',
     },
     skills: [
       'JavaScript', 'TypeScript', 'React', 'Next.js',
@@ -278,7 +304,51 @@ export function useUserProfile() {
       contractStatus: 'Not Applicable',
       payBand: 'Not Set',
       payGrade: '-',
+      experience: viewUser?.employee?.total_experience || viewUser?.employee?.experience || 'N/A',
+      employmentType: 'Full Time',
+      workLocation: viewUser?.employee?.city_code ? `${viewUser.employee.city_code} Office` : 'Ahmedabad Office',
+      probationPeriod: 'Completed',
+      confirmationDate: 'N/A',
     }
+  };
+
+  const updatePersonalInfoLocally = (info: ProfilePersonalInfo) => {
+    setUser((prev) => {
+      if (!prev || !prev.employee) return prev;
+      const genderMap: Record<string, number> = { '1': 1, '2': 2, '3': 3 };
+      return {
+        ...prev,
+        employee: {
+          ...prev.employee,
+          emp_firstname: info.firstName,
+          emp_middle_name: info.middleName,
+          emp_lastname: info.lastName,
+          emp_birthday: info.dateOfBirth,
+          emp_gender: genderMap[info.gender] ?? prev.employee.emp_gender,
+          emp_marital_status: info.maritalStatus,
+          cou_code: info.countryCode,
+        },
+      };
+    });
+  };
+
+  const updateContactInfoLocally = (info: ProfileContactInfo) => {
+    setUser((prev) => {
+      if (!prev || !prev.employee) return prev;
+      return {
+        ...prev,
+        employee: {
+          ...prev.employee,
+          emp_work_email: info.personalEmail,
+          emp_mobile: info.phone,
+          emp_street1: info.streetAddress1 ?? prev.employee.emp_street1,
+          emp_street2: info.streetAddress2 ?? prev.employee.emp_street2,
+          city_code: info.city ?? prev.employee.city_code,
+          emp_zipcode: info.postalCode ?? prev.employee.emp_zipcode,
+          coun_code: info.countryCode,
+        },
+      };
+    });
   };
 
   return {
@@ -291,5 +361,7 @@ export function useUserProfile() {
     handleProfilePhotoFileChange,
     refreshProfile,
     updateProfilePhoto,
+    updatePersonalInfoLocally,
+    updateContactInfoLocally,
   };
 }
