@@ -182,6 +182,16 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/leave/me/index',
+        name: 'Leave Summary',
+        componentKey: 'LeaveDashboard',
+        layout: 'main',
+        metadata: {
+            title: 'Leave Summary | PMS',
+            description: 'View and manage your leave requests and balances.',
+        },
+    },
+    {
         path: '/ewf/default/index',
         name: 'EWF Dashboard',
         componentKey: 'EwfDashboard',

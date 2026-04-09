@@ -398,6 +398,45 @@
   max-height: 344px;
 }
 
+/* ── Leave Balances dashboard widget ─────────────────────────────────── */
+.leaveBalanceIcon {
+  background: linear-gradient(135deg, #26c6da 0%, #00acc1 100%);
+}
+
+.leaveBalanceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+}
+
+.leaveBalanceItem {
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  transition: background 0.2s;
+}
+
+.leaveBalanceItem:hover {
+  background: #e9ecef;
+}
+
+.leaveBalanceValue {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.leaveBalanceLabel {
+  font-size: 10px;
+}
+
+.leaveBalanceName {
+  font-size: 11px;
+  font-weight: 600;
+  color: #495057;
+  max-width: 100%;
+}
+/* ────────────────────────────────────────────────────────────────────── */
+
 .dashboardCursorPointer {
   cursor: pointer;
 }
