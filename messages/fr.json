@@ -167,6 +167,7 @@
         "title": "Tableau AG-Grid",
         "employeeListAgTable": "Liste des employés",
         "employeeListTanStackTable": "Liste des employés TanStack",
+        "employeeList": "Liste des employés",
         "id": "ID",
         "fullName": "Nom complet",
         "username": "Nom d'utilisateur",
@@ -186,7 +187,9 @@
         "entriesPerPage": "entrées par page",
         "export": "Exporter",
         "resetFilters": "Réinitialiser les filtres",
+        "edit": "Modifier",
         "noDataFound": "Aucun enregistrement trouvé correspondant à votre recherche",
+        "noData": "Aucune donnée disponible",
         "noEmployeeDataFound": "Aucune donnée employé trouvée.",
         "employee": "Employé",
         "department": "Département",
@@ -275,7 +278,8 @@
         "org": {
             "title": "ORG",
             "employeeAgTable": "Tableau AG d'Employé",
-            "employeeTanStackTable": "Tableau TanStack d'Employé"
+            "employeeTanStackTable": "Tableau TanStack d'Employé",
+            "employeelist": "Liste des Employés"
         },
         "time-attend": "Temps et Présence",
         "timesheet": "Feuille de temps",

@@ -1,4 +1,4 @@
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams} from "next/navigation";
 import NavCategory from "./NavCategory";
 import NavItem from "./NavItem";
 import { useTranslations } from "next-intl";
@@ -13,7 +13,7 @@ export default function NavigationItem() {
   const searchParams = useSearchParams();
   const t = useTranslations();
   const returnUrl = searchParams.get("returnUrl") || undefined;
-
+ 
   const { data: navigationContext } = useNavigation({
     path: currentPath || "/",
     returnUrl,
@@ -85,6 +85,7 @@ export default function NavigationItem() {
             { label: t('followBack.org.title'), path: "/org/default/index" },
             { label: t('followBack.org.employeeAgTable'), path: "/org/employee-ag-table" },
             { label: t('followBack.org.employeeTanStackTable'), path: "/org/employee-tanstack-table" },
+            { label: t('followBack.org.employeelist'), path: "/org/employee-list" },
           ]
         },
       ]

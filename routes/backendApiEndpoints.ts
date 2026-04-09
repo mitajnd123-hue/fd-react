@@ -48,6 +48,7 @@ export const BACKEND_API_ENDPOINTS = {
 
   ORGEMPLOYEE: {
     GET_EMPLOYEE: `/v1/employee`,
+    CREATE_EMPLOYEE_DATA: `/v1/employee/create-data`,
   },
 
   ATTENDANCE: {
