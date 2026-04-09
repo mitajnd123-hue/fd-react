@@ -7,7 +7,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Dashboard',
         layout: 'main',
         metadata: {
-            title: 'Dashboard | Nifty Admin Template',
+            title: 'Dashboard | NuHR',
             description: 'Overview of your application statistics and performance.',
         },
     },
@@ -17,7 +17,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Login',
         layout: 'auth',
         metadata: {
-            title: 'Login | Nifty Admin Template',
+            title: 'Login | NuHR',
             description: 'Access your account.',
         },
     },
@@ -27,7 +27,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ForgotPassword',
         layout: 'auth',
         metadata: {
-            title: 'Forgot Password | Nifty Admin Template',
+            title: 'Forgot Password | NuHR',
             description: 'Request password reset assistance.',
         },
     },
@@ -37,7 +37,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ResetPassword',
         layout: 'auth',
         metadata: {
-            title: 'Reset Password | Nifty Admin Template',
+            title: 'Reset Password | NuHR',
             description: 'Set your new password.',
         },
     },
@@ -47,7 +47,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AgTables',
         layout: 'main',
         metadata: {
-            title: 'AgGrid Tables | Nifty Admin Template',
+            title: 'AgGrid Tables | NuHR',
             description: 'Powerful data grid integration.',
         },
     },
@@ -57,7 +57,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EmployeeAgTables',
         layout: 'main',
         metadata: {
-            title: 'Employee List | Nifty Admin Template',
+            title: 'Employee List | NuHR',
             description: 'Manage and view employee information.',
         },
     },
@@ -67,7 +67,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EmployeeTanStackTables',
         layout: 'main',
         metadata: {
-            title: 'Employee List TanStack | Nifty Admin Template',
+            title: 'Employee List TanStack | NuHR',
             description: 'Manage and view employee information using TanStack Table.',
         },
     },
@@ -77,7 +77,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EmployeeListTables',
         layout: 'main',
         metadata: {
-            title: 'Employee List | Nifty Admin Template',
+            title: 'Employee List | NuHR',
             description: 'Manage and view employee information in a simple list view.',
         },
     },
@@ -87,7 +87,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EmployeeEdit',
         layout: 'main',
         metadata: {
-            title: 'Edit Employee | Nifty Admin Template',
+            title: 'Edit Employee | NuHR',
             description: 'Edit employee information.',
         },
     },
@@ -97,7 +97,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EmployeeCreate',
         layout: 'main',
         metadata: {
-            title: 'Create Employee | Nifty Admin Template',
+            title: 'Create Employee | NuHR',
             description: 'Create a new employee record.',
         },
     },
@@ -107,7 +107,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'TanStackTables',
         layout: 'main',
         metadata: {
-            title: 'TanStack Tables | Nifty Admin Template',
+            title: 'TanStack Tables | NuHR',
             description: 'Modern and flexible table solution with TanStack Table.',
         },
     },
@@ -117,7 +117,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'GeneralForm',
         layout: 'main',
         metadata: {
-            title: 'General Forms | Nifty Admin Template',
+            title: 'General Forms | NuHR',
             description: 'Standard form layouts and controls.',
         },
     },
@@ -127,7 +127,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Error404',
         layout: 'main',
         metadata: {
-            title: '404 Page Not Found | Nifty Admin Template',
+            title: '404 Page Not Found | NuHR',
             description: 'Page not found error page.',
         },
     },
@@ -137,7 +137,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Error500',
         layout: 'main',
         metadata: {
-            title: '500 Internal Server Error | Nifty Admin Template',
+            title: '500 Internal Server Error | NuHR',
             description: 'Internal server error page.',
         },
     },
@@ -147,7 +147,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Error403',
         layout: 'main',
         metadata: {
-            title: '403 Forbidden | Nifty Admin Template',
+            title: '403 Forbidden | NuHR',
             description: 'You do not have permission to view this page.',
         },
     },
@@ -157,7 +157,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Preference',
         layout: 'main',
         metadata: {
-            title: 'Preference | Nifty Admin Template',
+            title: 'Preference | NuHR',
             description: 'User preference settings page.',
         },
     },
@@ -167,7 +167,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Profile',
         layout: 'main',
         metadata: {
-            title: 'User Profile | Nifty Admin Template',
+            title: 'User Profile | NuHR',
             description: 'View and manage user profile information.',
         },
     },
@@ -177,7 +177,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ChartsDashboard',
         layout: 'main',
         metadata: {
-            title: 'Charts Dashboard | Nifty Admin Template',
+            title: 'Charts Dashboard | NuHR',
             description: 'View and manage charts and dashboards.',
         },
     },
@@ -197,7 +197,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EwfDashboard',
         layout: 'main',
         metadata: {
-            title: 'EWF Dashboard | Nifty Admin Template',
+            title: 'EWF Dashboard | NuHR',
             description: 'View EWF contributions, fund performance, and loan outstanding details.',
         },
     },
@@ -207,7 +207,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EwfEmployeeAgTable',
         layout: 'main',
         metadata: {
-            title: 'EWF Contributors | Nifty Admin Template',
+            title: 'EWF Contributors | NuHR',
             description: 'View and manage EWF OPT-IN and OPT-OUT contributors.',
         },
     },
@@ -217,7 +217,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ChangePassword',
         layout: 'main',
         metadata: {
-            title: 'Change Password | Nifty Admin Template',
+            title: 'Change Password | NuHR',
             description: 'Change your account password.',
         },
     },
@@ -227,7 +227,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'MeAttendance',
         layout: 'main',
         metadata: {
-            title: 'Me Attendance | Nifty Admin Template',
+            title: 'Me Attendance | NuHR',
             description: 'View and manage your attendance records.',
         },
     },
@@ -237,7 +237,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'OrgAttendance',
         layout: 'main',
         metadata: {
-            title: 'Organization Attendance | Nifty Admin Template',
+            title: 'Organization Attendance | NuHR',
             description: 'View and manage organization attendance records.',
         },
     },
@@ -247,7 +247,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AttendanceCustomPunchInOut',
         layout: 'main',
         metadata: {
-            title: 'Custom Punch In/Out | Nifty Admin Template',
+            title: 'Custom Punch In/Out | NuHR',
             description: 'View and manage custom punch in/out records.',
         },
     },
@@ -257,7 +257,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'LockScreen',
         layout: 'auth',
         metadata: {
-            title: 'Lock Screen | Nifty Admin Template',
+            title: 'Lock Screen | NuHR',
             description: 'Lock screen page.',
         },
     },
@@ -267,7 +267,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ForgotLockPin',
         layout: 'auth',
         metadata: {
-            title: 'Forgot Lock PIN | Nifty Admin Template',
+            title: 'Forgot Lock PIN | NuHR',
             description: 'Forgot lock PIN page.',
         },
     },
@@ -277,7 +277,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ChangeLockPin',
         layout: 'main',
         metadata: {
-            title: 'Change Lock PIN | Nifty Admin Template',
+            title: 'Change Lock PIN | NuHR',
             description: 'Change your account lock PIN.',
         },
     },
@@ -287,7 +287,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'PerformanceDashboard',
         layout: 'main',
         metadata: {
-            title: 'My Performance Dashboard | Nifty Admin Template',
+            title: 'My Performance Dashboard | NuHR',
             description: 'View me performance dashboard summary and chart insights.',
         },
     },
@@ -297,7 +297,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'PerformanceKpis',
         layout: 'main',
         metadata: {
-            title: 'My KPIs | Nifty Admin Template',
+            title: 'My KPIs | NuHR',
             description: 'View and manage performance KPIs.',
         },
     },
@@ -307,7 +307,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'PerformanceReviews',
         layout: 'main',
         metadata: {
-            title: 'My Reviews | Nifty Admin Template',
+            title: 'My Reviews | NuHR',
             description: 'View and manage performance reviews.',
         },
     },
@@ -317,7 +317,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'PerformanceReviewView',
         layout: 'main',
         metadata: {
-            title: 'My Review Details | Nifty Admin Template',
+            title: 'My Review Details | NuHR',
             description: 'View performance review detail.',
         },
     },
@@ -327,7 +327,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EwfMyIndex',
         layout: 'main',
         metadata: {
-            title: 'EWF Dashboard | Nifty Admin Template',
+            title: 'EWF Dashboard | NuHR',
             description: 'View your EWF contributions and summary.',
         },
     },
@@ -337,7 +337,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EwfMyLoan',
         layout: 'main',
         metadata: {
-            title: 'EWF Loan | Nifty Admin Template',
+            title: 'EWF Loan | NuHR',
             description: 'View your EWF loan summary and details.',
         },
     },
@@ -347,7 +347,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ActYearTeamList',
         layout: 'main',
         metadata: {
-            title: 'Activity Year Teams | Nifty Admin Template',
+            title: 'Activity Year Teams | NuHR',
             description: 'Static Activity Year Team page.',
         },
     },
@@ -357,7 +357,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ActYearTeamEdit',
         layout: 'main',
         metadata: {
-            title: 'Edit Activity Year Team | Nifty Admin Template',
+            title: 'Edit Activity Year Team | NuHR',
             description: 'Edit Activity Year Team page.',
         },
     },
@@ -367,7 +367,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'ActYearTeamPlayers',
         layout: 'main',
         metadata: {
-            title: 'Activity Year Team Players | Nifty Admin Template',
+            title: 'Activity Year Team Players | NuHR',
             description: 'View players of an Activity Year Team.',
         },
     },
@@ -377,7 +377,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AuctionCategoryTable',
         layout: 'main',
         metadata: {
-            title: 'Auction Categories | Nifty Admin Template',
+            title: 'Auction Categories | NuHR',
             description: 'View auction category setup and bidding slabs.',
         },
     },
@@ -387,7 +387,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AuctionCategoryView',
         layout: 'main',
         metadata: {
-            title: 'View Auction Category | Nifty Admin Template',
+            title: 'View Auction Category | NuHR',
             description: 'View details of selected auction category.',
         },
     },
@@ -397,7 +397,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AuctionCategoryUpdate',
         layout: 'main',
         metadata: {
-            title: 'Update Auction Category | Nifty Admin Template',
+            title: 'Update Auction Category | NuHR',
             description: 'Update selected auction category details.',
         },
     },
@@ -407,7 +407,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AuctionCategoryCreate',
         layout: 'main',
         metadata: {
-            title: 'Create Auction Category | Nifty Admin Template',
+            title: 'Create Auction Category | NuHR',
             description: 'Create a new auction category with year and auction mapping.',
         },
     },
@@ -417,7 +417,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AuctionPlayersList',
         layout: 'main',
         metadata: {
-            title: 'Auction Players | Nifty Admin Template',
+            title: 'Auction Players | NuHR',
             description: 'List players assigned in teams with team and player-name filters.',
         },
     },
@@ -427,7 +427,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AuctionConfigurationList',
         layout: 'main',
         metadata: {
-            title: 'Auction Configuration | Nifty Admin Template',
+            title: 'Auction Configuration | NuHR',
             description: 'Auction configuration list and limits.',
         },
     },
@@ -437,7 +437,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AuctionConfigurationEdit',
         layout: 'main',
         metadata: {
-            title: 'Edit Auction Configuration | Nifty Admin Template',
+            title: 'Edit Auction Configuration | NuHR',
             description: 'Edit auction configuration values.',
         },
     },
@@ -447,7 +447,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'AddAuctionPlayers',
         layout: 'main',
         metadata: {
-            title: 'Add Auction Players | Nifty Admin Template',
+            title: 'Add Auction Players | NuHR',
             description: 'Assign UNSOLD players to a selected team.',
         },
     },
@@ -457,7 +457,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'TeamSummary',
         layout: 'main',
         metadata: {
-            title: 'Team Summary | Nifty Admin Template',
+            title: 'Team Summary | NuHR',
             description: 'View and manage team summary details and performance data.',
         },
     },
@@ -467,7 +467,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'EncryptDecryptTool',
         layout: 'auth',
         metadata: {
-            title: 'Encrypt / Decrypt Tool | Nifty Admin Template',
+            title: 'Encrypt / Decrypt Tool | NuHR',
             description: 'Test AES encryption and decryption of payloads.',
         },
     },
@@ -477,7 +477,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'Document',
         layout: 'auth',
         metadata: {
-            title: 'Document | Nifty Admin Template',
+            title: 'Document | NuHR',
             description: 'View and manage documents.',
         },
     },
@@ -487,7 +487,7 @@ export const routes: RouteConfig[] = [
         componentKey: 'SystemCheck',
         layout: 'auth',
         metadata: {
-            title: 'System Requirements Check | Nifty Admin Template',
+            title: 'System Requirements Check | NuHR',
             description: 'Verify that all system requirements (PHP, Composer, Node.js, npm, vhost) are met.',
         },
     },
