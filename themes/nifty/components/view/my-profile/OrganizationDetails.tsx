@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Button from "../../ui-element/Button";
-import { PROFILE_FALLBACK_IMAGE, getFallbackImage } from "@/hooks/dashboard/useDashboard";
+import { getAvatarColor, getInitials } from '@/hooks/attendance/org/useEmployeeList';
 import type { OrganizationDetailsProps,ProfileManagerInfo } from '@/hooks/profile/interface/userProfileInterface';
 
 
@@ -30,13 +30,11 @@ const DetailItem = ({ label, value, icon, className = "col-md-6" }: { label: str
 const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManagerInfo }) => {
     const [showDropdown, setShowDropdown] = useState(false);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-    const fallback = getFallbackImage(manager.gender);
-    const [imgSrc, setImgSrc] = useState<string>(manager.avatar || fallback);
+    const [showInitials, setShowInitials] = useState(!manager.avatar);
 
     useEffect(() => {
-        const nextFallback = getFallbackImage(manager.gender);
-        setImgSrc(manager.avatar || nextFallback);
-    }, [manager.avatar, manager.gender]);
+        setShowInitials(!manager.avatar);
+    }, [manager.avatar]);
 
     const handleButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -73,14 +71,23 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                             <div>
                                 <div className="text-muted small mb-2 text-uppercase fw-bold" style={{ fontSize: '0.7rem' }}>{title}</div>
                                 <div className="d-flex align-items-center gap-3">
-                                    <Image
-                                        src={imgSrc}
-                                        alt={manager.name}
-                                        width={42}
-                                        height={42}
-                                        className="rounded-circle shadow-sm"
-                                        onError={() => setImgSrc(getFallbackImage(manager.gender))}
-                                    />
+                                    {!showInitials && manager.avatar ? (
+                                        <Image
+                                            src={manager.avatar}
+                                            alt={manager.name}
+                                            width={42}
+                                            height={42}
+                                            className="rounded-circle shadow-sm"
+                                            onError={() => setShowInitials(true)}
+                                        />
+                                    ) : (
+                                        <span
+                                            className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white shadow-sm bg-${getAvatarColor(manager.name ?? '')}`}
+                                            style={{ width: 42, height: 42, fontSize: '0.85rem', flexShrink: 0 }}
+                                        >
+                                            {getInitials(manager.name ?? '')}
+                                        </span>
+                                    )}
                                     <div>
                                         <div className="fw-bold">{manager.name}</div>
                                         <div className="small text-muted">{manager.jobTitle || 'N/A'}</div>
@@ -132,14 +139,23 @@ const ManagerCard = ({ title, manager }: { title: string; manager: ProfileManage
                     >
                         <div className="card-body p-4">
                             <div className="d-flex align-items-start gap-3 mb-4 border-bottom pb-3">
-                                <Image
-                                    src={imgSrc}
-                                    alt={manager.name}
-                                    width={56}
-                                    height={56}
-                                    className="rounded-circle shadow-sm"
-                                    onError={() => setImgSrc(getFallbackImage(manager.gender))}
-                                />
+                                {!showInitials && manager.avatar ? (
+                                    <Image
+                                        src={manager.avatar}
+                                        alt={manager.name}
+                                        width={56}
+                                        height={56}
+                                        className="rounded-circle shadow-sm"
+                                        onError={() => setShowInitials(true)}
+                                    />
+                                ) : (
+                                    <span
+                                        className={`d-flex align-items-center justify-content-center rounded-circle fw-bold text-white shadow-sm bg-${getAvatarColor(manager.name ?? '')}`}
+                                        style={{ width: 56, height: 56, fontSize: '1rem', flexShrink: 0 }}
+                                    >
+                                        {getInitials(manager.name ?? '')}
+                                    </span>
+                                )}
                                 <div className="flex-grow-1">
                                     <div className="d-flex align-items-center justify-content-between mb-1">
                                         <h6 className="mb-0 fw-bold fs-5">{manager.name}</h6>
@@ -203,7 +219,7 @@ export default function OrganizationDetails({ orgData }: OrganizationDetailsProp
                         </div>
                     </div>
                 </div>
-{hasReportingManager && (
+            {hasReportingManager && (
                 <div className="border-top pt-3 pb-0">
                     <h6 className="fw-bold mb-3">Reporting Structure</h6>
                     <div className="row g-3">

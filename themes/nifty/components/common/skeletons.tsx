@@ -1,17 +1,71 @@
 /**
- * Common Skeleton Patterns
+ * Skeleton Components
  * ─────────────────────────────────────────────────────────────────
- * Named, ready-to-use skeletons for the most common layouts.
+ * Base <Skeleton> primitive + named, ready-to-use layout skeletons.
  * Import what you need and drop it in place of your loading state.
  *
  * Usage:
- *   import { ProfileCardSkeleton, FormSkeleton, TableSkeleton, StatsCardsSkeleton } from '@/themes/nifty/components/common/skeletons';
+ *   import Skeleton, { ProfileCardSkeleton, FormSkeleton, TableSkeleton } from '@/themes/nifty/components/common/skeletons';
  *
  *   if (isLoading) return <ProfileCardSkeleton />;
  */
 
 import React from "react";
-import Skeleton from "@/themes/nifty/components/ui-element/Skeleton";
+
+// ─── Base Skeleton primitive ──────────────────────────────────────
+
+type SkeletonProps = {
+    /** Shape variant */
+    variant?: "text" | "circle" | "rect" | "card";
+    /** Number of text lines to render (only for variant="text") */
+    lines?: number;
+    width?: string | number;
+    height?: string | number;
+    className?: string;
+    /** Extra class(es) on the wrapper when lines > 1 */
+    wrapperClassName?: string;
+};
+
+export default function Skeleton({
+    variant = "text",
+    lines = 1,
+    width,
+    height,
+    className = "",
+    wrapperClassName = "",
+}: SkeletonProps) {
+    const style: React.CSSProperties = {};
+    if (width !== undefined) style.width = typeof width === "number" ? `${width}px` : width;
+    if (height !== undefined) style.height = typeof height === "number" ? `${height}px` : height;
+
+    const variantClass: Record<NonNullable<SkeletonProps["variant"]>, string> = {
+        text:   "skeleton-line",
+        circle: "skeleton-circle",
+        rect:   "skeleton-rect",
+        card:   "skeleton-card-block",
+    };
+
+    const base = `skeleton-box ${variantClass[variant]} ${className}`;
+
+    if (variant === "text" && lines > 1) {
+        return (
+            <div className={`skeleton-lines ${wrapperClassName}`}>
+                {Array.from({ length: lines }).map((_, i) => (
+                    <div
+                        key={i}
+                        className={base}
+                        style={{
+                            ...style,
+                            width: i === lines - 1 ? "65%" : (style.width ?? "100%"),
+                        }}
+                    />
+                ))}
+            </div>
+        );
+    }
+
+    return <div className={base} style={style} />;
+}
 
 // ─── helpers ─────────────────────────────────────────────────────
 

@@ -2,7 +2,9 @@ import CryptoJS from "crypto-js";
 
 const SECRET = process.env.NEXT_PUBLIC_API_CRYPTO_KEY!;
 const KEY = CryptoJS.SHA256(SECRET);
-const IV = CryptoJS.enc.Utf8.parse(process.env.NEXT_PUBLIC_API_LEGACY_IV!);
+// AES-CBC requires exactly 16 bytes; slice to 4 words to match PHP openssl strict IV handling
+const _ivRaw = CryptoJS.enc.Utf8.parse(process.env.NEXT_PUBLIC_API_LEGACY_IV!);
+const IV = CryptoJS.lib.WordArray.create(_ivRaw.words.slice(0, 4), 16);
 
 export function decryptPayload<T = unknown>(encrypted: string): T {
   try {

@@ -4,7 +4,7 @@ import { useDashboard } from "@/hooks/dashboard/useDashboard";
 import PageHeader from "@/themes/nifty/components/common/PageHeader";
 import Card from "../../ui-element/Card";
 import '@/public/nifty/assets/css/dashboard/dashboard.css';
-import DashboardSkeleton from "./DashboardSkeleton";
+import { DashboardSkeleton } from "@/themes/nifty/components/common/skeletons";
 
 import Birthdays from "./Birthdays";
 import WorkAnniversaries from "./WorkAnniversaries";
