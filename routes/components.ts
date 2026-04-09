@@ -15,6 +15,9 @@ const NiftyErrorPage = dynamic(() => import('@/themes/nifty/components/view/erro
 const NiftyProfile = dynamic(() => import('@/themes/nifty/components/view/my-profile/Profile'));
 const NiftyEmployeeAgTables = dynamic(() => import('@/themes/nifty/components/view/org/employee-ag/EmployeeAgTables'));
 const NiftyEmployeeTanStackTables = dynamic(() => import('@/themes/nifty/components/view/org/employee-tanstack/EmployeeTanStackTables'));
+const NiftyEmployeeListTables = dynamic(() => import('@/themes/nifty/components/view/org/employee-list/EmployeeListTables'));
+const NiftyEmployeeEdit = dynamic(() => import('@/themes/nifty/components/view/org/employee-edit/EmployeeEdit'));
+const NiftyEmployeeCreate = dynamic(() => import('@/themes/nifty/components/view/org/employee-create/EmployeeCreate'));
 const NiftyChartsDashboard = dynamic(() => import('@/themes/nifty/components/view/charts-dashboard/ChartsDashboard'));
 const NiftyChangePassword = dynamic(() => import('@/themes/nifty/components/view/my-profile/ChangePassword'));
 const NiftyEwfDashboard = dynamic(() => import('@/themes/nifty/components/view/ewf/EwfDashboard'));
@@ -63,6 +66,9 @@ export const componentMap: Record<string, React.ComponentType<Record<string, unk
     AgTables: NiftyAgTables,
     EmployeeAgTables: NiftyEmployeeAgTables,
     EmployeeTanStackTables: NiftyEmployeeTanStackTables,
+    EmployeeListTables: NiftyEmployeeListTables,
+    EmployeeEdit: NiftyEmployeeEdit,
+    EmployeeCreate: NiftyEmployeeCreate,
     TanStackTables: NiftyTanStackTables,
     GeneralForm: NiftyGeneralForm,
     Error403: NiftyErrorPage,

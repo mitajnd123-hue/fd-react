@@ -167,6 +167,7 @@
         "title": "Tables",
         "employeeListAgTable": "Employee List Ag Table",
         "employeeListTanStackTable": "Employee List TanStack Table",
+        "employeeList": "Employee List",
         "id": "ID",
         "fullName": "Full Name",
         "username": "Username",
@@ -186,7 +187,9 @@
         "entriesPerPage": "entries per page",
         "resetFilters": "Reset Filters",
         "export": "Export",
+        "edit": "Edit",
         "noDataFound": "No records found matching your search",
+        "noData": "No data available",
         "noEmployeeDataFound": "No employee data found.",
         "employee": "Employee",
         "department": "Department",
@@ -276,7 +279,8 @@
         "org": {
             "title": "ORG",
             "employeeAgTable": "Employee Ag Table",
-            "employeeTanStackTable": "Employee TanStack Table"
+            "employeeTanStackTable": "Employee TanStack Table",
+            "employeelist": "Employee List"
         },
         "time-attend": "Time Attend",
         "timesheet": "Timesheet",
