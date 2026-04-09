@@ -26,12 +26,12 @@ const getHeaders = () => {
 };
 
 export const useAttendanceTab = () => {
-    const [activeTab, setActiveTab] = useState("attendance");
+    // const [activeTab, setActiveTab] = useState("attendance");
     const [activeUserTab, setActiveUserTab] = useState("attendance");
 
     return {
-        activeTab,
-        setActiveTab,
+        // activeTab,
+        // setActiveTab,
         activeUserTab,
         setActiveUserTab,
     };
