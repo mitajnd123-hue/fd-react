@@ -1,4 +1,4 @@
-import { usePathname, useSearchParams} from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import NavCategory from "./NavCategory";
 import NavItem from "./NavItem";
 import { useTranslations } from "next-intl";
@@ -13,7 +13,7 @@ export default function NavigationItem() {
   const searchParams = useSearchParams();
   const t = useTranslations();
   const returnUrl = searchParams.get("returnUrl") || undefined;
- 
+
   const { data: navigationContext } = useNavigation({
     path: currentPath || "/",
     returnUrl,
@@ -85,7 +85,7 @@ export default function NavigationItem() {
             { label: t('followBack.org.title'), path: "/org/default/index" },
             { label: t('followBack.org.employeeAgTable.title'), path: "/org/employee-ag-table" },
             { label: t('followBack.org.employeeTanStackTable.title'), path: "/org/employee-tanstack-table" },
-            { label: t('table.employeelist'), path: "/org/employee-list" },
+            { label: t('table.employeeList'), path: "/org/employee-list" },
           ]
         },
       ]
@@ -209,7 +209,7 @@ export default function NavigationItem() {
           subItems: [
             { label: t('followBack.event.games'), path: "/act-team-player/index" },
             { label: t('followBack.event.teams'), path: "/act-teams/points-table" },
-           
+
 
           ]
         },
@@ -258,7 +258,7 @@ export default function NavigationItem() {
   ];
 
   // Recursively process subItems to mark legacy paths
-   // Recursively process subItems to mark legacy paths
+  // Recursively process subItems to mark legacy paths
   const processSubItems = (subItems?: SubItem[]): SubItem[] | undefined => {
     const processed = subItems?.map(subItem => {
       // Switch bridge: determine whether submenu links should navigate to Yii.
