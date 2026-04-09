@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ColDef, ICellRendererParams, ValueGetterParams } from 'ag-grid-community';
 import { useTranslations } from 'next-intl';
 
-import { useEmployee } from '@/hooks/employee/useEmployee';
+import { useEmployee } from '@/hooks/employee/interface/employeeInterface';
 import {
   createDefaultColDef,
   useAgTableController,
