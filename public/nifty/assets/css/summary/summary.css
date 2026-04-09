@@ -1,0 +1,688 @@
+/* Summary Module - Custom CSS (Bootstrap-first approach)
+   Uses Bootstrap + Theme classes in components for layout/spacing/colors.
+   This file handles only complex layouts and interactive effects. */
+
+/* Modal Header Frosted Glass Effect */
+.summary-modalPosition {
+  position: fixed;
+  z-index: 4000;
+  padding: 10px;
+}
+
+.summary-modalCard {
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  border-radius: 20px;
+  background: #ffffff;
+  overflow: auto;
+}
+
+.summary-modalHeader {
+  backdrop-filter: blur(5px);
+}
+
+/* Status Panel Custom Layout */
+.summary-statusPanel {
+  z-index: 4000;
+  top: 0;
+  right: 0;
+  width: min(780px, 52vw);
+  max-width: 100vw;
+}
+
+.summary-statusPageSize {
+  width: 70px;
+  min-width: 70px;
+  padding: 0.375rem 0.5rem;
+  padding-right: 2rem;
+  color: var(--bs-body-color, #212529) !important;
+  background-color: var(--bs-body-bg, #fff) !important;
+}
+
+.summary-statusPageSize option {
+  padding: 0.5rem;
+  color: var(--bs-body-color, #212529);
+  background-color: var(--bs-body-bg, #fff);
+}
+
+.summary-statusSearchInput {
+  width: 145px;
+}
+
+.summary-calendarWrap {
+  --summary-calendar-day-size: 28px;
+  --summary-calendar-day-gap: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.summary-calendarTable {
+  border-collapse: separate;
+  border-spacing: var(--summary-calendar-day-gap) 0;
+  min-width: max-content;
+  width: 100%;
+}
+
+.summary-calendarStickyCol {
+  position: static;
+  background: transparent;
+}
+
+.summary-calendarNavCell {
+  padding: 0.35rem 1rem 0.35rem 0;
+  white-space: nowrap;
+  vertical-align: middle;
+  min-width: 240px;
+}
+
+.summary-calendarNavCellNoData {
+  width: 100%;
+  max-width: none;
+}
+
+.summary-calendarNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.summary-calendarMonthLabel {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #334155;
+}
+
+.summary-calendarEmployeeHeader {
+  padding: 0.4rem 1rem 0.4rem 0;
+  vertical-align: middle;
+  min-width: 240px;
+  max-width: 240px;
+}
+
+.summary-calendarEmployeeName {
+  font-size: 0.92rem;
+  line-height: 1.25;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: normal;
+  display: block;
+}
+
+.summary-calendarHeader {
+  min-width: var(--summary-calendar-day-size);
+  width: var(--summary-calendar-day-size);
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+  padding: 0;
+  white-space: nowrap;
+  background: inherit;
+  border-radius: 0;
+  min-height: 26px;
+}
+
+.summary-calendarHeader > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  height: 100%;
+  padding: 4px 0;
+}
+
+.summary-calendarTable thead th {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.36);
+  padding-bottom: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bs-card-bg, var(--bs-body-bg, #fff));
+}
+
+.summary-calendarMonthButton {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.summary-calendarMonthIcon {
+  font-weight: 700;
+  line-height: 1;
+}
+
+.summary-calendarRow td {
+  vertical-align: middle;
+}
+
+.summary-calendarRow td {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.36);
+}
+
+.summary-calendarRow:last-child td {
+  border-bottom: 0;
+}
+
+.summary-calendarDateCell {
+  min-width: var(--summary-calendar-day-size);
+  width: var(--summary-calendar-day-size);
+  position: relative;
+  padding: 0;
+  text-align: center;
+  overflow: visible;
+}
+
+.summary-calendarDateCell[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #f1f5f9;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 5px 9px;
+  border-radius: 6px;
+  white-space: pre;
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+.summary-calendarDateCell[data-tooltip]::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #1e293b;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+.summary-calendarDateCell[data-tooltip]:hover::after,
+.summary-calendarDateCell[data-tooltip]:hover::before {
+  opacity: 1;
+  visibility: visible;
+}
+
+.summary-calendarDateCell[data-tooltip]:hover {
+  cursor: pointer;
+}
+
+.summary-calendarTable thead th.summary-calendarHeader {
+  padding: 0;
+}
+
+@media (min-width: 993px) {
+  .summary-calendarWrap {
+    overflow-x: hidden;
+  }
+  .summary-calendarTable {
+    min-width: unset;
+    width: 100%;
+  }
+}
+
+@media (max-width: 992px) {
+  .summary-calendarWrap {
+    --summary-calendar-day-size: 26px;
+    --summary-calendar-day-gap: 2px;
+  }
+
+  .summary-calendarTable {
+    width: max-content;
+  }
+
+  .summary-calendarTable thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bs-card-bg, var(--bs-body-bg, #fff));
+  }
+
+  .summary-calendarNavCell,
+  .summary-calendarEmployeeHeader {
+    min-width: 160px;
+    max-width: 160px;
+    padding-right: 0.65rem;
+  }
+
+  .summary-calendarNavCellNoData {
+    min-width: 100%;
+    max-width: none;
+    padding-right: 0;
+  }
+
+  .summary-calendarEmployeeName {
+    max-width: 112px;
+    font-size: 0.84rem;
+  }
+
+  .summary-calendarMonthLabel {
+    font-size: 1rem;
+  }
+
+  .summary-calendarHeader,
+  .summary-calendarDateCell {
+    min-width: var(--summary-calendar-day-size);
+    width: var(--summary-calendar-day-size);
+  }
+
+  .summary-calendarSelectedDay {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 576px) {
+  .summary-calendarWrap {
+    --summary-calendar-day-size: 24px;
+    --summary-calendar-day-gap: 2px;
+  }
+
+  .summary-calendarNav {
+    gap: 0.35rem;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+
+  .summary-calendarNavCell,
+  .summary-calendarEmployeeHeader {
+    min-width: 136px;
+    max-width: 136px;
+    padding-right: 0.5rem;
+  }
+
+  .summary-calendarNavCellNoData {
+    min-width: 100%;
+    max-width: none;
+    padding-right: 0;
+  }
+
+  .summary-calendarEmployeeName {
+    max-width: 80px;
+    font-size: 0.78rem;
+  }
+
+  .summary-calendarMonthLabel {
+    font-size: 0.88rem;
+  }
+
+  .summary-calendarMonthButton {
+    width: 26px;
+    height: 26px;
+    font-size: 0.74rem;
+  }
+
+  .summary-calendarHeader,
+  .summary-calendarDateCell {
+    min-width: var(--summary-calendar-day-size);
+    width: var(--summary-calendar-day-size);
+  }
+
+  .summary-calendarSelectedDay {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+  }
+}
+
+.summary-calendarLegendDot {
+  width: 10px;
+  height: 10px;
+}
+
+.summary-calendarNoDataCell .alert {
+  margin-bottom: 0 !important;
+}
+
+.summary-calendarLegend {
+  border-top: 1px solid rgba(148, 163, 184, 0.36);
+  padding-top: 10px !important;
+  row-gap: 0.5rem;
+  column-gap: 0.9rem !important;
+}
+
+.summary-calendarLegend > .d-flex {
+  padding-right: 0 !important;
+  white-space: normal;
+}
+
+.summary-calendarLegend .summary-calendarLegendDot {
+  margin-bottom: 0 !important;
+  margin-right: 0.5rem !important;
+  flex-shrink: 0;
+}
+
+.summary-calendarLegend label {
+  margin-bottom: 0 !important;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+@media (max-width: 992px) {
+  .summary-calendarLegend {
+    justify-content: flex-end !important;
+    column-gap: 0.75rem !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .summary-calendarLegend {
+    justify-content: flex-end !important;
+    row-gap: 0.6rem;
+    column-gap: 0.65rem !important;
+  }
+
+  .summary-calendarLegend label {
+    font-size: 0.9rem;
+  }
+}
+
+.summary-calendarLeaveDot {
+  width: 8px;
+  height: 8px;
+  margin-top: 4px !important;
+  margin-bottom: 0 !important;
+}
+
+.summary-calendarSpacer {
+  height: 8px;
+  margin-top: 4px;
+}
+
+.summary-calendarDateCell .nonselected {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+}
+
+.summary-calendarSelectedDay {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+}
+
+.summary-calendarMultipleDot {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #ef4444;
+}
+
+.card.shadow-sm:has(.summary-employeeGrid) {
+  border: 1px solid transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card.shadow-sm:has(.summary-employeeGrid):hover {
+  transform: translateY(-4px);
+  border-color: rgba(13, 110, 253, 0.15);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14) !important;
+}
+
+.summary-employeeGrid {
+  display: grid;
+  gap: 1.25rem 2rem;
+  justify-content: start;
+  align-content: start;
+}
+
+.summary-employeeTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 80px;
+  min-width: 80px;
+  overflow: hidden;
+}
+
+.summary-employeeName {
+  width: 80px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--bs-body-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.4rem;
+}
+
+.summary-employeeAvatarWrap {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.summary-employeeAvatar {
+  display: block;
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  max-width: 64px;
+  max-height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  overflow: hidden;
+}
+
+.summary-employeeAction {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.summary-employeeTile:hover .summary-employeeAction {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ─── Report cards ─────────────────────────────────────────────── */
+.summary-reportCard {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  border: 1px solid transparent !important;
+}
+
+.summary-reportCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
+  border-color: rgba(99, 102, 241, 0.25) !important;
+}
+
+.summary-reportCover {
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.summary-reportAvatarFloat {
+  margin-top: -44px;
+  position: relative;
+  z-index: 1;
+}
+
+.summary-reportAvatar {
+  width: 88px;
+  height: 88px;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-reportCard:hover .summary-reportAvatar {
+  transform: scale(1.06);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+}
+
+.summary-reportActionBtn {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.summary-reportCard:hover .summary-reportActionBtn {
+  opacity: 1;
+}
+
+.summary-reportMetaRow {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 0.8rem;
+  overflow: hidden;
+}
+
+.summary-reportMetaRow:last-child {
+  border-bottom: none;
+}
+
+.summary-reportMetaIcon {
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  width: 14px;
+  text-align: center;
+}
+
+/* ─── SummaryEmployeesCard collapse ────────────────────────────── */
+.summary-cardBodyInner {
+  height: 230px;
+  max-height: 230px;
+  min-height: 230px;
+  position: relative;
+}
+
+.summary-loadingGradient {
+  position: sticky;
+  bottom: 0;
+  height: 28px;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* ─── StatusCards toggle ────────────────────────────────────────── */
+.summary-statusTitle {
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.summary-statusDisplayIcon {
+  width: 44px;
+  height: 44px;
+}
+
+.summary-statusDisplayIconGlyph {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.summary-statusValue {
+  font-size: 2.2rem;
+}
+
+.summary-statusLink {
+  font-size: 0.88rem;
+}
+
+.summary-statusActionSlot {
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.summary-statusLinkPlaceholder {
+  display: inline-block;
+  height: 22px;
+}
+
+.summary-statusContent {
+  opacity: 1;
+  overflow: visible;
+}
+
+/* ─── EmployeeModal icon/button sizes ───────────────────────────── */
+.summary-modalIconMd {
+  width: 32px;
+  height: 32px;
+}
+
+.summary-modalBtnSm {
+  width: 30px;
+  height: 30px;
+}
+
+/* ─── Calendar scroll container ─────────────────────────────────── */
+.summary-calendarScrollContainer {
+  max-height: calc(52px + (5 * 54px));
+  overflow-x: auto;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 993px) {
+  .summary-calendarScrollContainer {
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 992px) {
+  .summary-calendarScrollContainer {
+    max-height: calc(48px + (4 * 52px));
+    overflow-x: auto;
+  }
+
+  .summary-calendarLegend {
+    justify-content: flex-start !important;
+  }
+}
+
+.summary-calendarLoadingGradient {
+  position: sticky;
+  bottom: 0;
+  height: 28px;
+  background: linear-gradient(to top, rgba(243, 245, 248, 0.95), rgba(243, 245, 248, 0));
+  pointer-events: none;
+}
+

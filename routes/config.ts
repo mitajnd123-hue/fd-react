@@ -412,6 +412,16 @@ export const routes: RouteConfig[] = [
         },
     },
     {
+        path: '/summary',
+        name: 'Team Summary',
+        componentKey: 'TeamSummary',
+        layout: 'main',
+        metadata: {
+            title: 'Team Summary | Nifty Admin Template',
+            description: 'View and manage team summary details and performance data.',
+        },
+    },
+    {
         path: '/encrypt-decrypt-tool',
         name: 'Encrypt / Decrypt Tool',
         componentKey: 'EncryptDecryptTool',
